@@ -37,7 +37,7 @@
 #include <time.h>
 #include "Sativa.h"
 
-float  report_time = 0; //resets to zero when Report_interval time interval passes
+float report_time = 0; //resets to zero when Report_interval time interval passes
 float advance_climate = 0; // resets to zero when Clim_input_tstep passess
 
 time_t start, theend;
@@ -54,22 +54,24 @@ int main(int argc, char* argv[]) {
 
 			//cout << "\nstart time step " << oControl->current_ts_count << "\n";
 
-			SolveTimeStep();
+			if (oControl->current_t_step >= oControl->starttime) {
+				SolveTimeStep();
 
-			CalculateBudgets();
+				CalculateBudgets();
 
-			Report2Screen();
+				Report2Screen();
 
-			report_time += oControl->dt;
-			if (report_time >= oControl->report_times) { //if report time overdue
-				Report2Maps(); //report results
-				report_time = 0; //reset the counter
-			}
+				report_time += oControl->dt;
+				if (report_time >= oControl->report_times) { //if report time overdue
+					Report2Maps(); //report results
+					report_time = 0; //reset the counter
+				}
 
-			cout << "\nEnd time step " << oControl->current_ts_count;
-			cout << "\nSimulation time " << oControl->current_t_step
-					<< " seconds (" << oControl->current_t_step / 86400
-					<< " days)\n\n";
+				cout << "\nEnd time step " << oControl->current_ts_count;
+				cout << "\nSimulation time " << oControl->current_t_step
+						<< " seconds (" << oControl->current_t_step / 86400
+						<< " days)\n\n";
+			} // end of if for skipping time steps
 
 			oControl->AdvanceTimeStep();
 
