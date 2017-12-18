@@ -10,8 +10,6 @@ RM := rm -rf
 -include sources.mk
 -include wrappers/subdir.mk
 -include Report/subdir.mk
--include Release-Windows.bak/wrappers/subdir.mk
--include Release-Windows.bak/subdir.mk
 -include Radiation/subdir.mk
 -include ParsingFunctions/subdir.mk
 -include IO/subdir.mk
@@ -73,7 +71,6 @@ post-build:
 	-strip ech2o
 	-@echo ' '
 
-.PHONY: all clean dependents
-.SECONDARY: post-build
+.PHONY: all clean dependents post-build
 
 -include ../makefile.targets

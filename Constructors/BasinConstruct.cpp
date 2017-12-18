@@ -62,7 +62,8 @@ Basin::Basin(Control &ctrl)
 
 		saveSortedGrid(_vSortedGrid, (ctrl.path_BasinFolder + ctrl.fn_dem + ".serialized.svf").c_str());
 		}
-
+		//reset errno flag after access trips it to check if svf file exists
+        errno=0;
 		fForest = new Forest(ctrl); //constructs the Forest object
 
 		/*basin parameters and properties*/
