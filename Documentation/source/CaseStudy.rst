@@ -679,7 +679,7 @@ takes the final state of the basin (as per the reported state
 variables), copies them with the right name in the spatial folder for
 initialization and runs the model again. Assuming you have set up the
 model as in the example of the next section, create a batch file named
- ``spinup.bat`` in the same folder where is located. Type the following
+``spinup.bat`` in the same folder where is located. Type the following
 contents into the file:
 
 ::
