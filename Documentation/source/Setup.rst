@@ -10,12 +10,12 @@ The CSF PCRaster format
 Ech2o reads spatial information using the binary raster format
 (cross-system format, CSF) used in the free GIS `PCRaster <http://pcraster.geo.uu.nl>`_. By using
 this format, full GIS capability for data pre-processing,
-post-processing and visualization is added to .
+post-processing and visualization is added to Ech2o.
 
 The configuration file
 ----------------------
 
-The configuration file is the main communication interface with . It is
+The configuration file is the main communication interface with ECH2O. It is
 a plain text file with pairs of keywords and values that provides the
 information that needs to run. This includes information on the location
 of the files, simulation and time step length, module options and the
@@ -52,7 +52,7 @@ Within the PCRaster environment, type
 
     mapattr base.map
 
-to start the interface and create a new blank base map named . Introduce
+to start the interface and create a new blank base map named ``base.map``. Introduce
 the number of rows and columns as indicated in the metadata of the ascii
 raster image. Choose the *’scalar’* datatype and the *’small real’* cell
 representation. If the projection is UTM you may want to indicate a *’y
@@ -81,8 +81,8 @@ ArcInfo DEM map into the CSF PCRaster format type
 
     asc2map -a --clone base.map dem.asc dem.map
 
-This command indicates that we are importing an ascii file named into
-the PCRaster format with name , that the imported file has ArcInfo ascii
+This command indicates that we are importing an ascii file named ``dem.asc`` into
+the PCRaster format with name ``dem.map``, that the imported file has ArcInfo ascii
 grid format and that we are cloning the geometry of our base.map.
 
 Display the map to check it has been correctly imported
@@ -113,7 +113,7 @@ environment type the command
 
 This command instructs PCRaster to calculate the local drainage
 direction (ldd) for each cell using the dem () and save the drainage
-network in a map called . The large numbers included as the final four
+network in a map called ``ldd.map``. The large numbers included as the final four
 arguments to the lddcreate function are options to remove pits and core
 areas (see PCRaster documentation on lddcreate for more details).
 Display the results with aguila to visually inspect the drainage
@@ -143,7 +143,7 @@ Because this information is spatially variable, it is introduce in as
 maps. While some terrain properties such as its slope can be directly
 calculated from the DEM, information on the spatial distribution of most
 other properties listed in Table [tab:soilvars] need to be obtained from
-surveys, external databases such as SSURGO, CONUS-SOIL, etc  (e.g. http://www.soilinfo.psu.edu) .
+surveys, external databases such as SSURGO, CONUS-SOIL, etc  (e.g. http://www.soilinfo.psu.edu).
 
 +--------------------------------+------------------------+
 | Property                       | Units                  |
@@ -212,8 +212,8 @@ A time series of climate information for each specific climate zone is
 associated with each of these zones through a unique identifier that
 links the climate zone and a specific column of the binary climate file.
 
-reads climate files in a specific binary format that can be constructed
-from a text file using the utility provided with . The format of the
+ECH2O reads climate files in a specific binary format that can be constructed
+from a text file using the ``asc2c`` utility provided with the modeling package. The format of the
 text file needed to run is explained below and summarized in box
 [box:climformat]. Data must be space or tab separated except the first
 line that must end with a carriage return.
@@ -315,7 +315,7 @@ write the resulting binary file. The format of the binary file follows
 the same structure of the ascii file using 8 bit characters, 32 bit
 signed integers, and 32 bit signed floats.
 
-Eight climate variables are needed to run , each in its own binary file.
+Eight climate variables are needed to run ECH2O, each in its own binary file.
 expects the data in the files to be in some specific units. Table
 [tab:climvars] lists the eight needed climate variables and the
 corresponding units in which the data must be provided.

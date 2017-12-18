@@ -15,7 +15,7 @@ Configuration file
 The configuration file presents the main communication interface with
 the model. The configuration file is a plain text file with pairs of
 keys and values. The values indicate options, paths to folders, or name
-of files that contain information needed by . The easiest way to set the
+of files that contain information needed by ECH2O. The easiest way to set the
 configuration file is to generate a template that can subsequently be
 edited. To generate a configuration file template, navigate to the
 *CaseStudy* folder and use the following command:
@@ -24,8 +24,8 @@ edited. To generate a configuration file template, navigate to the
 
     ech2o -g config.ini
 
-Where the ’’ option indicates that we wish to generate a configuration
-file with the name . In the configuration file we provide information
+Where the ``-g`` option indicates that we wish to generate a configuration
+file with the name ``config.ini``. In the configuration file we provide information
 about the location of the database, the names of the files and also
 control the length of the run, the size of the time step, the outputs we
 want the model to produce and select a number of options.
@@ -36,9 +36,9 @@ study are correct. In these files we will be storing spatial and climate
 information. Also make sure the folder where Ech2o will write the
 results (*Results* folder) exists and the path is correct.
 
-The maps to be read by will be in the PCRaster cross-system format so
-make sure . Also we will be using tables to initialize the vegetation
-state variables so make sure .
+The maps to be read by ECH2O will be in the PCRaster cross-system format so
+make sure ``MapTypes = csf``. Also we will be using tables to initialize the vegetation
+state variables so make sure ``Species_State_Variable_Input_Method = tables``.
 
 Turn on the reinfiltration and channel switches (1). We will use the
 aerodynamic resistance option as used in the Penman-Monteith equation
@@ -59,7 +59,7 @@ The report map section is a series of boolean switches (0-1) that turn
 on or off the reporting (writing to the results folder) of maps with the
 state variables. Turn on (=1) the variables that you like reported. Mind
 that writing maps to the disk is an expensive processes in terms of
-computer time and space.
+computer time and disk space.
 
 Populating the database
 -----------------------
@@ -92,7 +92,7 @@ Within the PCRaster environment, type
 
     mapattr base.map
 
-to start the interface and crate a new blank base map named . Introduce
+to start the interface and crate a new blank base map named ``base.map``. Introduce
 the number of rows and columns as indicated in the metadata of the ascii
 raster image. Choose the *’scalar’* datatype and the *’small real’* cell
 representation. If the projection is UTM you may want to indicate a *’y
@@ -121,8 +121,8 @@ ArcInfo DEM map into the CSF PCRaster format type
 
     asc2map -a --clone base.map dem.asc DEM.map
 
-This command indicates 1) that we are importing an ascii file named into
-the PCRaster format with name , 2) that the imported file has Arcinfo
+This command indicates 1) that we are importing an ascii file named ``dem.asc`` into
+the PCRaster format with name ``DEM.map``, 2) that the imported file has Arcinfo
 ascii grid format, and 3) that we are cloning the geometry of our
 base.map.
 
@@ -158,7 +158,7 @@ environment type the command::
 
 This command instructs PCRaster to calculate the local drainage
 direction (ldd) for each cell using the dem () and save the drainage
-network on a map called . The large numbers included as the final four
+network to a map called ``ldd.map``. The large numbers included as the final four
 arguments to the *lddcreate* function are options to remove pits and
 core areas (see PCRaster documentation on lddcreate for more details).
 Display the results with aguila to visually inspect the drainage
@@ -377,7 +377,7 @@ vegetation configuration file. Make sure you include in the first line
 of the header the number of species in the file and the number of
 information items per species (2 43). For convenience, the information
 in Table [tab:exspecpars] is properly formatted in a parameter file
-named , which is is provided in the folder of the case study.
+named ``SpeciesParams.tab``, which is is provided in the folder of the case study.
 
 The next step is providing information about the variables for
 vegetation. There are two ways to provide this information, through
@@ -560,9 +560,9 @@ command:
 
 ::
 
-    ech2o config.iniv
+    ech2o config.ini
 
-Where stands for the name of the configuration file, typically , but
+Where stands for the name of the configuration file, typically ``config.ini``, but
 this file can be named in any other way to differentiate different
 projects or runs.
 
@@ -649,9 +649,9 @@ variables needed to initialize the model will be reported:
 
 The next step is tell the model that next time the model starts, the
 vegetation parameters will not be read from a table but that the
-parameters will be given as maps. For this set .
+parameters will be given as maps. For this set ``Species_State_Variable_Input_Method = maps``.
 
-When this variables is set to , the model expects to find a set of maps
+When this variables is set to ``maps``, the model expects to find a set of maps
 in the spatial information folder with the following names. There has to
 be one map per species:
 
@@ -678,8 +678,8 @@ To run the model in a loop we create a batch file that runs the model,
 takes the final state of the basin (as per the reported state
 variables), copies them with the right name in the spatial folder for
 initialization and runs the model again. Assuming you have set up the
-model as in the example of the next section, create a batch file with
-the name in the same folder where is located. Type the following
+model as in the example of the next section, create a batch file named
+ ``spinup.bat`` in the same folder where is located. Type the following
 contents into the file:
 
 ::
@@ -721,8 +721,9 @@ contents into the file:
 
     goto loop 
 
-Run the batch file by typing . This file will spinup the model until you
-stop it pressing . Let the model spin for a period of 5 or 10 years.
+Run the batch file by typing ``spinup.bat``. This file will spinup the
+ model until you stop it pressing . Let the model spin for a period 
+ of 5 or 10 years.
 
 If you are reporting time series of leaf area index, net primary
 production and soil moisture, the batch file will append the results in
