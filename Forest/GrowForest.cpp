@@ -42,6 +42,9 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
 	REAL8 airTemp, optTemp, maxTemp, minTemp;
 	REAL8 Wc, Wp, UsableTheta, Wr, gsmax;
 	REAL8 fa, ft, fw;
+	REAL8 theta_wp;
+	REAL8 theta, theat1, theta2, theta3;
+	REAL8 froot1, froot2, froot3;
 	REAL8 E;
 	unsigned int j;
 
@@ -76,18 +79,19 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
 			Wp = bas.getParamWp()->matrix[r][c];
 			gsmax = _species[j].gsmax;
 
-			if (bas.getSoilMoist1()->matrix[r][c] < _species[j].WiltingPoint)
-				UsableTheta = 0;
-			else {
-				UsableTheta =
-						bas.getSoilMoist1()->matrix[r][c]
-								> bas.getFieldCapacity()->matrix[r][c] ?
-								1 :
-								(bas.getFieldCapacity()->matrix[r][c]
-										- bas.getSoilMoist1()->matrix[r][c])
-										/ (bas.getFieldCapacity()->matrix[r][c]
-												- _species[j].WiltingPoint);
-			}
+			theta_wp = _species[j].WiltingPoint;
+			theta = bas.getSoilMoist1()->matrix[r][c]; //soil moisture at time t
+			theta2 = bas.getSoilMoist2()->matrix[r][c];
+			theta3 = bas.getSoilMoist3()->matrix[r][c];
+			froot1 = bas.getRootFrac1()->matrix[r][c];
+			froot2 = bas.getRootFrac2()->matrix[r][c];
+			froot3 = 1 - froot1 - froot2;
+			UsableTheta = ( max<REAL8>(0,(theta-theta_wp) * froot1) +
+					max<REAL8>(0,(theta2-theta_wp) * froot2) +
+					max<REAL8>(0,(theta3-theta_wp) * froot3) ) / (bas.getFieldCapacity()->matrix[r][c] - theta_wp);
+
+			if (UsableTheta > bas.getFieldCapacity()->matrix[r][c])
+				UsableTheta = 1;
 
 			Wr = /*_species[j]._fraction->matrix[r][c] **/UsableTheta; //TODO: URGENT: improve competition for water. no competition now*/
 
