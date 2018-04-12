@@ -34,7 +34,7 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 
 	REAL8 delD;
 
-	REAL8 numTrees = _dx *
+	REAL8 numTrees = _dx * _dx *
 					_species[spec]._fraction->matrix[row][col] *
 					_species[spec]._StemDensity->matrix[row][col];
 	REAL8 H = _species[spec]._Height->matrix[row][col];
@@ -50,7 +50,7 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 	REAL8 Stc; //relative coverage of the stand (m2 m-2) to calculate competition
 	REAL8 Fhd = 0;
 
-	Stc = (PI*0.25) * (lambda * D) * (lambda * D) * numTrees;
+	Stc = (PI*0.25) * (lambda * D) * (lambda * D) * numTrees / (_dx * _dx); // Check if division by _fraction is necessary here
 
 	if (Stc < 1 && H/D >= Fhdmin)
 		Fhd = Fhdmin;
@@ -65,8 +65,9 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 		Fhd = 0;
 
 	delD = 4*G /( gamma*PI*phi*D*D*(2*(H/D)+Fhd) );
-	_species[spec]._BasalArea->matrix[row][col] +=
-			delD * delD * 0.25 * 3.14159;
+	D+=delD;
+	_species[spec]._BasalArea->matrix[row][col] =
+			D * D * 0.25 * PI;
 			//powl(delD * 0.5, 2.0) * PI / 1000;
 
 	_species[spec]._Height->matrix[row][col] += Fhd * delD;
