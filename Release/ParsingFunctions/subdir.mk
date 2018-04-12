@@ -23,7 +23,7 @@ CPP_DEPS += \
 ParsingFunctions/%.o: ../ParsingFunctions/%.cpp
 	@echo 'Building file: $<'
 	@echo 'Invoking: GCC C++ Compiler'
-	g++ -DCPU_LITTLE_ENDIAN -I"../includes" -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"
+	g++ -DCPU_LITTLE_ENDIAN -I"/Users/marcomaneta/Documents/workspace/ech2o/includes" -I/Users/marcomaneta/Downloads/boost_1_63_0 -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
 
