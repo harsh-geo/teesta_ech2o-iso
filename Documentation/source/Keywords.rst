@@ -15,6 +15,8 @@ Configuration file keywords
     MapTypes, option ,N/A, Format of maps. In this version the format is *csf* (PCRaster)
     Species\_State \_Variable\_Input\_Method, option, N/A, Specifies the input format of the vegetation state variables. Options are \textit{table} or \textit{maps}
     Reinfiltration , option , N/A , Switch 1/0 to turn reinfiltration on (1) or off (0)
+    Channel, option, N/A, Switch 1/0 to turn channel routing on (1) or off (0)
+    Vegetation_dynamics, option, N/A, Switch 1/0 to turn vegetation growth on (1) or off (0)
     Aerodyn\_resist\_opt , option , N/A , Switches between different aerodynamic resistance formulations. 0: Penman; 1: Thom and Oliver (1977) 
     Soil\_resistance\_opt , option , N/A , Switches between different soil resistance formulations. 0: Passerat de Silans et al 1989; 1: Ivanov et al (2008) 
 

@@ -59,6 +59,7 @@ struct Control{
 		/*Option switches*/
 		bool sw_reinfilt; //switch to turn on and off the reinfiltration option
 		bool sw_channel; //switch to turn on and off the channel option
+		bool sw_veg_dyn; //switch to turn on and off the forest growth component
 
 		/*multiple option switches*/
 		//int toggle_soil_water_profile; //toggle between different soil moisture profile calculation

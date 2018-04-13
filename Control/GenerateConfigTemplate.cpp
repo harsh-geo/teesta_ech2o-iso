@@ -83,6 +83,7 @@ try{
     ofOut << "# Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
     ofOut << "Channel = 1" << endl << endl;
+    ofOut << "Vegetation_dynamics = 1" << endl;
 
     ofOut << "# TOGGLE SWITCHES:" << endl;
     ofOut << "# Aerodynamic resistance choices: " << endl;
