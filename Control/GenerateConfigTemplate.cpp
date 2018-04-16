@@ -150,9 +150,9 @@ try{
     ofOut << "#   " << endl;
     ofOut << "Streamflow = streamflow.map " << endl;
     ofOut << "snow_water_equivalent = swe.map " << endl;
-    ofOut << "Soil_moisture_1 = soilmoist.map " << endl;
-    ofOut << "Soil_moisture_2 = soilmoist.map " << endl;
-    ofOut << "Soil_moisture_3 = soilmoist.map " << endl;
+    ofOut << "Soil_moisture_1 = Soil_moisture_1.map " << endl;
+    ofOut << "Soil_moisture_2 = Soil_moisture_2.map " << endl;
+    ofOut << "Soil_moisture_3 = Soil_moisture_3.map " << endl;
     ofOut << "Soil_temperature = soiltemp.map " << endl << endl;
 
     ofOut << "#   " << endl;
