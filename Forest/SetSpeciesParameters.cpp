@@ -49,7 +49,7 @@ int Forest::SetSpeciesParameters(Control &ctrl){
 				throw(EXIT_FAILURE);
 			}
 			if(_tableParams->c !=39){
-				cout << "ERROR: number of parameters in " << ctrl.fn_paramtable << " is different from the 30 parameters expected"  << endl;
+				cout << "ERROR: number of parameters in " << ctrl.fn_paramtable << " is different from the 39 parameters expected"  << endl;
 				throw(EXIT_FAILURE);
 			}
 
