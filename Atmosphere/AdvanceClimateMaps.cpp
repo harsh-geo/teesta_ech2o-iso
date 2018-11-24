@@ -33,23 +33,50 @@
 int Atmosphere::AdvanceClimateMaps(){
 
 
+	size_t errCount = 0;
+#pragma omp parallel num_threads(8)
+{
+	try{
+  #pragma omp sections
+  {
+#pragma omp section
 	if(UpdateClimateMap(ifLdown, *_Ldown)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing long wave time step");
+#pragma omp section
 	if(UpdateClimateMap(ifSdown, *_Sdown)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing short wave time step");
+#pragma omp section
 	if(UpdateClimateMap(ifTp, *_Tp)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing av air temp time step");
+#pragma omp section
 	if(UpdateClimateMap(ifMaxTp, *_MaxTp)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing max air temp time step");
+#pragma omp section
 	if(UpdateClimateMap(ifMinTp, *_MinTp)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing min air temp time step");
+#pragma omp section
+	{
 	if(UpdateClimateMap(ifPrecip, *_Precip)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing precipitaiton time step");
 	AdjustPrecip(); // adjust precipitation with the isohyet map
+	}
+#pragma omp section
 	if(UpdateClimateMap(ifRelHumid, *_Rel_humid)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing RH time step");
+#pragma omp section
 	if(UpdateClimateMap(ifWindSpeed, *_Wind_speed)!=_vSsortedGridTotalCellNumber)
-		throw;
+		throw string("error advancing wind speed time step");
+	}//sections
+	}catch(string &s){
+                #pragma omp critical
+				cout << s;
+                #pragma omp atomic
+				++errCount;
+	}//catch
+} //parallel region
+
+	if (errCount != 0)
+				throw;
 
 	return EXIT_SUCCESS;
 

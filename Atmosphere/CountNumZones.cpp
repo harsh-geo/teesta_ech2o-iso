@@ -47,7 +47,8 @@ void Atmosphere::CountNumZones(){
 	    for ( r = 0; r < _NRows; r++)
 	      for ( c = 0; c < _NCols; c++)
 	        if (_zones->matrix[r][c] != _zones->nodata){
-#pragma omp critical
+	        	//only one thread at a time to avoid data races with _nzones
+			  #pragma omp critical
               {
 	          found = false;
 	          for( i = 0; i <= _nzones; i++)
