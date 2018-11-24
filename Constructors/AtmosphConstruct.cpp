@@ -118,7 +118,7 @@ Atmosphere::Atmosphere(Control &ctrl) {
 		}
 
 		size_t errCount = 0;
-#pragma omp parallel num_threads(8)
+#pragma omp parallel num_threads(8) default(none) shared(cout, errCount)
 		{
 			try {
 #pragma omp sections
