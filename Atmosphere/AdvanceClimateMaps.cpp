@@ -30,11 +30,17 @@
 
 #include "Atmosphere.h"
 
+
+
 int Atmosphere::AdvanceClimateMaps(){
 
+#ifdef _OPENMP
+UINT4 number_threads;
+ number_threads = omp_get_num_threads();
+#endif
+size_t errCount = 0;
 
-	size_t errCount = 0;
-#pragma omp parallel num_threads(8)
+#pragma omp parallel num_threads(8) if (number_threads > 1)
 {
 	try{
   #pragma omp sections
@@ -69,9 +75,10 @@ int Atmosphere::AdvanceClimateMaps(){
 	}//sections
 	}catch(string &s){
                 #pragma omp critical
+		{
 				cout << s;
-                #pragma omp atomic
-				++errCount;
+
+				++errCount;}
 	}//catch
 } //parallel region
 

@@ -30,6 +30,7 @@
 
 #include "Atmosphere.h"
 
+
 int Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
 
 		float *data;

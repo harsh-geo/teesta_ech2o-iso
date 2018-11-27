@@ -73,7 +73,7 @@ try{
 	ifHandle.read((char *)data, sizeof(float)*nZns); //reads data for all zones
 
 	int r, c;
-#pragma omp parallel default(none) private(r,c) shared(data, _vSortedGrid, Zns, ClimMap, _zoneId, nZns, data_written)
+   #pragma omp parallel default(none) private(r,c) shared(data, _vSortedGrid, Zns, ClimMap, _zoneId, nZns, data_written)
 	{
 	for (UINT4 a = 0; a < nZns; a++ )
 		#pragma omp for reduction(+:data_written)

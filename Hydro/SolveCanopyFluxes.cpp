@@ -97,7 +97,10 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl) {
 							poros, psi_ae, Keff, bclambda, rootdepth, froot1, froot2, froot3, d1, d2, d3, thetar, fc) \
 					shared(nsp, atm, ctrl, dt, thre)
 {
+	#ifdef _OPENMP
 	thre = omp_get_num_threads();
+		#endif
+
     #pragma omp single
 	printf("\nnum threads %d: ", thre);
     #pragma omp for nowait

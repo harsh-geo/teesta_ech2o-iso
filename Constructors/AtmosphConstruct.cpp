@@ -29,7 +29,6 @@
  */
 
 #include <errno.h>
-#include <omp.h>
 #include "Atmosphere.h"
 
 Atmosphere::Atmosphere(Control &ctrl) {
@@ -117,8 +116,12 @@ Atmosphere::Atmosphere(Control &ctrl) {
 			throw;
 		}
 
+#ifdef _OPENMP
+UINT4 number_threads;
+number_threads = omp_get_num_threads();
+#endif
 		size_t errCount = 0;
-#pragma omp parallel num_threads(8) default(none) shared(cout, errCount)
+#pragma omp parallel num_threads(8) default(none) shared(cout, errCount) if (number_threads > 1)
 		{
 			try {
 #pragma omp sections
@@ -177,13 +180,15 @@ Atmosphere::Atmosphere(Control &ctrl) {
 				} //sections
 			} catch (string &e) {
 				#pragma omp critical
+				{
 				cout << "Error: some sections of the domain was not filled with "
 				<< e << " data." << endl << "Please verify that all the climate zones"
 						" in the map are presented in the binary climate data file " << endl << "and that the n climate"
 								" zones present are the first n zones in the binary climate data file " << endl;
 
-				#pragma omp atomic
+
 				++errCount;
+				}
 			} //catch
 		}//parallel region
 
