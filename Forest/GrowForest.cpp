@@ -52,10 +52,12 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
 
 	for (j = 0; j < _Nsp - 1; j++) //grow forest up to Nsp -1 because Nsp is bare soil
 
+
 #pragma omp parallel for default(shared) \
 			private( r, c, alpha, beta, par, E, lai, forestAge, \
 					airTemp, optTemp, maxTemp, minTemp, Wc, Wp, gsmax,\
-					UsableTheta, Wr, fa, ft ,fw ) \
+					UsableTheta, Wr, fa, ft ,fw,\
+					theta_wp, theta, theta2, theta3, froot1, froot2, froot3) \
 					//shared(j,bas, atm, ctrl,dt)
 
 		for (unsigned int k = 0; k < _vSortedGrid.cells.size(); k++) {
