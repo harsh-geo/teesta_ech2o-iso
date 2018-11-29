@@ -44,10 +44,15 @@ Atmosphere::Atmosphere(Control &ctrl) {
 		CountNumZones(); //Reads the _zones grid and fills variable _nzones with the number of zones. This is the number of zones in the zone map
 		_NZns = 0; //set to zero the initial zones in the climate time series files. This is the number of zones in the climate time series
 
-		_vSsortedGridTotalCellNumber = 0;
-		for (unsigned int i = 0; i < _nzones; i++) {
-			_vSortedGrid[i].cells = SortGrid(_vSortedGrid[i].zone).cells; // fills the vectCells with actual domain cells (no nodata)
-			_vSsortedGridTotalCellNumber += _vSortedGrid[i].cells.size();
+        #pragma omp parallel
+		{
+			_vSsortedGridTotalCellNumber = 0;
+        	#pragma omp for
+			for (unsigned int i = 0; i < _nzones; i++) {
+				_vSortedGrid[i].cells = SortGrid(_vSortedGrid[i].zone).cells; // fills the vectCells with actual domain cells (no nodata)
+				#pragma omp critical
+				_vSsortedGridTotalCellNumber += _vSortedGrid[i].cells.size();
+		}
 		}
 
 		/*constructs the object using the basemap so

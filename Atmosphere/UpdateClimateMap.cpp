@@ -43,7 +43,7 @@ int Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
 		int r, c;
 
 	//	for (unsigned int a = 0; a < _nzones; a++ ) //loops only over the number of zones in the climate zone map, not in the climate dataset
-            #pragma omp parallel default(none) private(r,c) shared(data_written, data, _zoneId, ClimMap)
+            #pragma omp parallel default(none) private(r,c) shared(data_written, data, ClimMap)
 		{
 			#pragma omp for reduction(+:data_written)
 			for (unsigned int i = 0; i < _vSortedGrid.size() ; i++)
