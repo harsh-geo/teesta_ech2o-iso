@@ -34,7 +34,7 @@ void Basin::CheckMaps(Control &ctrl) {
 
 	UINT4 r, c;
 	UINT4 j = 0;
-	UINT4 excep_thrown = 0; //  poor man way  to rethrow exception outside omp pragma
+	UINT4 excep_thrown = 0; //  poor man way  to rethrow string exception outside omp pragma
 	UINT4 length = _vSortedGrid.cells.size();
 #pragma omp parallel for\
 		  default(none) private(r,c,j) shared(length, cout, excep_thrown)
@@ -45,159 +45,159 @@ void Basin::CheckMaps(Control &ctrl) {
 
 			if (_vSortedGrid.cells[j].dir < 1
 					|| _vSortedGrid.cells[j].dir > 9)
-				throw("The drain direction map is not a valid ldd map...\n");
+				throw string("The drain direction map is not a valid ldd map...\n");
 
 			if (_slope->matrix[r][c] == _slope->nodata)
-				throw("Slope map contains no data values inside the valid domain...\n");
+				throw string("Slope map contains no data values inside the valid domain...\n");
 
 			if (_slope->matrix[r][c] == 0)
 				_slope->matrix[r][c] = MIN_SLOPE;
 			if (_slope->matrix[r][c] <= 0)
-				throw("Slope map contains negative or zero values inside the valid domain...\n");
+				throw string("Slope map contains negative or zero values inside the valid domain...\n");
 
 			if (_Ksat->matrix[r][c] == _Ksat->nodata)
-				throw("Ksat map contains no data values inside the valid domain...\n");
+				throw string("Ksat map contains no data values inside the valid domain...\n");
 
 			if (_slope->matrix[r][c] <= 0)
-				throw("Slope map contains negative or zero values inside the valid domain...\n");
+				throw string("Slope map contains negative or zero values inside the valid domain...\n");
 
 			if (_porosity->matrix[r][c] == _porosity->nodata)
-				throw("Porosity map contains no data values inside the valid domain...\n");
+				throw string("Porosity map contains no data values inside the valid domain...\n");
 
 			if (_porosity->matrix[r][c] <= 0)
-				throw("Porosity map contains negative or zero values inside the valid domain...\n");
+				throw string("Porosity map contains negative or zero values inside the valid domain...\n");
 
 			if (_psi_ae->matrix[r][c] == _psi_ae->nodata)
-				throw("Air entry pressure map contains no data values inside the valid domain...\n");
+				throw string("Air entry pressure map contains no data values inside the valid domain...\n");
 
 			if (_psi_ae->matrix[r][c] <= 0)
-				throw("Air entry pressure map contains negative or zero values inside the valid domain...\n");
+				throw string("Air entry pressure map contains negative or zero values inside the valid domain...\n");
 
 
 			if (_BClambda->matrix[r][c] == _BClambda->nodata)
-				throw("Brooks and Cory lambda map contains no data values inside the valid domain...\n");
+				throw string("Brooks and Cory lambda map contains no data values inside the valid domain...\n");
 
 			if (_BClambda->matrix[r][c] <= 2) {
 				_BClambda->matrix[r][c] = 2;
-				throw("WARNING: Brooks and Corey lambda map is too small, switching to minimum value of 2...\n");
+				throw string("WARNING: Brooks and Corey lambda map is too small, switching to minimum value of 2...\n");
 			}
 
 			if (_theta_r->matrix[r][c] == _theta_r->nodata)
-				throw("residual moisture map contains no data values inside the valid domain...\n");
+				throw string("residual moisture map contains no data values inside the valid domain...\n");
 
 			if (_theta_r->matrix[r][c] <= 0)
-				throw("residual moisture map contains negative or zero values inside the valid domain...\n");
+				throw string("residual moisture map contains negative or zero values inside the valid domain...\n");
 
 			if (_theta_r->matrix[r][c] > _porosity->matrix[r][c])
-				throw("Residual soil moisture map is larger porosity than inside the valid domain...\n");
+				throw string("Residual soil moisture map is larger porosity than inside the valid domain...\n");
 
 			if (_soildepth->matrix[r][c] == _soildepth->nodata)
-				throw("soil depth map contains no data values inside the valid domain...\n");
+				throw string("soil depth map contains no data values inside the valid domain...\n");
 
 			if (_soildepth->matrix[r][c] < 0)
-				throw("soil depth map contains negative values inside the valid domain...\n");
+				throw string("soil depth map contains negative values inside the valid domain...\n");
 
 			if (_paramWc->matrix[r][c] == _paramWc->nodata)
-				throw("Soil parameter Wc map contains no data values inside the valid domain...\n");
+				throw string("Soil parameter Wc map contains no data values inside the valid domain...\n");
 
 			if (_paramWc->matrix[r][c] <= 0)
-				throw("Soil parameter Wc map contains negative or zero values inside the valid domain...\n");
+				throw string("Soil parameter Wc map contains negative or zero values inside the valid domain...\n");
 
 			if (_paramWp->matrix[r][c] == _paramWp->nodata)
-				throw("Soil parameter Wp map contains no data values inside the valid domain...\n");
+				throw string("Soil parameter Wp map contains no data values inside the valid domain...\n");
 
 			if (_paramWp->matrix[r][c] <= 0)
-				throw("Soil parameter Wp map contains negative or zero values inside the valid domain...\n");
+				throw string("Soil parameter Wp map contains negative or zero values inside the valid domain...\n");
 
 			if (_meltCoeff->matrix[r][c] == _meltCoeff->nodata)
-				throw("Snowmelt coefficient map contains no data values inside the valid domain...\n");
+				throw string("Snowmelt coefficient map contains no data values inside the valid domain...\n");
 
 			if (_meltCoeff->matrix[r][c] <= 0)
-				throw("Snowmelt coefficient map contains negative or zero values inside the valid domain...\n");
+				throw string("Snowmelt coefficient map contains negative or zero values inside the valid domain...\n");
 
 			if (_snow->matrix[r][c] == _snow->nodata)
-				throw("Initial SWE map contains no data values inside the valid domain...\n");
+				throw string("Initial SWE map contains no data values inside the valid domain...\n");
 
 			if (_snow->matrix[r][c] < 0)
-				throw("Initial SWE map contains negative values inside the valid domain...\n");
+				throw string("Initial SWE map contains negative values inside the valid domain...\n");
 
 			if (_albedo->matrix[r][c] == _albedo->nodata)
-				throw("Albedo map contains no data values inside the valid domain...\n");
+				throw string("Albedo map contains no data values inside the valid domain...\n");
 
 			if (_albedo->matrix[r][c] <= 0)
-				throw("Albedo map contains negative or zero values inside the valid domain...\n");
+				throw string("Albedo map contains negative or zero values inside the valid domain...\n");
 
 			if (_emiss_surf->matrix[r][c] == _emiss_surf->nodata)
-				throw("Surface emissivity map contains no data values inside the valid domain...\n");
+				throw string("Surface emissivity map contains no data values inside the valid domain...\n");
 
 			if (_emiss_surf->matrix[r][c] <= 0)
-				throw("Surface emissivity map contains negative or zero values inside the valid domain...\n");
+				throw string("Surface emissivity map contains negative or zero values inside the valid domain...\n");
 
 			if (_soil_dry_heatcap->matrix[r][c] == _soil_dry_heatcap->nodata)
-				throw("Soil dry heat capacity map contains no data values inside the valid domain...\n");
+				throw string("Soil dry heat capacity map contains no data values inside the valid domain...\n");
 
 			if (_soil_dry_heatcap->matrix[r][c] <= 0)
-				throw("Soil dry heat capacity map contains negative or zero values inside the valid domain...\n");
+				throw string("Soil dry heat capacity map contains negative or zero values inside the valid domain...\n");
 
 			if (_soil_dry_thermcond->matrix[r][c] == _soil_dry_thermcond->nodata)
-				throw("Dry soil thermal conductivity map contains no data values inside the valid domain...\n");
+				throw string("Dry soil thermal conductivity map contains no data values inside the valid domain...\n");
 
 			if (_soil_dry_thermcond->matrix[r][c] <= 0)
-				throw("Dry soil thermal conductivity map contains negative or zero values inside the valid domain...\n");
+				throw string("Dry soil thermal conductivity map contains negative or zero values inside the valid domain...\n");
 
 			if (_dampdepth->matrix[r][c] == _dampdepth->nodata)
-				throw("Thermal soil damping depth map contains no data values inside the valid domain...\n");
+				throw string("Thermal soil damping depth map contains no data values inside the valid domain...\n");
 
 			if (_dampdepth->matrix[r][c] <= 0)
-				throw("Thermal soil damping depth map contains negative or zero values inside the valid domain...\n");
+				throw string("Thermal soil damping depth map contains negative or zero values inside the valid domain...\n");
 
 			if (_Temp_d->matrix[r][c] == _Temp_d->nodata)
-				throw("Soil temp at damp depth map contains no data values inside the valid domain...\n");
+				throw string("Soil temp at damp depth map contains no data values inside the valid domain...\n");
 
 			if (_soilmoist1->matrix[r][c] == _soilmoist1->nodata)
-				throw("Initial soil moisture map contains no data values inside the valid domain...\n");
+				throw string("Initial soil moisture map contains no data values inside the valid domain...\n");
 
 			if (_soilmoist1->matrix[r][c] <= 0)
-				throw("Topsoil Initial soil moisture map contains negative or zero values inside the valid domain...\n");
+				throw string("Topsoil Initial soil moisture map contains negative or zero values inside the valid domain...\n");
 
 			if (_soilmoist1->matrix[r][c] < _theta_r->matrix[r][c])
-				throw("Topsoil Initial soil moisture map is lower than residual moisture inside the valid domain...\n");
+				throw string("Topsoil Initial soil moisture map is lower than residual moisture inside the valid domain...\n");
 
 			if (_soilmoist2->matrix[r][c] < _theta_r->matrix[r][c])
-				throw("Initial soil moisture map in soil layer 2 is lower than residual moisture inside the valid domain...\n");
+				throw string("Initial soil moisture map in soil layer 2 is lower than residual moisture inside the valid domain...\n");
 
 			if (_soilmoist3->matrix[r][c] < _theta_r->matrix[r][c])
-				throw("Initial soil moisture map in soil layer 3  is lower than residual moisture inside the valid domain...\n");
+				throw string("Initial soil moisture map in soil layer 3  is lower than residual moisture inside the valid domain...\n");
 
 			if (_soilmoist1->matrix[r][c] > _porosity->matrix[r][c])
-				throw("Topsoil Initial soil moisture map is larger than porosity inside the valid domain...\n");
+				throw string("Topsoil Initial soil moisture map is larger than porosity inside the valid domain...\n");
 
 			if (_soilmoist2->matrix[r][c] > _porosity->matrix[r][c])
-				throw("Initial soil moisture map in soil layer 2 is larger than porosity inside the valid domain...\n");
+				throw string("Initial soil moisture map in soil layer 2 is larger than porosity inside the valid domain...\n");
 
 			if (_soilmoist3->matrix[r][c] > _porosity->matrix[r][c])
-				throw("Initial soil moisture map in soil layer 2  is larger than porosity inside the valid domain...\n");
+				throw string("Initial soil moisture map in soil layer 2  is larger than porosity inside the valid domain...\n");
 
 			if (_channelwidth->matrix[r][c] < 0)
-				throw("The channel width map contains negative values\n");
+				throw string("The channel width map contains negative values\n");
 
 			if (_soilmoist2->matrix[r][c] == _soilmoist2->nodata)
-				throw("Initial soil moisture map in layer 2 contains no data values inside the valid domain...\n");
+				throw string("Initial soil moisture map in layer 2 contains no data values inside the valid domain...\n");
 
 			if (_soilmoist3->matrix[r][c] == _soilmoist3->nodata)
-				throw("Initial soil moisture map in layer 3 contains no data values inside the valid domain...\n");
+				throw string("Initial soil moisture map in layer 3 contains no data values inside the valid domain...\n");
 
 			if (_soilmoist2->matrix[r][c] < _theta_r->matrix[r][c])
-				throw("Initial soil moisture map in layer 2 is lower than residual moisture inside the valid domain...\n");
+				throw string("Initial soil moisture map in layer 2 is lower than residual moisture inside the valid domain...\n");
 
 			if (_soilmoist2->matrix[r][c] > _porosity->matrix[r][c])
-				throw("Initial soil moisture map in layer 2 is larger than porosity inside the valid domain...\n");
+				throw string("Initial soil moisture map in layer 2 is larger than porosity inside the valid domain...\n");
 
 			if (_soilmoist3->matrix[r][c] < _theta_r->matrix[r][c])
-				throw("Initial soil moisture map in layer 3 is lower than residual moisture inside the valid domain...\n");
+				throw string("Initial soil moisture map in layer 3 is lower than residual moisture inside the valid domain...\n");
 
 			if (_soilmoist3->matrix[r][c] > _porosity->matrix[r][c])
-				throw("Initial soil moisture map in layer 3 is larger than porosity inside the valid domain...\n");
+				throw string("Initial soil moisture map in layer 3 is larger than porosity inside the valid domain...\n");
 
 		} catch (string &e) {
 			std::cout << e << std::endl;

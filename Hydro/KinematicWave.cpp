@@ -71,6 +71,8 @@ void Basin::KinematicWave(REAL8 &Qk1, REAL8 &S,  REAL8 &Qij1,  REAL8 &qall,  REA
 
 				do{
 					   Qk=Qk1;
+					   if (Qk<0)
+						   continue;
 					      fQj1i1 = dtdx*Qk+a*powl(Qk, 0.6)-C;
 					      dfQj1i1 = dtdx+a*0.6*powl(Qk, 0.6-1);
 					      Qk1 = Qk - (fQj1i1/dfQj1i1);

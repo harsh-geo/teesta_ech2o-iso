@@ -111,7 +111,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	thetar = _theta_r->matrix[r][c];
 	if (h>0.005){
 		SoilRH = 1; //relative humidity in snow pores is assumed to be saturated. Switch when there is at least 1 cms of snow
-		rs = 0; //no extra resistance to evaporation
+		rs = 1e-10; //no extra resistance to evaporation
 	}
 	else
 		//SoilRH = min<REAL8>( 1.0, Calculate_gs_theta(theta10cm, fc, thetar, 2.0) ); //calculates soil pore relative humidity
