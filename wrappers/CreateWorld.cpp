@@ -69,6 +69,7 @@ try{
 		ofSummary << "Overland flow\t";
 		ofSummary << "Groundwater flow\t";
 		ofSummary << "Mass Balance Error\n";
+                cout << "basin summary initialized" << endl;
 
 
 		return EXIT_SUCCESS;

@@ -35,7 +35,7 @@
  *      Author: Marco Maneta
  */
 #include <time.h>
-#include <fenv.h>
+//#include <fenv.h>
 #include "Sativa.h"
 
 float report_time = 0; //resets to zero when Report_interval time interval passes
@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
 # ifdef _OPENMP
 	printf("Compiled by an OpenMP-compliant implementation.\n");
 # endif
-feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+//feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
 
 	try {
 		time(&start);

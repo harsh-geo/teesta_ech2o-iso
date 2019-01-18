@@ -65,7 +65,7 @@ Basin::Basin(Control &ctrl)
 		//reset errno flag after access trips it to check if svf file exists
         errno=0;
 		fForest = new Forest(ctrl); //constructs the Forest object
-
+                printf("forest constructed...\n");
 		/*basin parameters and properties*/
 		_slope = new grid(ctrl.path_BasinFolder + ctrl.fn_slope, ctrl.MapType);
 		_Ksat = new grid(ctrl.path_BasinFolder + ctrl.fn_ksat, ctrl.MapType);
@@ -106,6 +106,7 @@ Basin::Basin(Control &ctrl)
 		_Disch_old =  new grid(ctrl.path_BasinFolder + ctrl.fn_streamflow, ctrl.MapType);  //initial soil temperature C
 
 
+                printf("bunch of maps constructed...\n");
 		//Partial check of maps mainly to make sure no nodata is written within the valid domain
 		CheckMaps(ctrl);
 
@@ -137,6 +138,7 @@ Basin::Basin(Control &ctrl)
 		_Disch_upstreamBC = new grid(*_DEM);
 
 
+                printf("bunch of other maps constructed...\n");
 
 	}catch (std::bad_alloc &)
 	  { cerr << " Cleaning basin objects..." << "\n";
@@ -261,8 +263,11 @@ Basin::Basin(Control &ctrl)
 	  }
 
 	CalcCatchArea(); //Fills-in the _catcharea map with the upstream catchment area of each cell
+         printf("catchment area calculated...\n");
 	CalcFieldCapacity(); //calcualte the value of field capacity using the Brooks and Corey Formula
+                printf("field capacity calculated...\n");
 	CalcInitialStreamStorage(); //Reads initial streamflow map and populate _ponding variable with initial storage in stream
+                printf("Init stor calculated...\n");
 
 /*	for(unsigned int r = 0; r <  _NRows; r++)//remove!!!!!
 	      for(unsigned int c = 0; c <  _NCols; c++)
