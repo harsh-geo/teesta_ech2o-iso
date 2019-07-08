@@ -65,7 +65,7 @@ vectCells Basin::SortGridLDD(){
 	       UINT4 counter = 0;
 
            #pragma omp parallel for\
-           default(shared) private(r,c, value) \
+           collapse(2) default(shared) private(r,c, value) \
            reduction (+:counter)
 
 	       for(r=1; r < nr-1; r++)

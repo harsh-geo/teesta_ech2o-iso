@@ -73,8 +73,10 @@ try{
 	ifHandle.read((char *)data, sizeof(float)*nZns); //reads data for all zones
 
 	int r, c;
-
+   #pragma omp parallel default(none) private(r,c) shared(data, Zns, ClimMap, nZns, data_written)
+	{
 	for (UINT4 a = 0; a < nZns; a++ )
+		#pragma omp for reduction(+:data_written)
 		for (UINT4 i = 0; i < _vSortedGrid.size(); i++ )
 			if(_vSortedGrid[i].zone == Zns[a])
 			{
@@ -92,7 +94,7 @@ try{
 
 				}
 			}
-
+	}
 	delete[] TS;
 	delete[] data;
 	delete[] Zns;

@@ -30,7 +30,7 @@
 
 #ifndef ATMOSPHERE_H_
 #define ATMOSPHERE_H_
-
+#include <omp.h>
 #include <fstream>
 #include "Grid.h"
 #include "InitConf.h"
