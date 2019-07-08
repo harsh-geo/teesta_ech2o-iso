@@ -78,9 +78,6 @@ void Basin::CheckMaps(Control &ctrl) {
 				throw string("Brooks and Cory lambda map contains no data values inside the valid domain...\n");
 
 			if (_BClambda->matrix[r][c] <= 2) {
-				string e(
-						"WARNING: Brooks and Corey lambda map is too small, switching to minimum value of 2...\n");
-				cout << e;
 				_BClambda->matrix[r][c] = 2;
 				throw string("WARNING: Brooks and Corey lambda map is too small, switching to minimum value of 2...\n");
 			}

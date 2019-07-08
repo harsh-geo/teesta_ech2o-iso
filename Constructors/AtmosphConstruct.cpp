@@ -31,9 +31,9 @@
 #include <errno.h>
 #include "Atmosphere.h"
 
-Atmosphere::Atmosphere(Control &ctrl){
+Atmosphere::Atmosphere(Control &ctrl) {
 
-	try{
+	try {
 
 		//Read the zones map and writes the dimensions of the grid
 		_zones = new grid(ctrl.path_ClimMapsFolder + ctrl.fn_climzones,
