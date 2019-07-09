@@ -60,21 +60,17 @@ void Basin::KinematicWave(REAL8 &Qk1, REAL8 &S,  REAL8 &Qij1,  REAL8 &qall,  REA
 				else abQ = a*0.6*powl(avQ, 0.6-1);
 				Qk1 = ((dtdx*Qij1) + dt*qall)/(dtdx+abQ);
 
-				if(Qk1<1e-6)
-					Qk1 = Qij1+qall*_dx  + a * powl(Qij1,0.6)*_dx/dt;
+			//	if(Qk1<1e-6){
+			//		Qk1 = Qij1+qall*_dx  + a * powl(Qi1j,0.6)*_dx/dt;
 
-
-
+				//}
+				{
 
 				C =  dtdx * Qij1 + dt*qall;
 
 
 				do{
 					   Qk=Qk1;
-					   if(Qk1<1e-6){
-					   					Qk1 = Qij1+qall*_dx  + a * powl(Qij1,0.6)*_dx/dt;
-
-					   				}
 					      fQj1i1 = dtdx*Qk+a*powl(Qk, 0.6)-C;
 					      dfQj1i1 = dtdx+a*0.6*powl(Qk, 0.6-1);
 					      Qk1 = Qk - (fQj1i1/dfQj1i1);
@@ -88,7 +84,7 @@ void Basin::KinematicWave(REAL8 &Qk1, REAL8 &S,  REAL8 &Qij1,  REAL8 &qall,  REA
 					cout << "Kinematic wave solution did not converge" << endl;
 				}
 
-
+				}
 
 			   // double Salt =  a * powl(Qk1,0.6)*_dx; //best way to backcalcuate channel storage but produces mass balance errors when NR fails to converge
 			    S = (Qij1+qall*_dx  - Qk1)*dt;//a*powl(Qk1, 0.6)*_dx;//(Qij1 +  a * powl(Qi1j,0.6)*_dx/dt + qall*_dx - Qk1)*dt;
