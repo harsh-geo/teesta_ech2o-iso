@@ -77,6 +77,7 @@ struct Control{
 
 		/*Soil properties and parameters*/
 		string fn_ksat; //soil hydraulic conductivity mh-1
+		string fn_fimperv; //fraction of pixel that is impervious
 		string fn_kvkh; //vertical to horizontal ksat anisotropy ratio
 		string fn_randrough; //terrain base random roughness to calcualte aerodynamic resistance (m)
 		string fn_slope; //surface slope m m-1

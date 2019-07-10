@@ -164,6 +164,7 @@ try{
     ofOut << "#   " << endl;
     ofOut << "Slope = slope.map " << endl;
     ofOut << "Horiz_Hydraulic_Conductivity = Keff.map " << endl;
+    ofOut << "Fraction_Impervious_Surface = fImperv.map " << endl;
     ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl;
     ofOut << "Terrain_Random_Roughness = randrough.map " << endl;
     ofOut << "Porosity = poros.map " << endl;

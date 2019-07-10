@@ -100,6 +100,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 	Config.readInto(fn_patches, "ForestPatches");
 
 	Config.readInto(fn_ksat, "Horiz_Hydraulic_Conductivity");
+	Config.readInto(fn_fimperv, "Fraction_Impervious_Surface");
 	Config.readInto(fn_kvkh, "Vert_Horz_Anis_ratio");
 	Config.readInto(fn_randrough, "Terrain_Random_Roughness");
 	Config.readInto(fn_slope, "Slope");
