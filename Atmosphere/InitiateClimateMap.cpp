@@ -89,11 +89,6 @@ try{
 					r = _vSortedGrid[i].cells[j].row;
 					c = _vSortedGrid[i].cells[j].col;
 
-					// temporary patch to fix teh problem of reading no data form Zacks dataset
-					// remove asap
-					if(data[a] != data[a])
-						data[a] = 0.0;
-
 					ClimMap.matrix[r][c] = data[a];
 					data_written++;
 

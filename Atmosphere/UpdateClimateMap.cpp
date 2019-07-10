@@ -52,9 +52,6 @@ int Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
 						r = _vSortedGrid[i].cells[j].row;
 						c = _vSortedGrid[i].cells[j].col;
 
-						if(data[_zoneId[i]] != data[_zoneId[i]])
-							data[_zoneId[i]] = 0.0;
-
 							ClimMap.matrix[r][c] = data[_zoneId[i]];
                           //  #pragma omp atomic
 							data_written++;
