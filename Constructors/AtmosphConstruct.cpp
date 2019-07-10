@@ -65,6 +65,7 @@ Atmosphere::Atmosphere(Control &ctrl) {
 		_Precip = new grid(*_zones);
 		_Rel_humid = new grid(*_zones);
 		_Wind_speed = new grid(*_zones);
+		_Antr_heat = NULL; //initialized below protected by antropogenic_heat switch
 
 		*_Ldown = *_zones;
 		*_Sdown = *_zones;
@@ -116,8 +117,19 @@ Atmosphere::Atmosphere(Control &ctrl) {
 					ios::binary);
 			if (errno != 0)
 				throw ctrl.fn_wind_speed;
+
+			if(ctrl.sw_antr_heat){
+				_Antr_heat = new grid(*_zones);
+				*_Antr_heat = *_zones;
+
+				ifAntrHeat.open((ctrl.path_ClimMapsFolder + ctrl.fn_antrop_heat).c_str(),
+						ios::binary);
+				if (errno != 0)
+					throw ctrl.fn_antrop_heat;
+			}
+
 		} catch (string e) {
-			cout << "Dang!!: cannot open " << e << "  file " << endl;
+			cout << "Dang!!: cannot open " << e << "  file with error: " << strerror(errno) << endl;
 			throw;
 		}
 
@@ -126,7 +138,7 @@ UINT4 number_threads;
 number_threads = omp_get_num_threads();
 #endif
 		size_t errCount = 0;
-#pragma omp parallel num_threads(8) default(none) shared(cout, errCount) if (number_threads > 1)
+#pragma omp parallel num_threads(9) default(none) shared(cout, errCount, ctrl) if (number_threads > 1)
 		{
 			try {
 #pragma omp sections
@@ -182,6 +194,13 @@ number_threads = omp_get_num_threads();
 								!= _vSsortedGridTotalCellNumber)
 							throw string("windspeed");
 					}
+#pragma omp section
+					{
+					if(ctrl.sw_antr_heat)
+						if (InitiateClimateMap(ifAntrHeat, *_Antr_heat)
+								!= _vSsortedGridTotalCellNumber)
+							throw string("antropogenic heat");
+					}
 				} //sections
 			} catch (string &e) {
 				#pragma omp critical
@@ -217,6 +236,7 @@ number_threads = omp_get_num_threads();
 		delete _Precip;
 		delete _Rel_humid;
 		delete _Wind_speed;
+		delete _Antr_heat;
 
 		if (_isohyet)
 			delete _isohyet;

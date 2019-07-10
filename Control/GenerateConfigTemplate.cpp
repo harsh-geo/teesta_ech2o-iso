@@ -65,7 +65,7 @@ try{
 
 
 
-	ofOut << "#ECH2O configuration file v1.6b" << std::endl << std::endl;
+	ofOut << "#ECH2O configuration file v1.7b" << std::endl << std::endl;
 	ofOut << "# Please, check Appendix A of Documentation  " << std::endl;
 	ofOut << "# for units of parameters and variables  " << std::endl << std::endl;
 
@@ -82,8 +82,11 @@ try{
 
     ofOut << "# Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
-    ofOut << "Channel = 1" << endl << endl;
+    ofOut << "Channel = 1" << endl;
     ofOut << "Vegetation_dynamics = 1" << endl;
+    ofOut << "Antropogenic_heat = 0" << endl << endl;
+
+
 
     ofOut << "# TOGGLE SWITCHES:" << endl;
     ofOut << "# Aerodynamic resistance choices: " << endl;
@@ -99,11 +102,11 @@ try{
     ofOut << "Soil_resistance_opt = 2 " << endl << endl;
 
     ofOut << "#" << endl << "# Time variables section" << endl << "#" << endl;
-    ofOut << "Simul_start = 0 # always 0" << endl;
+    ofOut << "Simul_start = 0 #seconds" << endl;
     ofOut << "Simul_end = 31536000 # seconds" << endl;
     ofOut << "Simul_tstep = 86400 # seconds" << endl;
-    ofOut << "Clim_input_tstep = 86400  " << endl;
-    ofOut << "Report_interval = 86400" << endl << endl;
+    ofOut << "Clim_input_tstep = 86400  # seconds" << endl;
+    ofOut << "Report_interval = 86400 # seconds" << endl << endl;
 
     ofOut << "#" << endl << "# Base map section" << endl << "#" << endl;
     ofOut << "DEM = DEM.map" << endl;
@@ -123,7 +126,8 @@ try{
     ofOut << "RelativeHumidity = RH.bin " << " # air relative humidity in kPa/kPa"<< endl;
     ofOut << "WindSpeed = windspeed.bin " << " # Wind speed in meters/second" << endl;
     ofOut << "IncomingLongWave = Ldown.bin " << " # Downwelling longwave radiation in W/sq.meter" << endl;
-    ofOut << "IncomingShortWave = Sdown.bin " << " # Solar radiation in W/sq.meter" << endl << endl;
+    ofOut << "IncomingShortWave = Sdown.bin " << " # Solar radiation in W/sq.meter" << endl;
+    ofOut << "AntropogenicHeat = W.bin " << " # Anthropogenic heat source/sink in W/sq.meter (only if 'Antropogenic_heat = 1')" << endl << endl;
 
     ofOut << "#" << endl;
     ofOut << "# Spatial input information" << endl;
@@ -199,42 +203,43 @@ try{
     ofOut << "Report_Wind_Speed = 0 " << endl;
     ofOut << "Report_AvgAir_Temperature = 0 " << endl;
     ofOut << "Report_MinAir_Temperature = 0 " << endl;
-    ofOut << "Report_MaxAir_Temperature = 0 " << endl << endl;
+    ofOut << "Report_MaxAir_Temperature = 0 " << endl;
+    ofOut << "Report_Anthropogenic_Heat = 0 " << endl << endl;
 
-    ofOut << "Report_SWE = 1 " << endl;
+    ofOut << "Report_SWE = 0 " << endl;
     ofOut << "Report_Infilt_Cap = 0 " << endl;
-    ofOut << "Report_Streamflow = 1 " << endl;
-    ofOut << "Report_Soil_Water_Content_Average = 1 " << endl;
-    ofOut << "Report_Soil_Water_Content_L1 = 1 " << endl;
-    ofOut << "Report_Soil_Water_Content_L2 = 1 " << endl;
-    ofOut << "Report_Soil_Water_Content_L3 = 1 " << endl;
-    ofOut << "Report_Soil_Sat_Deficit = 1 " << endl;
+    ofOut << "Report_Streamflow = 0 " << endl;
+    ofOut << "Report_Soil_Water_Content_Average = 0 " << endl;
+    ofOut << "Report_Soil_Water_Content_L1 = 0 " << endl;
+    ofOut << "Report_Soil_Water_Content_L2 = 0 " << endl;
+    ofOut << "Report_Soil_Water_Content_L3 = 0 " << endl;
+    ofOut << "Report_Soil_Sat_Deficit = 0 " << endl;
     ofOut << "Report_Ground_Water = 0 " << endl;
-    ofOut << "Report_Soil_ETP = 1 " << endl;
+    ofOut << "Report_Soil_ETP = 0 " << endl;
     ofOut << "Report_Soil_Net_Rad = 0 " << endl;
     ofOut << "Report_Soil_LE = 0 " << endl;
     ofOut << "Report_Sens_Heat = 0 " << endl;
     ofOut << "Report_Grnd_Heat = 0 " << endl;
     ofOut << "Report_Snow_Heat = 0 " << endl;
-    ofOut << "Report_Soil_Temperature = 1 " << endl;
-    ofOut << "Report_Skin_Temperature = 1 " << endl << endl;
+    ofOut << "Report_Soil_Temperature = 0 " << endl;
+    ofOut << "Report_Skin_Temperature = 0 " << endl << endl;
 
-    ofOut << "Report_Veget_frac = 1 " << endl;
-    ofOut << "Report_Stem_Density = 1 " << endl;
-    ofOut << "Report_Leaf_Area_Index = 1 " << endl;
+    ofOut << "Report_Veget_frac = 0 " << endl;
+    ofOut << "Report_Stem_Density = 0 " << endl;
+    ofOut << "Report_Leaf_Area_Index = 0 " << endl;
     ofOut << "Report_Stand_Age = 0 " << endl;
     ofOut << "Report_Canopy_Conductance = 0 " << endl;
     ofOut << "Report_GPP = 0 " << endl;
-    ofOut << "Report_NPP = 1 " << endl;
-    ofOut << "Report_Basal_Area = 1 " << endl;
-    ofOut << "Report_Tree_Height = 1 " << endl;
-    ofOut << "Report_Root_Mass = 1 " << endl;
+    ofOut << "Report_NPP = 0 " << endl;
+    ofOut << "Report_Basal_Area = 0 " << endl;
+    ofOut << "Report_Tree_Height = 0 " << endl;
+    ofOut << "Report_Root_Mass = 0 " << endl;
     ofOut << "Report_Canopy_Temp = 0 " << endl;
     ofOut << "Report_Canopy_NetR = 0 " << endl;
     ofOut << "Report_Canopy_LE = 0 " << endl;
     ofOut << "Report_Canopy_Sens_Heat = 0 " << endl;
     ofOut << "Report_Canopy_Water_Stor = 0 " << endl;
-    ofOut << "Report_Transpiration = 1 " << endl;
+    ofOut << "Report_Transpiration = 0 " << endl;
 
     ofOut << "#   " << endl;
     ofOut << "#Report time series section " << endl;
@@ -252,17 +257,18 @@ try{
     ofOut << "Ts_AvgAir_Temperature = 0 " << endl;
     ofOut << "Ts_MinAir_Temperature = 0 " << endl;
     ofOut << "Ts_MaxAir_Temperature = 0 " << endl;
+    ofOut << "Ts_Anthropogenic_Heat = 0 " << endl;
     ofOut << "Ts_SWE = 1 " << endl;
     ofOut << "Ts_Infilt_Cap = 0 " << endl;
     ofOut << "Ts_Streamflow = 1 " << endl;
-    ofOut << "Ts_Soil_Water_Content_Average = 1 " << endl;
-    ofOut << "Ts_Soil_Water_Content_L1 = 1 " << endl;
-    ofOut << "Ts_Soil_Water_Content_L2 = 1 " << endl;
-    ofOut << "Ts_Soil_Water_Content_L3 = 1 " << endl;
+    ofOut << "Ts_Soil_Water_Content_Average = 0 " << endl;
+    ofOut << "Ts_Soil_Water_Content_L1 = 0 " << endl;
+    ofOut << "Ts_Soil_Water_Content_L2 = 0 " << endl;
+    ofOut << "Ts_Soil_Water_Content_L3 = 0 " << endl;
     ofOut << "Ts_Soil_Sat_Deficit = 0 " << endl;
-    ofOut << "Ts_Soil_ETP = 1 " << endl;
+    ofOut << "Ts_Soil_ETP = 0 " << endl;
     ofOut << "Ts_Soil_Net_Rad = 0 " << endl;
-    ofOut << "Ts_Soil_LE = 1 " << endl;
+    ofOut << "Ts_Soil_LE = 0 " << endl;
     ofOut << "Ts_Sens_Heat = 0 " << endl;
     ofOut << "Ts_Grnd_Heat = 0 " << endl;
     ofOut << "Ts_Snow_Heat = 0 " << endl;
@@ -270,11 +276,11 @@ try{
     ofOut << "Ts_Skin_Temperature = 0 " << endl;
     ofOut << "Ts_Veget_frac = 0 " << endl;
     ofOut << "Ts_Stem_Density = 0 " << endl;
-    ofOut << "Ts_Leaf_Area_Index = 1 " << endl;
+    ofOut << "Ts_Leaf_Area_Index = 0 " << endl;
     ofOut << "Ts_Stand_Age = 0 " << endl;
-    ofOut << "Ts_Canopy_Conductance = 1 " << endl;
+    ofOut << "Ts_Canopy_Conductance = 0 " << endl;
     ofOut << "Ts_GPP = 0 " << endl;
-    ofOut << "Ts_NPP = 1 " << endl;
+    ofOut << "Ts_NPP = 0 " << endl;
     ofOut << "Ts_Basal_Area = 0 " << endl;
     ofOut << "Ts_Tree_Height = 0 " << endl;
     ofOut << "Ts_Root_Mass = 0 " << endl;
@@ -283,7 +289,7 @@ try{
     ofOut << "Ts_Canopy_LE = 0 " << endl;
     ofOut << "Ts_Canopy_Sens_Heat = 0 " << endl;
     ofOut << "Ts_Canopy_Water_Stor = 0 " << endl;
-    ofOut << "Ts_Transpiration = 1 " << endl;
+    ofOut << "Ts_Transpiration = 0 " << endl;
 
 
 

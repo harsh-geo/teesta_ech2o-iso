@@ -32,7 +32,7 @@
 
 
 
-int Atmosphere::AdvanceClimateMaps(){
+int Atmosphere::AdvanceClimateMaps(Control &ctrl){
 
 #ifdef _OPENMP
 UINT4 number_threads;
@@ -40,7 +40,7 @@ UINT4 number_threads;
 #endif
 size_t errCount = 0;
 
-#pragma omp parallel num_threads(8) if (number_threads > 1)
+#pragma omp parallel num_threads(9) if (number_threads > 1)
 {
 	try{
   #pragma omp sections
@@ -72,6 +72,10 @@ size_t errCount = 0;
 #pragma omp section
 	if(UpdateClimateMap(ifWindSpeed, *_Wind_speed)!=_vSsortedGridTotalCellNumber)
 		throw string("error advancing wind speed time step");
+#pragma omp section
+	if(ctrl.sw_antr_heat)
+		if(UpdateClimateMap(ifAntrHeat, *_Antr_heat)!=_vSsortedGridTotalCellNumber)
+			throw string("error advancing antropogenic heat time step");
 	}//sections
 	}catch(string &s){
                 #pragma omp critical

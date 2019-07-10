@@ -75,6 +75,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	REAL8 S = 0;
 	REAL8 LM = 0;
 	REAL8 R = 0; // the last two variables are the latent heat of melt and the heat advected by rain
+	REAL8 W = 0; // antropogenic heat
 	REAL8 MeltFac; //snowmelt factor
 	REAL8 h; //snow water equivalent
 	REAL8 n; //porosity
@@ -133,9 +134,10 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	//exfilt = ExfiltrationCapacity(theta, dt, r, c);
 
 	RainIntensity = pond * p / dt;
-	R = 0; //h > 0 ? RainHeat(atm, RainIntensity, r, c) : 0.0; //heat advected by rain only if there is snowpack present
+	R =  RainHeat(atm, RainIntensity, r, c); //heat advected by rain
 
-
+	if(ctrl.sw_antr_heat)
+		W = atm.getAntrHeat()->matrix[r][c];
 
 	int k = 0;
 
@@ -174,7 +176,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 			fHa = fH;
 
 
-		fTs = NetRad(atm, Ts, Kbeers, lai, emis_can, Temp_can,  r, c) + LE + H + G + S + LM + R;
+		fTs = NetRad(atm, Ts, Kbeers, lai, emis_can, Temp_can,  r, c) + LE + H + G + S + LM + R + W;
 		dfTs = fA*powl(Ts + 273.2, 3) + fB * desdTs * SoilRH + fC + ((G==0)? 0 : fD) + fG + fHa;
 
 

@@ -60,6 +60,7 @@ struct Control{
 		bool sw_reinfilt; //switch to turn on and off the reinfiltration option
 		bool sw_channel; //switch to turn on and off the channel option
 		bool sw_veg_dyn; //switch to turn on and off the forest growth component
+		bool sw_antr_heat; //switch to turn on and off the antropogenic heat option
 
 		/*multiple option switches*/
 		//int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
@@ -119,6 +120,7 @@ struct Control{
 		string fn_precip; //
 		string fn_rel_humid; //relative humidity
 		string fn_wind_speed; //wind speed ms-1
+		string fn_antrop_heat; //antropogenic heat Wm-2
 
 		/*Forest patches and forest input files*/
 		int NumSpecs; //number of tree species in the simulation
@@ -141,6 +143,7 @@ struct Control{
 		bool Rep_AvgAir_Temperature;
 		bool Rep_MinAir_Temperature;
 		bool Rep_MaxAir_Temperature;
+		bool Rep_Anthropogenic_Heat;
 		bool Rep_SWE;
 		bool Rep_Infilt_Cap;
 		bool Rep_Streamflow;
@@ -187,6 +190,7 @@ struct Control{
 		bool RepTs_AvgAir_Temperature;
 		bool RepTs_MinAir_Temperature;
 		bool RepTs_MaxAir_Temperature;
+		bool RepTs_Anthropogenic_Heat;
 		bool RepTs_SWE;
 		bool RepTs_Infilt_Cap;
 		bool RepTs_Streamflow;

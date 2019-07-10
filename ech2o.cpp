@@ -80,7 +80,7 @@ int main(int argc, char* argv[]) {
 
 			advance_climate += oControl->dt;
 			if (advance_climate >= oControl->BC_dt) {
-				oAtmosphere->AdvanceClimateMaps();
+				oAtmosphere->AdvanceClimateMaps(*oControl);
 				advance_climate = 0;
 			}
 
