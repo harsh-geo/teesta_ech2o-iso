@@ -48,6 +48,8 @@ int Report2Maps(){
 		WriteMapSeries(oAtmosphere->getMinTemperature(), "TpMin", oControl->current_ts_count);
 	if(oControl->Rep_MaxAir_Temperature)
 		WriteMapSeries(oAtmosphere->getMaxTemperature(), "TpMax", oControl->current_ts_count);
+	if(oControl->Rep_Anthropogenic_Heat)
+		WriteMapSeries(oAtmosphere->getAntrHeat(), "W", oControl->current_ts_count);
 
 	if (oControl->Rep_SWE)
 		WriteMapSeries(oBasin->getSnowWaterEquiv(), "SWE", oControl->current_ts_count);
@@ -254,6 +256,13 @@ int Report2Maps(){
 				oControl->path_ResultsFolder + "MaxTemp.tab",
 				oControl->current_ts_count);
 	}
+	if (oControl->RepTs_Anthropogenic_Heat){
+			if(oControl->GetTimeStep() <= oControl->report_times)
+				oReport->RenameFile(oControl->path_ResultsFolder + "AnthrHeat.tab");
+			oReport->ReportTimeSeries(oAtmosphere->getAntrHeat(),
+					oControl->path_ResultsFolder + "AnthrHeat.tab",
+					oControl->current_ts_count);
+		}
 
 
 	if (oControl->RepTs_SWE){

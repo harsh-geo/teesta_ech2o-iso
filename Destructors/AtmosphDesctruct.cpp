@@ -54,6 +54,8 @@ Atmosphere::~Atmosphere(){
 		delete[] _zoneId;
 	if(_isohyet)
 		delete _isohyet;
+	if(_Antr_heat)
+		delete _Antr_heat;
 
 
 	if(ifLdown.is_open())
@@ -72,4 +74,6 @@ Atmosphere::~Atmosphere(){
 		ifRelHumid.close();
 	if(ifWindSpeed.is_open())
 		ifWindSpeed.close();
+	if(ifAntrHeat.is_open())
+		ifAntrHeat.close();
 }

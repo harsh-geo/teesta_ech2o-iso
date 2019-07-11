@@ -57,7 +57,10 @@ void Basin::CheckMaps(Control &ctrl) {
 
 			if (_Ksat->matrix[r][c] == _Ksat->nodata)
 				throw string("Ksat map contains no data values inside the valid domain...\n");
-
+			if(_fImperv->matrix[r][c] < 0)
+		        throw string("Fraction of impervious area is negative inside the valid domain...\n");
+			if(_fImperv->matrix[r][c] > 1)
+				throw string("Fraction of impervious area is larger than 1 inside the valid domain...\n");
 			if (_slope->matrix[r][c] <= 0)
 				throw string("Slope map contains negative or zero values inside the valid domain...\n");
 

@@ -62,6 +62,7 @@ class Basin {
 	/*Spatial properties of the basin*/
 	grid *_porosity; //volumetric
 	grid *_Ksat; //saturated hydraulic conductivity in m s-1
+	grid *_fImperv; //fraction of impervious surface
 	grid *_KvKs; //vertical to horiontal Ks anisotropy ratio
 	grid *_random_roughness; //terrain roughness to calculate aerodynamic resistance (m)
 	grid *_theta_r; //residual soil moisture volumetric
