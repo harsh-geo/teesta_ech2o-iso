@@ -29,6 +29,7 @@
  */
 
 #include <errno.h>
+#include <cstring>
 #include "Atmosphere.h"
 
 Atmosphere::Atmosphere(Control &ctrl) {
