@@ -45,16 +45,15 @@ Atmosphere::Atmosphere(Control &ctrl) {
 		CountNumZones(); //Reads the _zones grid and fills variable _nzones with the number of zones. This is the number of zones in the zone map
 		_NZns = 0; //set to zero the initial zones in the climate time series files. This is the number of zones in the climate time series
 
-        #pragma omp parallel
-		{
+
 			_vSsortedGridTotalCellNumber = 0;
-        	#pragma omp for
+        	#pragma omp parallel for
 			for (unsigned int i = 0; i < _nzones; i++) {
 				_vSortedGrid[i].cells = SortGrid(_vSortedGrid[i].zone).cells; // fills the vectCells with actual domain cells (no nodata)
-				#pragma omp critical
+#pragma omp atomic
 				_vSsortedGridTotalCellNumber += _vSortedGrid[i].cells.size();
-		}
-		}
+		     }
+
 
 		/*constructs the object using the basemap so
 		 attributes (lat, long, nodata...) are copied*/
@@ -200,7 +199,7 @@ number_threads = omp_get_num_threads();
 					if(ctrl.sw_antr_heat)
 						if (InitiateClimateMap(ifAntrHeat, *_Antr_heat)
 								!= _vSsortedGridTotalCellNumber)
-							throw string("antropogenic heat");
+							throw string("anthropogenic heat");
 					}
 				} //sections
 			} catch (string &e) {
