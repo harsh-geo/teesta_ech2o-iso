@@ -60,6 +60,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	REAL8 C; // soil heat capacity
 	REAL8 K; // soil thermal heat conductivity
 	REAL8 Pe = dt < 86400 ? 86400 : 31536000; //period is daily if time step is less than a day adn yearly if time step is daily or larger
+	REAL8 omega = 2*PI/Pe; // angular velocity of wave
 	REAL8 Ts = _Temp_s->matrix[r][c];
 	REAL8 Td = _Temp_d->matrix[r][c];
 	REAL8 fTs;
@@ -75,6 +76,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	REAL8 S = 0;
 	REAL8 LM = 0;
 	REAL8 R = 0; // the last two variables are the latent heat of melt and the heat advected by rain
+	REAL8 W = 0; // antropogenic heat
 	REAL8 MeltFac; //snowmelt factor
 	REAL8 h; //snow water equivalent
 	REAL8 n; //porosity
@@ -105,13 +107,13 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	K = SoilHeatConductivity(_soil_dry_thermcond->matrix[r][c], n, 	theta10cm);
 
 	//d = sqrt((K/C) * Pe / PI);
-	d = sqrt( (K/C) / ( 2 * ( 2 * PI / Pe) ) );
+	d = sqrt(K*omega/(2*C));
 
 	fc = _fieldcap->matrix[r][c];
 	thetar = _theta_r->matrix[r][c];
 	if (h>0.005){
 		SoilRH = 1; //relative humidity in snow pores is assumed to be saturated. Switch when there is at least 1 cms of snow
-		rs = 0; //no extra resistance to evaporation
+		rs = 1e-10; //no extra resistance to evaporation
 	}
 	else
 		//SoilRH = min<REAL8>( 1.0, Calculate_gs_theta(theta10cm, fc, thetar, 2.0) ); //calculates soil pore relative humidity
@@ -133,9 +135,10 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	//exfilt = ExfiltrationCapacity(theta, dt, r, c);
 
 	RainIntensity = pond * p / dt;
-	R = 0; //h > 0 ? RainHeat(atm, RainIntensity, r, c) : 0.0; //heat advected by rain only if there is snowpack present
+	R =  RainHeat(atm, RainIntensity, r, c); //heat advected by rain
 
-
+	if(ctrl.sw_antr_heat)
+		W = atm.getAntrHeat()->matrix[r][c];
 
 	int k = 0;
 
@@ -174,7 +177,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 			fHa = fH;
 
 
-		fTs = NetRad(atm, Ts, Kbeers, lai, emis_can, Temp_can,  r, c) + LE + H + G + S + LM + R;
+		fTs = NetRad(atm, Ts, Kbeers, lai, emis_can, Temp_can,  r, c) + LE + H + G + S + LM + R + W;
 		dfTs = fA*powl(Ts + 273.2, 3) + fB * desdTs * SoilRH + fC + ((G==0)? 0 : fD) + fG + fHa;
 
 

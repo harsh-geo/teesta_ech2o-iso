@@ -56,7 +56,7 @@ void Basin::KinematicWave(REAL8 &Qk1, REAL8 &S,  REAL8 &Qij1,  REAL8 &qall,  REA
 				a = powl(powl(w,0.67)*n/sqrtS, 0.6); //wetted perimeter is approximated with channel width
 				//initial guess through solution of linear kw
 				REAL8 avQ = 0.5*(Qij1);
-				if (avQ==0) abQ=0;
+				if (avQ<=0) abQ=0;
 				else abQ = a*0.6*powl(avQ, 0.6-1);
 				Qk1 = ((dtdx*Qij1) + dt*qall)/(dtdx+abQ);
 
@@ -88,6 +88,9 @@ void Basin::KinematicWave(REAL8 &Qk1, REAL8 &S,  REAL8 &Qij1,  REAL8 &qall,  REA
 
 			   // double Salt =  a * powl(Qk1,0.6)*_dx; //best way to backcalcuate channel storage but produces mass balance errors when NR fails to converge
 			    S = (Qij1+qall*_dx  - Qk1)*dt;//a*powl(Qk1, 0.6)*_dx;//(Qij1 +  a * powl(Qi1j,0.6)*_dx/dt + qall*_dx - Qk1)*dt;
+
+			    if(Qk1<0)
+			    	cout << "negative Q";
 
 
 

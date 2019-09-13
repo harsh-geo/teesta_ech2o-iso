@@ -68,6 +68,8 @@ Basin::~Basin(){
 		delete _ponding;
 	if(_Ksat)
 		delete _Ksat;
+	if(_fImperv)
+		delete _fImperv;
 	if(_KvKs)
 		delete _KvKs;
 	if(_random_roughness)

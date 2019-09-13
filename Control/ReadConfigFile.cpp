@@ -70,6 +70,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 	sw_channel = Config.read<bool>("Channel");
 	sw_veg_dyn = Config.read<bool>("Vegetation_dynamics");
 
+	sw_antr_heat = Config.read<bool>("Antropogenic_heat");
+
+
 	//toggle_soil_water_profile = Config.read<int>("Soil_water_profile_opt");
 	toggle_ra = Config.read<int>("Aerodyn_resist_opt");
 	toggle_rs = Config.read<int>("Soil_resistance_opt");
@@ -97,6 +100,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 	Config.readInto(fn_patches, "ForestPatches");
 
 	Config.readInto(fn_ksat, "Horiz_Hydraulic_Conductivity");
+	Config.readInto(fn_fimperv, "Fraction_Impervious_Surface");
 	Config.readInto(fn_kvkh, "Vert_Horz_Anis_ratio");
 	Config.readInto(fn_randrough, "Terrain_Random_Roughness");
 	Config.readInto(fn_slope, "Slope");
@@ -119,6 +123,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 	Config.readInto(fn_precip, "Precipitation");
 	Config.readInto(fn_rel_humid, "RelativeHumidity");
 	Config.readInto(fn_wind_speed, "WindSpeed");
+	if(sw_antr_heat)
+		Config.readInto(fn_antrop_heat, "AntropogenicHeat");
 
 	Config.readInto(fn_ldd, "local_drain_direc");
 	Config.readInto(fn_chwidth, "channel_width");
@@ -169,6 +175,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 	Rep_AvgAir_Temperature = Config.read<bool>("Report_AvgAir_Temperature");
 	Rep_MinAir_Temperature = Config.read<bool>("Report_MinAir_Temperature");
 	Rep_MaxAir_Temperature = Config.read<bool>("Report_MaxAir_Temperature");
+	Rep_Anthropogenic_Heat = Config.read<bool>("Report_Anthropogenic_Heat");
 	Rep_SWE = Config.read<bool>("Report_SWE");
 	Rep_Infilt_Cap = Config.read<bool>("Report_Infilt_Cap");
 	Rep_Streamflow = Config.read<bool>("Report_Streamflow");
@@ -214,6 +221,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 	RepTs_AvgAir_Temperature = Config.read<bool>("Ts_AvgAir_Temperature");
 	RepTs_MinAir_Temperature = Config.read<bool>("Ts_MinAir_Temperature");
 	RepTs_MaxAir_Temperature = Config.read<bool>("Ts_MaxAir_Temperature");
+	RepTs_Anthropogenic_Heat = Config.read<bool>("Ts_Anthropogenic_Heat");
 	RepTs_SWE = Config.read<bool>("Ts_SWE");
 	RepTs_Infilt_Cap = Config.read<bool>("Ts_Infilt_Cap");
 	RepTs_Streamflow = Config.read<bool>("Ts_Streamflow");

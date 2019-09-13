@@ -42,11 +42,12 @@ void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
 	int k = 0;
 
 	double KvKh = _KvKs->matrix[r][c];
+	double fImperv = _fImperv->matrix[r][c];
 
 	ef_poros = _porosity->matrix[r][c];
 	thetar = _theta_r->matrix[r][c];
 	psi = _psi_ae->matrix[r][c];
-	Ks = _Ksat->matrix[r][c] * KvKh;
+	Ks = _Ksat->matrix[r][c] * KvKh * (1 - fImperv);
 	inp = pond / dt; //inp is potential water input in ms-1
 	if (inp < RNDOFFERR)
 		return;
@@ -149,6 +150,9 @@ void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
 		pond += (theta3 - ef_poros) * depth3;
 		theta3 = ef_poros;
 	}
+
+	if(pond<1e-12)
+		pond=0;
 
 	//	if(theta > fc){
 	//		percolat += (theta - fc) * depth;
