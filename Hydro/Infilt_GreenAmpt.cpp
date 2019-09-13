@@ -151,6 +151,9 @@ void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
 		theta3 = ef_poros;
 	}
 
+	if(pond<1e-12)
+		pond=0;
+
 	//	if(theta > fc){
 	//		percolat += (theta - fc) * depth;
 	//		theta = fc;

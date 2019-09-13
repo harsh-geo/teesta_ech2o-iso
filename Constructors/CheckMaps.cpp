@@ -163,14 +163,14 @@ void Basin::CheckMaps(Control &ctrl) {
 			if (_soilmoist1->matrix[r][c] <= 0)
 				throw string("Topsoil Initial soil moisture map contains negative or zero values inside the valid domain...\n");
 
-			if (_soilmoist1->matrix[r][c] < _theta_r->matrix[r][c])
-				throw string("Topsoil Initial soil moisture map is lower than residual moisture inside the valid domain...\n");
+			if (_soilmoist1->matrix[r][c] <= _theta_r->matrix[r][c])
+				throw string("Topsoil Initial soil moisture map is lower or equal than residual moisture inside the valid domain...\n");
 
-			if (_soilmoist2->matrix[r][c] < _theta_r->matrix[r][c])
-				throw string("Initial soil moisture map in soil layer 2 is lower than residual moisture inside the valid domain...\n");
+			if (_soilmoist2->matrix[r][c] <= _theta_r->matrix[r][c])
+				throw string("Initial soil moisture map in soil layer 2 is lower or equal than residual moisture inside the valid domain...\n");
 
-			if (_soilmoist3->matrix[r][c] < _theta_r->matrix[r][c])
-				throw string("Initial soil moisture map in soil layer 3  is lower than residual moisture inside the valid domain...\n");
+			if (_soilmoist3->matrix[r][c] <= _theta_r->matrix[r][c])
+				throw string("Initial soil moisture map in soil layer 3  is lower or equal than residual moisture inside the valid domain...\n");
 
 			if (_soilmoist1->matrix[r][c] > _porosity->matrix[r][c])
 				throw string("Topsoil Initial soil moisture map is larger than porosity inside the valid domain...\n");
