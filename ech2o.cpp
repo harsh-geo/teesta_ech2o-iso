@@ -35,6 +35,7 @@
  *      Author: Marco Maneta
  */
 #include <time.h>
+//#include <fenv.h>
 #include "Sativa.h"
 
 float report_time = 0; //resets to zero when Report_interval time interval passes
@@ -45,6 +46,8 @@ int main(int argc, char* argv[]) {
 # ifdef _OPENMP
 	printf("Compiled by an OpenMP-compliant implementation.\n");
 # endif
+//feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+
 	try {
 		time(&start);
 		Splash(argc, argv);
@@ -77,7 +80,7 @@ int main(int argc, char* argv[]) {
 
 			advance_climate += oControl->dt;
 			if (advance_climate >= oControl->BC_dt) {
-				oAtmosphere->AdvanceClimateMaps();
+				oAtmosphere->AdvanceClimateMaps(*oControl);
 				advance_climate = 0;
 			}
 

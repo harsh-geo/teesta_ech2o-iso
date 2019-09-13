@@ -30,7 +30,7 @@
 
 #ifndef ATMOSPHERE_H_
 #define ATMOSPHERE_H_
-
+#include <omp.h>
 #include <fstream>
 #include "Grid.h"
 #include "InitConf.h"
@@ -62,6 +62,7 @@ class Atmosphere{
 		grid *_Precip; // Precipitation intensity ms-1
 		grid *_Rel_humid; //relative humidity of air [0-1]
 		grid *_Wind_speed; //windspeed in ms-1
+		grid *_Antr_heat; //Antropogenic heat injection/extraction Wm-2
 
 		void CountNumZones();
 		vectCells SortGrid(int zoneId);
@@ -78,6 +79,7 @@ class Atmosphere{
 		ifstream ifPrecip;
 		ifstream ifRelHumid;
 		ifstream ifWindSpeed;
+		ifstream ifAntrHeat;
 
 
 
@@ -88,7 +90,7 @@ public:
     ~Atmosphere();
 
 
-    int AdvanceClimateMaps(); //external interface that updates all climate maps by calling UpdateClimateMap
+    int AdvanceClimateMaps(Control &ctrl); //external interface that updates all climate maps by calling UpdateClimateMap
 
 
 
@@ -141,6 +143,10 @@ public:
     grid *getWindSpeed() const
     {
             return _Wind_speed;
+    }
+    grid *getAntrHeat() const
+    {
+    	return _Antr_heat;
     }
 
     //setter

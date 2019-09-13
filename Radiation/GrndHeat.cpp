@@ -42,7 +42,7 @@ double Basin::GrndHeat(Atmosphere &atm, Control &ctrl, const double &theta, cons
 	double n = 0; //porosity
 	float dt = ctrl.dt;
 	double P = dt < 86400 ? 86400 : 31536000; //period is daily if time step is less than a day adn yearly if time step is daily or larger
-
+	double omega = 2*PI/P; // angular velocity of wave
 
 					Ts_old = _Temp_s_old->matrix[row][col];
 
@@ -59,17 +59,19 @@ double Basin::GrndHeat(Atmosphere &atm, Control &ctrl, const double &theta, cons
 											theta);
 
 					//d = sqrt((K/C) * P / PI);
-					d = sqrt( (K/C) / ( 2 * ( 2 * PI / P) ) );
+					//d = sqrt( (K/C) / ( 2 * ( 2 * PI / P) ) );
+					d = sqrt(K*omega/(2*C));
+
 
 
 					//Td = -( 2 * dt * PI * d / (P * d0) ) * (Td - Ts) + _Temp_d->matrix[row][col];
-
+                    double dTdt = (Ts - Ts_old)/dt;
 					return
 							//( d / (dt) ) * C * (Ts_old - Ts) + sqrt(  K * C * PI / P ) * ( P*(Ts_old - Ts)/(dt*2*PI) + Td - Ts); //liebethal and foken 2007 Theor Appl Clim
 
 							//( d / (2 * dt) ) * C * (Ts_old - Ts) + ( d * PI / P ) * C * (Td - Ts);
-							 C * d * (Ts_old - Ts)/dt + C * d * 2 * PI * (Td - Ts) / P;
-
+							 //C * d * (Ts_old - Ts)/dt + C * d * 2 * PI * (Td - Ts) / P;
+                             d*C*dTdt + sqrt(omega * C * K * 0.5) * (dTdt/omega - Ts + Td);
 
 							//( 1 / dt )* C * d * (Ts_old - Ts) + ( 1 / d ) * K * (Td - Ts); //negative into the ground
 //					( (K/d) * (Td - Ts) + ( ( 1 / (2 * dt) ) * C * d * (Ts_old - Ts ) ) ) /
