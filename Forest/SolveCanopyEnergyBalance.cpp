@@ -73,7 +73,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 	REAL8 dgcdlwp = 0;
 	REAL8 dEdlwp = 0;
 	REAL8 dEdT = 0;
-	REAL8 dLETdlwp =0;
+	REAL8 dLETdtheta =0;
 	REAL8 dLETdT =0;
 
 
@@ -85,7 +85,9 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 
 	REAL8 gc = 0;
-	REAL8 lwp_den, lwp_c; //denominator and exponent of lwp stomatal model
+	REAL8 gs_theta_coeff; //shape parameter for  gs_theta stomatal model
+	REAL8 fc, wp, sm;
+	REAL8 Beta, dgs_thetadsm;
 	REAL8 dgcdfgspsi = 0;
 
 
@@ -112,8 +114,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 		BeerK = _species[s].KBeers;
 		LAI = _species[s]._LAI->matrix[r][c];
 
-		lwp_den = _species[s].lwp_d;
-		lwp_c = _species[s].lwp_c;
+		gs_theta_coeff = _species[s].gs_theta_coeff;
+		wp = _species[s].WiltingPoint;
+		fc = bas.getFieldCapacity()->matrix[r][c];
+		//lwp_c = _species[s].lwp_c;
 
 
 		CanStor = getIntercWater(s, r, c);
@@ -166,13 +170,17 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 		//used to calculate the gc factors other than f_lwp
 		// this information is contained in dgcdfgspsi and is used to calculate gc in the solution scheme below
-		CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c);
+		CalculateCanopyConduct(bas, atm, ctrl, x[0]*(poros - thetar) + thetar, dgcdfgspsi, s, r, c);
 
 		do {
 
 			lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 
-			gc = dgcdfgspsi * 1 / (1 + powl(x[1]/lwp_den, lwp_c));
+			sm = x[0]*(poros - thetar) + thetar;
+			Beta = std::max<double>(0, std::min<double>(1, (sm - wp)/(fc - wp)));
+			dgs_thetadsm = (sm > fc) || (sm < fc) ? 0 :
+					gs_theta_coeff * expl(-gs_theta_coeff * Beta) / ((1 - expl(-gs_theta_coeff))*(fc - wp));
+			gc = dgcdfgspsi * dgs_thetadsm;
 
 			if (gc < 1e-13)
 				gc = 1e-13;
@@ -216,12 +224,12 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 			//dgcdlwp = gc == 1e-13 ? 0 : - dgcdfgspsi * lwp_c * powl(x[1]/lwp_den, lwp_c) / (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1));
 			if (dgcdfgspsi == 0)
-				dLETdlwp = 0;
+				dLETdtheta = 0;
 			else
-				dLETdlwp = - rho_a * spec_heat_air * (ea - es) * lwp_c * powl(x[1]/lwp_den, lwp_c) / (dgcdfgspsi * x[1] * gamma *ra_t * ra_t);
+				dLETdtheta = rho_a * spec_heat_air * (ea - es) * gs_theta_coeff * expl(-gs_theta_coeff * Beta) / (gc * (fc - wp) * gamma *ra_t * ra_t);
 			dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
 
-		    dEdlwp = - dLETdlwp / (rho_w * lambda);
+		    dEdlwp = - dLETdtheta / (rho_w * lambda);
 		    dEdT = - dLETdT / (rho_w * lambda);
 
 			// Fill out the jacobian
@@ -232,7 +240,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 			J(1,0) = -bclambda * psiae * powl(x[0], -(bclambda + 1));
 			J(1,1) = -1;
 
-			J(2,1) = dLETdlwp;
+			J(2,0) = dLETdtheta;
 			J(2,2) = fA * powl(x[2] + 273.2, 3) + fB * desdTs * leavesurfRH
 					+ fC + dLETdT;
 
@@ -272,7 +280,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 		_species[s]._SensHeat_Can->matrix[r][c] = SensHeatCanopy(atm, ra, x[2],
 				r, c);
 
-		CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c); //Updates canopy conductance with final values of soil potential
+		CalculateCanopyConduct(bas, atm, ctrl, x[0]*(poros - thetar) + thetar, dgcdfgspsi, s, r, c); //Updates canopy conductance with final values of soil potential
 
 		///////////this chunk of code is to make sure we are not transpiring below residual moisture content
         /////////// Probably not needed anymore since mass balance is enforced in the system of eqs.

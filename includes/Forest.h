@@ -82,7 +82,7 @@ public:
 	Forest(Control & ctrl);
     ~Forest();
 
-   int CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm, const Control &ctrl, const double &lwp, double &dgsdlwp, UINT4 j, UINT4 r, UINT4 c);
+   int CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm, const Control &ctrl, const double &theta, double &dgsdlwp, UINT4 j, UINT4 r, UINT4 c);
    UINT4 SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 			Control &ctrl, REAL8 theta, REAL8 thetar, REAL8 poros, REAL8 rootdepth,
 			REAL8 Keff, REAL8 psiae, REAL8 bclambda,
