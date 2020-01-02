@@ -178,7 +178,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 			sm = x[0]*(poros - thetar) + thetar;
 			Beta = std::max<double>(0, std::min<double>(1, (sm - wp)/(fc - wp)));
-			dgs_thetadsm = (sm > fc) || (sm < fc) ? 0 :
+			dgs_thetadsm = (sm > fc) || (sm < wp) ? 0 :
 					gs_theta_coeff * expl(-gs_theta_coeff * Beta) / ((1 - expl(-gs_theta_coeff))*(fc - wp));
 			gc = dgcdfgspsi * dgs_thetadsm;
 
