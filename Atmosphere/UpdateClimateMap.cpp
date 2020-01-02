@@ -47,6 +47,8 @@ int Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
 		{
 			#pragma omp for reduction(+:data_written)
 			for (unsigned int i = 0; i < _vSortedGrid.size() ; i++)
+				//if(_vSortedGrid[i].zone == _zoneId[a])
+				//{
 					for (unsigned int j = 0; j < _vSortedGrid[i].cells.size() ; j++)
 					{
 						r = _vSortedGrid[i].cells[j].row;
