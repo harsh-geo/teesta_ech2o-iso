@@ -60,7 +60,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	REAL8 C; // soil heat capacity
 	REAL8 K; // soil thermal heat conductivity
 	REAL8 Pe = dt < 86400 ? 86400 : 31536000; //period is daily if time step is less than a day adn yearly if time step is daily or larger
-	REAL8 omega = 2*PI/Pe; // angular velocity of wave
+	//REAL8 omega = 2*PI/Pe; // angular velocity of wave
 	REAL8 Ts = _Temp_s->matrix[r][c];
 	REAL8 Td = _Temp_d->matrix[r][c];
 	REAL8 fTs;
@@ -106,8 +106,8 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 	C = SoilHeatCapacity(_soil_dry_heatcap->matrix[r][c],  n, theta10cm, Ts1);
 	K = SoilHeatConductivity(_soil_dry_thermcond->matrix[r][c], n, 	theta10cm);
 
-	//d = sqrt((K/C) * Pe / PI);
-	d = sqrt(K*omega/(2*C));
+	d = sqrt((K/C) * Pe / PI);
+	//d = sqrt(K*omega/(2*C));
 
 	fc = _fieldcap->matrix[r][c];
 	thetar = _theta_r->matrix[r][c];
