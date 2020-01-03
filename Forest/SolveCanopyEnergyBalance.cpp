@@ -85,8 +85,9 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 
 	REAL8 gc = 0;
-	REAL8 lwp_den, lwp_c; //denominator and exponent of lwp stomatal model
+	REAL8 lwp_high, lwp_low; //high and low lwp for stomatal model
 	REAL8 dgcdfgspsi = 0;
+	REAL8 dgs_psidpsi = 0;
 
 
 
@@ -112,8 +113,8 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 		BeerK = _species[s].KBeers;
 		LAI = _species[s]._LAI->matrix[r][c];
 
-		lwp_den = _species[s].lwp_d;
-		lwp_c = _species[s].lwp_c;
+		lwp_low = _species[s].gs_lwp_low;
+		lwp_high = _species[s].gs_lwp_high;
 
 
 		CanStor = getIntercWater(s, r, c);
@@ -172,7 +173,8 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 			lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 
-			gc = dgcdfgspsi * 1 / (1 + powl(x[1]/lwp_den, lwp_c));
+			gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
+			dgs_psidpsi = (x[1] > lwp_low) || (x[1] < lwp_high) ? 0 : - 1/ (lwp_low - lwp_high);
 
 			if (gc < 1e-13)
 				gc = 1e-13;
@@ -215,10 +217,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 							- 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
 
 			//dgcdlwp = gc == 1e-13 ? 0 : - dgcdfgspsi * lwp_c * powl(x[1]/lwp_den, lwp_c) / (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1));
-			if (dgcdfgspsi == 0)
+			if ((dgcdfgspsi == 0) || (dgs_psidpsi == 0))
 				dLETdlwp = 0;
 			else
-				dLETdlwp = - rho_a * spec_heat_air * (ea - es) * lwp_c * powl(x[1]/lwp_den, lwp_c) / (dgcdfgspsi * x[1] * gamma *ra_t * ra_t);
+				dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ ( gc * gc * gamma *ra_t * ra_t);
 			dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
 
 		    dEdlwp = - dLETdlwp / (rho_w * lambda);
