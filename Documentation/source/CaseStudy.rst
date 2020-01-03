@@ -346,7 +346,8 @@ table [tab:exspecpars]
    StemAllocCoef\_b , 6.00E-07
    gs\_light\_coeff , 300
    gs\_vpd\_coeff , 0.0019
-   gs\_theta\_coeff , 3
+   gs\_psi\_d , 0.2
+   gs\_psi\_c , 2
    WiltingPnt , 0.05
    SpecificLeafArea(m2g-1) , 0.003
    SpecificRootArea(m2kg-1) , 0.022
