@@ -176,12 +176,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 
 			lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 
-			sm = x[0]*(poros - thetar) + thetar;
-			Beta = std::max<double>(0, std::min<double>(1, (sm - wp)/(fc - wp)));
-			dgs_thetadsm = (sm > fc) || (sm < wp) ? 0 :
-					gs_theta_coeff * expl(-gs_theta_coeff * Beta) / ((1 - expl(-gs_theta_coeff))*(fc - wp));
-			gc = dgcdfgspsi * dgs_thetadsm;
-
+			
 			if (gc < 1e-13)
 				gc = 1e-13;
 
@@ -194,6 +189,11 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 				leafRH = std::min<REAL8>(1,expl(temp));
 			else
 				leafRH = 0;
+				
+			sm = x[0]*(poros - thetar) + thetar;
+			Beta = (sm - wp)/(fc - wp);
+			dgs_thetadsm = dgcdfgspsi * gs_theta_coeff * expl(-gs_theta_coeff * Beta) / ((1 - expl(-gs_theta_coeff))*(fc - wp));
+			gc = dgcdfgspsi * (1 - expl(-gs_theta_coeff * Beta)) / ((1 - expl(-gs_theta_coeff)));
 
 			//leafRH = 1;
 
@@ -226,7 +226,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm,
 			if (dgcdfgspsi == 0)
 				dLETdtheta = 0;
 			else
-				dLETdtheta = rho_a * spec_heat_air * (ea - es) * gs_theta_coeff * expl(-gs_theta_coeff * Beta) / (gc * (fc - wp) * gamma *ra_t * ra_t);
+				dLETdtheta = rho_a * spec_heat_air * (ea - es) * dgs_thetadsm / ( gc * gc * gamma *ra_t * ra_t);
 			dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
 
 		    dEdlwp = - dLETdtheta / (rho_w * lambda);
