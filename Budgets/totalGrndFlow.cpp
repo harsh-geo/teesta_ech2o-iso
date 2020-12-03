@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * totalGrndFlow.cpp
@@ -32,5 +32,5 @@
 
 void Budget::TotalGrndFlow(const vectCells *timeseries, const Basin *b)
 {
-	gwtrflow += AccountFluxes(timeseries, b);
+  gwtrflow += AccountFluxes(timeseries, b);
 }

@@ -78,8 +78,12 @@ grid *Basin::getCanopyNetRad(UINT4 n) const {
 	return fForest->getCanopyNetRadSpeciesMap(n);
 }
 
-grid *Basin::getCanopyLatHeat(UINT4 n) const {
-	return fForest->getCanopyLatHeatSpeciesMap(n);
+grid *Basin::getCanopyLatHeatE(UINT4 n) const {
+	return fForest->getCanopyLatHeatESpeciesMap(n);
+}
+
+grid *Basin::getCanopyLatHeatT(UINT4 n) const {
+	return fForest->getCanopyLatHeatTSpeciesMap(n);
 }
 
 grid *Basin::getCanopySensHeat(UINT4 n) const {
@@ -90,10 +94,28 @@ grid *Basin::getCanopyWaterStor(UINT4 n) const {
 	return fForest->getCanopyWaterStorSpeciesMap(n);
 }
 
+grid *Basin::getETspecies(UINT4 n) const {
+	return fForest->getETSpeciesMap(n);
+}
+
 grid *Basin::getTranspiration(UINT4 n) const {
 	return fForest->getTranspirationSpeciesMap(n);
+}
+
+grid *Basin::getEinterception(UINT4 n) const {
+	return fForest->getEinterceptionSpeciesMap(n);
+}
+grid *Basin::getEsoil(UINT4 n) const {
+	return fForest->getEsoilSpeciesMap(n);
 }
 
 grid *Basin::getLeafWaterPotential(UINT4 n) const {
 	return fForest->getLeafWaterPotSpeciesMap(n);
 }
+grid *Basin::getRootFrac1(UINT4 n) const {
+  return fForest->getRootFrac1(n);
+}
+grid *Basin::getRootFrac2(UINT4 n) const {
+  return fForest->getRootFrac2(n);
+}
+

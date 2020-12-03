@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * UpdateClimateMap.cpp
@@ -33,37 +33,37 @@
 
 int Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
 
-		float *data;
-		int data_written = 0;
+  float *data;
+  int data_written = 0;
 
-		data = new float[_NZns]; //creates the array to hold the data
+  data = new float[_NZns]; //creates the array to hold the data
 
-		ifHandle.read((char *)data, sizeof(float)*_NZns); //reads data for all zones
+  ifHandle.read((char *)data, sizeof(float)*_NZns); //reads data for all zones
 
-		int r, c;
+  int r, c;
 
-	//	for (unsigned int a = 0; a < _nzones; a++ ) //loops only over the number of zones in the climate zone map, not in the climate dataset
-            #pragma omp parallel default(none) private(r,c) shared(data_written, data, ClimMap)
-		{
-			#pragma omp for reduction(+:data_written)
-			for (unsigned int i = 0; i < _vSortedGrid.size() ; i++)
-				//if(_vSortedGrid[i].zone == _zoneId[a])
-				//{
-					for (unsigned int j = 0; j < _vSortedGrid[i].cells.size() ; j++)
-					{
-						r = _vSortedGrid[i].cells[j].row;
-						c = _vSortedGrid[i].cells[j].col;
+  //	for (unsigned int a = 0; a < _nzones; a++ ) //loops only over the number of zones in the climate zone map, not in the climate dataset
+#pragma omp parallel default(none) private(r,c) shared(data_written, data, ClimMap)
+  {
+#pragma omp for reduction(+:data_written)
+    for (unsigned int i = 0; i < _vSortedGrid.size() ; i++)
+      //if(_vSortedGrid[i].zone == _zoneId[a])
+      //{
+      for (unsigned int j = 0; j < _vSortedGrid[i].cells.size() ; j++)
+	{
+	  r = _vSortedGrid[i].cells[j].row;
+	  c = _vSortedGrid[i].cells[j].col;
 
-							ClimMap.matrix[r][c] = data[_zoneId[i]];
-                          //  #pragma omp atomic
-							data_written++;
-					}
-		}
+	  ClimMap.matrix[r][c] = data[_zoneId[i]];
+	  //  #pragma omp atomic
+	  data_written++;
+	}
+  }
 
 
 
-		delete[] data;
+  delete[] data;
 
-		return data_written;
+  return data_written;
 
 }

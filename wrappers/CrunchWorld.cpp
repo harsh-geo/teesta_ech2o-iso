@@ -46,5 +46,5 @@ int CrunchWorld(){
 	if(ofSummary.is_open())
 		ofSummary.close();
 
-		return EXIT_SUCCESS;
+	return EXIT_SUCCESS;
 }

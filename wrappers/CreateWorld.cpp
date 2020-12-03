@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * CreateWorld.cpp
@@ -32,44 +32,57 @@
 
 int CreateWorld(char* argv[]){
 
-		oControl = new Control;
-		cout << "Control created ok... " << "\n";
-		oControl->ReadConfigFile(argv[1]);
-		cout << "Config.ini read ok... " << "\n";
+  oControl = new Control;
+  cout << "Control created ok... " << "\n";
+  oControl->ReadConfigFile(argv[1]);
+  cout << "Config.ini read ok... " << "\n";
 
-		oBasin = new Basin(*oControl);
-		cout << "Basin created ok... " << "\n";
+  oBasin = new Basin(*oControl);
+  cout << "Basin created ok... " << "\n";
 
-		oAtmosphere = new Atmosphere(*oControl);
-		cout << "Atmosphere created ok... " << "\n";
+  oAtmosphere = new Atmosphere(*oControl);
+  cout << "Atmosphere created ok... " << "\n";
 
-		oBudget = new Budget(oBasin, oControl);
-		cout << "Budget created ok... " << "\n";
+  oBudget = new Budget(oBasin, oControl);
+  cout << "Budget created ok... " << "\n";
 
+  oReport = new Report(*oControl);
+  cout << "Report created ok... " << "\n";
 
+  // == Basin Summary ==========================================================
+  // ---
+  try{
+    ofSummary.open((oControl->path_ResultsFolder + "BasinSummary.txt").c_str());
+    if(!ofSummary)
+      throw std::ios::failure("Error opening BasinSummary.txt buffer\n");
 
-		oReport = new Report(*oControl);
-		cout << "Report created ok... " << "\n";
+  }catch(const std::exception &e){
+    cout << e.what() << endl;
+    throw;
+  }
+  // Headers for BasinSummary
+  ofSummary << "Precip\t";
+  ofSummary << "SWE\t";
+  ofSummary << "Intrcp\t";
+  ofSummary << "Surface\t";
+  ofSummary << "SoilW\t";
+  ofSummary << "SoilL1\t";
+  ofSummary << "SoilL2\t";
+  ofSummary << "SoilL3\t";
+  ofSummary << "RZW\t";
+  ofSummary << "GW\t";
+  ofSummary << "ET\t";
+  ofSummary << "EvapS\t";
+  ofSummary << "EvapI\t";
+  ofSummary << "EvapT\t";
+  ofSummary << "Leakage\t";
+  ofSummary << "SrfOut\t";
+  ofSummary << "GWOut\t";
+  ofSummary << "SrftoCh\t";
+  ofSummary << "GWtoCh\t";
+  ofSummary << "Rchrge\t";
+  ofSummary << "SatExt\t";
+  ofSummary << "MBErr";
 
-try{
-		ofSummary.open("BasinSummary.txt");
-		if(!ofSummary)
-			throw std::ios::failure("Error opening Summary.txt buffer\n");
-
-}catch(const std::exception &e){
-	cout << e.what() << endl;
-	throw;
-}
-		ofSummary << "Precipitation\t";
-		ofSummary << "Canopy Storage\t";
-		ofSummary << "SWE\t";
-		ofSummary << "Soil water < fc\t";
-		ofSummary << "Evapotranspiration\t";
-		ofSummary << "Bedrock leakage\t";
-		ofSummary << "Overland flow\t";
-		ofSummary << "Groundwater flow\t";
-		ofSummary << "Mass Balance Error\n";
-
-
-		return EXIT_SUCCESS;
+  return EXIT_SUCCESS;
 }

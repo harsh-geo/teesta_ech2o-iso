@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * AccountStorages.cpp
@@ -32,21 +32,45 @@
 double Budget::AccountStorages(const grid *map, const Basin *b)
 {
 
-			UINT4 length = b->getSortedGrid().cells.size();
-	        UINT4 r, c;
-	        REAL8 result = 0;
-	        REAL8 dx = b->getCellSize();
+  UINT4 length = b->getSortedGrid().cells.size();
+  UINT4 r, c;
+  REAL8 result = 0;
+  REAL8 dx = b->getCellSize();
 
-			#pragma omp parallel for\
-			  default(shared) private(r,c) \
-			  reduction (+:result)
-	        for (UINT4 i = 0; i< length; i++){
+#pragma omp parallel for			\
+  default(shared) private(r,c)			\
+  reduction (+:result)
+  for (UINT4 i = 0; i< length; i++){
 
-	         r = b->getSortedGrid().cells[i].row;
-	         c = b->getSortedGrid().cells[i].col;
+    r = b->getSortedGrid().cells[i].row;
+    c = b->getSortedGrid().cells[i].col;
 
-	          result += (map->matrix[r][c]*dx*dx);
-	        }
+    result += (map->matrix[r][c]*dx*dx);
+  }
 
-	        return result;
+  return result;
 }
+
+// For root zone storage: weighted using root fractions
+double Budget::AccountStorages(const grid *map1, const grid *map2, const Basin *b)
+{
+
+  UINT4 length = b->getSortedGrid().cells.size();
+  UINT4 r, c;
+  REAL8 result = 0;
+  REAL8 dx = b->getCellSize();
+
+#pragma omp parallel for			\
+  default(shared) private(r,c)			\
+  reduction (+:result)
+  for (UINT4 i = 0; i< length; i++){
+
+    r = b->getSortedGrid().cells[i].row;
+    c = b->getSortedGrid().cells[i].col;
+
+    result += (map1->matrix[r][c]*map2->matrix[r][c]*dx*dx);
+  }
+
+  return result;
+}
+

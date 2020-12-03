@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * CreateGroves.cpp
@@ -50,12 +50,17 @@ int Grove::CreateGrids(grid *base){
 		_Del_RootMass = new grid (*base);
 		_Temp_c = new grid(*base);
 		_NetR_Can = new grid (*base);
-		_LatHeat_Can = new grid (*base);
+		_LatHeat_CanE = new grid (*base);
+		_LatHeat_CanT = new grid (*base);
 		_SensHeat_Can = new grid (*base);
 		_WaterStorage = new grid (*base);
 		_ET = new grid (*base);
+		_Einterception = new grid (*base);
 		_Transpiration = new grid (*base);
+		_Esoil = new grid (*base);
 		_LeafWatPot = new grid (*base);
+		_rootfrac1 = new grid (*base);
+		_rootfrac2 = new grid (*base);
 
 
 	}catch(const exception& e){

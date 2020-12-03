@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * sativa.cpp
@@ -35,79 +35,92 @@
  *      Author: Marco Maneta
  */
 #include <time.h>
-//#include <fenv.h>
 #include "Sativa.h"
 
 float report_time = 0; //resets to zero when Report_interval time interval passes
+float reportMap_time = 0; //resets to zero when ReportMap_interval time interval passes
+float map_era = 0; //flag when maps starts to be reported
 float advance_climate = 0; // resets to zero when Clim_input_tstep passess
 
 time_t start, theend;
 int main(int argc, char* argv[]) {
 # ifdef _OPENMP
-	printf("Compiled by an OpenMP-compliant implementation.\n");
+  printf("Compiled by an OpenMP-compliant implementation.\n");
 # endif
 //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
 
-	try {
-		time(&start);
-		Splash(argc, argv);
-		CreateWorld(argv);
+  try {
+    time(&start);
+    Splash(argc, argv);
+    CreateWorld(argv);
 
-		while (oControl->current_t_step <= oControl->endtime) {
+    while (oControl->current_t_step <= oControl->endtime) {
 
-			//cout << "\nstart time step " << oControl->current_ts_count << "\n";
+      //cout << "\nstart time step " << oControl->current_ts_count << "\n";
 
-			if (oControl->current_t_step >= oControl->starttime) {
-				SolveTimeStep();
+      if (oControl->current_t_step >= oControl->starttime) {
+	SolveTimeStep();
 
-				CalculateBudgets();
+	CalculateBudgets();
 
-				Report2Screen();
+	Report2Screen();
 
-				report_time += oControl->dt;
-				if (report_time >= oControl->report_times) { //if report time overdue
-					Report2Maps(); //report results
-					report_time = 0; //reset the counter
-				}
-
-				cout << "\nEnd time step " << oControl->current_ts_count;
-				cout << "\nSimulation time " << oControl->current_t_step
-						<< " seconds (" << oControl->current_t_step / 86400
-						<< " days)\n\n";
-			} // end of if for skipping time steps
-
-			oControl->AdvanceTimeStep();
-
-			advance_climate += oControl->dt;
-			if (advance_climate >= oControl->BC_dt) {
-				oAtmosphere->AdvanceClimateMaps(*oControl);
-				advance_climate = 0;
-			}
-
-		}
-
-	} catch (...) {
-		cerr
-				<< "Something bad happened that I cannot really handle until I have a better exception management"
-				<< endl;
-		CrunchWorld();
-		return 0;
+	// Report maps (only from a certain time step, e.g. to avoid spinup map reporting)
+	if (oControl->current_t_step >= oControl->reportMap_start) {
+	  if(map_era == 0){ // starts the first map report
+	    Report2Maps(); //report results
+	    map_era = 1;
+	  } else { // next map reports at reportMap_times intervals
+	    reportMap_time += oControl->dt;
+	    if (reportMap_time >= oControl->reportMap_times) { //if report time overdue
+	      Report2Maps(); //report results
+	      reportMap_time = 0; //reset the counter
+	    }
+	  }
 	}
+	
+	cout << "\nEnd time step " << oControl->current_ts_count;
+	cout << "\nSimulation time " << oControl->current_t_step
+	     << " seconds (" << oControl->current_t_step / 86400
+	     << " days)\n\n";
+      } // end of if for skipping time steps
 
-	CrunchWorld();
-	time(&theend);
-	int tot_sec = difftime(theend, start);
+      oControl->AdvanceTimeStep();
 
-	int dd = tot_sec / 86400;
-	tot_sec = tot_sec % 86400;
-	int hh = tot_sec / 3600;
-	tot_sec = tot_sec % 3600;
-	int mm = tot_sec / 60;
-	tot_sec = tot_sec % 60;
-	int ss = tot_sec;
-	printf("\nTotal run time elapsed:  %i (days) %02i:%02i:%02i (hh:mm:ss)", dd,
-			hh, mm, ss);
+      advance_climate += oControl->dt;
+      if (advance_climate >= oControl->BC_dt) {
+	oAtmosphere->AdvanceClimateMaps(*oControl);
 
-	return 0;
+	if(oControl->toggle_veg_dyn==2)
+	  oBasin->AdvanceLAIMaps();
+
+	advance_climate = 0;
+      }
+
+    }
+
+  } catch (...) {
+    cerr
+      << "Something bad happened that I cannot really handle until I have a better exception management"
+      << endl;
+    CrunchWorld();
+    return 0;
+  }
+
+  CrunchWorld();
+  time(&theend);
+  int tot_sec = difftime(theend, start);
+
+  int dd = tot_sec / 86400;
+  tot_sec = tot_sec % 86400;
+  int hh = tot_sec / 3600;
+  tot_sec = tot_sec % 3600;
+  int mm = tot_sec / 60;
+  tot_sec = tot_sec % 60;
+  int ss = tot_sec;
+  printf("\nTotal run time elapsed:  %i (days) %02i:%02i:%02i (hh:mm:ss)\n", dd,
+	 hh, mm, ss);
+
+  return 0;
 
 }

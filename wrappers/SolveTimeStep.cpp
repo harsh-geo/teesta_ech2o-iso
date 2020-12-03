@@ -33,15 +33,28 @@
 
 int SolveTimeStep(){
 
+  //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
+  oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl);
 
-	//oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
-	oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl);
-	oBasin->SolveSurfaceFluxes(*oAtmosphere, *oControl);
-	if(oControl->sw_veg_dyn)
-		oBasin->CalculateGrowForest(*oAtmosphere, *oControl);
-	//oBasin->DailySurfaceRouting(*oAtmosphere, *oControl);
-	//if(oControl->toggle_soil_water_profile < 2)
-	oBasin->DailyGWRouting(*oAtmosphere, *oControl);
+  oBasin->SolveSurfaceFluxes(*oAtmosphere, *oControl);
 
-		return EXIT_SUCCESS;
+  // if(oControl->sw_veg_dyn)
+  // commented out the "if", otherwise GPP and NPP are not calculated in "static"
+  // (toggle_veg_dyn=0) and "LAI-forced" (toggle_veg_dyn=2) modes??
+    oBasin->CalculateGrowForest(*oAtmosphere, *oControl);
+
+  //oBasin->DailySurfaceRouting(*oAtmosphere, *oControl);
+  //if(oControl->toggle_soil_water_profile < 2)
+  oBasin->DailyGWRouting(*oAtmosphere, *oControl);
+
+  // Groundwater volume and table depth (if necessary)
+  oBasin->CalculateGrndWaterVol();
+  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
+    oBasin->CalculateWaterTableDepth(*oControl);
+
+  // Saturated area
+  oBasin->CalculateSatArea(*oControl);
+
+  
+  return EXIT_SUCCESS;
 }

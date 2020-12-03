@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * MassBalanceError.cpp
@@ -32,16 +32,18 @@
 
 void Budget::MassBalanceError()
 {
-	double inputs = 0.0;
-	double outputs = 0.0;
-	double ds = 0.0;
+  double inputs = 0.0;
+  double outputs = 0.0;
+  double ds = 0.0;
 
-	inputs = precipitation + initsnowpack + initponding + initvadose + initgravwater + initgrndwater;
-	outputs = evaporation + ovlndflow + gwtrflow + leakage;
-	ds = canopy + snowpack + ponding + vadose + gravwater + grndwater;
+  inputs = precipitation + initsnowpack + initponding + initL1 + initL2 + initL3 ; //+ initGW;
+  outputs = evaporationS + evaporationI + transpiration + ovlndflow + gwtrflow + leakage;
+  ds = canopy + snowpack + ponding + soilL1 + soilL2 + soilL3 ; //+ grndwater;
 
-	if(inputs>0) MBErr = 100/inputs*(inputs-outputs - ds);
-	        else MBErr = 0;
+  if(inputs>0)
+    MBErr = 100/inputs*(inputs-outputs - ds);
+  else
+    MBErr = 0;
 
 
 }

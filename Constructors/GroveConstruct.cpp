@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * GroveConstruct.cpp
@@ -49,12 +49,16 @@ Grove::Grove(){
 	_Del_RootMass = NULL;
 	_Temp_c = NULL;
 	_NetR_Can = NULL;
-	_LatHeat_Can = NULL;
+	_LatHeat_CanE = NULL;
+	_LatHeat_CanT = NULL;
 	_SensHeat_Can = NULL;
 	_WaterStorage = NULL;
 	_ET = NULL;
+	_Einterception = NULL;
 	_Transpiration = NULL;
+	_Esoil = NULL;
 	_LeafWatPot = NULL;
-
+	_rootfrac1 = NULL;
+	_rootfrac2 = NULL;
 
 }

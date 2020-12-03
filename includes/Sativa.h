@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * sativa.h
@@ -31,7 +31,7 @@
 #ifndef SATIVA_H_
 #define SATIVA_H_
 
-#define VERSION "V 5.6.0"
+#define VERSION "V 2.0"
 
 #include "Basin.h"
 #include "Atmosphere.h"
@@ -53,6 +53,7 @@ int SolveTimeStep();
 int CalculateBudgets();
 int Report2Screen();
 int Report2Maps();
+int Report2Ts();
 int CrunchWorld();
 
 void GenerateConfigTemplate(const char *fn);

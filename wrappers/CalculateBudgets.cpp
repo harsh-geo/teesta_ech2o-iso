@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * CalculateBudgets.cpp
@@ -32,19 +32,33 @@
 
 int CalculateBudgets(){
 
-			oBudget->TotalPrecipitation(oAtmosphere->getPrecipitation(), oAtmosphere);
-			oBudget->TotalEvaporation(oBasin->getEvaporation(), oBasin);
-			oBudget->TotalBedrockLeakage(oBasin->getBedrockLeakage(), oBasin);
-			oBudget->TotalOvlndFlow(oBasin->getDailyOvlndOutput(), oBasin);
-			oBudget->TotalGrndFlow(oBasin->getDailyGwtrOutput(), oBasin);
-			oBudget->TotalStorage(	oBasin->getCanopyStorage(),
-									oBasin->getSnowWaterEquiv(),
-									oBasin->getPondingWater(),
-									oBasin->getSoilWaterDepth(),
-									oBasin->getGravityWater(),
-									oBasin->getGrndWater(),
-									oBasin);
-			oBudget->MassBalanceError();
-
-		return EXIT_SUCCESS;
+  oBudget->TotalPrecipitation(oAtmosphere->getPrecipitation(), oAtmosphere);
+  oBudget->TotalEvaporation(oBasin->getEvaporation(), oBasin);
+  oBudget->TotalEvaporationS(oBasin->getEvaporationS_all(), oBasin);
+  oBudget->TotalEvaporationI(oBasin->getEvaporationI_all(), oBasin);
+  oBudget->TotalTranspiration(oBasin->getTranspiration_all(), oBasin);
+  oBudget->TotalBedrockLeakage(oBasin->getFluxLeakage(), oBasin);
+  oBudget->TotalOvlndFlow(oBasin->getDailyOvlndOutput(), oBasin);
+  oBudget->TotalGrndFlow(oBasin->getDailyGwtrOutput(), oBasin);
+  oBudget->TotalStorage(oBasin->getCanopyStorage(),
+			oBasin->getSnowWaterEquiv(),
+			oBasin->getPondingWater(),
+			//oBasin->getSoilWaterDepth(),
+			oBasin->getSoilWaterDepthL1(),
+			oBasin->getSoilWaterDepthL2(),
+			oBasin->getSoilWaterDepthL3(),
+			//oBasin->getGravityWater(),
+			oBasin->getGrndWater(),
+			oBasin->getProotzoneL1(),
+			oBasin->getProotzoneL2(),
+			oBasin->getProotzoneL3(),
+			oBasin);
+  oBudget->TotalSrftoChn(oBasin->getFluxSrftoChn(), oBasin);
+  oBudget->TotalGWtoChn(oBasin->getFluxGWtoChn(), oBasin);
+  oBudget->TotalRecharge(oBasin->getFluxRecharge(), oBasin);
+  oBudget->TotalSaturationArea(oBasin->getSatArea(), oBasin);
+  
+  oBudget->MassBalanceError();
+  
+  return EXIT_SUCCESS;
 }

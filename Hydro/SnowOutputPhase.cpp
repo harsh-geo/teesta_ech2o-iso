@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * SnowOutputPhase.cpp
@@ -37,17 +37,19 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, const double &meltheat,
 
 	h = _snow->matrix[row][col] < RNDOFFERR ? 0.0 : _snow->matrix[row][col];
 
-		_snow->matrix[row][col] = h;
+	_snow->matrix[row][col] = h;
 
-	if (h > RNDOFFERR && meltheat < RNDOFFERR) //if there is snow pack and latent heat of melt
-		_Temp_s->matrix[row][col];//_Temp_s->matrix[row][col] = 0;
-	else
-		return 0.0;
+	if (h < RNDOFFERR or meltheat > RNDOFFERR) // meltheat should be negative
+	  //if there is snow pack and latent heat of melt
+	  //_Temp_s->matrix[row][col];//_Temp_s->matrix[row][col] = 0;
+	  //	else
+	  return 0.0;
 
-		dh = -meltheat * ctrl.dt / (lat_heat_fus*rho_w); //transform latent heat of melt into snowmelt depth
+	//transform latent heat of melt into snowmelt depth
+	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w)); 
 
-	if (dh > h)//if this water energy equivalent is larger than the available snow pack
-		dh = h; //the water output equals the water in the remaining snowpack
+	//if (dh > h)//if this water energy equivalent is larger than the available snow pack
+	//	dh = h; //the water output equals the water in the remaining snowpack
 
 
 	_snow->matrix[row][col] -= dh;

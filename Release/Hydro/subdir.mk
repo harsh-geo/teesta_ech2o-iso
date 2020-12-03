@@ -4,13 +4,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 CPP_SRCS += \
+../Hydro/AdvanceLAIMaps.cpp \
 ../Hydro/CalcCatchArea.cpp \
-../Hydro/CalcFieldCapacity.cpp \
 ../Hydro/CalcInitialStreamStorage.cpp \
 ../Hydro/CalcSoilResist.cpp \
+../Hydro/CalcPropLayers.cpp \
+../Hydro/CalcRootDistrib.cpp \
 ../Hydro/CalculateForestGrowth.cpp \
+../Hydro/CalculateGroundwater.cpp \
+../Hydro/CalculateSatArea.cpp \
 ../Hydro/CanopyInterception.cpp \
-../Hydro/Exfiltration.cpp \
 ../Hydro/GWrouting.cpp \
 ../Hydro/Infilt_GreenAmpt.cpp \
 ../Hydro/KinematicWave.cpp \
@@ -22,13 +25,16 @@ CPP_SRCS += \
 ../Hydro/UpdateSnowPack.cpp 
 
 OBJS += \
+./Hydro/AdvanceLAIMaps.o \
 ./Hydro/CalcCatchArea.o \
-./Hydro/CalcFieldCapacity.o \
 ./Hydro/CalcInitialStreamStorage.o \
+./Hydro/CalcPropLayers.o \
+./Hydro/CalcRootDistrib.o \
 ./Hydro/CalcSoilResist.o \
 ./Hydro/CalculateForestGrowth.o \
+./Hydro/CalculateGroundwater.o \
+./Hydro/CalculateSatArea.o \
 ./Hydro/CanopyInterception.o \
-./Hydro/Exfiltration.o \
 ./Hydro/GWrouting.o \
 ./Hydro/Infilt_GreenAmpt.o \
 ./Hydro/KinematicWave.o \
@@ -40,13 +46,16 @@ OBJS += \
 ./Hydro/UpdateSnowPack.o 
 
 CPP_DEPS += \
+./Hydro/AdvanceLAIMaps.d \
 ./Hydro/CalcCatchArea.d \
-./Hydro/CalcFieldCapacity.d \
 ./Hydro/CalcInitialStreamStorage.d \
 ./Hydro/CalcSoilResist.d \
+./Hydro/CalcRootDistrib.d \
+./Hydro/CalcPropLayers.d \
 ./Hydro/CalculateForestGrowth.d \
+./Hydro/CalculateSatArea.d \
+./Hydro/CalculateGroundwater.d \
 ./Hydro/CanopyInterception.d \
-./Hydro/Exfiltration.d \
 ./Hydro/GWrouting.d \
 ./Hydro/Infilt_GreenAmpt.d \
 ./Hydro/KinematicWave.d \
