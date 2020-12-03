@@ -65,6 +65,13 @@ int main(int argc, char* argv[]) {
 
 	Report2Screen();
 
+	// Report time series
+	report_time += oControl->dt;
+	if (report_time >= oControl->report_times) { //if report time overdue
+	  Report2Ts(); //report results
+	  report_time = 0; //reset the counter
+	}
+	
 	// Report maps (only from a certain time step, e.g. to avoid spinup map reporting)
 	if (oControl->current_t_step >= oControl->reportMap_start) {
 	  if(map_era == 0){ // starts the first map report
