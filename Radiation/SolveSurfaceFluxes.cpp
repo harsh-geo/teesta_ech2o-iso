@@ -30,7 +30,7 @@
 
 #include"Basin.h"
 
-int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
+int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
   int r, c;
   float dt = ctrl.dt; //time step
@@ -61,7 +61,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
   REAL8 gw = 0; //gravitational water
   REAL8 leak = 0; //bedrock leakage flux;
   
-  double d3; // soil layers' depths
+  double d1, d2, d3; // soil layers' depths
   double fc; //field capacity in third layer (for tracking)
   
   //aerodynamic resistance parameters
@@ -92,12 +92,15 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
   // Set EvapS to zero before looping over baresoil/understory
   _EvaporationS_all->reset();
 
-#pragma omp parallel default(shared)					\
+  if(ctrl.sw_trck)
+    trck.OutletVals(ctrl, 0, 0, 0);
+
+#pragma omp parallel default(shared) \
   private(r, c, ra, rs, Ts, Tsold, Tdold, LAI, BeersK, Temp_can, emis_can, \
 	  evap, infcap, accinf, theta, theta2, theta3, ponding,leak,	\
 	  gw, za, z0u, zdu, z0o, zdo, wind, treeheight,			\
 	  nr, le, sens, grndh, snowh, mltht, p, etc,			\
-	  d3, fc) //shared(ctrl, atm, nsp, dt)
+	  d1, d2, d3, fc) //shared(ctrl, atm, nsp, dt)
   {
     //thre = omp_get_num_threads();
     //#pragma omp single
@@ -108,7 +111,14 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
 	r = _vSortedGrid.cells[j].row;
 	c = _vSortedGrid.cells[j].col;
 
-
+	// Initialize Age of evapS to zero, 
+	if(ctrl.sw_trck && ctrl.sw_2H)
+	  trck.setd2HevapS_sum(r, c, -1000); 
+	if(ctrl.sw_trck && ctrl.sw_18O)
+	  trck.setd18OevapS_sum(r, c, -1000);
+	if(ctrl.sw_trck && ctrl.sw_Age)
+	  trck.setAgeevapS_sum(r, c, 0);
+	
 	wind = atm.getWindSpeed()->matrix[r][c];
 
 	theta = _soilmoist1->matrix[r][c]; //soil moisture at time t
@@ -117,6 +127,11 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
 	ponding = _ponding->matrix[r][c]; //surface ponding at time t
 	//gw = _GravityWater->matrix[r][c]; //gravity water at time t
 	leak = 0;
+	
+	fc = _fieldcapL3->matrix[r][c];
+	d1 = _depth_layer1->matrix[r][c];
+	d2 = _depth_layer2->matrix[r][c];
+	d3 = _soildepth->matrix[r][c] - d1 - d2;
 
 	//gravity water in L3 at time t
 	gw = std::max<double>(0, (theta3-fc)*d3);
@@ -133,12 +148,15 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
 	BeersK = 0;
 
 	// Infiltration + percolation if exceeds porosity
-	Infilt_GreenAmpt(infcap, accinf, theta, theta2, theta3, ponding, gw,
+	Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw,
 			 dt, r, c); 
 	// Percolation if exceeding field capacity (L1 and L2), 
 	// goes to GW in L3 (and bedrock leakage if activated)
-	SoilWaterRedistribution(accinf, theta, theta2, theta3, ponding, gw, leak, dt, r, c);
+	SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding, gw, leak, dt, r, c);
 
+	// Tracking
+	if(ctrl.sw_trck)
+	  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, leak, r, c, 0);
 
 	// Update global objects
 	_ponding->matrix[r][c] = ponding;
@@ -152,6 +170,10 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
 	  CalcSoilMoistureProfile(atm, ctrl, getSoilMoist_av()->matrix[r][c], r,c);
 	*/
 	
+	// Tracking
+	if(ctrl.sw_trck)
+	  _soilmoist1->matrix[r][c] = theta; 
+
 	nsp = fForest->getNumSpecies();
 	treeheight = 0;
 
@@ -193,9 +215,9 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
 	    rs = CalcSoilResist(theta, r, c, ctrl.toggle_rs);
 	    //rs =  1/max<double>( 0.0000000000001, ExfiltrationCapacity(theta, dt, r, c) );
 
-	    SolveSurfaceEnergyBalance(atm, ctrl, ra, rs, 0.0, BeersK, LAI,
+	    SolveSurfaceEnergyBalance(atm, ctrl, trck, ra, rs, 0.0, BeersK, LAI,
 				      emis_can, Temp_can, nr, le, sens, grndh, snowh, mltht,
-				      Tsold, evap, ponding, theta, Ts, Tdold, p, r, c);
+				      Tsold, evap, ponding, theta, Ts, Tdold, p, r, c, s);
 
 	    
 	    _Evaporation->matrix[r][c] += evap; //evaporation at t=t+1 (weighted by p)
@@ -229,7 +251,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl) {
 	_Temp_d->matrix[r][c] = Tdold;
 
 	// Update surface pool
-	_ponding->matrix[r][c] += SnowOutput(atm, ctrl, mltht, r, c);
+	_ponding->matrix[r][c] += SnowOutput(atm, ctrl, trck, mltht, r, c);
 
 
       }//for

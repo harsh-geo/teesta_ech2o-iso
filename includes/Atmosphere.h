@@ -62,7 +62,10 @@ class Atmosphere{
   grid *_Precip; // Precipitation intensity ms-1
   grid *_Rel_humid; //relative humidity of air [0-1]
   grid *_Wind_speed; //windspeed in ms-1
-
+  grid *_d2Hprecip; //Isotopic signature of precipitation (2H per mil)
+  grid *_d18Oprecip; //Isotopic signature of precipitation (18O per mil)
+  grid *_cClprecip; // Chloride concentration in precipitation (mg L-1)
+  
   void CountNumZones();
   vectCells SortGrid(int zoneId);
   UINT4 InitiateClimateMap(ifstream & ifHandle, grid & ClimMap);
@@ -79,12 +82,12 @@ class Atmosphere{
   ifstream ifPrecip;
   ifstream ifRelHumid;
   ifstream ifWindSpeed;
-  ifstream ifAntrHeat;
-
-
-
-public:
-
+  ifstream ifd2Hprecip;
+  ifstream ifd18Oprecip;
+  ifstream ifcClprecip;
+  
+ public:
+  
   Atmosphere();
   Atmosphere(Control &ctrl);
   ~Atmosphere();
@@ -144,7 +147,21 @@ public:
   {
     return _Wind_speed;
   }
-
+  
+  // Tracer tracking
+  grid *getd2Hprecip() const
+  {
+    return _d2Hprecip;
+  }
+  grid *getd18Oprecip() const
+  {
+    return _d18Oprecip;
+  }
+  grid *getcClprecip() const
+  {
+    return _cClprecip;
+  }
+  
   //setter
   void setPrecip(UINT4 row, UINT4 col, REAL8 value)
   {

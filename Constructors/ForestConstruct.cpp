@@ -56,7 +56,16 @@ Forest::Forest(Control &ctrl)
 
     for (UINT4 i = 0; i < _Nsp; i++){ //initializes the grids in each Grove object
       _species[i].CreateGrids(_patches);
-
+      // Tracking: vegetation-dependent maps
+      if(ctrl.sw_trck && ctrl.sw_2H)
+	_species[i].CreateGridsd2H(_patches);
+      if(ctrl.sw_trck && ctrl.sw_18O)
+	_species[i].CreateGridsd18O(_patches);
+      if(ctrl.sw_trck && ctrl.sw_Cl)
+	_species[i].CreateGridscCl(_patches);
+      if(ctrl.sw_trck && ctrl.sw_Age)
+	_species[i].CreateGridsAge(_patches);
+      
       // If LAI is prescribed over time
       if(i < _Nsp - 1 and ctrl.toggle_veg_dyn == 2){
 	// Read file

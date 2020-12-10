@@ -351,13 +351,265 @@ struct Control{
   bool RepTs_Einterception;
   bool RepTs_Esoil;
   
+  // Tracking  -------------------------------------------------
+  // Tracking inputs
+  string fn_tracking;
+  bool sw_trck; //switch to turn on and off the tracking option
+  bool sw_2H; //switch to turn on and off the 2H tracking option (if sw_trck = 1)
+  bool sw_18O; //switch to turn on and off the 18O tracking option (if sw_trck = 1)
+  bool sw_Cl; //switch to turn on and off the Cl- tracking option (if sw_trck = 1)
+  bool sw_Age; //switch to turn on and off the age tracking option (if sw_trck = 1)
+  bool sw_frac; //switch to turn on and off fractionation in soil evap (if sw_trck = 1)
+  bool sw_TPD; //switch to turn on the two pore domain option (if sw_trck = 1)
 
+  // Toggle switch for fractionation
+  int toggle_hs; // toggle to choose which surface relative humidity for fractionation: 0->hs=1, 1->Lee&Pielke 1992, 2->Soderberg 2012
+  int toggle_n; // toggle to choose how the turbulent factor is calculated for kinetic fractionation: 0->n=1, 1->follows Mathieu and Bariac 1996
+  int toggle_ek; // choose how kinetic fractio. factor is calculated: 0=Merlivat, 1=Vogt, 2=Merlivat & Jouzel
+  int toggle_mix; // choose how input+output mixing is done: 
+  // 0->immediate mixing without volume change with output, (Vag=V(t), Cag=C(t+1))
+  // 1->using average "useful" volume (still without sotrage limit if Fin or Fout >> Vt, Vt+1): 
+  //    Cag=(C(t)+C(t+1))/2, Vag=(V(t)+Fin+max(0,V(t)-Fout))/2
+
+  // Input map for the ageing domain (allows to have a control volume where allow lateral
+  // inputs enter with age = 0 if desired
+  string fn_AgeDomain;
+    
+  string fn_psi_MW; // Transition pressure (in meters of head) from tightly-bound
+  // to tightly-bound to mobile water (if sw_TPD =1)
+
+  /* input maps for initial values*/
+  string fn_d2Hprecip; // deuterium signature in precipitations (d2H, per mil)
+  //string fn_d2Hcanopy;
+  string fn_d2Hsnowpack;
+  string fn_d2Hsurface;
+  string fn_d2Hsoil1;
+  string fn_d2Hsoil2;
+  string fn_d2Hsoil3;
+  string fn_d2Hgroundwater;
+  
+  string fn_d18Oprecip; // O eighteen signature in precipitations (d18O, per mil)
+  //string fn_d18Ocanopy;
+  string fn_d18Osnowpack;
+  string fn_d18Osurface;
+  string fn_d18Osoil1;
+  string fn_d18Osoil2;
+  string fn_d18Osoil3;
+  string fn_d18Ogroundwater;
+
+  string fn_cClprecip; // Chloride concentration in precipitations (cCl, mg L-1)
+  //string fn_cClcanopy;
+  string fn_cClsnowpack;
+  string fn_cClsurface;
+  string fn_cClsoil1;
+  string fn_cClsoil2;
+  string fn_cClsoil3;
+  string fn_cClgroundwater;
+  
+  //string fn_Agecanopy;
+  string fn_Agesnowpack;
+  string fn_Agesurface;
+  string fn_Agesoil1;
+  string fn_Agesoil2;
+  string fn_Agesoil3;
+  string fn_Agegroundwater;
+  
+  /* maps report */
+  bool Rep_Moist_MW1;
+  bool Rep_Moist_MW2;
+  bool Rep_Frac_MW1;
+  bool Rep_Frac_MW2;
+  bool Rep_Frac_MW12;
+
+  bool Rep_d2Hprecip;
+  bool Rep_d2Hcanopy;
+  bool Rep_d2Hcanopy_sum;
+  bool Rep_d2Hsnowpack;
+  bool Rep_d2Hsurface;
+  bool Rep_d2Hsoil1;
+  bool Rep_d2Hsoil2;
+  bool Rep_d2HsoilUp;
+  bool Rep_d2Hsoil3;
+  bool Rep_d2HsoilAv;
+  bool Rep_d2Hgroundwater;
+  bool Rep_d2HevapS;
+  bool Rep_d2HevapS_sum;
+  bool Rep_d2HevapI;
+  bool Rep_d2HevapI_sum;
+  bool Rep_d2HevapT;
+  bool Rep_d2HevapT_sum;
+  bool Rep_d2H_MW1;
+  bool Rep_d2H_MW2;
+  bool Rep_d2H_TB1;
+  bool Rep_d2H_TB2;
+  
+  bool Rep_d18Oprecip;
+  bool Rep_d18Ocanopy;
+  bool Rep_d18Ocanopy_sum;
+  bool Rep_d18Osnowpack;
+  bool Rep_d18Osurface;
+  bool Rep_d18Osoil1;
+  bool Rep_d18Osoil2;
+  bool Rep_d18OsoilUp;
+  bool Rep_d18Osoil3;
+  bool Rep_d18OsoilAv;
+  bool Rep_d18Ogroundwater;
+  bool Rep_d18OevapS;
+  bool Rep_d18OevapS_sum;
+  bool Rep_d18OevapI;
+  bool Rep_d18OevapI_sum;
+  bool Rep_d18OevapT;
+  bool Rep_d18OevapT_sum;
+  bool Rep_d18O_MW1;
+  bool Rep_d18O_MW2;
+  bool Rep_d18O_TB1;
+  bool Rep_d18O_TB2;
+
+  bool Rep_cClprecip;
+  bool Rep_cClcanopy;
+  bool Rep_cClcanopy_sum;
+  bool Rep_cClsnowpack;
+  bool Rep_cClsurface;
+  bool Rep_cClsoil1;
+  bool Rep_cClsoil2;
+  bool Rep_cClsoilUp;
+  bool Rep_cClsoil3;
+  bool Rep_cClsoilAv;
+  bool Rep_cClgroundwater;
+  bool Rep_cCl_MW1;
+  bool Rep_cCl_MW2;
+  bool Rep_cCl_TB1;
+  bool Rep_cCl_TB2;
+  
+  bool Rep_Agecanopy;
+  bool Rep_Agecanopy_sum;
+  bool Rep_Agesnowpack;
+  bool Rep_Agesurface;
+  bool Rep_Agesoil1;
+  bool Rep_Agesoil2;
+  bool Rep_AgesoilUp;
+  bool Rep_Agesoil3;
+  bool Rep_AgesoilAv;
+  bool Rep_Agegroundwater;
+  bool Rep_AgeevapS;
+  bool Rep_AgeevapS_sum;
+  bool Rep_AgeevapI;
+  bool Rep_AgeevapI_sum;
+  bool Rep_AgeevapT;
+  bool Rep_AgeevapT_sum;
+  bool Rep_AgeGWtoChn;
+  bool Rep_AgeSrftoChn;
+  bool Rep_AgeRecharge;
+  bool Rep_Age_MW1;
+  bool Rep_Age_MW2;
+  bool Rep_Age_MWUp;
+  bool Rep_Age_TB1;
+  bool Rep_Age_TB2;
+  bool Rep_Age_TBUp;
+  
+  // Time series
+  bool RepTs_Moist_MW1;
+  bool RepTs_Moist_MW2;
+  bool RepTs_Frac_MW1;
+  bool RepTs_Frac_MW2;
+  bool RepTs_Frac_MW12;
+
+  bool RepTs_d2Hprecip;
+  bool RepTs_d2Hcanopy;
+  bool RepTs_d2Hcanopy_sum;
+  bool RepTs_d2Hsnowpack;
+  bool RepTs_d2Hsurface;
+  bool RepTs_d2Hsoil1;
+  bool RepTs_d2Hsoil2;
+  bool RepTs_d2HsoilUp;
+  bool RepTs_d2Hsoil3;
+  bool RepTs_d2HsoilAv;
+  bool RepTs_d2Hgroundwater;
+  bool RepTs_d2HevapS;
+  bool RepTs_d2HevapS_sum;
+  bool RepTs_d2HevapI;
+  bool RepTs_d2HevapI_sum;
+  bool RepTs_d2HevapT;
+  bool RepTs_d2HevapT_sum;
+  bool RepTs_d2H_MW1;
+  bool RepTs_d2H_MW2;
+  bool RepTs_d2H_TB1;
+  bool RepTs_d2H_TB2;
+  
+  bool RepTs_d18Oprecip;
+  bool RepTs_d18Ocanopy;
+  bool RepTs_d18Ocanopy_sum;
+  bool RepTs_d18Osnowpack;
+  bool RepTs_d18Osurface;
+  bool RepTs_d18Osoil1;
+  bool RepTs_d18Osoil2;
+  bool RepTs_d18OsoilUp;
+  bool RepTs_d18Osoil3;
+  bool RepTs_d18OsoilAv;
+  bool RepTs_d18Ogroundwater;
+  bool RepTs_d18OevapS;
+  bool RepTs_d18OevapS_sum;
+  bool RepTs_d18OevapI;
+  bool RepTs_d18OevapI_sum;
+  bool RepTs_d18OevapT;
+  bool RepTs_d18OevapT_sum;
+  bool RepTs_d18O_MW1;
+  bool RepTs_d18O_MW2;
+  bool RepTs_d18O_TB1;
+  bool RepTs_d18O_TB2;
+    
+  bool RepTs_cClprecip;
+  bool RepTs_cClcanopy;
+  bool RepTs_cClcanopy_sum;
+  bool RepTs_cClsnowpack;
+  bool RepTs_cClsurface;
+  bool RepTs_cClsoil1;
+  bool RepTs_cClsoil2;
+  bool RepTs_cClsoilUp;
+  bool RepTs_cClsoil3;
+  bool RepTs_cClsoilAv;
+  bool RepTs_cClgroundwater;
+  bool RepTs_cCl_MW1;
+  bool RepTs_cCl_MW2;
+  bool RepTs_cCl_TB1;
+  bool RepTs_cCl_TB2;
+    
+  bool RepTs_Agecanopy;
+  bool RepTs_Agecanopy_sum;
+  bool RepTs_Agesnowpack;
+  bool RepTs_Agesurface;
+  bool RepTs_Agesoil1;
+  bool RepTs_Agesoil2;
+  bool RepTs_AgesoilUp;
+  bool RepTs_Agesoil3;
+  bool RepTs_AgesoilAv;
+  bool RepTs_Agegroundwater;
+  bool RepTs_AgeevapS;
+  bool RepTs_AgeevapS_sum;
+  bool RepTs_AgeevapI;
+  bool RepTs_AgeevapI_sum;
+  bool RepTs_AgeevapT;
+  bool RepTs_AgeevapT_sum;
+  bool RepTs_AgeGWtoChn;
+  bool RepTs_AgeSrftoChn;
+  bool RepTs_AgeRecharge;
+  bool RepTs_Age_MW1;
+  bool RepTs_Age_MW2;
+  bool RepTs_Age_MWUp;
+  bool RepTs_Age_TB1;
+  bool RepTs_Age_TB2;
+  bool RepTs_Age_TBUp;
+    // --------------------------
+  
+  
   Control(){ 	current_ts_count = 1;
     toggle_ra = 0;
   };
 
   int ReadConfigFile(string confilename = "config.ini");
-
+  
+  int ReadConfigTrck(string confilename = "configTrck.ini");
+  
   void AdvanceTimeStep(){
     current_ts_count++;
     current_t_step = current_ts_count * dt;

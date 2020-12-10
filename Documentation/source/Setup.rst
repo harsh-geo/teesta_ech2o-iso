@@ -1,3 +1,5 @@
+.. |ech2o| replace:: EcH\ :sub:`2`\ O
+
 Model set-up
 ============
 
@@ -5,25 +7,28 @@ Introduction
 ------------
 
 The CSF PCRaster format
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
-Ech2o reads spatial information using the binary raster format
+|ech2o|-iso reads spatial information using the binary raster format
 (cross-system format, CSF) used in the free GIS `PCRaster <http://pcraster.geo.uu.nl>`_. By using
 this format, full GIS capability for data pre-processing,
-post-processing and visualization is added to Ech2o.
+post-processing and visualization is added to |ech2o|-iso.
 
-The configuration file
-----------------------
+The configuration files
+~~~~~~~~~~~~~~~~~~~~~~~
 
-The configuration file is the main communication interface with ECH2O. It is
-a plain text file with pairs of keywords and values that provides the
+The configuration files are the main communication interface with |ech2o|-iso. They are
+plain text files with pairs of keywords and values that provides the
 information that needs to run. This includes information on the location
-of the files, simulation and time step length, module options and the
+of the inputs/outputs files, simulation and time step length, module options and the
 choice of state and diagnostic variables that the user wants reported
 (written) to the drive.
 
-The list of keywords in the current version of the configuration file
-(v1.22) is shown in appendix [appendixb]
+There are **two** configurations files:
+
+* The *main configuration file* (defaut name: config.ini), called in the execution command of |ech2o|-iso.  The list of keywords in the current version of the main configuration file (v2.0) is shown `here <http://ech2o-iso.readthedocs.io/en/latest/Keywords.html>`_.
+* The *tracking configuration file* (default name: configTrck.ini), whose location is defined in main configuration file and read *only if* water isotopes and/or age tracking is activated (keyword *Tracking* set to 1). The list of keywords in the current version of the tracking configuration file (v1.0) is shown `here <http://ech2o-iso.readthedocs.io/en/latest/KeywordsTrck.html>`_.
+
 
 Preparing the database
 ----------------------
@@ -112,7 +117,7 @@ environment type the command
     pcrcalc ldd.map = lddcreate(dem.map, 1e9,1e9,1e9,1e9)
 
 This command instructs PCRaster to calculate the local drainage
-direction (ldd) for each cell using the dem () and save the drainage
+direction (ldd) for each cell using the dem (``DEM.map``) and save the drainage
 network in a map called ``ldd.map``. The large numbers included as the final four
 arguments to the lddcreate function are options to remove pits and core
 areas (see PCRaster documentation on lddcreate for more details).
@@ -127,12 +132,13 @@ karst area or similar), so if we see internal flow sinks it may be due
 to errors in the DEM that to some extent can be corrected with some of
 the functions in PCRaster (see PCRaster documentation for this)
 
-For technical reasons, needs a buffer of at least 1 cell of no-data (MV)
-around the drainage network (i.e. the edges of the ldd image must be
-no-data or missing value cells). The easiest way is to calculate the ldd
-from a DEM image that has blank cells (no data or missing values) beyond
-the domain of interest and that the domain of interest does not reach
-the edge of the image.
+.. Important:: 
+  For technical reasons, |ech2o|-iso needs a buffer of at least 1 cell of
+  no-data (MV) around the drainage network (i.e. the edges of the ldd 
+  image must be no-data or missing value cells). The easiest way is to
+  calculate the ldd from a DEM image that has blank cells (no data or 
+  missing values) beyond the domain of interest and that the domain of
+  interest does not reach the edge of the image.
 
 Soil characteristics and surface properties
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -142,7 +148,7 @@ and soil characteristics (porosity, depth, etc) of the area of interest.
 Because this information is spatially variable, it is introduce in as
 maps. While some terrain properties such as its slope can be directly
 calculated from the DEM, information on the spatial distribution of most
-other properties listed in Table [tab:soilvars] need to be obtained from
+other properties listed in Table 1 need to be obtained from
 surveys, external databases such as SSURGO, CONUS-SOIL, etc  (e.g. http://www.soilinfo.psu.edu).
 
 +--------------------------------+------------------------+
@@ -158,31 +164,31 @@ surveys, external databases such as SSURGO, CONUS-SOIL, etc  (e.g. http://www.so
 +--------------------------------+------------------------+
 | Air entry pressure             | :math:`m`              |
 +--------------------------------+------------------------+
-| Brooks Corey :math:`\lambda`   | -                      |
+| Brooks Corey :math:`\lambda`   | :math:`-`              |
 +--------------------------------+------------------------+
 | Residual soil moisture         | :math:`m^{3} m^{-3}`   |
 +--------------------------------+------------------------+
 | Soil depth                     | :math:`m`              |
 +--------------------------------+------------------------+
-| Veg wat use par 1              | -                      |
+| Veg wat use par 1              | :math:`-`              |
 +--------------------------------+------------------------+
-| Veg wat use par 2              | -                      |
+| Veg wat use par 2              | :math:`-`              |
 +--------------------------------+------------------------+
 
-Table: Table [tab:soilvars]: Soil/surface properties and corresponding
-units needed to run Ech2o
+**Table 1.** Soil/surface properties and corresponding units needed to run |ech2o|-iso.
 
 The :math:`\lambda` parameter in the Brooks and Corey model is the
 inverse of the pore size distribution index. Typical values for the
 Books and Corey :math:`\lambda` for a number of textures is shows in
-Figure [fig:BCValues].
+Fig. 1.
 
 .. figure:: BCParameters.png
+   :align: center
    :alt: Brooke and Corey soil parameters for different texstures. From Dingman, L(2002). Physical Hydrology, 2nd Ed.Prentice Hall, 646p .
-   :width: 100.0%
+   :width: 60.0%
 
-   Brooke and Corey soil parameters for different texstures. From
-   Dingman, L(2002). Physical Hydrology, 2nd Ed.Prentice Hall, 646p .
+   **Figure 1.** Brooke and Corey soil parameters for different texstures. *From
+   Dingman, L(2002). Physical Hydrology, 2nd Ed.Prentice Hall, 646p*.
 
 Climate files
 -------------
@@ -190,7 +196,7 @@ Climate files
 organizes the climate data in a set of binary files containing the
 necessary information to construct the time dependent spatial fields of
 atmospheric inputs. All maps related to climate must be placed in the
-folder identified in the *Clim\_Maps\_Folder* key of the configuration
+folder identified in the ``Clim_Maps_Folder`` key of the main configuration
 file.
 
 The spatial distribution of climate data is done according to discrete
@@ -199,29 +205,27 @@ with constant values for a given climate input. These climate zones can
 be constructed using Voronoi polygons, using irregular regions following
 elevation and aspect bands, or simply using a regular orthogonal spatial
 grid. This information on the climate zones is provided as a CSF
-PcRaster map. Figure [fig:ClimZone] is an example of a climate zone map
+PcRaster map. Figure 2 is an example of a climate zone map
 using an orthogonal grid.
 
 .. figure:: ClimateZones.png
+   :align: center
    :alt: Example of a climate zone map using a regular grid to accommodate input form a regional climate model
 
-   Example of a climate zone map using a regular grid to accommodate
+   **Figure 2.** Example of a climate zone map using a regular grid to accommodate
    input form a regional climate model
 
 A time series of climate information for each specific climate zone is
 associated with each of these zones through a unique identifier that
 links the climate zone and a specific column of the binary climate file.
 
-ECH2O reads climate files in a specific binary format that can be constructed
+|ech2o|-iso reads climate files in a specific binary format that can be constructed
 from a text file using the ``asc2c`` utility provided with the modeling package. The format of the
-text file needed to run is explained below and summarized in box
-[box:climformat]. Data must be space or tab separated except the first
+text file needed to run is explained below and summarized in Box 1.
+Data must be space or tab separated except the first
 line that must end with a carriage return.
 
-[box:climformat]
-
 ::
-
 
     Comment [up to 256] (character)
     NumTimeSteps [1] (integer number)
@@ -230,7 +234,7 @@ line that must end with a carriage return.
     ZoneId [NumZones] (integer number)
     Data [NumTimeSteps x NumZones] (real number)
 
-Box [box:climformat]: ASCII climate file format. The number in square
+**Box 1.** ASCII climate file format. The number in square
 brackets is the number items allowed of the type indicated in
 parentheses
 
@@ -264,13 +268,9 @@ header). Each column representing data for a zone must be ordered
 according to the order the zones were listed in the header. Elements in
 this matrix are read with single precision (32 bits).
 
-Box [box:climfileex] gives An example of a climate file correctly
-formatted is
-
-[box:climfileex]
+An example of a climate file correctly formatted is:
 
 ::
-
 
     Windspeed in m/s. Station 1b2. J Doe
     4
@@ -282,25 +282,8 @@ formatted is
     1.9 2.0
     0.5 1.2
 
-Box [box:climfileex]: Example of ascii climate file with 4 time steps
+**Box 2.** Example of ascii climate file with 4 time steps
 (0.5, 1, 1.5, and 2) and 2 climate zones (1 and 2)
-
-Table [tab:climvars] File format of vegetation parameters needed to run
-the vegetation component of [tab:climvars]
-
-
-  .. csv-table:: Climate Inputs
-      :header:  "**Variable**","**Units**"
-      :widths:  30, 30
-     
-      "Precipitation", :math:`ms^{1}`
-      "Average air temperature",  :math:`centigrades`
-      "Maximum air temperature",  :math:`centigrades`
-      "Minimum air temperature",  :math:`centigrades`
-      "Relative Humidity",  "fraction of saturation"
-      "Wind speed",  :math:`ms^{-1}`
-      "Incoming long wave radiation", :math:`Wm^{-2}`
-      "Incoming solar radiation",  :math:`Wm^{-2}`
 
 Text files with this format need to be converted into the appropriate
 binary climate format used by using the provided utility
@@ -315,13 +298,46 @@ write the resulting binary file. The format of the binary file follows
 the same structure of the ascii file using 8 bit characters, 32 bit
 signed integers, and 32 bit signed floats.
 
-Eight climate variables are needed to run ECH2O, each in its own binary file.
-expects the data in the files to be in some specific units. Table
-[tab:climvars] lists the eight needed climate variables and the
+Eight climate variables are needed to run |ech2o|-iso, each in its own binary file.
+expects the data in the files to be in some specific units. Table 2 
+lists the eight needed climate variables and the
 corresponding units in which the data must be provided.
+If water isotope or chloride tracking is activated, the corresponding climate inputs must be provided (Table 2).
 
-Two additional files in CSF PcRaster map format are necessary in
-*Clim\_Maps\_Folder*, one is a map with the temperature threshold (in
+
+**Table 2.** Variables and associated units of climate forcings used by |ech2o|-iso.
+
++------------------------------+------------------------+---------------------------------------------+
+| Variable                     | Unit                   | Comment                                     |
++==============================+========================+=============================================+
+| Precipitation                | :math:`ms^{1}`         | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Average air temperature      | :math:`^{\circ}C`      | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Maximum air temperature      | :math:`^{\circ}C`      | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Minimum air temperature      | :math:`^{\circ}C`      | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Relative Humidity            | fraction of saturation | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Wind speed                   | :math:`ms^{-1}`        | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Incoming long wave radiation | :math:`Wm^{-2}`        | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Incoming solar radiation     | :math:`Wm^{-2}`        | \-                                          |
++------------------------------+------------------------+---------------------------------------------+
+| Deuterium content in precip  | ‰                      | | Needed only if ``Tracking = 1``  an       |
+|                              |                        | | ``water_dD = 1`` in configuration files   |
++------------------------------+------------------------+---------------------------------------------+
+| Oxygen 18 content in precip  | ‰                      | | Needed only if ``Tracking = 1`` and       |
+|                              |                        | | ``water_d18O = 1`` in configuration files |
++------------------------------+------------------------+---------------------------------------------+
+| Chloride content in precip   | :math:`mgL^{-1}`       | | Needed only if ``Tracking = 1`` and       |
+|                              |                        | | ``water_cCl = 1``  in configuration files |
++------------------------------+------------------------+---------------------------------------------+
+
+Two additional files in CSF PCRaster map format are necessary in
+``Clim_Maps_Folder``, one is a map with the temperature threshold (in
 :math:`^\circ C`) for rain to snow transition. This map can be constant
 or the threshold can change in space. The second file is a convenience
 map of precipitation multiplication factors that permits to manipulate
@@ -338,19 +354,20 @@ In this version is designed to simulate evergreen vegetation and a
 herbaceous understory. It is also designed to broad types of vegetation
 (e.g. firs, pines) with a general functional behavior instead of
 simulating specific species. Multiple vegetation types can be simulated,
-the number of them is supplied in the *Number\_of\_Species* keyword of
+the number of them is supplied in the ``Number_of_Species`` keyword of
 the configuration file.
 
-needs two type of information to set up the ecological module: 1)
-vegetation parameters, and 2)initial condition of the state variables
-tracked.
+|ech2o|-iso needs two types of information to set up the ecological module: 
+
+1. vegetation parameters,
+2. initial condition of the state variables tracked.
 
 Vegetation Parameters file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The vegetation parameters file must be located in the *Maps\_Folder*
 folder indicated in the configuration file. The name of the file must be
-indicated in the *Species\_Parameters* keyword.
+indicated in the ``Species_Parameters`` keyword.
 
 The contents of the file is ascii text that describes the functional
 characteristics of the different vegetation types that will be included
@@ -359,22 +376,20 @@ the behavior of plants.
 
 The first line of the file contains two tab- or space-separated
 integers. The first integer indicates the number of vegetation types
-included in the file. The second integer must be the number 43, which is
+included in the file. The second integer must be the number 40, which is
 the number of information items that needs to be supplied for each
 vegetation type.
 
 Below the first line there will be a line per vegetation type containing
-43 items of information. The format and items of information are listed
-in Table [tab:vegparams].
+40 items of information. The format and items of information are listed
+in Box 3 and below.
 
-Table [tab:vegparams]: Format of the vegetation parameters file
-
-[tab:vegparams]
+**Box 3.** Format of the vegetation parameters file.
 
 ::
 
     line 1: numSpecs	NumParams												
-    In each line from line 1 to line numSpecs+1: 43 Comma or
+    In each line from line 1 to line numSpecs+1: 40 Comma or
     tab separated numbers with the following elements:
 
     SpeciesID NPP/GPPRatio	gsmax	CanopyQuantumEffic
@@ -388,7 +403,7 @@ Table [tab:vegparams]: Format of the vegetation parameters file
     MaxLeafTurnoverTempStress LeafTurnoverTempStressParam
     ColdStressParam	RootTurnoverRate MaxCanStorageParam albedo
     emissivity	KBeers	CanopyWatEffic 
-    is_grass 
+    Kroot  vegtype 
     DeadGrassLeafTurnoverRate DeadGrassLeafTurnoverTempAdjustment 
 
 
@@ -400,7 +415,7 @@ NPP/GPPRatio
     A NPP to GPP ratio representing a constant respiration loss. Positive real smaller than 1. Typical value around 0.47
 
 gsmax
-    Maximum stomatal conductance in :math:`ms^{-1}`. Typical value around 0.006
+    Maximum stomatal conductance in :math:`ms^{-1}`. Typical value around 0.009
 
 CanopyQuantumEffic
     Canopy quantum efficiency representing the light use efficiency, in :math:`gCJ^{-1}` (grams of carbon per absorbed joule of photosynthetically active radiation. Typical value around 0.0000018
@@ -418,13 +433,13 @@ MinTemp
     Minimum temperature of comfort for the species, in degrees C
 
 FoliageAllocCoef\_a
-    Foliage allocation coefficient as per 3PG model. Typical value around 2.235
+    Foliage allocation coefficient as per 3PG model if ``vegtype=0`` (typical value around 2.235). Dead grass turnover rate (in :math:`m^2KgC^{-1}`) if ``vegtype=1``. Minimum root allocation factor if ``vegtype=2``.
 
 FoliageAllocCoef\_b
-    Foliage allocation coefficient as per 3PG model. Typical value around 0.006
+    Foliage allocation coefficient as per 3PG model if ``vegtype=0`` (typical value around 0.006). Dead grass leaf turnover adjustment rate (in :math:`m^2KgC^{-1}`) if ``vegtype = 1``. Minimum stem allocation factor if ``vegtype=2``
 
 StemAllocCoef\_a
-    Stem allocation coefficient as per 3PG model. Typical value around 3.3
+    Stem allocation coefficient as per 3PG model  if ``vegtype=0`` (typical value around 3.3). Coefficient n for allocation of NPP to stems if ``vegtype=1``. Allocation parameter (modulates water and light effect) if ``vegtype=2``.
 
 StemAllocCoef\_b
     Stem allocation coefficient as per 3PG model. Typical value around 0.0000006
@@ -435,11 +450,11 @@ gs\_light\_coeff
 gs\_vpd\_coeff 
     Parameter controlling stomatal sensitivity to vapor pressure deficit. Typical value around 0.002
 
-gs_psi_d
-    Soil moisture suction potential at which stomatal function is reduced by 50%. Typical value around 0.5 m of suction head
+gs_psi_low
+    Soil moisture suction potential beyond which stomatal conductance is zero. Typical value around 153 m of suction head.
 
-gs_psi_c
-    Parameter controlling stomatal sensitivity to soil moisture content. Typical value around 2
+gs_psi_high
+    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture. Typical value around 3.36 m of suction head.
 
 WiltingPnt
     Volumetric soil water content at wilting point, dependent on plant and soil characteristics.
@@ -460,10 +475,10 @@ WoodDens
     Wood density, in :math:`gCm^{-2}`
 
 Fhdmax
-    Maximum allowed ratio of tree height to stem diameter
+    Maximum allowed ratio of tree height to stem diameter (0 to 1).
 
 Fhdmin
-    Minimum allowed ratio of tree height to stem diameter
+    Minimum allowed ratio of tree height to stem diameter (0 to 1).
 
 LeafTurnoverRate
     Base leaf turnover rate, in :math:`s^{-1}`
@@ -499,16 +514,19 @@ KBeers
     Light extinction coefficient for the canopy as per Beer’s law
 
 CanopyWatEffic
-     Water use efficiency of the canopy, in terms of grams of carbon assimilated per meter of transpired water, :math:`gCm^{-1}`
+    Water use efficiency of the canopy, in terms of grams of carbon assimilated per meter of transpired water, :math:`gCm^{-1}`
 
-is\_grass
-    Switch that indicates if the vegetation type is herbaceous (1) or not (0)
+Kroot
+    Exponential root profile coefficient, :math:`m^{-1}`
+
+vegtype
+    Switch that indicates if the vegetation type is evergreen trees (0), herbaceous (1) or deciduous trees (2)
 
 DeadGrassLeafTurnoverRate
-    Base Rate of decomposition of dry grass leaves, :math:`s^{-1}`. The value is used only if *is\_grass*\ =1 although a value needs to be supplied in all cases
+    Base Rate of decomposition of dry grass leaves, :math:`s^{-1}`. The value is used only if ``vegtype`` = 1 although a value needs to be supplied in all cases
 
 DeadGrassLeafTurnoverTempAdjustment
-    Temperature threshold that triggers the decomposition of dry grass leaves, :math:`\deg C`. The value is used only if *is\_grass*\ =1 although a value needs to be supplied in all cases
+    Temperature threshold that triggers the decomposition of dry grass leaves, :math:`\deg C`. The value is used only if ``vegtype`` = 1 although a value needs to be supplied in all cases
 
 Initial conditions for vegetation state variables
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -523,18 +541,18 @@ Initialization using tables
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Initialization of the state variables for vegetation using tables is
-often easier during the first model run. Ech2o can be initialized with tables
-by setting *Species\_State\_Variable\_Input\_Method* = tables in the
+often easier during the first model run. |ech2o|-iso can be initialized with tables
+by setting ``Species_State_Variable_Input_Method`` = tables in the
 configuration file.
 
 This type of initialization relies on the concept of *’vegetation
 patches’*, which are discrete, arbitrarily-shaped regions in the study
 area where vegetation is initialized with constant values. A patch can
-have multiple vegetation types, each identified with the *SpeciesID*
+have multiple vegetation types, each identified with the ``SpeciesID``
 listed in the vegetation parameter file.
 
-Patches are given to as a map in the *’ForestPatches’* keyword of the
-configuration file. This map must be included in the *Maps\_Folder*
+Patches are given to as a map in the ``ForestPatches`` keyword of the
+configuration file. This map must be included in the ``Maps_Folder``
 folder indicated in the configuration file. The map contains at least
 one discrete region (patch) identified with an integer. Please note that
 patches need not be continuous. A patch can be composed of different
@@ -543,7 +561,7 @@ integer identifier.
 
 The initialization of vegetation types in each path is done through a
 number of ascii tables with a format described below. The tables must be
-placed in the *Maps\_Folder* folder indicated in the configuration file
+placed in the ``Maps_Folder`` folder indicated in the configuration file
 and the names for each variable paired with the appropriate key in the
 configuration file. A description of the tables is given below
 
@@ -595,11 +613,7 @@ Species\_RootMass\_table
 : Table containing the average root mass of each type of vegetation in
 each patch, in grams per square meters.
 
-All tables have identical format as described in Table [tab:vegvars].
-
-Table [tab:vegvars]: Format of the vegetation variables file
-
-[tab:vegvars]
+All tables have identical format as described in Box 4.
 
 ::
 
@@ -611,6 +625,8 @@ Table [tab:vegvars]: Format of the vegetation variables file
     the same order they appear in the vegetation parameter
     file.
 
+**Box 4.** Format of the vegetation variables file
+
 numPatches
     Number of patches with unique identifiers in file associated to *ForestPatches*.
 
@@ -620,12 +636,14 @@ NumSpecies
 PatchID
     The unique integer identifier for the vegetation patch as identified in the patch map.
 
- .. Important:: 
+
+.. Important:: 
   The information for the vegetation type is introduced
   in the order in which the vegetation types are listed in the
-  vegetation parameterfile (i.e. first number after the *PatchID* item
+  vegetation parameterfile (i.e. first number after the ``PatchID`` item
   corresponds to the topmost vegetation type listed in the vegetation
   parameter file, and so on.
+
 
 Initialization using maps
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -636,37 +654,36 @@ to initialize the variables using maps instead of tables and provide
 variability within each patch.
 
 To initialize the vegetation variables this way set
-*Species\_State\_Variable\_Input\_Method* = maps in the configuration
+``Species_State_Variable_Input_Method`` = *maps* in the configuration
 file. With the configuration, will look for the following maps in the
-folder specified in *Maps\_Folder*:
+folder specified in ``Maps_Folder``.
 
 The species are identifying by an index within square brackets in the
 file name. The index starts at 0, which identifying the topmost
 vegetation type identifyed in the vegetation parameter file (e.g. for a
 run with two vegetation types the leaf area index is initialized with
-two maps, emplai[0].map and *lai[1].map*, corresponding to the first and
+two maps, for example ``lai_0.map`` and ``lai_1.map``, corresponding to the first and
 second vegetation types listed in the vegetation parameter file).
 
-p[0,...,NumSpecies-1].map
+p\_0,...,NumSpecies-1.map
     One map per vegetation type included in the simulation. The map contains the proportion of each pixel occupied by the vegetation type identifying by the index in the file name.
 
-root[0].map
-    One map per vegetation type included in the simulation. The map contains the root mass of the vegetation type identifying by the index in the file name, in :math:`gm{-2}`
+root\_0,...,NumSpecies-1.map
+    One map per vegetation type included in the simulation. The map contains the root mass of the vegetation type identifying by the index in the file name, in :math:`g\cdot m{-2}`
 
-ntr[0,...,NumSpecies-1].map
+ntr\_0,...,NumSpecies-1.map
     One map per vegetation type included in the simulation. The map contains density of trees in the area of each pixel ocuppied by the vegetation type identified by the index in the file name. Trees per sq.meter.
 
-lai[0,...,NumSpecies-1].map
+lai\_0,...,NumSpecies-1.map
     One map per vegetation type included in the simulation. The map contains the initial leaf area index in each pixel of the vegetation type identified by the index in the file name.
 
-hgt[0,...,NumSpecies-1].map
+hgt\_0,...,NumSpecies-1.map
     One map per vegetation type included in the simulation. The map contains the effective height in each pixel of the vegetation type identified by the index in the file name. In meters.
 
-bas[0,...,NumSpecies-1].map
+bas\_0,...,NumSpecies-1.map
     One map per vegetation type included in the simulation. The map contains the total basal area in each pixel of the vegetation type identified by the index in the file name. In sq. meters.
 
-
-age[0,...,NumSpecies-1].map
+age\_0,...,NumSpecies-1.map
     One map per vegetation type included in the simulation. The map contains the age in each pixel of the vegetation type identified by the index in the file name. In years.
 
 A way to produce these maps is to turn on the reporting flag for these

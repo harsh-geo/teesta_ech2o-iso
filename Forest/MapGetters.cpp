@@ -30,6 +30,10 @@
 
 #include "Basin.h"
 
+UINT4 Basin::getNumSpecies() const {
+  return fForest->getNumSpecies();
+}
+
 grid *Basin::getVegetFrac(UINT4 n) const {
 		return fForest->getPropSpeciesMap(n);
 }
@@ -119,3 +123,61 @@ grid *Basin::getRootFrac2(UINT4 n) const {
   return fForest->getRootFrac2(n);
 }
 
+// -- Tracking: calls tracking data contained in forest class
+// 2H
+grid *Basin::getd2Hcanopy(UINT4 n) const {
+  return fForest->getd2Hcanopy(n);
+}
+grid *Basin::getd2HevapI(UINT4 n) const {
+  return fForest->getd2HevapI(n);
+}
+grid *Basin::getd2HevapT(UINT4 n) const {
+  return fForest->getd2HevapT(n);
+}
+grid *Basin::getd2HevapS(UINT4 n) const {
+  return fForest->getd2HevapS(n);
+}
+// 18O
+grid *Basin::getd18Ocanopy(UINT4 n) const {
+  return fForest->getd18Ocanopy(n);
+}
+grid *Basin::getd18OevapI(UINT4 n) const {
+  return fForest->getd18OevapI(n);
+}
+grid *Basin::getd18OevapT(UINT4 n) const {
+  return fForest->getd18OevapT(n);
+}
+grid *Basin::getd18OevapS(UINT4 n) const {
+  return fForest->getd18OevapS(n);
+}
+// Cl
+grid *Basin::getcClcanopy(UINT4 n) const {
+  return fForest->getcClcanopy(n);
+}
+
+// Age
+grid *Basin::getAgecanopy(UINT4 n) const {
+	return fForest->getAgecanopy(n);
+}
+grid *Basin::getAgeevapI(UINT4 n) const {
+	return fForest->getAgeevapI(n);
+}
+grid *Basin::getAgeevapT(UINT4 n) const {
+	return fForest->getAgeevapT(n);
+}
+grid *Basin::getAgeevapS(UINT4 n) const {
+	return fForest->getAgeevapS(n);
+}
+
+void Basin::setAgecanopy(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setAgecanopy(n, r, c, value);
+}
+void Basin::setAgeevapS(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setAgeevapS(n, r, c, value);
+}
+void Basin::setAgeevapI(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setAgeevapI(n, r, c, value);
+}
+void Basin::setAgeevapT(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setAgeevapT(n, r, c, value);
+}

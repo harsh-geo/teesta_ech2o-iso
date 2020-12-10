@@ -19,13 +19,13 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * TotalOvlndFlow.cpp
  *
  *  Created on: Jul 29, 2010
- *      Author: Marco.Maneta
+ *      Author: Marco Maneta, Sylvain Kuppel
  */
 
 #include "Budget.h"
@@ -33,4 +33,50 @@
 void Budget::TotalOvlndFlow(const vectCells *timeseries, const Basin *b)
 {
 	ovlndflow += AccountFluxes(timeseries, b);
+}
+
+void Budget::TotalOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  ovlndflow_d2H += AccountTrckFluxes(timeseries1, timeseries2);
+  //ovlndflow_d2H = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+void Budget::TotalOvlndFlow_d18O(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  ovlndflow_d18O += AccountTrckFluxes(timeseries1, timeseries2);
+  //ovlndflow_d18O = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+void Budget::TotalOvlndFlow_cCl(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  ovlndflow_cCl += AccountTrckFluxes(timeseries1, timeseries2);
+  //ovlndflow_cCl = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+// the water that already left is kept in the balance and "aging" as well
+void Budget::TotalOvlndFlow_Age(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  ovlndflow_Age += ovlndflow * dt / 86400 + AccountTrckFluxes(timeseries1, timeseries2);
+  //ovlndflow_Age = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+// Instantaneous d2H reporting
+void Budget::InstOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  d2HOvlndOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+// Instantaneous d18O reporting
+void Budget::InstOvlndFlow_d18O(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  d18OOvlndOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+// Instantaneous cCl reporting
+void Budget::InstOvlndFlow_cCl(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  cClOvlndOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+// Instantaneous age reporting
+void Budget::InstOvlndFlow_Age(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  AgeOvlndOut = AccountTrckFluxes2(timeseries1, timeseries2);
 }

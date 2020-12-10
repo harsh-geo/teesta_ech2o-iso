@@ -62,10 +62,75 @@ int Grove::CreateGrids(grid *base){
 		_rootfrac1 = new grid (*base);
 		_rootfrac2 = new grid (*base);
 
-
 	}catch(const exception& e){
 
 		cerr << "Failed allocate memory for Grove grid object \n" << e.what() << endl;
+		exit(EXIT_FAILURE);
+	}
+
+	return EXIT_SUCCESS;
+}
+
+
+int Grove::CreateGridsd2H(grid *base){
+
+	try{
+		_d2Hcanopy = new grid (*base);
+		_d2HevapI = new grid (*base);
+		_d2HevapT = new grid (*base);
+		_d2HevapS = new grid (*base);
+
+	}catch(const exception& e){
+
+		cerr << "Failed allocate memory for Grove grid (2H) object \n" << e.what() << endl;
+		exit(EXIT_FAILURE);
+	}
+
+	return EXIT_SUCCESS;
+}
+
+int Grove::CreateGridsd18O(grid *base){
+
+	try{
+		_d18Ocanopy = new grid (*base);
+		_d18OevapI = new grid (*base);
+		_d18OevapT = new grid (*base);
+		_d18OevapS = new grid (*base);
+
+	}catch(const exception& e){
+
+		cerr << "Failed allocate memory for Grove grid (18O) object \n" << e.what() << endl;
+		exit(EXIT_FAILURE);
+	}
+
+	return EXIT_SUCCESS;
+}
+
+int Grove::CreateGridscCl(grid *base){
+
+	try{
+		_cClcanopy = new grid (*base);
+
+	}catch(const exception& e){
+
+		cerr << "Failed allocate memory for Grove grid (Cl) object \n" << e.what() << endl;
+		exit(EXIT_FAILURE);
+	}
+
+	return EXIT_SUCCESS;
+}
+
+int Grove::CreateGridsAge(grid *base){
+
+	try{
+		_Agecanopy = new grid (*base);
+		_AgeevapI = new grid (*base);
+		_AgeevapT = new grid (*base);
+		_AgeevapS = new grid (*base);
+
+	}catch(const exception& e){
+
+		cerr << "Failed allocate memory for Grove grid (Age) object \n" << e.what() << endl;
 		exit(EXIT_FAILURE);
 	}
 

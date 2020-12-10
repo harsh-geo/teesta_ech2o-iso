@@ -114,10 +114,32 @@ struct Grove {
   //
   ifstream ifLAI; // LAI files handle
   
+  // Tracking
+  grid *_d2Hcanopy; // d2H of interception water
+  grid *_d18Ocanopy; // d18O of interception water
+  grid *_cClcanopy; // cCl of interception water
+  grid *_Agecanopy; // Age of interception water
+
+  grid *_d2HevapT; // d2H of transpirated water
+  grid *_d18OevapT; // d18O of transpirated water
+  grid *_AgeevapT; // Age of transpirated water
+
+  grid *_d2HevapI; // d2H of evaporated interception
+  grid *_d18OevapI; // d18O of evaporated interception
+  grid *_AgeevapI; // Age of evaporated interception
+
+  grid *_d2HevapS; // d2H of evaporated soil water (below each canopy type)
+  grid *_d18OevapS; // d18O of evaporated soil water (below each canopy type)
+  grid *_AgeevapS; // Age of evaporated soil water (below each canopy type)
+      
   Grove();
   ~Grove();
 
   int CreateGrids(grid *base);
+  int CreateGridsd2H(grid *base);
+  int CreateGridsd18O(grid *base);
+  int CreateGridscCl(grid *base);
+  int CreateGridsAge(grid *base);
 
 };
 

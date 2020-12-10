@@ -36,6 +36,9 @@ int Report2Screen(){
   REAL8 dx = oBasin->getCellSize();
   REAL8 area = ncell * dx * dx;
 
+  // ==== BasinSummary.txt --------------------------------------------------------
+  // -----------------------------------------------------
+
   // For the splash screen, using mm for flux and stores
   // makes things more obvious than m3 (to check quickly)!
   // m3 is kept for BasinSummary.txt
@@ -118,8 +121,135 @@ int Report2Screen(){
   ofSummary << oBudget->satarea << "\t";
 
   printf("Mass Balance Error (%): %e \n", oBudget->MBErr);
-  ofSummary << oBudget->MBErr << "\n";
+  ofSummary << oBudget->MBErr ;//<< "\t";
 
+  if(oControl->sw_trck and oControl->sw_2H){
+    //printf("Deuterium Mass Balance Error (%): %e \n", oBudget->MBErr_d2H);
+    ofSummary << "\t" << oBudget->MBErr_d2H ;
+  }
+
+  if(oControl->sw_trck and oControl->sw_18O){
+    //printf("Oxygen 18 Mass Balance Error (%): %e \n", oBudget->MBErr_d18O);
+    ofSummary << "\t" << oBudget->MBErr_d18O ;
+  }
+
+  if(oControl->sw_trck and oControl->sw_Cl){
+    //printf("Oxygen 18 Mass Balance Error (%): %e \n", oBudget->MBErr_d18O);
+    ofSummary << "\t" << oBudget->MBErr_cCl ;
+  }
+
+  if(oControl->sw_trck and oControl->sw_Age){
+    //printf("Age Mass Balance Error (%): %e \n", oBudget->MBErr_Age);
+    ofSummary << "\t" << oBudget->MBErr_Age ;
+  }
+
+  ofSummary << "\n";
+
+  // ==== Basind2HSummary.txt --------------------------------------------------------
+  // -----------------------------------------------------
+  if(oControl->sw_trck and oControl->sw_2H){
+    ofd2HSummary << oBudget->d2HTot << "\t";
+    ofd2HSummary << oBudget->d2Hsnowpack << "\t";
+    ofd2HSummary << oBudget->d2Hcanopy << "\t";
+    ofd2HSummary << oBudget->d2Hponding << "\t";
+    ofd2HSummary << oBudget->d2Hvadose << "\t";
+    ofd2HSummary << oBudget->d2HsoilL1 << "\t";
+    ofd2HSummary << oBudget->d2HsoilL2 << "\t";
+    ofd2HSummary << oBudget->d2HsoilL3 << "\t";
+    ofd2HSummary << oBudget->d2Hrootzone << "\t";
+    ofd2HSummary << oBudget->d2Hgrndwater << "\t";
+    ofd2HSummary << oBudget->d2HET << "\t";
+    ofd2HSummary << oBudget->d2HevapS << "\t";
+    ofd2HSummary << oBudget->d2HevapI << "\t";
+    ofd2HSummary << oBudget->d2HevapT << "\t";
+    ofd2HSummary << oBudget->d2Hleakage << "\t";
+    ofd2HSummary << oBudget->d2HOvlndOut << "\t";
+    ofd2HSummary << oBudget->d2HGWOut << "\t";
+    ofd2HSummary << oBudget->d2HOut << "\t";
+    ofd2HSummary << oBudget->d2Hsrftochn << "\t";
+    ofd2HSummary << oBudget->d2Hgwtochn << "\t";   
+    ofd2HSummary << oBudget->d2Hrecharge << "\t";
+    ofd2HSummary << oBudget->d2Hprecip << "\n";
+
+  }
+
+  // ==== Basind18OSummary.txt --------------------------------------------------------
+  // -----------------------------------------------------
+  if(oControl->sw_trck and oControl->sw_18O){
+    ofd18OSummary << oBudget->d18OTot << "\t";
+    ofd18OSummary << oBudget->d18Osnowpack << "\t";
+    ofd18OSummary << oBudget->d18Ocanopy << "\t";
+    ofd18OSummary << oBudget->d18Oponding << "\t";
+    ofd18OSummary << oBudget->d18Ovadose << "\t";
+    ofd18OSummary << oBudget->d18OsoilL1 << "\t";
+    ofd18OSummary << oBudget->d18OsoilL2 << "\t";
+    ofd18OSummary << oBudget->d18OsoilL3 << "\t";
+    ofd18OSummary << oBudget->d18Orootzone << "\t";
+    ofd18OSummary << oBudget->d18Ogrndwater << "\t";
+    ofd18OSummary << oBudget->d18OET << "\t";
+    ofd18OSummary << oBudget->d18OevapS << "\t";
+    ofd18OSummary << oBudget->d18OevapI << "\t";
+    ofd18OSummary << oBudget->d18OevapT << "\t";
+    ofd18OSummary << oBudget->d18Oleakage << "\t";
+    ofd18OSummary << oBudget->d18OOvlndOut << "\t";
+    ofd18OSummary << oBudget->d18OGWOut << "\t";
+    ofd18OSummary << oBudget->d18OOut << "\t";
+    ofd18OSummary << oBudget->d18Osrftochn << "\t";
+    ofd18OSummary << oBudget->d18Ogwtochn << "\t";   
+    ofd18OSummary << oBudget->d18Orecharge << "\t";
+    ofd18OSummary << oBudget->d18Oprecip << "\n";
+
+  }
+
+  // ==== BasincClSummary.txt --------------------------------------------------------
+  // -----------------------------------------------------
+  if(oControl->sw_trck and oControl->sw_Cl){
+    ofcClSummary << oBudget->cClTot << "\t";
+    ofcClSummary << oBudget->cClsnowpack << "\t";
+    ofcClSummary << oBudget->cClcanopy << "\t";
+    ofcClSummary << oBudget->cClponding << "\t";
+    ofcClSummary << oBudget->cClvadose << "\t";
+    ofcClSummary << oBudget->cClsoilL1 << "\t";
+    ofcClSummary << oBudget->cClsoilL2 << "\t";
+    ofcClSummary << oBudget->cClsoilL3 << "\t";
+    ofcClSummary << oBudget->cClrootzone << "\t";
+    ofcClSummary << oBudget->cClgrndwater << "\t";
+    ofcClSummary << oBudget->cClleakage << "\t";
+    ofcClSummary << oBudget->cClOvlndOut << "\t";
+    ofcClSummary << oBudget->cClGWOut << "\t";
+    ofcClSummary << oBudget->cClOut << "\t";
+    ofcClSummary << oBudget->cClsrftochn << "\t";
+    ofcClSummary << oBudget->cClgwtochn << "\t";   
+    ofcClSummary << oBudget->cClrecharge << "\t";
+    ofcClSummary << oBudget->cClprecip << "\n";
+
+  }
+
+  // ==== BasinAgeSummary.txt --------------------------------------------------------
+  // -----------------------------------------------------
+  if(oControl->sw_trck and oControl->sw_Age){
+    ofAgeSummary << oBudget->AgeTot << "\t";
+    ofAgeSummary << oBudget->Agesnowpack << "\t";
+    ofAgeSummary << oBudget->Agecanopy << "\t";
+    ofAgeSummary << oBudget->Ageponding << "\t";
+    ofAgeSummary << oBudget->Agevadose << "\t";
+    ofAgeSummary << oBudget->AgesoilL1 << "\t";
+    ofAgeSummary << oBudget->AgesoilL2 << "\t";
+    ofAgeSummary << oBudget->AgesoilL3 << "\t";
+    ofAgeSummary << oBudget->Agerootzone << "\t";
+    ofAgeSummary << oBudget->Agegrndwater << "\t";
+    ofAgeSummary << oBudget->AgeET << "\t";
+    ofAgeSummary << oBudget->AgeevapS << "\t";
+    ofAgeSummary << oBudget->AgeevapI << "\t";
+    ofAgeSummary << oBudget->AgeevapT << "\t";
+    ofAgeSummary << oBudget->Ageleakage << "\t";
+    ofAgeSummary << oBudget->AgeOvlndOut << "\t";
+    ofAgeSummary << oBudget->AgeGWOut << "\t";
+    ofAgeSummary << oBudget->AgeOut << "\t";
+    ofAgeSummary << oBudget->Agesrftochn << "\t";
+    ofAgeSummary << oBudget->Agegwtochn << "\t";   
+    ofAgeSummary << oBudget->Agerecharge << "\n";
+  }
 
   return EXIT_SUCCESS;
 }

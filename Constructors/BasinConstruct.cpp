@@ -256,6 +256,45 @@ Basin::Basin(Control &ctrl)
     _AccGWtoChn = new grid(*_DEM); // groundwater to channel (accumlated)
     _AccSrftoChn = new grid(*_DEM); // ponding to channel (accumulated)
 
+    // Tracking-specific
+    _psi_MW = NULL;
+    _moist_MW1 = NULL ;
+    _moist_MW2 = NULL ;
+    _fracMW1 = NULL ;
+    _fracMW2 = NULL;
+    _fracMW12 = NULL;
+    _FluxCnptoSrf = NULL;
+    _FluxCnptoSnow = NULL;
+    _FluxSnowtoSrf = NULL;
+    _FluxSrftoL1 = NULL;
+    _FluxL1toL2 = NULL;
+    _FluxL2toL3 = NULL;
+    //_FluxL2toGW = NULL;
+    //_FluxL3toGW = NULL;
+    //_FluxGWtoL2 = NULL;
+    //_FluxGWtoL3 = NULL;
+               
+    if(ctrl.sw_trck){
+      _FluxCnptoSrf = new grid(*_DEM); // canopy/sky to surface
+      _FluxCnptoSnow = new grid(*_DEM); // canopy/sky to snowpac
+      _FluxSnowtoSrf = new grid(*_DEM); // snowpack to surface
+      _FluxSrftoL1 = new grid(*_DEM); // surface to first layer
+      _FluxL1toL2 = new grid(*_DEM); // percolation L1 to L2
+      _FluxL2toL3 = new grid(*_DEM); // percolation L2 to L3
+      //_FluxL2toGW = new grid(*_DEM); // recharge L3 to groundwater
+      //_FluxL3toGW = new grid(*_DEM); // recharge L3 to groundwater
+      //_FluxGWtoL2 = new grid(*_DEM); // return flow, groundwater to L2
+      //_FluxGWtoL3 = new grid(*_DEM); // discharge, groundwater to L3
+      if(ctrl.sw_TPD){
+       _psi_MW = new grid(ctrl.path_BasinFolder+ctrl.fn_psi_MW, ctrl.MapType);
+       _moist_MW1 = new grid(*_DEM);
+       _moist_MW2 = new grid(*_DEM);
+       _fracMW1 = new grid(*_DEM);
+       _fracMW2 = new grid(*_DEM);
+       _fracMW12 = new grid(*_DEM);
+      }
+    }
+
     //cout << errno << endl ;
     
     // reset errno just to make sure that any constructor error here are not
@@ -312,6 +351,15 @@ Basin::Basin(Control &ctrl)
       if(errno!=0){
 	cout << "Error creating root distributions: " << endl;
 	throw string("kroot, soil depths  ");
+      }
+
+      // From the specified tightly-bound / mobile tension threshold, the threshold moisture is calculated using the Brooks-Corey formula 
+      if(ctrl.sw_trck and ctrl.sw_TPD){
+	CalcTPDMoisture(ctrl);
+	if(errno!=0){
+	  cout << "Error creating the TPD moisture threshold: " << endl;
+	  throw string(" psi_ae, psi_MW, bclambda, poros, theta_r  ");
+	}
       }
 
     } catch (string e){
@@ -584,6 +632,35 @@ Basin::Basin(Control &ctrl)
 	delete _AccGWtoChn;
       if(_AccSrftoChn)
 	delete _AccSrftoChn;
+
+      // Tracking
+      if(_psi_MW)
+	delete _psi_MW;
+      if(_moist_MW1)
+	delete _moist_MW1;
+      if(_moist_MW2)
+	delete _moist_MW2;
+      if(_fracMW1)
+	delete _fracMW1;
+      if(_fracMW2)
+	delete _fracMW2;
+      if(_fracMW12)
+	delete _fracMW12;
+      if(_FluxSrftoL1)
+	delete _FluxSrftoL1;
+      if(_FluxL1toL2)
+	delete _FluxL1toL2;
+      if(_FluxL2toL3)
+	delete _FluxL2toL3;
+      //if(_FluxL2toGW)
+      //		delete _FluxL2toGW;
+      //if(_FluxL3toGW)
+      //	delete _FluxL3toGW;
+      //if(_FluxGWtoL2)
+      //	delete _FluxGWtoL2;
+      //if(_FluxGWtoL3)
+      //delete _FluxGWtoL3;
+
 
       throw;
     }

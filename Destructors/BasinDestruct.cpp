@@ -296,4 +296,24 @@ Basin::~Basin(){
   if(_AccSrftoChn)
     delete _AccSrftoChn;
 
+  // Tracking
+  if(_psi_MW)
+    delete _psi_MW;
+  if(_moist_MW1)
+    delete _moist_MW1;
+  if(_moist_MW2)
+    delete _moist_MW2;
+  if(_fracMW1)
+    delete _fracMW1;
+  if(_fracMW2)
+    delete _fracMW2;
+  if(_fracMW12)
+    delete _fracMW12;
+  if(_FluxSrftoL1)
+    delete _FluxSrftoL1;
+  if(_FluxL1toL2)
+    delete _FluxL1toL2;
+  if(_FluxL2toL3)
+    delete _FluxL2toL3;
+
 }

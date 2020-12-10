@@ -19,7 +19,7 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * CrunchWorld.cpp
@@ -46,5 +46,15 @@ int CrunchWorld(){
 	if(ofSummary.is_open())
 		ofSummary.close();
 
+	// Tracking summary files
+	if(ofd2HSummary.is_open())
+	  ofd2HSummary.close();
+	if(ofd18OSummary.is_open())
+	  ofd18OSummary.close();
+	if(ofcClSummary.is_open())
+	  ofcClSummary.close();
+	if(ofAgeSummary.is_open())
+	  ofAgeSummary.close();
+	
 	return EXIT_SUCCESS;
 }

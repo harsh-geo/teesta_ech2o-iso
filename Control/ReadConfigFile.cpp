@@ -75,6 +75,15 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     if(toggle_veg_dyn == 2)
       Config.readInto(fn_LAI_timeseries, "TimeSeries_LAI");
 
+    // Tracking
+    sw_trck = Config.read<bool>("Tracking");
+    // If there is water tracking, another config file will be read
+    if(sw_trck){
+      Config.readInto(fn_tracking, "TrackingConfig");
+      ReadConfigTrck(fn_tracking);
+      cout <<"+ Water tracking is activated: "<< fn_tracking << " read ok... " << "\n";
+    }
+
     //toggle_soil_water_profile = Config.read<int>("Soil_water_profile_opt");
     toggle_ra = Config.read<int>("Aerodyn_resist_opt");
     toggle_rs = Config.read<int>("Soil_resistance_opt");

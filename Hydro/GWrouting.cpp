@@ -30,7 +30,7 @@
 
 #include"Basin.h"
 
-int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl) {
+int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	int r, c, d;
 	int rr, cc;
@@ -79,6 +79,20 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl) {
 	_FluxLattoChn->reset();
 	_FluxLattoGW->reset();
 
+	
+	if(ctrl.sw_trck){
+	  _FluxSrftoL1->reset();
+	  _FluxL1toL2->reset();
+	  _FluxL2toL3->reset();
+	  if(ctrl.sw_2H)
+	    trck.resetFd2HLat();
+	  if(ctrl.sw_18O)
+	    trck.resetFd18OLat();
+	  if(ctrl.sw_Cl)
+	    trck.resetFcClLat();
+	  if(ctrl.sw_Age)
+	    trck.resetFAgeLat();
+	}
   // --------------------------------------------------------------------------------------
 	for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
 		r = _vSortedGrid.cells[j].row;
@@ -107,8 +121,21 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl) {
 
 		//if reinfiltration switch is on is not a channel cell or the channel switch is off
 		if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)) 
-			Infilt_GreenAmpt(f, F, theta1, theta2, theta3, ponding, gw, dt, r, c);
+		  Infilt_GreenAmpt(ctrl, f, F, theta1, theta2, theta3, ponding, gw, dt, r, c);
 
+		// Tracking
+		if(ctrl.sw_trck){
+		  // Mixing across the profile, accounting for snowmelt and lateral input
+		  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, leak, r, c, 1);
+
+		  // Back up soil moisture before vertical redistrib
+		  _soilmoist1->matrix[r][c] = theta1; //soil moisture at t=t+1
+		  _soilmoist2->matrix[r][c] = theta2;
+		  _soilmoist3->matrix[r][c] = theta3;
+		  // Back up ponding before GW seepage (for rivers)
+		  _ponding->matrix[r][c] = ponding;
+		}
+    
 		// For the rest of the routine, theta3 is only the content of the non-saturated
 		// part of L3
 		if (theta3 > fc) {
@@ -288,6 +315,19 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl) {
 		_AccGWtoLat->matrix[r][c] += _FluxGWtoLat->matrix[r][c];
 		_AccChntoLat->matrix[r][c] += _FluxChntoLat->matrix[r][c];
 
+		// Tracking of lateral in/out + return + seepage
+		if(ctrl.sw_trck){
+		  trck.MixingV_latup(*this, ctrl, d1, d2, d3, fc, 
+				     Qk1, dtdx, _dx, r, c);
+		  // Tracking lateral inputs to the downstream cell
+		  // Summed tracking contribution downstream cells (for mixing)
+		  if(lat_ok == 1)
+		    trck.FCdownstream(*this, ctrl, Qk1, dtdx, _dx, r, c, rr, cc);
+		  else
+		    // Catchment outlets / pits' values
+		    trck.OutletVals(ctrl, 1, r, c);
+		}
+    
 		// Update ponding and water contents
 		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)
 			_ponding->matrix[r][c] = Si1j1 / (_dx * _dx);

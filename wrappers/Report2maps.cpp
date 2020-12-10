@@ -223,6 +223,180 @@ if (oControl->Rep_TranspiL3acc)
   if (oControl->Rep_ChntoLatacc)
     WriteMapSeries(oBasin->getAccChntoLat(), "LChnoA", oControl->current_ts_count);
 
+  if(oControl->sw_trck and oControl->sw_TPD){
+    if (oControl->Rep_Moist_MW1)
+      WriteMapSeries(oBasin->getMoistureMW1(), "SWCMW1", oControl->current_ts_count);
+    if (oControl->Rep_Moist_MW2)
+      WriteMapSeries(oBasin->getMoistureMW2(), "SWCMW2", oControl->current_ts_count);
+    if (oControl->Rep_Frac_MW1)
+      WriteMapSeries(oBasin->getFracMW1(), "fMW1", oControl->current_ts_count);
+    if (oControl->Rep_Frac_MW2)
+      WriteMapSeries(oBasin->getFracMW2(), "fMW2", oControl->current_ts_count);
+    if (oControl->Rep_Frac_MW12)
+      WriteMapSeries(oBasin->getFracMW12(), "fMW12", oControl->current_ts_count);
+  }
+
+  // Tracking maps
+  if(oControl->sw_trck && oControl->sw_2H){
+    if (oControl->Rep_d2Hcanopy_sum)
+      WriteMapSeries(oTracking->getd2Hcanopy_sum(), "dHcnp", oControl->current_ts_count);
+    if (oControl->Rep_d2Hprecip)
+      WriteMapSeries(oAtmosphere->getd2Hprecip(), "dHpcp", oControl->current_ts_count);
+    if (oControl->Rep_d2Hsnowpack)
+      WriteMapSeries(oTracking->getd2Hsnowpack(), "dHsnw", oControl->current_ts_count);
+    if (oControl->Rep_d2Hsurface)
+      WriteMapSeries(oTracking->getd2Hsurface(), "dHsrf", oControl->current_ts_count);
+    if (oControl->Rep_d2Hsoil1)
+      WriteMapSeries(oTracking->getd2Hsoil1(), "dHsL1", oControl->current_ts_count);
+    if (oControl->Rep_d2Hsoil2)
+      WriteMapSeries(oTracking->getd2Hsoil2(), "dHsL2", oControl->current_ts_count);
+    if (oControl->Rep_d2HsoilUp)
+      WriteMapSeries(oTracking->getd2Hsoil_12(), "dHsUp", oControl->current_ts_count);
+    if (oControl->Rep_d2Hsoil3)
+      WriteMapSeries(oTracking->getd2Hsoil3(), "dHsL3", oControl->current_ts_count);
+    if (oControl->Rep_d2HsoilAv)
+      WriteMapSeries(oTracking->getd2Hsoil_Av(), "dHsAv", oControl->current_ts_count);
+    if (oControl->Rep_d2Hgroundwater)
+      WriteMapSeries(oTracking->getd2Hgroundwater(), "dHgw", oControl->current_ts_count);
+    if (oControl->Rep_d2HevapS_sum)
+      WriteMapSeries(oTracking->getd2HevapS_sum(), "dHeS", oControl->current_ts_count);
+    if (oControl->Rep_d2HevapI_sum)
+      WriteMapSeries(oTracking->getd2HevapI_sum(), "dHeI", oControl->current_ts_count);
+    if (oControl->Rep_d2HevapT_sum)
+      WriteMapSeries(oTracking->getd2HevapT_sum(), "dHeT", oControl->current_ts_count);
+    if(oControl->sw_TPD){
+      if (oControl->Rep_d2H_MW1)
+	WriteMapSeries(oTracking->getd2H_MW1(), "dHMW1", oControl->current_ts_count);
+      if (oControl->Rep_d2H_MW2)
+	WriteMapSeries(oTracking->getd2H_MW2(), "dHMW2", oControl->current_ts_count);
+      if (oControl->Rep_d2H_TB1)
+	WriteMapSeries(oTracking->getd2H_TB1(), "dHTB1", oControl->current_ts_count);
+      if (oControl->Rep_d2H_TB2)
+	WriteMapSeries(oTracking->getd2H_TB2(), "dHTB2", oControl->current_ts_count);
+    }
+  }
+
+  if(oControl->sw_trck && oControl->sw_18O){
+    if (oControl->Rep_d18Ocanopy_sum)
+     WriteMapSeries(oTracking->getd18Ocanopy_sum(), "dOcnp", oControl->current_ts_count);
+    if (oControl->Rep_d18Oprecip)
+      WriteMapSeries(oAtmosphere->getd18Oprecip(), "dOpcp", oControl->current_ts_count);
+    if (oControl->Rep_d18Osnowpack)
+      WriteMapSeries(oTracking->getd18Osnowpack(), "dOsnw", oControl->current_ts_count);
+    if (oControl->Rep_d18Osurface)
+      WriteMapSeries(oTracking->getd18Osurface(), "dOsrf", oControl->current_ts_count);
+    if (oControl->Rep_d18Osoil1)
+      WriteMapSeries(oTracking->getd18Osoil1(), "dOsL1", oControl->current_ts_count);
+    if (oControl->Rep_d18Osoil2)
+      WriteMapSeries(oTracking->getd18Osoil2(), "dOsL2", oControl->current_ts_count);
+    if (oControl->Rep_d18OsoilUp)
+      WriteMapSeries(oTracking->getd18Osoil_12(), "dOsUp", oControl->current_ts_count);
+    if (oControl->Rep_d18Osoil3)
+      WriteMapSeries(oTracking->getd18Osoil3(), "dOsL3", oControl->current_ts_count);
+    if (oControl->Rep_d18OsoilAv)
+      WriteMapSeries(oTracking->getd18Osoil_Av(), "dOsAv", oControl->current_ts_count);
+    if (oControl->Rep_d18Ogroundwater)
+      WriteMapSeries(oTracking->getd18Ogroundwater(), "dOgw", oControl->current_ts_count);
+    if (oControl->Rep_d18OevapS_sum)
+      WriteMapSeries(oTracking->getd18OevapS_sum(), "dOeS", oControl->current_ts_count);
+    if (oControl->Rep_d18OevapI_sum)
+      WriteMapSeries(oTracking->getd18OevapI_sum(), "dOeI", oControl->current_ts_count);
+    if (oControl->Rep_d18OevapT_sum)
+      WriteMapSeries(oTracking->getd18OevapT_sum(), "dOeT", oControl->current_ts_count);
+    if(oControl->sw_TPD){
+      if (oControl->Rep_d18O_MW1)
+	WriteMapSeries(oTracking->getd18O_MW1(), "dOMW1", oControl->current_ts_count);
+      if (oControl->Rep_d18O_MW2)
+	WriteMapSeries(oTracking->getd18O_MW2(), "dOMW2", oControl->current_ts_count);
+      if (oControl->Rep_d18O_TB1)
+	WriteMapSeries(oTracking->getd18O_TB1(), "dOTB1", oControl->current_ts_count);
+      if (oControl->Rep_d18O_TB2)
+	WriteMapSeries(oTracking->getd18O_TB2(), "dOTB2", oControl->current_ts_count);
+    }
+  }
+
+  // Tracking maps
+  if(oControl->sw_trck && oControl->sw_Cl){
+    if (oControl->Rep_cClcanopy_sum)
+      WriteMapSeries(oTracking->getcClcanopy_sum(), "Clcnp", oControl->current_ts_count);
+    if (oControl->Rep_cClprecip)
+      WriteMapSeries(oAtmosphere->getcClprecip(), "Clpcp", oControl->current_ts_count);
+    if (oControl->Rep_cClsnowpack)
+      WriteMapSeries(oTracking->getcClsnowpack(), "Clsnw", oControl->current_ts_count);
+    if (oControl->Rep_cClsurface)
+      WriteMapSeries(oTracking->getcClsurface(), "Clsrf", oControl->current_ts_count);
+    if (oControl->Rep_cClsoil1)
+      WriteMapSeries(oTracking->getcClsoil1(), "ClsL1", oControl->current_ts_count);
+    if (oControl->Rep_cClsoil2)
+      WriteMapSeries(oTracking->getcClsoil2(), "ClsL2", oControl->current_ts_count);
+    if (oControl->Rep_cClsoilUp)
+      WriteMapSeries(oTracking->getcClsoil_12(), "ClsUp", oControl->current_ts_count);
+    if (oControl->Rep_cClsoil3)
+      WriteMapSeries(oTracking->getcClsoil3(), "ClsL3", oControl->current_ts_count);
+    if (oControl->Rep_cClsoilAv)
+      WriteMapSeries(oTracking->getcClsoil_Av(), "ClsAv", oControl->current_ts_count);
+    if (oControl->Rep_cClgroundwater)
+      WriteMapSeries(oTracking->getcClgroundwater(), "Clgw", oControl->current_ts_count);
+    if(oControl->sw_TPD){
+      if (oControl->Rep_cCl_MW1)
+	WriteMapSeries(oTracking->getcCl_MW1(), "ClMW1", oControl->current_ts_count);
+      if (oControl->Rep_cCl_MW2)
+	WriteMapSeries(oTracking->getcCl_MW2(), "ClMW2", oControl->current_ts_count);
+      if (oControl->Rep_cCl_TB1)
+	WriteMapSeries(oTracking->getcCl_TB1(), "ClTB1", oControl->current_ts_count);
+      if (oControl->Rep_cCl_TB2)
+	WriteMapSeries(oTracking->getcCl_TB2(), "ClTB2", oControl->current_ts_count);
+    }
+  }
+
+  if(oControl->sw_trck && oControl->sw_Age){
+    if (oControl->Rep_Agecanopy_sum)
+     WriteMapSeries(oTracking->getAgecanopy_sum(), "Agecnp", oControl->current_ts_count);
+    if (oControl->Rep_Agesnowpack)
+      WriteMapSeries(oTracking->getAgesnowpack(), "Agesnw", oControl->current_ts_count);
+    if (oControl->Rep_Agesurface)
+      WriteMapSeries(oTracking->getAgesurface(), "Agesrf", oControl->current_ts_count);
+    if (oControl->Rep_Agesoil1)
+      WriteMapSeries(oTracking->getAgesoil1(), "AgesL1", oControl->current_ts_count);
+    if (oControl->Rep_Agesoil2)
+      WriteMapSeries(oTracking->getAgesoil2(), "AgesL2", oControl->current_ts_count);
+    if (oControl->Rep_AgesoilUp)
+      WriteMapSeries(oTracking->getAgesoil_12(), "AgesUp", oControl->current_ts_count);
+    if (oControl->Rep_Agesoil3)
+      WriteMapSeries(oTracking->getAgesoil3(), "AgesL3", oControl->current_ts_count);
+    if (oControl->Rep_AgesoilAv)
+      WriteMapSeries(oTracking->getAgesoil_Av(), "AgesAv", oControl->current_ts_count);
+    if (oControl->Rep_Agegroundwater)
+      WriteMapSeries(oTracking->getAgegroundwater(), "Agegw", oControl->current_ts_count);
+    if (oControl->Rep_AgeevapS_sum)
+      WriteMapSeries(oTracking->getAgeevapS_sum(), "AgeeS", oControl->current_ts_count);
+    if (oControl->Rep_AgeevapI_sum)
+      WriteMapSeries(oTracking->getAgeevapI_sum(), "AgeeI", oControl->current_ts_count);
+    if (oControl->Rep_AgeevapT_sum)
+      WriteMapSeries(oTracking->getAgeevapT_sum(), "AgeeT", oControl->current_ts_count);
+    if (oControl->Rep_AgeGWtoChn)
+      WriteMapSeries(oTracking->getAgeGWtoChn(), "AgeGWQ", oControl->current_ts_count);
+    if (oControl->Rep_AgeSrftoChn)
+      WriteMapSeries(oTracking->getAgeSrftoChn(), "AgeSrfQ", oControl->current_ts_count);
+    if (oControl->Rep_AgeRecharge)
+      WriteMapSeries(oTracking->getAgeRecharge(), "AgeR", oControl->current_ts_count);
+
+    if(oControl->sw_TPD){
+      if (oControl->Rep_Age_MW1)
+	WriteMapSeries(oTracking->getAge_MW1(), "AgeMW1", oControl->current_ts_count);
+      if (oControl->Rep_Age_MW2)
+	WriteMapSeries(oTracking->getAge_MW2(), "AgeMW2", oControl->current_ts_count);
+      if (oControl->Rep_Age_MWUp)
+	WriteMapSeries(oTracking->getAge_MW12(), "AgeMW12", oControl->current_ts_count);
+      if (oControl->Rep_Age_TB1)
+	WriteMapSeries(oTracking->getAge_TB1(), "AgeTB1", oControl->current_ts_count);
+      if (oControl->Rep_Age_TB2)
+	WriteMapSeries(oTracking->getAge_TB2(), "AgeTB2", oControl->current_ts_count);
+      if (oControl->Rep_Age_TBUp)
+	WriteMapSeries(oTracking->getAge_TB12(), "AgeTB12", oControl->current_ts_count);
+    }
+  }
+
   for (int i = 0; i < oControl->NumSpecs; i++) {
     stringstream name;
 
@@ -357,6 +531,84 @@ if (oControl->Rep_TranspiL3acc)
       name << "Es" << i << "_";
       WriteMapSeries(oBasin->getEsoil(i), name.str() , oControl->current_ts_count);
       name.str("");
+    }
+
+    // Tracking
+    if(oControl->sw_trck){
+      if (oControl->sw_2H && oControl->Rep_d2Hcanopy) {
+	name << "dHCs" << i << "_";
+	WriteMapSeries(oBasin->getd2Hcanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      
+      if (oControl->sw_18O && oControl->Rep_d18Ocanopy) {
+	name << "dOCs" << i << "_";
+	WriteMapSeries(oBasin->getd18Ocanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      
+      if (oControl->sw_Cl && oControl->Rep_cClcanopy) {
+	name << "ClCs" << i << "_";
+	WriteMapSeries(oBasin->getcClcanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      
+      if (oControl->sw_Age && oControl->Rep_Agecanopy) {
+	name << "AgeCs" << i << "_";
+	WriteMapSeries(oBasin->getAgecanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      if (oControl->sw_2H && oControl->Rep_d2HevapI) {
+	name << "dHeI" << i << "_";
+	WriteMapSeries(oBasin->getd2HevapI(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_18O && oControl->Rep_d18OevapI) {
+	name << "dOeI" << i << "_";
+	WriteMapSeries(oBasin->getd18OevapI(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_Age && oControl->Rep_AgeevapI) {
+	name << "AgeeI" << i << "_";
+	WriteMapSeries(oBasin->getAgeevapI(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      if (oControl->sw_2H && oControl->Rep_d2HevapT) {
+	name << "dHEt" << i << "_";
+	WriteMapSeries(oBasin->getd2HevapT(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_18O && oControl->Rep_d18OevapT) {
+	name << "dOEt" << i << "_";
+	WriteMapSeries(oBasin->getd18OevapT(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_Age && oControl->Rep_AgeevapT) {
+	name << "AgEt" << i << "_";
+	WriteMapSeries(oBasin->getAgeevapT(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      if (oControl->sw_2H && oControl->Rep_d2HevapS) {
+	name << "dHEs" << i << "_";
+	WriteMapSeries(oBasin->getd2HevapS(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_18O && oControl->Rep_d18OevapS) {
+	name << "dOEs" << i << "_";
+	WriteMapSeries(oBasin->getd18OevapS(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_Age && oControl->Rep_AgeevapS) {
+	name << "AgEs" << i << "_";
+	WriteMapSeries(oBasin->getAgeevapS(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
     }
 
   }
@@ -820,6 +1072,587 @@ int Report2Ts(){
 			      oControl->current_ts_count);
   }
 
+  // Tracking	
+  // two-pore domain
+  if(oControl->sw_trck and oControl->sw_TPD){
+    if (oControl->RepTs_Moist_MW1){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "SWC_MW1.tab");
+      oReport->ReportTimeSeries(oBasin->getMoistureMW1(),
+				oControl->path_ResultsFolder + "SWC_MW1.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_Moist_MW2){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "SWC_MW2.tab");
+      oReport->ReportTimeSeries(oBasin->getMoistureMW2(),
+				oControl->path_ResultsFolder + "SWC_MW2.tab",
+				oControl->current_ts_count);
+    }
+    if(oControl->RepTs_Frac_MW1){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "fracMW_L1.tab");
+      oReport->ReportTimeSeries(oBasin->getFracMW1(),
+				oControl->path_ResultsFolder + "fracMW_L1.tab",
+				oControl->current_ts_count);
+    }
+    if(oControl->RepTs_Frac_MW2){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "fracMW_L2.tab");
+      oReport->ReportTimeSeries(oBasin->getFracMW2(),
+				oControl->path_ResultsFolder + "fracMW_L2.tab",
+				oControl->current_ts_count);
+    }
+    if(oControl->RepTs_Frac_MW12){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "fracMW_Up.tab");
+      oReport->ReportTimeSeries(oBasin->getFracMW12(),
+				oControl->path_ResultsFolder + "fracMW_Up.tab",
+				oControl->current_ts_count);
+    }
+  }
+  //-----------------------------------------------------------------------------
+
+  if(oControl->sw_trck && oControl->sw_2H){
+    if (oControl->RepTs_d2Hprecip){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_precip.tab");
+      oReport->ReportTimeSeries(oAtmosphere->getd2Hprecip(),
+				oControl->path_ResultsFolder + "d2H_precip.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hcanopy_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_canopy.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hcanopy_sum(),
+				oControl->path_ResultsFolder + "d2H_canopy.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hsnowpack){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_snowpack.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsnowpack(),
+				oControl->path_ResultsFolder + "d2H_snowpack.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hsurface){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_surface.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsurface(),
+				oControl->path_ResultsFolder + "d2H_surface.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hsoil1){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_soilL1.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsoil1(),
+				oControl->path_ResultsFolder + "d2H_soilL1.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hsoil2){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_soilL2.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsoil2(),
+				oControl->path_ResultsFolder + "d2H_soilL2.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d2HsoilUp){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_soilUp.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsoil_12(),
+				oControl->path_ResultsFolder + "d2H_soilUp.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hsoil3){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_soilL3.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsoil3(),
+				oControl->path_ResultsFolder + "d2H_soilL3.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2HsoilAv){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_soilAv.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsoil_Av(),
+				oControl->path_ResultsFolder + "d2H_soilAv.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hgroundwater){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_groundwater.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hgroundwater(),
+				oControl->path_ResultsFolder + "d2H_groundwater.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d2HevapS_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_evapS.tab");
+      oReport->ReportTimeSeries(oTracking->getd2HevapS_sum(),
+				oControl->path_ResultsFolder + "d2H_evapS.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d2HevapI_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_evapI.tab");
+      oReport->ReportTimeSeries(oTracking->getd2HevapI_sum(),
+				oControl->path_ResultsFolder + "d2H_evapI.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d2HevapT_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_evapT.tab");
+      oReport->ReportTimeSeries(oTracking->getd2HevapT_sum(),
+				oControl->path_ResultsFolder + "d2H_evapT.tab",
+				oControl->current_ts_count);
+    }
+    if(oControl->sw_TPD){
+      if (oControl->RepTs_d2H_MW1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_MW1.tab");
+	oReport->ReportTimeSeries(oTracking->getd2H_MW1(),
+				  oControl->path_ResultsFolder + "d2H_MW1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_d2H_MW2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_MW2.tab");
+	oReport->ReportTimeSeries(oTracking->getd2H_MW2(),
+				  oControl->path_ResultsFolder + "d2H_MW2.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_d2H_TB1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_TB1.tab");
+	oReport->ReportTimeSeries(oTracking->getd2H_TB1(),
+				  oControl->path_ResultsFolder + "d2H_TB1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_d2H_TB2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_TB2.tab");
+	oReport->ReportTimeSeries(oTracking->getd2H_TB2(),
+				  oControl->path_ResultsFolder + "d2H_TB2.tab",
+				  oControl->current_ts_count);
+      }
+    }
+
+  }
+
+  if(oControl->sw_trck && oControl->sw_18O){
+    if (oControl->RepTs_d18Oprecip){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_precip.tab");
+      oReport->ReportTimeSeries(oAtmosphere->getd18Oprecip(),
+				oControl->path_ResultsFolder + "d18O_precip.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18Ocanopy_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_canopy.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Ocanopy_sum(),
+				oControl->path_ResultsFolder + "d18O_canopy.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d18Osnowpack){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_snowpack.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osnowpack(),
+				oControl->path_ResultsFolder + "d18O_snowpack.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18Osurface){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_surface.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osurface(),
+				oControl->path_ResultsFolder + "d18O_surface.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18Osoil1){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilL1.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osoil1(),
+				oControl->path_ResultsFolder + "d18O_soilL1.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18Osoil2){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilL2.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osoil2(),
+				oControl->path_ResultsFolder + "d18O_soilL2.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d18OsoilUp){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilUp.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osoil_12(),
+				oControl->path_ResultsFolder + "d18O_soilUp.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18Osoil3){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilL3.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osoil3(),
+				oControl->path_ResultsFolder + "d18O_soilL3.tab",
+				oControl->current_ts_count);
+    }
+		
+    if (oControl->RepTs_d18OsoilAv){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilAv.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osoil_Av(),
+				oControl->path_ResultsFolder + "d18O_soilAv.tab",
+				oControl->current_ts_count);
+    }
+		
+    if (oControl->RepTs_d18Ogroundwater){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_groundwater.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Ogroundwater(),
+				oControl->path_ResultsFolder + "d18O_groundwater.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18OevapS_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_evapS.tab");
+      oReport->ReportTimeSeries(oTracking->getd18OevapS_sum(),
+				oControl->path_ResultsFolder + "d18O_evapS.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d18OevapI_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_evapI.tab");
+      oReport->ReportTimeSeries(oTracking->getd18OevapI_sum(),
+				oControl->path_ResultsFolder + "d18O_evapI.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d18OevapT_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_evapT.tab");
+      oReport->ReportTimeSeries(oTracking->getd18OevapT_sum(),
+				oControl->path_ResultsFolder + "d18O_evapT.tab",
+				oControl->current_ts_count);
+    }
+		
+    if(oControl->sw_TPD){
+      if (oControl->RepTs_d18O_MW1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_MW1.tab");
+	oReport->ReportTimeSeries(oTracking->getd18O_MW1(),
+				  oControl->path_ResultsFolder + "d18O_MW1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_d18O_MW2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_MW2.tab");
+	oReport->ReportTimeSeries(oTracking->getd18O_MW2(),
+				  oControl->path_ResultsFolder + "d18O_MW2.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_d18O_TB1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_TB1.tab");
+	oReport->ReportTimeSeries(oTracking->getd18O_TB1(),
+				  oControl->path_ResultsFolder + "d18O_TB1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_d18O_TB2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_TB2.tab");
+	oReport->ReportTimeSeries(oTracking->getd18O_TB2(),
+				  oControl->path_ResultsFolder + "d18O_TB2.tab",
+				  oControl->current_ts_count);
+      }
+    }
+  }
+  if(oControl->sw_trck && oControl->sw_Cl){
+    if (oControl->RepTs_cClprecip){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_precip.tab");
+      oReport->ReportTimeSeries(oAtmosphere->getcClprecip(),
+				oControl->path_ResultsFolder + "cCl_precip.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClcanopy_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_canopy.tab");
+      oReport->ReportTimeSeries(oTracking->getcClcanopy_sum(),
+				oControl->path_ResultsFolder + "cCl_canopy.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_cClsnowpack){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_snowpack.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsnowpack(),
+				oControl->path_ResultsFolder + "cCl_snowpack.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClsurface){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_surface.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsurface(),
+				oControl->path_ResultsFolder + "cCl_surface.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClsoil1){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilL1.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsoil1(),
+				oControl->path_ResultsFolder + "cCl_soilL1.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClsoil2){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilL2.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsoil2(),
+				oControl->path_ResultsFolder + "cCl_soilL2.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_cClsoilUp){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilUp.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsoil_12(),
+				oControl->path_ResultsFolder + "cCl_soilUp.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClsoil3){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilL3.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsoil3(),
+				oControl->path_ResultsFolder + "cCl_soilL3.tab",
+				oControl->current_ts_count);
+    }
+		
+    if (oControl->RepTs_cClsoilAv){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilAv.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsoil_Av(),
+				oControl->path_ResultsFolder + "cCl_soilAv.tab",
+				oControl->current_ts_count);
+    }
+		
+    if (oControl->RepTs_cClgroundwater){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_groundwater.tab");
+      oReport->ReportTimeSeries(oTracking->getcClgroundwater(),
+				oControl->path_ResultsFolder + "cCl_groundwater.tab",
+				oControl->current_ts_count);
+    }
+		
+    if(oControl->sw_TPD){
+      if (oControl->RepTs_cCl_MW1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_MW1.tab");
+	oReport->ReportTimeSeries(oTracking->getcCl_MW1(),
+				  oControl->path_ResultsFolder + "cCl_MW1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_cCl_MW2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_MW2.tab");
+	oReport->ReportTimeSeries(oTracking->getcCl_MW2(),
+				  oControl->path_ResultsFolder + "cCl_MW2.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_cCl_TB1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_TB1.tab");
+	oReport->ReportTimeSeries(oTracking->getcCl_TB1(),
+				  oControl->path_ResultsFolder + "cCl_TB1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_cCl_TB2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_TB2.tab");
+	oReport->ReportTimeSeries(oTracking->getcCl_TB2(),
+				  oControl->path_ResultsFolder + "cCl_TB2.tab",
+				  oControl->current_ts_count);
+      }
+    }
+  }
+
+  if(oControl->sw_trck && oControl->sw_Age){
+
+    if (oControl->RepTs_Agecanopy_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_canopy.tab");
+      oReport->ReportTimeSeries(oTracking->getAgecanopy_sum(),
+				oControl->path_ResultsFolder + "Age_canopy.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agesnowpack){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_snowpack.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesnowpack(),
+				oControl->path_ResultsFolder + "Age_snowpack.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agesurface){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_surface.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesurface(),
+				oControl->path_ResultsFolder + "Age_surface.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agesoil1){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_soilL1.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesoil1(),
+				oControl->path_ResultsFolder + "Age_soilL1.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agesoil2){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_soilL2.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesoil2(),
+				oControl->path_ResultsFolder + "Age_soilL2.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_AgesoilUp){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_soilUp.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesoil_12(),
+				oControl->path_ResultsFolder + "Age_soilUp.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agesoil3){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_soilL3.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesoil3(),
+				oControl->path_ResultsFolder + "Age_soilL3.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_AgesoilAv){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_soilAv.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesoil_Av(),
+				oControl->path_ResultsFolder + "Age_soilAv.tab",
+				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agegroundwater){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_groundwater.tab");
+      oReport->ReportTimeSeries(oTracking->getAgegroundwater(),
+				oControl->path_ResultsFolder + "Age_groundwater.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeevapS_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_evapS.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeevapS_sum(),
+				oControl->path_ResultsFolder + "Age_evapS.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeevapI_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_evapI.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeevapI_sum(),
+				oControl->path_ResultsFolder + "Age_evapI.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeevapT_sum){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_evapT.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeevapT_sum(),
+				oControl->path_ResultsFolder + "Age_evapT.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeGWtoChn){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_GwtoChn.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeGWtoChn(),
+				oControl->path_ResultsFolder + "Age_GWtoChn.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeSrftoChn){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_SrftoChn.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeSrftoChn(),
+				oControl->path_ResultsFolder + "Age_SrftoChn.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeRecharge){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_Recharge.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeSrftoChn(),
+				oControl->path_ResultsFolder + "Age_Recharge.tab",
+				oControl->current_ts_count);
+    }
+
+
+    if(oControl->sw_TPD){
+      if (oControl->RepTs_Age_MW1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "Age_MW1.tab");
+	oReport->ReportTimeSeries(oTracking->getAge_MW1(),
+				  oControl->path_ResultsFolder + "Age_MW1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_Age_MW2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "Age_MW2.tab");
+	oReport->ReportTimeSeries(oTracking->getAge_MW2(),
+				  oControl->path_ResultsFolder + "Age_MW2.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_Age_MWUp){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "Age_MW12.tab");
+	oReport->ReportTimeSeries(oTracking->getAge_MW12(),
+				  oControl->path_ResultsFolder + "Age_MW12.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_Age_TB1){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "Age_TB1.tab");
+	oReport->ReportTimeSeries(oTracking->getAge_TB1(),
+				  oControl->path_ResultsFolder + "Age_TB1.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_Age_TB2){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "Age_TB2.tab");
+	oReport->ReportTimeSeries(oTracking->getAge_TB2(),
+				  oControl->path_ResultsFolder + "Age_TB2.tab",
+				  oControl->current_ts_count);
+      }
+      if (oControl->RepTs_Age_TBUp){
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(oControl->path_ResultsFolder + "Age_TB12.tab");
+	oReport->ReportTimeSeries(oTracking->getAge_TB12(),
+				  oControl->path_ResultsFolder + "Age_TB12.tab",
+				  oControl->current_ts_count);
+      }
+
+    }
+
+  }
 
   for (int i = 0; i < oControl->NumSpecs; i++) {
     stringstream name;
@@ -987,6 +1820,110 @@ int Report2Ts(){
       name.str("");
     }
 
+    // Tracking
+    if(oControl->sw_trck){
+      if (oControl->sw_2H && oControl->RepTs_d2Hcanopy) {
+	name << oControl->path_ResultsFolder << "d2Hcanopy_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd2Hcanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      
+      if (oControl->sw_18O && oControl->RepTs_d18Ocanopy) {
+	name << oControl->path_ResultsFolder << "d18Ocanopy_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd18Ocanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      
+      if (oControl->sw_Cl && oControl->RepTs_cClcanopy) {
+	name << oControl->path_ResultsFolder << "cClcanopy_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getcClcanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      
+      if (oControl->sw_Age && oControl->RepTs_Agecanopy) {
+	name << oControl->path_ResultsFolder << "Agecanopy_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getAgecanopy(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_2H && oControl->RepTs_d2HevapI) {
+	name << oControl->path_ResultsFolder << "d2HevapI_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd2HevapI(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_18O && oControl->RepTs_d18OevapI) {
+	name << oControl->path_ResultsFolder << "d18OevapI_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd18OevapI(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_Age && oControl->RepTs_AgeevapI) {
+	name << oControl->path_ResultsFolder << "AgeevapI_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getAgeevapI(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      if (oControl->sw_2H && oControl->RepTs_d2HevapT) {
+	name << oControl->path_ResultsFolder << "d2HevapT_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd2HevapT(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_18O && oControl->RepTs_d18OevapT) {
+	name << oControl->path_ResultsFolder << "d18OevapT_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd18OevapT(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_Age && oControl->RepTs_AgeevapT) {
+	name << oControl->path_ResultsFolder << "AgeevapT_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getAgeevapT(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+      if (oControl->sw_2H && oControl->RepTs_d2HevapS) {
+	name << oControl->path_ResultsFolder << "d2HevapS_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd2HevapS(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_18O && oControl->RepTs_d18OevapS) {
+	name << oControl->path_ResultsFolder << "d18OevapS_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getd18OevapS(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+
+      if (oControl->sw_Age && oControl->RepTs_AgeevapS) {
+	name << oControl->path_ResultsFolder << "AgeevapS_" << i << ".tab";
+	if(oControl->GetTimeStep() <= oControl->report_times)
+	  oReport->RenameFile(name.str());
+	oReport->ReportTimeSeries(oBasin->getAgeevapS(i), name.str() , oControl->current_ts_count);
+	name.str("");
+      }
+    }
   }
   return EXIT_SUCCESS;
 }

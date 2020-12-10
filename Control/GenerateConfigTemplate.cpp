@@ -73,6 +73,10 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Clim_Maps_Folder = ./Climate" << endl;
     ofOut << "Output_Folder = ./Outputs" << endl << endl;
 
+    ofOut << "#" << endl << "#Water tracking (isotopes and/or ages)" << endl;
+    ofOut << "Tracking = 1" << endl ;
+    ofOut << "TrackingConfig = ./configTrck.ini" << endl << endl; 
+
     ofOut << "#" << endl << "# Options section" << endl << "#" << endl << endl;
     
     ofOut << "MapTypes = csf" << endl;

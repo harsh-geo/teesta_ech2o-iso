@@ -19,18 +19,57 @@
  *     along with Ech2o.  If not, see <http://www.gnu.org/licenses/>.
  *
  * Contributors:
- *    Marco Maneta
+ *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
  * TotalPrecipitation.cpp
  *
  *  Created on: Mar 8, 2010
- *      Author: Marco Maneta
+ *      Author: Marco Maneta, Sylvain Kuppel
  */
 
 #include "Budget.h"
 
 void Budget::TotalPrecipitation(const grid* map, const Atmosphere *b)
 {
-	precipitation += AccountFluxes(map, b);
+  precipitation += AccountFluxes(map, b);
+}
+
+void Budget::TotalPrecipitation_d2H(const grid* map1, const grid* map2, const Atmosphere *atm)
+{
+  precipitation_d2H += AccountTrckFluxes(map1, map2, atm);
+  //precipitation_d2H = AccountTrckFluxes(map1, map2, atm);
+}
+
+void Budget::TotalPrecipitation_d18O(const grid* map1, const grid* map2, const Atmosphere *atm)
+{
+  precipitation_d18O += AccountTrckFluxes(map1, map2, atm);
+  //precipitation_d18O = AccountTrckFluxes(map1, map2, atm);
+}
+
+void Budget::TotalPrecipitation_cCl(const grid* map1, const grid* map2, const Atmosphere *atm)
+{
+  precipitation_cCl += AccountTrckFluxes(map1, map2, atm);
+  //precipitation_cCl = AccountTrckFluxes(map1, map2, atm);
+}
+
+// the water that already entered is kept in the balance and "aging" as well
+void Budget::TotalPrecipitation_Age()
+{
+  precipitation_Age += precipitation * dt / 86400;
+  //precipitation_Age = 0;
+}
+
+// For Basin*Summary.txt
+void Budget::InstPrecipitation_d2H(const grid* map1, const grid* map2, const Basin *b)
+{
+  d2Hprecip = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstPrecipitation_d18O(const grid* map1, const grid* map2, const Basin *b)
+{
+  d18Oprecip = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstPrecipitation_cCl(const grid* map1, const grid* map2, const Basin *b)
+{
+  cClprecip = AccountTrckFluxes2(map1, map2, b);
 }

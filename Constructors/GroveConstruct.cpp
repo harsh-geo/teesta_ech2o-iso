@@ -61,4 +61,19 @@ Grove::Grove(){
 	_rootfrac1 = NULL;
 	_rootfrac2 = NULL;
 
+	// Tracking
+	_d2Hcanopy = NULL;
+	_d18Ocanopy = NULL;
+	_cClcanopy = NULL;
+	_Agecanopy = NULL;
+	_d2HevapT = NULL;
+	_d18OevapT = NULL;
+	_AgeevapT = NULL;
+	_d2HevapI = NULL;
+	_d18OevapI = NULL;
+	_AgeevapI = NULL;
+	_d2HevapS = NULL;
+	_d18OevapS = NULL;
+	_AgeevapS = NULL;
+
 }

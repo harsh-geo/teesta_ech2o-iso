@@ -34,3 +34,48 @@ void Budget::TotalGrndFlow(const vectCells *timeseries, const Basin *b)
 {
   gwtrflow += AccountFluxes(timeseries, b);
 }
+
+void Budget::TotalGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  gwtrflow_d2H += AccountTrckFluxes(timeseries1, timeseries2);
+  //gwtrflow_d2H = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+void Budget::TotalGrndFlow_d18O(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  gwtrflow_d18O += AccountTrckFluxes(timeseries1, timeseries2);
+  //gwtrflow_d18O = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+void Budget::TotalGrndFlow_cCl(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  gwtrflow_cCl += AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+// the water that already left is kept in the balance and "aging" as well
+void Budget::TotalGrndFlow_Age(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  gwtrflow_Age += gwtrflow * dt / 86400 + AccountTrckFluxes(timeseries1, timeseries2);
+  //gwtrflow_Age = AccountTrckFluxes(timeseries1, timeseries2);
+}
+
+// Instantaneous d2H reporting
+void Budget::InstGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  d2HGWOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+// Instantaneous d18O reporting
+void Budget::InstGrndFlow_d18O(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  d18OGWOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+// Instantaneous cCl reporting
+void Budget::InstGrndFlow_cCl(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  cClGWOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+// Instantaneous Age reporting
+void Budget::InstGrndFlow_Age(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  AgeGWOut = AccountTrckFluxes2(timeseries1, timeseries2);
+}

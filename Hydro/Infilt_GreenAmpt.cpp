@@ -30,7 +30,7 @@
 
 #include "Basin.h"
 
-void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
+void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 		double &theta2, double &theta3, double &pond, double &gw,
 		double dt, int r, int c) //time step
 		{
@@ -51,16 +51,27 @@ void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
 
 	double fc3 = _fieldcapL3->matrix[r][c];
 
+	if(ctrl.sw_trck){
+	  _FluxL1toL2->matrix[r][c] = 0;
+	  _FluxL2toL3->matrix[r][c] = 0;
+	}
+
 	double inp = pond / dt; //inp is potential water input in ms-1
-	if (inp < RNDOFFERR)
-		return;
+	
+	if (inp < RNDOFFERR){
+	   if (ctrl.sw_trck)
+	     _FluxSrftoL1->matrix[r][c] = 0;
+	   return;
+	}
 
 	double S = (theta - theta_r1) / (ef_poros1 - theta_r1);
 	double dtheta = (1 - S) * ef_poros1;
 	
 	if (dtheta < RNDOFFERR) { //if there is no room for more water
-		f = 0;
-		return;
+	  if(ctrl.sw_trck)
+	    _FluxSrftoL1->matrix[r][c] = 0;
+	  f = 0;
+	  return;
 	}
 
 	double depth = _depth_layer1->matrix[r][c]; //_soildepth->matrix[r][c];
@@ -102,12 +113,21 @@ void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
 		}
 		
 		// Internal fluxes
-		if(inp*DT - exc3 > RNDOFFERR) 
+		if(inp*DT - exc3 > RNDOFFERR){ 
 		  _FluxInfilt->matrix[r][c] += inp*DT - exc3 ;
-		if(exc1 - exc3 > RNDOFFERR) 
+		   if(ctrl.sw_trck) // For tracking
+		     _FluxSrftoL1->matrix[r][c] = inp*DT - exc3 ;
+		}
+		if(exc1 - exc3 > RNDOFFERR) {
 		  _FluxPercolL2->matrix[r][c] += exc1 - exc3;
-		if(exc2 - exc3 > RNDOFFERR) 
+		  if(ctrl.sw_trck) // For tracking
+		    _FluxL1toL2->matrix[r][c] = exc1 - exc3;
+		}
+		if(exc2 - exc3 > RNDOFFERR) {
 		  _FluxPercolL3->matrix[r][c] += exc2 - exc3;
+		  if(ctrl.sw_trck) // For tracking
+		    _FluxL2toL3->matrix[r][c] = exc2 - exc3 ;
+		}
 
 		_FluxRecharge->matrix[r][c] += std::max<double>(0,
 								max<double>(0,(theta3 - fc3) * depth3) - gw);
@@ -177,13 +197,21 @@ void Basin::Infilt_GreenAmpt(double &f, double &F, double &theta,
 	  pond=0;
 
 	// Internal fluxes
-	if(inp*DT - exc3 > RNDOFFERR) 
+	if(inp*DT - exc3 > RNDOFFERR) {
 	  _FluxInfilt->matrix[r][c] += deltaF - exc3 ;
-	if(exc1 - exc3 > RNDOFFERR) 
+	  if(ctrl.sw_trck) // For tracking
+	    _FluxSrftoL1->matrix[r][c] = deltaF - exc3 ;
+	}
+	if(exc1 - exc3 > RNDOFFERR) {
 	  _FluxPercolL2->matrix[r][c] += exc1 - exc3;
-	if(exc2 - exc3 > RNDOFFERR) 
+	  if(ctrl.sw_trck) // For tracking
+	    _FluxL1toL2->matrix[r][c] = exc1 - exc3;
+	}
+	if(exc2 - exc3 > RNDOFFERR) {
 	  _FluxPercolL3->matrix[r][c] += exc2 - exc3;
-
+	  if(ctrl.sw_trck) // For tracking
+	    _FluxL2toL3->matrix[r][c] = exc2 - exc3 ;
+	}
 	
 	_FluxRecharge->matrix[r][c] += max<double>(0,
 						   max<double>(0,(theta3 - fc3) * depth3) - gw);

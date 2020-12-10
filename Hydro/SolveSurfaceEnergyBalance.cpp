@@ -32,6 +32,7 @@
 
 int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 				     Control &ctrl,
+				     Tracking &trck,
 				     REAL8 ra,
 				     REAL8 rs,
 				     REAL8 rc,
@@ -53,8 +54,9 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 				     REAL8 &Tdold,
 				     REAL8 p,
 				     UINT4 r,
-				     UINT4 c){
-
+				     UINT4 c,
+				     UINT4 s){
+  
   float dt = ctrl.dt; //time step
   REAL8 fA, fB, fC, fD, fG, fH, fHa; //pooling factors
   REAL8 C; // soil heat capacity
@@ -89,6 +91,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   REAL8 lambda = Ts1 < 0 ?  lat_heat_vap + lat_heat_fus : lat_heat_vap;
   REAL8 d1; // depth of the first layer
 
+  double d2H_evap, d18O_evap, Age_evap;
 
   z = _DEM->matrix[r][c];
   gamma =PsychrometricConst(101325, z);
@@ -202,8 +205,24 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   Tdold += Td * p;
 
 
-
   SoilEvapotranspiration(-LE*p, Ts1, lambda, rs, etp, theta, dt, r, c);
 
+  
+  // Flux tracking after evap
+  if(ctrl.sw_trck){
+
+    // Convert Ts to Kelvins for fractionation  
+    trck.MixingV_evapS(atm, *this, ctrl, d1, theta, Ts+273.15, etp, beta,
+    		       d2H_evap, d18O_evap, Age_evap, r, c);   
+
+    // Vegetation-dependent values are assigned here because fForest is private (to be fixed?)
+    if(ctrl.sw_2H)
+      fForest->setd2HevapS(s,r,c, d2H_evap);
+    if(ctrl.sw_18O)
+      fForest->setd18OevapS(s,r,c, d18O_evap);
+    if(ctrl.sw_Age)
+      fForest->setAgeevapS(s,r,c, Age_evap);
+  }
+  
   return EXIT_SUCCESS;
 }

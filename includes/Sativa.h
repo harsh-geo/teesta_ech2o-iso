@@ -25,7 +25,7 @@
  * sativa.h
  *
  *  Created on: Jul 30, 2010
- *      Author: Marco.Maneta
+ *      Author: Marco Maneta, Sylvain Kuppel
  */
 
 #ifndef SATIVA_H_
@@ -37,15 +37,20 @@
 #include "Atmosphere.h"
 #include "Budget.h"
 #include "Report.h"
-
+#include "Tracking.h"
 
 extern Basin *oBasin;
 extern Atmosphere *oAtmosphere;
 extern Control *oControl;
 extern Budget *oBudget;
 extern Report *oReport;
+extern Tracking *oTracking;
 
 extern ofstream ofSummary;
+extern ofstream ofd2HSummary;
+extern ofstream ofd18OSummary;
+extern ofstream ofcClSummary;
+extern ofstream ofAgeSummary;
 
 void Splash(int argc, char* argv[]);
 int CreateWorld(char* argv[]);
@@ -57,4 +62,5 @@ int Report2Ts();
 int CrunchWorld();
 
 void GenerateConfigTemplate(const char *fn);
+void GenerateConfigTrckTemplate(const char *fn);
 #endif /* SATIVA_H_ */

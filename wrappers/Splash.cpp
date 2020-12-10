@@ -35,34 +35,39 @@ void message(){
 	cout << "USAGE: ech2o <config.ini>" << endl;
 	cout << "\twhere config.ini is a valid ech2o configuration file" << endl;
 	cout << "OR: ech2o -g <output_file>" << endl;
-	cout << "\tto write a configuration file template." << endl;
+	cout << "\tto write two configuration file templates:" << endl;
+	cout << "\t<output_file> + its tracking-specific counterpart." << endl;
 }
 
 void Splash(int argc, char* argv[]){
 
   cout << " ______________________________________________________________________________|" << endl;
-  cout << "||                                                                            ||" << endl;
-  cout << "    888888888888888  888888888888888   888      888        888888888888888    ||" << endl;
-  cout << "    888888888888888  888888888888888   888      888        888888888888888    ||" << endl;
-  cout << "    8888             888               888      888        888         888    ||" << endl;
-  cout << "    8888             888               888      888        888         888    ||" << endl;
-  cout << "    88888888888      888               888888888888        888         888    ||" << endl;
-  cout << "    88888888888      888               888888888888        888         888    ||" << endl;
-  cout << "    8888             888               888      888 888888 888         888    ||" << endl;
-  cout << "    8888             888               888      888    888 888         888    ||" << endl;
-  cout << "    888888888888888  888888888888888   888      888    888 888888888888888    ||" << endl;
-  cout << "    888888888888888  888888888888888   888      888  888   888888888888888    ||" << endl;
-  cout << "                                                   8888888                    ||" << endl;
-  cout << "||    ECHOHYDROLOGICAL MODEL (ECH2O)                                            " << endl;
-  cout << "||    Watershed Hydrology Lab - University of Montana                           " << endl;
-  cout << "||    " << VERSION << "                                                         " << endl;
-  cout << "||______________________________________________________________________________|" <<endl;
+  cout << "||                                                                             |" << endl;
+  cout << "  ------------                  --       --       -------------                |" << endl;
+  cout << "  888888888888                  88       88       8888888888888                |" << endl;
+  cout << "  88                            88       88       88         88                |" << endl;
+  cout << "  88            -------------   88       88       88         88                |" << endl;
+  cout << "  888888888     8888888888888   88888888888       88         88                |" << endl;
+  cout << "  888888888     88              88888888888       88         88                |" << endl;
+  cout << "  88            88              88       88 8888  88         88                |" << endl;
+  cout << "  88            88              88       88    88 88         88                |" << endl;
+  cout << "  888888888888  8888888888888   88       88   88  8888888888888  === ==== ===  |" << endl;
+  cout << "  ------------  -------------   --      -- 888    --------------- 8  88   8 8  |" << endl;
+  cout << "                                           8888888                8    88 8 8  |" << endl;
+  cout << "                                                                 *** **** ***  |" << endl;
+  cout << "|| ECOHYDROLOGICAL MODEL, isotopes and age tracking (EcH2O-iso)                |" << endl;
+  cout << "|| University of Montana (USA), University of Aberdeen (UK), and beyond...     |" << endl;
+  cout << "|| "<< VERSION << "                                                            |" << endl;
+  cout << "||_____________________________________________________________________________|" <<endl;
 
 
      if (argc==3 && strcmp(argv[1],"-g")==0 ){
     	GenerateConfigTemplate(argv[2]);
-		cout << "Writing configuration file template in" << argv[2] << endl;
-		exit(EXIT_SUCCESS);
+	cout << "Writing configuration file template in " << argv[2] << endl;
+	// For now the name for configTrck.ini is fixed
+    	GenerateConfigTrckTemplate("configTrck.ini");
+	cout << "Writing tracking configuration file template in configTrck.ini" << endl;
+	exit(EXIT_SUCCESS);
      }
 
     if (argc!=2 || strcmp(argv[1],"-g") == 0){

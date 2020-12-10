@@ -30,7 +30,8 @@
 
 #include"Basin.h"
 
-double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, const double &meltheat, int row, int col) {
+double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
+			 const double &meltheat, int row, int col) {
 
 	double h = 0; // depth of snow water equivalent
 	double dh = 0; // depth of snow output - decrease in snow water equivalent depth
@@ -40,7 +41,7 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, const double &meltheat,
 	_snow->matrix[row][col] = h;
 
 	if (h < RNDOFFERR or meltheat > RNDOFFERR) // meltheat should be negative
-	  //if there is snow pack and latent heat of melt
+	  //if there is no snowpack and latent heat of melt is null
 	  //_Temp_s->matrix[row][col];//_Temp_s->matrix[row][col] = 0;
 	  //	else
 	  return 0.0;
@@ -53,6 +54,10 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, const double &meltheat,
 
 
 	_snow->matrix[row][col] -= dh;
+
+	// Flux tracking after snowmelt
+	if(ctrl.sw_trck)
+	  trck.MixingV_snow(atm, *this, ctrl, h, dh, row, col);
 
 	return dh;
 

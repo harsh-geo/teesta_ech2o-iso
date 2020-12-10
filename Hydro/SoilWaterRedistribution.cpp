@@ -34,7 +34,7 @@
 
 //using namespace arma;
 
-void Basin::SoilWaterRedistribution(const double &F, double &theta1,
+void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &theta1,
 				    double &theta2, double &theta3, double &pond,
 				    double &gw, double &leak,  double dt,
 		int r, int c) {
@@ -144,12 +144,21 @@ void Basin::SoilWaterRedistribution(const double &F, double &theta1,
 	}
 	
 	// Internal  fluxes
-	if(exc1 > RNDOFFERR)
+	if(exc1 > RNDOFFERR){
 	  _FluxInfilt->matrix[r][c] = max<REAL8>(0.0, _FluxInfilt->matrix[r][c] - exc1);
-	if(drg1 > RNDOFFERR)
+	  if(ctrl.sw_trck)
+	    _FluxSrftoL1->matrix[r][c] = max<REAL8>(0.0, _FluxSrftoL1->matrix[r][c] - exc1);
+	}
+	if(drg1 > RNDOFFERR){
 	  _FluxPercolL2->matrix[r][c] += drg1 ;
-	if(drg2 > RNDOFFERR)
+	  if(ctrl.sw_trck)
+	    _FluxL1toL2->matrix[r][c] += drg1;
+	}
+	if(drg2 > RNDOFFERR){
 	  _FluxPercolL3->matrix[r][c] += drg2 ;
+	  if(ctrl.sw_trck)
+	    _FluxL2toL3->matrix[r][c] += drg2 ;
+	}
 	
 	// -- Bedrock leakage
 	leak = std::max<double>(0, drg3/dt);

@@ -40,7 +40,7 @@ UINT4 number_threads;
 #endif
 size_t errCount = 0;
 
-#pragma omp parallel num_threads(8) if (number_threads > 1)
+#pragma omp parallel num_threads(11) if (number_threads > 1)
 {
   try{
 #pragma omp sections
@@ -72,7 +72,22 @@ size_t errCount = 0;
 #pragma omp section
       if(UpdateClimateMap(ifWindSpeed, *_Wind_speed)!=_vSsortedGridTotalCellNumber)
 	throw string("error advancing wind speed time step");
-    }//sections
+
+  // Tracking
+#pragma omp section
+      if(ctrl.sw_trck && ctrl.sw_2H)
+	if(UpdateClimateMap(ifd2Hprecip, *_d2Hprecip)!=_vSsortedGridTotalCellNumber)
+	  throw string("error advancing input d2H time step");
+#pragma omp section
+      if(ctrl.sw_trck && ctrl.sw_18O)
+	if(UpdateClimateMap(ifd18Oprecip, *_d18Oprecip)!=_vSsortedGridTotalCellNumber)
+	  throw string("error advancing input d18O time step");
+#pragma omp section
+      if(ctrl.sw_trck && ctrl.sw_Cl)
+	if(UpdateClimateMap(ifcClprecip, *_cClprecip)!=_vSsortedGridTotalCellNumber)
+	  throw string("error advancing input chloride time step");
+      
+    }//omp sections
   }catch(string &s){
 #pragma omp critical
     {

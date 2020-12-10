@@ -35,3 +35,35 @@ void Budget::TotalEvaporationI(const grid* map, const Basin *b)
 	evaporationI += AccountFluxes(map, b);
 }
 
+void Budget::TotalEvaporationI_d2H(const grid* map1, const grid* map2, const Basin *b)
+{
+  evaporationI_d2H += AccountTrckFluxes(map1, map2, b);
+  //evaporationI_d2H = AccountTrckFluxes(map1, map2, b);
+}
+
+void Budget::TotalEvaporationI_d18O(const grid* map1, const grid* map2, const Basin *b)
+{
+  evaporationI_d18O += AccountTrckFluxes(map1, map2, b);
+  //evaporationI_d18O = AccountTrckFluxes(map1, map2, b);
+}
+
+// the water that already left is kept in the balance and "aging" as well
+void Budget::TotalEvaporationI_Age(const grid* map1, const grid* map2, const Basin *b)
+{
+  evaporationI_Age += evaporationI * dt /86400 + AccountTrckFluxes(map1, map2, b);
+  //evaporationI_Age = AccountTrckFluxes(map1, map2, b);
+}
+
+// Instantaneous tracer reporting
+void Budget::InstEvaporationI_d2H(const grid* map1, const grid* map2, const Basin *b)
+{
+  d2HevapI = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstEvaporationI_d18O(const grid* map1, const grid* map2, const Basin *b)
+{
+  d18OevapI = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstEvaporationI_Age(const grid* map1, const grid* map2, const Basin *b)
+{
+  AgeevapI = AccountTrckFluxes2(map1, map2, b);
+}

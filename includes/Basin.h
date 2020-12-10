@@ -38,12 +38,14 @@
 #include "Grid.h"
 #include "InitConf.h"
 #include "SortGrid.h"
+#include "Tracking.h"
 
 #include <omp.h>
 #include <errno.h>
 
 using namespace std;
 class Forest;
+class Tracking;
 class Basin {
 
   /*Properties of the simulation*/
@@ -156,6 +158,14 @@ class Basin {
   //of the cell with no output and the area draining to that cell m3s-1 ???
 
   // ---------------------------------------------------------------------------------------
+  // Head and moisture defining tightly-bound -> mobile transition
+  grid *_psi_MW ; // pressure in meters of head (1 m = 9804.139432 Pa)
+  grid *_moist_MW1, *_moist_MW2 ;
+  // Mobile water water fractions
+  grid *_fracMW1; // of _soilmoist1
+  grid *_fracMW2; // of _soilmoist2
+  grid *_fracMW12; // average over 2 upper layers
+
   // -- Fluxes !!!!! UNIT = m/timestep !!!!! ----------------
   // Vertical (intra-cell) fluxes downwards
   grid *_FluxCnptoSrf; // canopy/sky to surface
@@ -165,6 +175,10 @@ class Basin {
   grid *_FluxPercolL2; // timestep-cumulated percolation L1 to L2
   grid *_FluxPercolL3; // timestep-cumulated percolation L2 to L3
   grid *_FluxRecharge; // timstep-cumulated recharge to L3's GW
+  // (for tracking/mixing only)
+  grid *_FluxSrftoL1; // infiltration from first layer (changes twice during time step)
+  grid *_FluxL1toL2; // percolation L1 to L2
+  grid *_FluxL2toL3; // percolation L2 to L3
   // Vertical (intra-cell) fluxes upwards
   grid *_FluxExfilt; // first layer to surface (return flow)
   grid *_FluxL2toL1; // capillary + return flow, L2 to L1
@@ -217,6 +231,7 @@ class Basin {
   int CalcFieldCapacity();
   int CalcInitialStreamStorage();
   int CalcRootDistrib();
+  int CalcTPDMoisture(Control &ctrl);
 
   double NetRad(Atmosphere &atm, const double &Ts, REAL8 Kbeers, REAL8 lai,
 		REAL8 ec, REAL8 Tc, int row, int col);
@@ -231,8 +246,8 @@ class Basin {
   double MeltHeat(Atmosphere &atm, Control &ctrl, const double &Ts,
 		  const double &swe, const double &M, int row, int col);
   double RainHeat(Atmosphere &atm, double R, int row, int col);
-  double SnowOutput(Atmosphere &atm, Control &ctrl, const double &meltheat,
-		    int row, int col);
+  double SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
+		    const double &meltheat, int row, int col);
 
   REAL8 CalcAerodynResist(REAL8 u_za, REAL8 z_a, REAL8 z_0u, REAL8 z_du,
 			  REAL8 z_0o, REAL8 z_do, REAL8 Ht, REAL8 LAI, REAL8 Ts, REAL8 Ta,
@@ -240,20 +255,21 @@ class Basin {
   REAL8 CalcSoilResist(double &theta, int row, int col, UINT4 option);
 
   //Hydrologic processes
-  void Infilt_GreenAmpt(double &f, double &F, double &theta, double &theta2,
+
+  void Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta, double &theta2,
 			double &theta3, double &pond, double &gw, double dt, int r, int c);
-  void SoilWaterRedistribution(const double &F, double &theta1,
+  void SoilWaterRedistribution(Control &ctrl, const double &F, double &theta1,
 			       double &theta2, double &theta3, double &pond, double &gw, double &leak, double dt,
 			       int r, int c);
   void Infilt_Richards(Control &ctrl, double &f, double &F, double &theta1,
 		       double &theta2, double &theta3, double &leak, double &pond, double &percolat,
 		       double dt, int r, int c, int flowdir);
-  int SolveSurfaceEnergyBalance(Atmosphere &atm, Control &ctrl, REAL8 ra,
-				REAL8 rs, REAL8 rc, REAL8 Kbeers, REAL8 lai, REAL8 emis_can,
+  int SolveSurfaceEnergyBalance(Atmosphere &atm, Control &ctrl, Tracking &trck,
+				REAL8 ra,	REAL8 rs, REAL8 rc, REAL8 Kbeers, REAL8 lai, REAL8 emis_can,
 				REAL8 Temp_can, REAL8 &nrad, REAL8 &latheat, REAL8 &sensheat,
 				REAL8 &grndheat, REAL8 &snowheat, REAL8 &meltheat, REAL8 &Tsold,
 				REAL8 &etp, REAL8 &pond, REAL8 &theta, REAL8 &Ts1, REAL8 &Tdold,
-				REAL8 p, UINT4 r, UINT4 c);
+				REAL8 p, UINT4 r, UINT4 c, UINT4 s);
 
   //This functions updates soil moisture by solving the local soil water balance
   void SoilEvapotranspiration(REAL8 LE, //input latent heat
@@ -301,15 +317,17 @@ public:
 
   int UpdateSnowPack(Atmosphere &atm, Control &ctrl);
 
-  int SolveCanopyFluxes(Atmosphere &atm, Control &ctrl);
-  int SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl);
+  int SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck);
+  int SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck);
   int CalculateGrowForest(const Atmosphere &atm, const Control &ctrl);
 
   //int DailySurfaceRouting(Atmosphere &atm, Control &ctrl);
-  int DailyGWRouting(Atmosphere &atm, Control &ctrl);
+  int DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck);
   int CalculateGrndWaterVol();
   int CalculateWaterTableDepth(Control &ctrl);
   int CalculateSatArea(Control &ctrl);
+
+  int CalcFracMobileWater();
 
   int AdvanceLAIMaps();
   
@@ -465,6 +483,38 @@ public:
 
     return _soilmoist_12;
   }
+
+  // --- Two-domain stuff ------------------------------------
+  grid *getMoistureMW1() const {
+    return _moist_MW1;
+  }
+  grid *getMoistureMW2() const {
+    return _moist_MW2;
+  }
+  grid *getFracMW1() const {
+    return _fracMW1;
+  }
+  grid *getFracMW2() const {
+    return _fracMW2;
+  }
+  grid *getFracMW12() const {
+
+    double d1, d2;
+    int r, c;
+#pragma omp parallel for			\
+  default(none) private(r,c, d1, d2)
+    for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
+      r = _vSortedGrid.cells[j].row;
+      c = _vSortedGrid.cells[j].col;
+      d1 = _depth_layer1->matrix[r][c];
+      d2 = _depth_layer2->matrix[r][c];
+      _fracMW12->matrix[r][c] = (_fracMW1->matrix[r][c]*d1 + _fracMW2->matrix[r][c]*d2) / (d1+d2);
+    }
+
+    return _fracMW12;
+  }
+  // ----------------------------------------------------------
+
 
   grid *getSoilWaterDepth() const {
     int r, c;
@@ -871,6 +921,28 @@ public:
   grid *getChannelWidth() const {
     return _channelwidth;
   }
+
+  // Addition tracking
+  // ---------------------------------
+  grid *getFluxCnptoSrf() const {
+    return _FluxCnptoSrf;
+  }
+  grid *getFluxCnptoSnow() const {
+    return _FluxCnptoSnow;
+  }
+  grid *getFluxSnowtoSrf() const {
+    return _FluxSnowtoSrf;
+  }
+  grid *getFluxSrftoL1() const {
+    return _FluxSrftoL1;
+  }
+  grid *getFluxL1toL2() const {
+    return _FluxL1toL2;
+  }
+  grid *getFluxL2toL3() const {
+    return _FluxL2toL3;
+  }
+
   // --------------------------------------------------------------------------------------
   // -- Getters of fForest getters
 
@@ -921,6 +993,36 @@ public:
   grid *getRootFrac1(UINT4 n) const;
   grid *getRootFrac2(UINT4 n) const;
 
+  // Addition tracking
+  // ---------------------------------
+  // -- Getters of fTracking getters
+
+  // 2H
+  grid *getd2Hcanopy(UINT4 n) const ;
+  grid *getd2HevapI(UINT4 n) const ;
+  grid *getd2HevapT(UINT4 n) const ;
+  grid *getd2HevapS(UINT4 n) const ;
+
+  // 18O
+  grid *getd18Ocanopy(UINT4 n) const ;
+  grid *getd18OevapI(UINT4 n) const ;
+  grid *getd18OevapT(UINT4 n) const ;
+  grid *getd18OevapS(UINT4 n) const ;
+
+  // Cl-
+  grid *getcClcanopy(UINT4 n) const ;
+
+  // Age
+  grid *getAgecanopy(UINT4 n) const ;
+  grid *getAgeevapI(UINT4 n) const ;
+  grid *getAgeevapT(UINT4 n) const ;
+  grid *getAgeevapS(UINT4 n) const ;
+  
+  //setters
+  void setAgecanopy(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
+  void setAgeevapS(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
+  void setAgeevapI(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
+  void setAgeevapT(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
 };
 
 #endif /* BASIN_H_ */
