@@ -33,8 +33,9 @@ Fractionation of isotopes during evaporation, evapoconcentration of chloride dur
 **Other EcH2O(-iso) repositories**
 
 The present repository provides the version(s) of |ech2o|-iso primarily maintained by S. Kuppel and colleagues. Depending on the research questions addressed and thus the model features sought by potential users, other relevant repositories are:
-* The |ech2o| repository maintained by M. Maneta and colleagues at the University of Montana (`link <http://bitbucket.org/maneta/ech2o>`_).
-* The |ech2o|-iso repository maintained at the Leibniz Institute for Freshwater Ecology and Inland Fisheries (IGB, link to come).
+
+- the |ech2o| repository maintained by M. Maneta and colleagues at the University of Montana (`link <http://bitbucket.org/maneta/ech2o>`_).
+- the |ech2o|-iso repository maintained at the Leibniz Institute for Freshwater Ecology and Inland Fisheries (IGB, link to come).
   
    
 **Latest Version**
