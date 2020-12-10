@@ -30,15 +30,16 @@ Fractionation of isotopes during evaporation, evapoconcentration of chloride dur
    **Figure 2.** Water compartments (black rectangles) and fluxes (coloured arrows) as represented in |ech2o| and used for isotope and age tracking in |ech2o|-iso, with the numbers between brackets reflecting the sequence of calculation within a time step. Note that water routing (steps [8] to [13]) differs between cells where a stream is present (◦) or not (∗). 
 
 
-   The present repository provides the version(s) of |ech2o|-iso primarily maintained by S. Kuppel and colleagues. Depending on the research questions addressed and thus the model features sought by potential users, other relevant repositories are:
+**Other EcH2O(-iso) repositories**
+
+The present repository provides the version(s) of |ech2o|-iso primarily maintained by S. Kuppel and colleagues. Depending on the research questions addressed and thus the model features sought by potential users, other relevant repositories are:
 * The |ech2o| repository maintained by M. Maneta and colleagues at the University of Montana (`link <http://bitbucket.org/maneta/ech2o>`_).
 * The |ech2o|-iso repository maintained at the Leibniz Institute for Freshwater Ecology and Inland Fisheries (IGB, link to come).
   
    
-Latest Version
-**************
+**Latest Version**
 
-The latest stable version can be found in the *master* branch of the `source repository <https://bitbucket.org/scicirc/master/>`_. 
+The latest stable version can be found in the *master* branch of the `source repository <https://bitbucket.org/scicirc/ech2o-iso/src/master/>`_. 
 
 
 **Documentation**
