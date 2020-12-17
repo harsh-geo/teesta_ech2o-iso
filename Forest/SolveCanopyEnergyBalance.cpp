@@ -235,14 +235,16 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	dleafRHdpsi_l = - rho_w * grav * Vw * leafRH  / (Rbar*(x[2]+273.15));
 
       es = SatVaporPressure(x[2]);
-      desdTs = es * ((17.3 / (x[2] + 237.3))
-		     - 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
+      desdTs = es * ((17.3 / (x[2] + 237.3)) - 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
 
       //dgcdlwp = gc == 1e-13 ? 0 : - dgcdfgspsi * lwp_c * powl(x[1]/lwp_den, lwp_c) / (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1));
+      
       if ((dgcdfgspsi == 0) || (dgs_psidpsi == 0))
 	dLETdlwp = 0;
       else
-	dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ ( gc * gc * gamma *ra_t * ra_t);
+	dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ \
+	  ( gc * gc * gamma *ra_t * ra_t);
+      
       dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
 
       dEdlwp = - dLETdlwp / (rho_w * lambda);
@@ -257,8 +259,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
       J(1,1) = -1;
 
       J(2,1) = dLETdlwp;
-      J(2,2) = fA * powl(x[2] + 273.2, 3) + fB * desdTs * leavesurfRH
-	+ fC + dLETdT;
+      J(2,2) = fA * powl(x[2] + 273.2, 3) + fB * desdTs * leavesurfRH + fC + dLETdT;
 
       // solve system
       if (!solve(deltax, J, -F)) {

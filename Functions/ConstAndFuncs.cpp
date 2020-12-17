@@ -118,11 +118,11 @@ extern double Calculate_gs_vpd(const double &vpd, const double &Coeff){
 		return (expl(-Coeff*vpd));
 }
 
-extern double Calculate_gs_lwp(const double &lwp, const double &lwp_max, const double &lwp_min){
+extern double Calculate_gs_lwp(const double &lwp, const double &lwp_high, const double &lwp_low){
 
 
-	return std::max<double>(0, std::min<double>(1, (lwp_min - lwp)/(lwp_min - lwp_max)));
-	//return 1 / (1 + powl(lwp/lwp_min, lwp_max));
+	return std::max<double>(0, std::min<double>(1, (lwp_low - lwp)/(lwp_low - lwp_high)));
+	//return 1 / (1 + powl(lwp/lwp_low, lwp_high));
 
 }
 

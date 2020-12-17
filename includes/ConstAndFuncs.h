@@ -129,11 +129,11 @@ extern double Calculate_gs_theta(const double &theta, const double &fieldcap, co
 
 /*
  * calculates the effect of leaf water potential in Jarvi's model of stomatal conductance. lwp is leaf water ptential (in meters of head, positive).
- * lwp_min is the maximum lwp that the leave will have before it fully shuts down stomatal function. lwp_max is the lwp beyond which
+ * lwp_low is the maximum lwp that the leave will have before it fully shuts down stomatal function. lwp_high is the lwp beyond which
  * lwp does not control stomatal function. After Rodrigez-Iturbe and Porporato. Ecohydrology of water controlled ecosystems. p187
  */
 
-extern double Calculate_gs_lwp(const double &lwp, const double &lwp_max, const double &lwp_min);
+extern double Calculate_gs_lwp(const double &lwp, const double &lwp_high, const double &lwp_low);
 
 extern double rlog(double u_za, double z_a, double z_d, double z_0, int option);
 
