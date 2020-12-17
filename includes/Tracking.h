@@ -119,7 +119,7 @@ class Tracking {
   
   void MixingV_down(Basin &bsn, Control &ctrl, 
 		    double &d1, double &d2, double &d3, double &fc,
-		    double &leak, int r, int c, int step);
+		    int r, int c, int step);
   
   void MixingV_latup(Basin &bsn, Control &ctrl, 
 		     double &d1, double &d2, double &d3, double &fc,
@@ -618,10 +618,7 @@ class Tracking {
   // values the DE approximation uses.
   // If mode = 0, h=hold and i=inew. Mixing without change of volume due to output.
   // If mode = 1, h=0.5*(hold+hnew) and i=0.5*(inew+iold). A somewhat linear model of mixing.
-  // If mode = 2, h=0.5*(hold+hnew) and i=(hold*inew+hnew*iold)/(hold+hnew). 
   // A more complex, and stable weighted-linear model of mixing.
-  // 1000 is added (and then suvstracted) to avoid numerical instabilities with isotopes
-  // signatures (it is transparent for age)
   double InOutMix(double hold, double iold, double qin, double iin, double qout, int mode){
 
     double inew = 0;

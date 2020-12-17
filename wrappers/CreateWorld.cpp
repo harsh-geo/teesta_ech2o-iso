@@ -91,6 +91,8 @@ int CreateWorld(char* argv[]){
     ofSummary << "\t2H_MBE";
   if(oControl->sw_trck and oControl->sw_18O)
     ofSummary << "\t18O_MBE";
+  if(oControl->sw_trck and oControl->sw_Cl)
+    ofSummary << "\tCl_MBE";
   if(oControl->sw_trck and oControl->sw_Age)
     ofSummary << "\tAge_MBE";
   

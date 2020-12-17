@@ -134,7 +134,7 @@ int Report2Screen(){
   }
 
   if(oControl->sw_trck and oControl->sw_Cl){
-    //printf("Oxygen 18 Mass Balance Error (%): %e \n", oBudget->MBErr_d18O);
+    //printf("Chloride Mass Balance Error (%): %e \n", oBudget->MBErr_cCl);
     ofSummary << "\t" << oBudget->MBErr_cCl ;
   }
 

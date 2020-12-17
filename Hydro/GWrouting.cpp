@@ -66,8 +66,6 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 //	grid *upstreamBC = new grid(*_GrndWater); //holds the upstream boundary conditions
 	
-	REAL8 leak = 0;
-	
 	dtdx = dt / _dx;
 	
 	// Reinitialize to zero the fluxes modified earlier / in the previous time step
@@ -126,7 +124,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		// Tracking
 		if(ctrl.sw_trck){
 		  // Mixing across the profile, accounting for snowmelt and lateral input
-		  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, leak, r, c, 1);
+		  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, r, c, 1);
 
 		  // Back up soil moisture before vertical redistrib
 		  _soilmoist1->matrix[r][c] = theta1; //soil moisture at t=t+1

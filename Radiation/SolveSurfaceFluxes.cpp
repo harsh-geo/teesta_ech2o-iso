@@ -156,7 +156,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	// Tracking
 	if(ctrl.sw_trck)
-	  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, leak, r, c, 0);
+	  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, r, c, 0);
 
 	// Update global objects
 	_ponding->matrix[r][c] = ponding;
