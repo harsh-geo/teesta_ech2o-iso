@@ -52,7 +52,7 @@ CPP_DEPS += \
 ./Tracking/OutletVals.d
 
 # Each subdirectory must supply rules for building sources it contributes
-Hydro/%.o: ../Hydro/%.cpp
+Tracking/%.o: ../Tracking/%.cpp
 	@echo 'Building file: $<'
 	@echo 'Invoking: Cross G++ Compiler'
 	x86_64-w64-mingw32-g++ -DCPU_LITTLE_ENDIAN -I"../includes" -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"

@@ -4,5 +4,4 @@
 
 USER_OBJS :=
 
-LIBS := -llibcsf64 -lboost_serialization.dll -larmadillo.dll
-
+LIBS := -llibboost_serialization-mt-x64 -llibcsf64 -llibblas -lliblapack -llibarmadillo
