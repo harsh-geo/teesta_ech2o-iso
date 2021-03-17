@@ -4,5 +4,5 @@
 
 USER_OBJS :=
 
-LIBS := -lcsfosx -lboost_serialization -larmadillo -llapack -lblas
+LIBS := -lcsfosx -larmadillo -lboost_serialization #-llapack -lblas
 

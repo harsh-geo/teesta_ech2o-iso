@@ -86,9 +86,9 @@ int Report2Maps(){
   if (oControl->Rep_Streamflow)
     WriteMapSeries(oBasin->getStreamflow(), "Q", oControl->current_ts_count);
   if (oControl->Rep_Saturation_Area)
-    WriteMapSeries(oBasin->getSatArea(), "SatArea_", oControl->current_ts_count);
+    WriteMapSeries(oBasin->getSatArea(), "SatA", oControl->current_ts_count);
   if (oControl->Rep_Ponding)
-    WriteMapSeries(oBasin->getPondingWater(), "Ponding_", oControl->current_ts_count);
+    WriteMapSeries(oBasin->getPondingWater(), "Pdg", oControl->current_ts_count);
   if (oControl->Rep_Soil_Water_Content_Average)
     WriteMapSeries(oBasin->getSoilMoist_av(), "SWCav", oControl->current_ts_count);
   if (oControl->Rep_Soil_Water_Content_12)

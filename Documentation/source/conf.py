@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# ech2o documentation build configuration file, created by
+# ech2o-iso documentation build configuration file, created by
 # sphinx-quickstart on Mon Aug  1 21:14:58 2016.
 #
 # This file is execfile()d with the current directory set to its
@@ -45,7 +45,7 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = u'ech2o_iso'
+project = u'ech2o-iso'
 copyright = u'2020, Sylvain Kuppel'
 author = u'Sylvain Kuppel'
 
@@ -120,7 +120,7 @@ html_theme = 'default'
 
 # The name for this set of Sphinx documents.
 # "<project> v<release> documentation" by default.
-#html_title = u'ech2o v5.1.2ns_beta'
+#html_title = u'ech2o-iso v2.0'
 
 # A shorter title for the navigation bar.  Default is the same as html_title.
 #html_short_title = None
@@ -254,7 +254,7 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    (master_doc, 'ech2o_iso', u'ech2o_iso Documentation',
+    (master_doc, 'ech2o-iso', u'ech2o-iso Documentation',
      [author], 1)
 ]
 

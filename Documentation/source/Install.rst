@@ -5,10 +5,9 @@ Installation
 
 The following page contains information on how to compile the latest version of |ech2o|-iso in Linux, Windows and Mac, whose executable is ``ech2o_iso``.
 Instructions to install pre-compiled Linux and Windows version will be available soon.
+For now, pre-compiled executables are provided in the ``CaseStudy`` folder ; note however that the Linux and Mac executable are platform-dependent and might not run out of the box!
 
-|ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <http://pcraster.geo.uu.nl/downloads/latest-release/>`_.
-Note that PCRaster is not natively supported on Mac architectures, but can (theoretically) be built from source, see `here <http://pcraster.geo.uu.nl/pcraster/4.1.0/doc/pcraster/build.html>`_.
-   
+|ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <https://pcraster.geo.uu.nl/pcraster-4-3/index.html>`_.
 
 1. Compilation instructions for |ech2o|-iso using gcc
 -----------------------------------------------------
@@ -25,7 +24,9 @@ Note that PCRaster is not natively supported on Mac architectures, but can (theo
 
    $ git clone https://bitbucket.org/scicirc/ech2o-iso.git
 
-* Install the armadillo development files (version 7 or higher), either compiling and installing from source or (`here <http://arma.sourceforge.net/download.html>`_) or from the package manager of your Linux distribution.
+* Install the armadillo development files (version 7 or higher), either compiling and installing from source (`here <http://arma.sourceforge.net/download.html>`_) or from the package manager of your Linux distribution (or from homebrew on Mac).
+
+* Install the boost development files, either compiling and installing from source (`here <http://www.boost.org>`_) or from the package manager of your Linux distribution. For Mac users, note that the boost libraries installed with homebrew are compiled with Apple Clang (which should not be used here, as it does not handle OpenMP), and will not link at the end |ech2o|-iso compiling if the latter is done with gcc. One workaround is either to compile boost from source using gcc (see discussion `here <https://stackoverflow.com/questions/25346443/how-to-install-boost-with-specified-compiler-say-gcc>`_) or compile boost and |ech2o|-iso using LLVM Clang.
 
 * Precompiled versions of the libcsf dependency for Linux, Windows and Mac are included in the ``lib`` folder. The compilation was carried assuming little endian 64 bit architectures.
 
@@ -73,7 +74,7 @@ and compile from source. Then replace the old libcsf64 library in the ``lib`` di
 2. Linux installation
 ---------------------
 
-Coming soon...The Linux binaries have been compiled in openSUSE Leap with gcc 4.8.5. 
+Coming soon...
 
 
 3. Windows installation
@@ -85,7 +86,7 @@ Coming soon...
 4. Contact
 ----------
 
-If you need assistance compiling the source, contact marco.maneta@umontana.edu or sylvain.kuppel@inrae.fr
+If you need assistance compiling the source, contact sylvain.kuppel@ird.fr or marco.maneta@umontana.edu 
 
 If you find this documentation to be incomplete, please file a ticket in the appropriate issue tracker:
 

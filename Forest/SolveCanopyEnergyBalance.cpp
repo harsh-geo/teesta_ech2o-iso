@@ -28,6 +28,7 @@
  *      Author: Marco.Maneta
  */
 #define ARMA_NO_DEBUG //disables armadillo bound checks for speed optimization
+#define ARMA_DONT_USE_HDF5
 #include <armadillo>
 #include "Forest.h"
 

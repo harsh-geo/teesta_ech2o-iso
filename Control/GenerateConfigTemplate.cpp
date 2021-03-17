@@ -152,12 +152,12 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Hydrologic Initial Conditions  " << endl;
     ofOut << "# Forest Initial states are included as maps or tables" << endl;
     ofOut << "#   " << endl;
-    ofOut << "Streamflow = streamflow.map " << endl;
-    ofOut << "snow_water_equivalent = swe.map " << endl;
-    ofOut << "Soil_moisture_1 = Soil_moisture_1.map " << endl;
-    ofOut << "Soil_moisture_2 = Soil_moisture_2.map " << endl;
-    ofOut << "Soil_moisture_3 = Soil_moisture_3.map " << endl;
-    ofOut << "Soil_temperature = soiltemp.map " << endl << endl;
+    ofOut << "Streamflow = Init_streamflow.map " << endl;
+    ofOut << "snow_water_equivalent = Init_SWE.map " << endl;
+    ofOut << "Soil_moisture_1 = Init_soilmoisture.L1.map " << endl;
+    ofOut << "Soil_moisture_2 = Init_soilmoisture.L2.map " << endl;
+    ofOut << "Soil_moisture_3 = Init_soilmoisture.L3.map " << endl;
+    ofOut << "Soil_temperature = Init_soiltemp.map " << endl << endl;
 
     ofOut << "#   " << endl;
     ofOut << "#Soil parameters  " << endl;
@@ -177,9 +177,9 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Air_entry_pressure = psi_ae.map " << endl;
     ofOut << "Brooks_Corey_lambda = BClambda.map " << endl;
     ofOut << "Residual_soil_moisture = theta_r.map " << endl;
-    ofOut << "Soil_depth = depth_soil.map " << endl;
-    ofOut << "Depth_soil_layer_1 = depth_soilL1.map " << endl;
-    ofOut << "Depth_soil_layer_2 = depth_soilL2.map " << endl;
+    ofOut << "Soil_depth = soildepth.map " << endl;
+    ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
+    ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;
     ofOut << "Veget_water_use_param1 = Wc.map " << endl;
     ofOut << "Veget_water_use_param2 = Wp.map " << endl;
     //ofOut << "Fraction_roots_soil_layer_1 = rootfrac1.map " << endl;
