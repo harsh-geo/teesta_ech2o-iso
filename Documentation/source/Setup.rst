@@ -445,16 +445,16 @@ StemAllocCoef\_b
     Stem allocation coefficient as per 3PG model. Typical value around 0.0000006
 
 gs\_light\_coeff
-    Parameter controlling stomatal sensitivity to light. Typical value around 300
+    Parameter controlling stomatal sensitivity to light (in :math:`W m^{-2}`). Typical value around 300
 
 gs\_vpd\_coeff 
-    Parameter controlling stomatal sensitivity to vapor pressure deficit. Typical value around 0.002
+    Parameter controlling stomatal sensitivity to vapor pressure deficit (in :math:`Pa^{-1}`). Typical value around 0.0019
 
 gs_psi_low
-    Soil moisture suction potential beyond which stomatal conductance is zero. Typical value around 153 m of suction head.
+    Soil moisture suction potential beyond which stomatal conductance is zero (in :math:`m` of head). Typical value around 153.
 
 gs_psi_high
-    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture. Typical value around 3.36 m of suction head.
+    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture (in :math:`m` of head). Typical value around 3.36.
 
 WiltingPnt
     Volumetric soil water content at wilting point, dependent on plant and soil characteristics.

@@ -46,7 +46,7 @@ or download from
 and compile from source. Then replace the old libcsf64 library in the ``lib`` directory with the newly compiled library. Make sure you change the name of the new library so it has the same name as the old one. 
    
 
-2.2 Making ``ech2o_iso``
+1.2 Making ``ech2o_iso``
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 *  Change to the ``Release-*`` folder within the source folder, where ``*`` is your OS type: Linux, Mac or Windows.
@@ -57,7 +57,7 @@ and compile from source. Then replace the old libcsf64 library in the ``lib`` di
 
 * from the command line type ``make`` to make the source.
 
-2.3 Making ``asc2c``
+1.3 Making ``asc2c``
 ^^^^^^^^^^^^^^^^^^^^
 
 * Open a command line terminal 

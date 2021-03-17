@@ -338,43 +338,43 @@ Table 1.
 
    SpeciesID , 1
    NPP/GPPRatio , 0.47
-   gsmax(ms-1) , 0.009
-   CanopyQuantumEffic(gCJ-1) , 0.0000018
-   MaxForestAge(yrs) , 290
-   OptimalTemp(C) , 18
-   MaxTemp(C) , 30
-   MinTemp(C) , 0
-   FoliageAllocCoef\_a , 2.235
-   FoliageAllocCoef\_b , 0.006
-   StemAllocCoef\_a , 3.3
-   StemAllocCoef\_b , 6.00E-07
-   gs\_light\_coeff(Wm-2) , 300
-   gs\_vpd\_coeff(m-1) , 0.0019
-   gs\_psi\_low(m) , 153
-   gs\_psi\_high(m) , 3.36
+   gsmax (m s-1) , 0.009
+   CanopyQuantumEffic (gC J-1) , 0.0000018
+   MaxForestAge (yrs) , 290
+   OptimalTemp (degC) , 18
+   MaxTemp (degC) , 30
+   MinTemp (degC) , 0
+   FoliageAllocCoef_a , 2.235
+   FoliageAllocCoef_b , 0.006
+   StemAllocCoef_a , 3.3
+   StemAllocCoef_b , 6.00E-07
+   gs_light_coeff (W m-2) , 300
+   gs_vpd_coeff (Pa-1) , 0.0019
+   gs_psi_low (m) , 153
+   gs_psi_high (m) , 3.36
    WiltingPnt , 0.05
-   SpecificLeafArea(m2g-1) , 0.003
-   SpecificRootArea(m2kg-1) , 0.022
+   SpecificLeafArea (m2 g-1) , 0.003
+   SpecificRootArea (m2 kg-1) , 0.022
    Crown2StemDRat , 0.25
    TreeShapeParam , 0.4
-   WoodDens(gCm-2) , 220000
+   WoodDens (gC m-2) , 220000
    Fhdmax , 15
    Fhdmin , 5
-   LeafTurnoverRate(s-1) , 8.56E-09
-   MaxLeafTurnoverWaterStress(s-1) , 0.000000018
+   LeafTurnoverRate (s-1) , 8.56E-09
+   MaxLeafTurnoverWaterStress (s-1) , 0.000000018
    LeafTurnoverWaterStressParam , 0.2
-   MaxLeafTurnoverTempStress(s-1) , 0.000000018
+   MaxLeafTurnoverTempStress (s-1) , 0.000000018
    LeafTurnoverTempStressParam , 0.2
-   ColdStressParam(degC) , 1
-   RootTurnoverRate(s-1) , 5.34E-09
-   MaxCanStorageParam(m) , 0.0000624
+   ColdStressParam (degC) , 1
+   RootTurnoverRate (s-1) , 5.34E-09
+   MaxCanStorageParam (m LAI-1) , 0.0000624
    albedo , 0.1
    emissivity , 0.95
    KBeers , 0.55
-   CanopyWatEffic(gCm-1) , 800
-   Kroot(m-1) , 10
+   CanopyWatEffic (gC m-1) , 800
+   Kroot (m-1) , 10
    vegtype , 0
-   DeadGrassLeafTurnoverRate(s-1) , 0
+   DeadGrassLeafTurnoverRate (s-1) , 0
    DeadGrassLeafTurnoverTempAdjustment (degC) , 0
 
 The parameters are listed in the order they should appear in the
