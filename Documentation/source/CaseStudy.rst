@@ -278,9 +278,9 @@ properties:
 
 ::
 
-    pcrcalc depth_soil.map = topind.map 
+    pcrcalc soildepth.map = topind.map 
     	/areaaverage(topind.map,nominal(unit.map))
-    pcrcalc Keff.map = 1 / (depth_soil.map * 36000)
+    pcrcalc Khsat.map = 1 / (soildepth.map * 36000)
     pcrcalc poros.map = 1 / (1 + exp(0.01 * topind.map))
 
 We will set initial conditions for the soil assuming the basin starts
@@ -289,12 +289,12 @@ temperature of 10\ :math:`^{\circ}C` throughout the basin:
 
 ::
 
-    pcrcalc swe.map = unit.map * 0 
-    pcrcalc Soil_moisture_1.map = poros.map * 0.5
-    pcrcalc Soil_moisture_2.map = poros.map * 0.5
-    pcrcalc Soil_moisture_3.map = poros.map * 0.5
-    pcrcalc soiltemp.map = unit.map * 10
-    pcrcalc streamflow.map = unit.map * 0
+    pcrcalc Init_SWE.map = unit.map * 0 
+    pcrcalc Init_soilmoisture.L1.map = poros.map * 0.5
+    pcrcalc Init_soilmoisture.L2.map = poros.map * 0.5
+    pcrcalc Init_soilmoisture.L3.map = poros.map * 0.5
+    pcrcalc Init_soiltemp.map = unit.map * 10
+    pcrcalc Init_streamflow.map = unit.map * 0
 
 We will also assume that the first hydraulic layer of the soil is 10 cm
 deep (0.1 m). We will also assume that the second hydraulic layer is 10
@@ -302,8 +302,8 @@ cm deep. will calculate the depth of the 3rd layer such that the sum of
 the three layers equals the soil depth at the pixel.
 ::
 
-    pcrcalc depth_soil1.map = unit.map * 0.1
-    pcrcalc depth_soil2.map = unit.map * 0.1
+    pcrcalc soildepth.L1.map = unit.map * 0.1
+    pcrcalc soildepth.L2.map = unit.map * 0.1
 
 |ech2o|-iso assumes an exponential root profile: :math:`root(z)=exp(-K_{root}z)`.
 Here we chose a value of 10 m\ :sup:`-1` for :math:`K_{root}`,
@@ -348,10 +348,10 @@ Table 1.
    FoliageAllocCoef\_b , 0.006
    StemAllocCoef\_a , 3.3
    StemAllocCoef\_b , 6.00E-07
-   gs\_light\_coeff , 300
-   gs\_vpd\_coeff , 0.0019
-   gs\_psi\_low , 153
-   gs\_psi\_high , 3.36
+   gs\_light\_coeff(Wm-2) , 300
+   gs\_vpd\_coeff(m-1) , 0.0019
+   gs\_psi\_low(m) , 153
+   gs\_psi\_high(m) , 3.36
    WiltingPnt , 0.05
    SpecificLeafArea(m2g-1) , 0.003
    SpecificRootArea(m2kg-1) , 0.022
@@ -557,13 +557,13 @@ EXISTS. ECH2O-iso WILL NOT CREATE THE FOLDER IF IT DOES NOT EXIST AND WILL
 TERMINATE THE RUN WHEN IT ATTEMPTS TO WRITE TO THE NON-EXISTING FOLDER.**
 
 Open the configuration file in a text editor and replace the default
-input file names for the soil moisture keys with the correct filenames
+input file names with the correct filenames ; for instance for soil moisture keys 
 
 ::
 
-    Soil_moisture_1 = Soil_moisture_1.map 
-    Soil_moisture_2 = Soil_moisture_2.map 
-    Soil_moisture_3 = Soil_moisture_3.map 
+    Soil_moisture_1 = Init_soilmoisture.L1.map 
+    Soil_moisture_2 = Init_soilmoisture.L2.map 
+    Soil_moisture_3 = Init_soilmoisture.L3.map 
 
 Once the database is complete and the configuration file correctly set
 we are ready to run |ech2o|-iso. This is simply done by navigating to the
@@ -576,19 +576,21 @@ command:
 
 
 Where ``config.ini`` stands for the name of the configuration file. Note that this
-file and ``configTrck.ini`` can be named in any other way to differentiate different
+file and (``configTrck.ini``) can be named in any other way to differentiate different
 projects or runs.
 
 After hitting enter you will see the splash screen with the version
 number and a report on the pre-processing steps (whether it was able to
 successfully read the files and create the components of the model run).
 
-The screen reports information on the water mass (in :math:` m^{3} ` for
-the different components of the basin for each time step and information
-on the mass balance error (in % of the total input). The mass balance
-error should be a very small number (typically :math:`<` 1.0e-10%). If
-the number is large or steadily increases as the simulation progresses
-it is an indication of some problem in the inputs.
+The screen reports information on the water stores (in equivalent :math:`mm`
+across the area of simulation domain) and water fluxes (in cumulated
+:math:`mm`) for the different compartments and outputs of the basin,
+for each time step, as well as information on the mass balance error
+(in % of the total input). The mass balance error should be a very small
+number (typically :math:`<` 1.0e-12%). If the number is large or steadily
+increases as the simulation progresses it is an indication of some problem
+in the inputs.
 
 Once the model has finished running you can inspect the results using or
 to display the timeseries files or the maps in the results folder.
@@ -613,9 +615,12 @@ You can even drape them to the DEM. Assuming you are in the folder:
 
     aguila -3 ..\spatial\DEM.map + SWE00000.001+365
 
-Also a file called is created in the root folder (where file is
-located). This file contains summary information on the water balance of
-the basin in total volumes of water (:math:`m^{3}`).
+    
+In addition, a file called ``BasinSummary.txt`` is created in the
+output folder. This file contains summary information with more details
+than the screen report, although expressing stores and fluxes in
+:math:`m^{-3}` and cumulated :math:`m^{-3}` over the entire basin,
+respectively.
 
 Spinning-up the model
 ---------------------
@@ -710,24 +715,24 @@ contents into a new file ``spinup.bat``:
 
     echo finishing and copying files after iteration %COUNT%
 
-    copy /Y .\Results/root0_00.365 .\Spatial/root_0.map
-    copy /Y .\Results/p0_00000.365 .\Spatial/p_0.map
-    copy /Y .\Results/ntr0_000.365 .\Spatial/ntr_0.map
-    copy /Y .\Results/lai0_000.365 .\Spatial/lai_0.map
-    copy /Y .\Results/hgt0_000.365 .\Spatial/hgt_0.map
-    copy /Y .\Results/bas0_000.365 .\Spatial/bas_0.map
-    copy /Y .\Results/age0_000.365 .\Spatial/age_0.map
+    copy /Y .\Outputs/root0_00.365 .\Spatial/root_0.map
+    copy /Y .\Outputs/p0_00000.365 .\Spatial/p_0.map
+    copy /Y .\Outputs/ntr0_000.365 .\Spatial/ntr_0.map
+    copy /Y .\Outputs/lai0_000.365 .\Spatial/lai_0.map
+    copy /Y .\Outputs/hgt0_000.365 .\Spatial/hgt_0.map
+    copy /Y .\Outputs/bas0_000.365 .\Spatial/bas_0.map
+    copy /Y .\Outputs/age0_000.365 .\Spatial/age_0.map
 
-    copy /Y .\Results/SWE00000.365 .\Spatial/SWE.map
-    copy /Y .\Results/SWC1_000.365 .\Spatial/Soil_moisture_1.map
-    copy /Y .\Results/SWC2_000.365 .\Spatial/Soil_moisture_2.map
-    copy /Y .\Results/SWC3_000.365 .\Spatial/Soil_moisture_3.map
-    copy /Y .\Results/Ts000000.365 .\Spatial/soiltemp.map
-    copy /Y .\Results/Q0000000.365 .\Spatial/streamflow.map
+    copy /Y .\Outputs/SWE00000.365 .\Spatial/Init_swe.map
+    copy /Y .\Outputs/SWC1_000.365 .\Spatial/Init_soilmoisture.L1.map
+    copy /Y .\Outputs/SWC2_000.365 .\Spatial/Init_soilmoisture.L2.map
+    copy /Y .\Outputs/SWC3_000.365 .\Spatial/Init_soilmoisture.L3.map
+    copy /Y .\Outputs/Ts000000.365 .\Spatial/Init_soiltemp.map
+    copy /Y .\Outputs/Q0000000.365 .\Spatial/Init_streamflow.map
 
-    type .\Results\lai_0.tab >> .\Results\laiaccum.txt
-    type .\Results\NPP_0.tab >> .\Results\NPPaccum.txt
-    type .\Results\SoilMoistureAv.tab >> .\Results\SWCaccum.txt
+    type .\Outputs\lai_0.tab >> .\Outputs\laiaccum.txt
+    type .\Outputs\NPP_0.tab >> .\Outputs\NPPaccum.txt
+    type .\Outputs\SoilMoistureAv.tab >> .\Outputs\SWCaccum.txt
     
     set /A COUNT=%COUNT%+1
 
