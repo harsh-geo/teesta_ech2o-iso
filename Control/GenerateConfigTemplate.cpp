@@ -288,6 +288,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Einterception = 0 " << endl;
     ofOut << "Report_Esoil = 0 " << endl << endl;
 
+    ofOut << "# Internal fluxes" << endl;
     ofOut << "Report_GW_to_Channel = 0 " << endl;
     ofOut << "Report_Surface_to_Channel = 0 " << endl;
     ofOut << "Report_Infiltration = 0" << endl ;
@@ -306,8 +307,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Stream_Outflow = 0" << endl;
     ofOut << "Report_Groundwater_Outflow = 0" << endl ;
 
+    ofOut << "# (cumulated fluxes)" << endl;   
     ofOut << "Report_Infiltration_acc = 0" << endl ;
-    ofOut << "Report_Return_Flow_Surface_acc = 0" << endl ;
     ofOut << "Report_Return_Flow_Surface_acc = 0" << endl ;
     ofOut << "Report_Percolation_to_Layer2_acc = 0" << endl ;
     ofOut << "Report_Return_Flow_to_Layer1_acc = 0" << endl ;
@@ -328,10 +329,10 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_GW_to_Channel_acc = 0 " << endl;
     ofOut << "Report_Surface_to_Channel_acc = 0 " << endl;
     
-    ofOut << "#   " << endl;
-    ofOut << "#Report time series section " << endl;
+    ofOut << "# ---------   " << endl;
+    ofOut << "# Report time series section " << endl;
     ofOut << "#   " << endl << endl;
-    ofOut << "TS_mask = Tsmask.map " << endl <<"#" << endl;
+    ofOut << "TS_mask = Tsmask.map " << endl << "#" << endl;
     ofOut << "Ts_OutletDischarge = 1 " << endl;
     ofOut << "Ts_Long_Rad_Down = 0 " << endl;
     ofOut << "Ts_Short_Rad_Down = 0 " << endl;
@@ -402,6 +403,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_Einterception = 0 " << endl;
     ofOut << "Ts_Esoil = 0 " << endl << endl;
 
+    ofOut << "# Internal fluxes" << endl;
     ofOut << "Ts_GW_to_Channel = 0 " << endl;
     ofOut << "Ts_Surface_to_Channel = 0 " << endl;
     ofOut << "Ts_Infiltration = 0" << endl ;

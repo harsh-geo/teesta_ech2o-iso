@@ -31,7 +31,7 @@
 #include "Tracking.h"
 
 Tracking::~Tracking(){
-  
+
   if(_d2Hcanopy_sum)
     delete _d2Hcanopy_sum;
   if(_d2Hsnowpack)
@@ -50,8 +50,10 @@ Tracking::~Tracking(){
     delete _d2Hsoil3;
   if(_d2HsoilAv)
     delete _d2HsoilAv;
-  if(_d2Hgroundwater)
-    delete _d2Hgroundwater;
+  if(_d2HGWall)
+    delete _d2HGWall;
+  if(_d2HGWtop)
+    delete _d2HGWtop;
   if(_d2HevapS_sum)
     delete _d2HevapS_sum;
   if(_d2HevapI_sum)
@@ -99,8 +101,10 @@ Tracking::~Tracking(){
     delete _d18Osoil3;
   if(_d18OsoilAv)
     delete _d18OsoilAv;
-  if(_d18Ogroundwater)
-    delete _d18Ogroundwater;
+  if(_d18OGWall)
+    delete _d18OGWall;
+  if(_d18OGWtop)
+    delete _d18OGWtop;
   if(_d18OevapS_sum)
     delete _d18OevapS_sum;
   if(_d18OevapI_sum)
@@ -148,10 +152,12 @@ Tracking::~Tracking(){
     delete _cClsoil3;
   if(_cClsoilAv)
     delete _cClsoilAv;
-  if(_cClgroundwater)
-    delete _cClgroundwater;
+  if(_cClGWall)
+    delete _cClGWall;
+  if(_cClGWtop)
+    delete _cClGWtop;  
   if(_cClGWtoChn)
-    delete _cClGWtoChn;
+  delete _cClGWtoChn;
   if(_cClSrftoChn)
     delete _cClSrftoChn;
   if(_cClRecharge)
@@ -192,8 +198,10 @@ Tracking::~Tracking(){
     delete _Agesoil3;
   if(_AgesoilAv)
     delete _AgesoilAv;
-  if(_Agegroundwater)
-    delete _Agegroundwater;
+  if(_AgeGWall)
+    delete _AgeGWall;
+  if(_AgeGWtop)
+    delete _AgeGWtop;
   if(_AgeevapS_sum)
     delete _AgeevapS_sum;
   if(_AgeevapI_sum)

@@ -121,9 +121,11 @@ int Tracking::CalcTrcksoil_Av(Basin &bsn, int ic){
   return EXIT_SUCCESS;
 }
 
-// Calculates isotopes, chloride or age weighted averaged over the saturated layers
-// If there is a perched aquifer, the singature is only averaged over it
-// (it is considered to be disconnected from lower saturated pools)
+// Calculates groundwater isotopes, chloride or age in two ways :
+// - GWall is a weighted averaged over the saturated layers
+// (if there is a perched aquifer, the singature is only averaged over it)
+// - GWtop stores the signature from the uppermost layer where there 
+// is saturation, as it is often where groundwater is sampled
 int Tracking::CalcTrcksoil_GW(Basin &bsn, int ic){
   
   
@@ -131,11 +133,12 @@ int Tracking::CalcTrcksoil_GW(Basin &bsn, int ic){
   double fc1, fc2, fc3; 
   double theta1, theta2, theta3;
   double w1, w2, w3; // weights for the weighted average
+  double c1, c2, c3; // weights for the top value
   int r, c;
   
 #pragma omp parallel default(shared) private(r,c,depth, d1, d2, d3,	\
 					     fc1, fc2, fc3, theta1, theta2, theta3, \
-					     w1, w2, w3)
+					     w1, w2, w3, c1, c2, c3)
   {
 #pragma omp for nowait
     for (unsigned int j = 0; j < bsn.getSortedGrid().cells.size(); j++) {
@@ -154,56 +157,75 @@ int Tracking::CalcTrcksoil_GW(Basin &bsn, int ic){
       w1 = 0;
       w2 = 0;
       w3 = 0 ;
+      c1 = 0 ;
+      c2 = 0 ;
+      c3 = 0 ;
       
       if(theta1 > fc1){
-	if(theta2 < fc2) // Perched aquifer in L1 only
-	  w1 = 1 ;
-	else{
-	  if(theta3 < fc3) {// Perched aquifer in L1+L2
-	    w1 = d1 * (theta1-fc1);
-	    w2 = d2 * (theta2-fc2);
-	  }
-	  else{ // Saturated zone over L1, L2 and L3
-	     w1 = d1 * (theta1-fc1);
-	     w2 = d2 * (theta2-fc2);
-	     w3 = d3 * (theta3-fc3);
-	  }
-	}
+        c1 = 1 ;
+      	if(theta2 < fc2) // Perched aquifer in L1 only
+          w1 = 1 ;
+      	else{
+          if(theta3 < fc3) {// Perched aquifer in L1+L2
+            w1 = d1 * (theta1-fc1);
+            w2 = d2 * (theta2-fc2);
+          }
+          else{ // Saturated zone over L1, L2 and L3
+            w1 = d1 * (theta1-fc1);
+            w2 = d2 * (theta2-fc2);
+            w3 = d3 * (theta3-fc3);
+          }
+        }
       } else {
-	if(theta2 < fc2) // Aquifer (if present) in L3 only
-	  w3 = 1 ;
-	else{
-	  if(theta3 < fc3) // Perched aquifer in L2 only
-	    w2 = 1;
-	  else { // Saturated zone in L2+L3
-	    w2 = d2 * (theta2-fc2);
-	    w3 = d3 * (theta3-fc3);
-	  }
-	}
+        if(theta2 > fc2){
+          c2 = 1 ;
+          if(theta3 < fc3) // Perched aquifer in L2 only
+            w2 = 1 ;
+          else { // Saturated zone in L2+L3
+            w2 = d2 * (theta2-fc2);
+            w3 = d3 * (theta3-fc3);
+          }
+        }else{ // Aquifer (if present) in L3 only
+          c3 = 1 ;
+          w3 = 1 ;
+        }
       }
 
-      
-      if(ic == 1)
-	_d2Hgroundwater->matrix[r][c] =	(_d2Hsoil1->matrix[r][c] * w1 + 
+      if(ic == 1){
+        _d2HGWall->matrix[r][c] =	(_d2Hsoil1->matrix[r][c] * w1 + 
 					 _d2Hsoil2->matrix[r][c] * w2 +
-					 _d2Hsoil3->matrix[r][c] * w3)/ 
-	  (w1 + w2 + w3);	          
+					 _d2Hsoil3->matrix[r][c] * w3) / (w1 + w2 + w3);
+        _d2HGWtop->matrix[r][c] =  _d2Hsoil1->matrix[r][c] * c1 + 
+           _d2Hsoil2->matrix[r][c] * c2 +
+           _d2Hsoil3->matrix[r][c] * c3 ;	          
+      }
       
-      if(ic == 2)
-	_d18Ogroundwater->matrix[r][c] = (_d18Osoil1->matrix[r][c] * w1 +
+      if(ic == 2){
+      	_d18OGWall->matrix[r][c] = (_d18Osoil1->matrix[r][c] * w1 +
 					  _d18Osoil2->matrix[r][c] * w2 +
-					  _d18Osoil3->matrix[r][c] * w3 )/
-	  (w1 + w2 + w3);
-      if(ic == 3)
-	_cClgroundwater->matrix[r][c] = (_cClsoil1->matrix[r][c] * w1 +
+					  _d18Osoil3->matrix[r][c] * w3 ) / (w1 + w2 + w3);
+        _d18OGWtop->matrix[r][c] = _d18Osoil1->matrix[r][c] * c1 +
+            _d18Osoil2->matrix[r][c] * c2 +
+            _d18Osoil3->matrix[r][c] * c3 ;
+      }
+
+      if(ic == 3){
+        _cClGWall->matrix[r][c] = (_cClsoil1->matrix[r][c] * w1 +
 					 _cClsoil2->matrix[r][c] * w2 +
-					 _cClsoil3->matrix[r][c] * w3 ) /
-	  (w1 + w2 + w3);
-      if(ic == 4)
-	_Agegroundwater->matrix[r][c] = (_Agesoil1->matrix[r][c] * w1 +
+					 _cClsoil3->matrix[r][c] * w3 ) / (w1 + w2 + w3);
+        _cClGWtop->matrix[r][c] = _cClsoil1->matrix[r][c] * c1 +
+           _cClsoil2->matrix[r][c] * c2 +
+           _cClsoil3->matrix[r][c] * c3 ;
+      }
+
+      if(ic == 4){
+      	_AgeGWall->matrix[r][c] = (_Agesoil1->matrix[r][c] * w1 +
 					 _Agesoil2->matrix[r][c] * w2 +
-					 _Agesoil3->matrix[r][c] * w3 )/ 
-	  (w1 + w2 + w3);
+					 _Agesoil3->matrix[r][c] * w3 ) / (w1 + w2 + w3);
+        _AgeGWtop->matrix[r][c] = _Agesoil1->matrix[r][c] * c1 +
+           _Agesoil2->matrix[r][c] * c2 +
+           _Agesoil3->matrix[r][c] * c3 ;
+      }
       
     }
   }

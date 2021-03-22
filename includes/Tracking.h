@@ -76,8 +76,10 @@ class Tracking {
   grid *_d2H_TB2, *_d18O_TB2, *_cCl_TB2, *_Age_TB2; 
   // Tightly-bound water 1+2
   grid *_Age_MW12, *_Age_TB12;
-  // Groundwater
-  grid *_d2Hgroundwater, *_d18Ogroundwater, *_cClgroundwater, *_Agegroundwater; 
+  // Groundwater (all)
+  grid *_d2HGWall, *_d18OGWall, *_cClGWall, *_AgeGWall; 
+  // Groundwater (uppermost part)
+  grid *_d2HGWtop, *_d18OGWtop, *_cClGWtop, *_AgeGWtop; 
   // Signature of evaporating water (not for Cl)
   grid *_d2HevapS_sum, *_d18OevapS_sum, *_AgeevapS_sum;
   grid *_d2HevapI_sum, *_d18OevapI_sum, *_AgeevapI_sum;
@@ -200,8 +202,11 @@ class Tracking {
   grid *getd2Hsoil_Av() {
     return _d2HsoilAv;
   }
-  grid *getd2Hgroundwater() const {
-    return _d2Hgroundwater;
+  grid *getd2HGWall() const {
+    return _d2HGWall;
+  }
+  grid *getd2HGWtop() const {
+    return _d2HGWtop;
   }
   grid *getd2HevapS_sum() const {
     return _d2HevapS_sum;
@@ -273,8 +278,11 @@ class Tracking {
   grid *getd18Osoil_Av() const {
     return _d18OsoilAv;
   }
-  grid *getd18Ogroundwater() const {
-    return _d18Ogroundwater;
+  grid *getd18OGWall() const {
+    return _d18OGWall;
+  }
+  grid *getd18OGWtop() const {
+    return _d18OGWtop;
   }
   grid *getd18OevapS_sum() const {
     return _d18OevapS_sum;
@@ -345,8 +353,11 @@ class Tracking {
   grid *getcClsoil_Av() const {
     return _cClsoilAv;
   }
-  grid *getcClgroundwater() const {
-    return _cClgroundwater;
+  grid *getcClGWall() const {
+    return _cClGWall;
+  }
+  grid *getcClGWtop() const {
+    return _cClGWtop;
   }
   grid *getcClleakage() const {
     return _cClleakage;
@@ -405,8 +416,11 @@ class Tracking {
   grid *getAgesoil_Av() const {
     return _AgesoilAv;
   }
-  grid *getAgegroundwater() const {
-    return _Agegroundwater;
+  grid *getAgeGWall() const {
+    return _AgeGWall;
+  }
+  grid *getAgeGWtop() const {
+    return _AgeGWtop;
   }
   grid *getAgeevapS_sum() const {
     return _AgeevapS_sum;
@@ -466,24 +480,6 @@ class Tracking {
   void setd2Hcanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _d2Hcanopy_sum->matrix[row][col] = value;
   }
-  void setd2Hsnowpack(UINT4 row, UINT4 col, REAL8 value) {
-    _d2Hsnowpack->matrix[row][col] = value;
-  }
-  void setd2Hsurface(UINT4 row, UINT4 col, REAL8 value) {
-    _d2Hsurface->matrix[row][col] = value;
-  }
-  void setd2Hsoil1(UINT4 row, UINT4 col, REAL8 value) {
-    _d2Hsoil1->matrix[row][col] = value;
-  }
-  void setd2Hsoil2(UINT4 row, UINT4 col, REAL8 value) {
-    _d2Hsoil2->matrix[row][col] = value;
-  }
-  void setd2Hsoil3(UINT4 row, UINT4 col, REAL8 value) {
-    _d2Hsoil3->matrix[row][col] = value;
-  }
-  void setd2Hgroundwater(UINT4 row, UINT4 col, REAL8 value) {
-    _d2Hgroundwater->matrix[row][col] = value;
-  }
   void setd2HevapS_sum(UINT4 row, UINT4 col, REAL8 value) {
     _d2HevapS_sum->matrix[row][col] = value;
   }
@@ -503,24 +499,6 @@ class Tracking {
   void setd18Ocanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _d18Ocanopy_sum->matrix[row][col] = value;
   }  
-  void setd18Osnowpack(UINT4 row, UINT4 col, REAL8 value) {
-    _d18Osnowpack->matrix[row][col] = value;
-  }
-  void setd18Osurface(UINT4 row, UINT4 col, REAL8 value) {
-    _d18Osurface->matrix[row][col] = value;
-  }
-  void setd18Osoil1(UINT4 row, UINT4 col, REAL8 value) {
-    _d18Osoil1->matrix[row][col] = value;
-  }
-  void setd18Osoil2(UINT4 row, UINT4 col, REAL8 value) {
-    _d18Osoil2->matrix[row][col] = value;
-  }
-  void setd18Osoil3(UINT4 row, UINT4 col, REAL8 value) {
-    _d18Osoil3->matrix[row][col] = value;
-  }
-  void setd18Ogroundwater(UINT4 row, UINT4 col, REAL8 value) {
-    _d18Ogroundwater->matrix[row][col] = value;
-  }
   void setd18OevapS_sum(UINT4 row, UINT4 col, REAL8 value) {
     _d18OevapS_sum->matrix[row][col] = value;
   }
@@ -540,24 +518,15 @@ class Tracking {
   void setcClcanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _cClcanopy_sum->matrix[row][col] = value;
   }  
-  void setcClsnowpack(UINT4 row, UINT4 col, REAL8 value) {
-    _cClsnowpack->matrix[row][col] = value;
-  }
-  void setcClsurface(UINT4 row, UINT4 col, REAL8 value) {
-    _cClsurface->matrix[row][col] = value;
-  }
   void setcClsoil1(UINT4 row, UINT4 col, REAL8 value) {
     _cClsoil1->matrix[row][col] = value;
-  }
+  }  
   void setcClsoil2(UINT4 row, UINT4 col, REAL8 value) {
     _cClsoil2->matrix[row][col] = value;
-  }
+  }  
   void setcClsoil3(UINT4 row, UINT4 col, REAL8 value) {
     _cClsoil3->matrix[row][col] = value;
-  }
-  void setcClgroundwater(UINT4 row, UINT4 col, REAL8 value) {
-    _cClgroundwater->matrix[row][col] = value;
-  }
+  }  
   void resetFcClLat() { // reset summed lateral contributions
     _FcClLattoGW->reset();
     _FcClLattoChn->reset();
@@ -568,24 +537,6 @@ class Tracking {
   void setAgecanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _Agecanopy_sum->matrix[row][col] = value;
   }    
-  void setAgesnowpack(UINT4 row, UINT4 col, REAL8 value) {
-    _Agesnowpack->matrix[row][col] = value;
-  }
-  void setAgesurface(UINT4 row, UINT4 col, REAL8 value) {
-    _Agesurface->matrix[row][col] = value;
-  }
-  void setAgesoil1(UINT4 row, UINT4 col, REAL8 value) {
-    _Agesoil1->matrix[row][col] = value;
-  }
-  void setAgesoil2(UINT4 row, UINT4 col, REAL8 value) {
-    _Agesoil2->matrix[row][col] = value;
-  }
-  void setAgesoil3(UINT4 row, UINT4 col, REAL8 value) {
-    _Agesoil3->matrix[row][col] = value;
-  }
-  void setAgegroundwater(UINT4 row, UINT4 col, REAL8 value) {
-    _Agegroundwater->matrix[row][col] = value;
-  }
   void setAgeevapS_sum(UINT4 row, UINT4 col, REAL8 value) {
     _AgeevapS_sum->matrix[row][col] = value;
   }

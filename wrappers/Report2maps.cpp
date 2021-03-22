@@ -256,8 +256,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getd2Hsoil3(), "dHsL3", oControl->current_ts_count);
     if (oControl->Rep_d2HsoilAv)
       WriteMapSeries(oTracking->getd2Hsoil_Av(), "dHsAv", oControl->current_ts_count);
-    if (oControl->Rep_d2Hgroundwater)
-      WriteMapSeries(oTracking->getd2Hgroundwater(), "dHgw", oControl->current_ts_count);
+    if (oControl->Rep_d2HGWall)
+      WriteMapSeries(oTracking->getd2HGWall(), "dHgw", oControl->current_ts_count);
+    if (oControl->Rep_d2HGWtop)
+      WriteMapSeries(oTracking->getd2HGWtop(), "dHgwt", oControl->current_ts_count);
     if (oControl->Rep_d2HevapS_sum)
       WriteMapSeries(oTracking->getd2HevapS_sum(), "dHeS", oControl->current_ts_count);
     if (oControl->Rep_d2HevapI_sum)
@@ -295,8 +297,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getd18Osoil3(), "dOsL3", oControl->current_ts_count);
     if (oControl->Rep_d18OsoilAv)
       WriteMapSeries(oTracking->getd18Osoil_Av(), "dOsAv", oControl->current_ts_count);
-    if (oControl->Rep_d18Ogroundwater)
-      WriteMapSeries(oTracking->getd18Ogroundwater(), "dOgw", oControl->current_ts_count);
+    if (oControl->Rep_d18OGWall)
+      WriteMapSeries(oTracking->getd18OGWall(), "dOgw", oControl->current_ts_count);
+    if (oControl->Rep_d18OGWtop)
+      WriteMapSeries(oTracking->getd18OGWtop(), "dOgwt", oControl->current_ts_count);
     if (oControl->Rep_d18OevapS_sum)
       WriteMapSeries(oTracking->getd18OevapS_sum(), "dOeS", oControl->current_ts_count);
     if (oControl->Rep_d18OevapI_sum)
@@ -335,8 +339,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getcClsoil3(), "ClsL3", oControl->current_ts_count);
     if (oControl->Rep_cClsoilAv)
       WriteMapSeries(oTracking->getcClsoil_Av(), "ClsAv", oControl->current_ts_count);
-    if (oControl->Rep_cClgroundwater)
-      WriteMapSeries(oTracking->getcClgroundwater(), "Clgw", oControl->current_ts_count);
+    if (oControl->Rep_cClGWall)
+      WriteMapSeries(oTracking->getcClGWall(), "Clgw", oControl->current_ts_count);
+    if (oControl->Rep_cClGWtop)
+      WriteMapSeries(oTracking->getcClGWtop(), "Clgwt", oControl->current_ts_count);
     if(oControl->sw_TPD){
       if (oControl->Rep_cCl_MW1)
 	WriteMapSeries(oTracking->getcCl_MW1(), "ClMW1", oControl->current_ts_count);
@@ -366,8 +372,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getAgesoil3(), "AgesL3", oControl->current_ts_count);
     if (oControl->Rep_AgesoilAv)
       WriteMapSeries(oTracking->getAgesoil_Av(), "AgesAv", oControl->current_ts_count);
-    if (oControl->Rep_Agegroundwater)
-      WriteMapSeries(oTracking->getAgegroundwater(), "Agegw", oControl->current_ts_count);
+    if (oControl->Rep_AgeGWall)
+      WriteMapSeries(oTracking->getAgeGWall(), "Agegw", oControl->current_ts_count);
+    if (oControl->Rep_AgeGWtop)
+      WriteMapSeries(oTracking->getAgeGWtop(), "Agegwt", oControl->current_ts_count);
     if (oControl->Rep_AgeevapS_sum)
       WriteMapSeries(oTracking->getAgeevapS_sum(), "AgeeS", oControl->current_ts_count);
     if (oControl->Rep_AgeevapI_sum)
@@ -1185,12 +1193,19 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-    if (oControl->RepTs_d2Hgroundwater){
+    if (oControl->RepTs_d2HGWall){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_groundwater.tab");
-      oReport->ReportTimeSeries(oTracking->getd2Hgroundwater(),
+      oReport->ReportTimeSeries(oTracking->getd2HGWall(),
 				oControl->path_ResultsFolder + "d2H_groundwater.tab",
 				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d2HGWtop){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_watertable.tab");
+      oReport->ReportTimeSeries(oTracking->getd2HGWtop(),
+        oControl->path_ResultsFolder + "d2H_watertable.tab",
+        oControl->current_ts_count);
     }
     if (oControl->RepTs_d2HevapS_sum){
       if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1317,12 +1332,19 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 		
-    if (oControl->RepTs_d18Ogroundwater){
+    if (oControl->RepTs_d18OGWall){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_groundwater.tab");
-      oReport->ReportTimeSeries(oTracking->getd18Ogroundwater(),
+      oReport->ReportTimeSeries(oTracking->getd18OGWall(),
 				oControl->path_ResultsFolder + "d18O_groundwater.tab",
 				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d18OGWtop){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_watertable.tab");
+      oReport->ReportTimeSeries(oTracking->getd18OGWtop(),
+        oControl->path_ResultsFolder + "d18O_watertable.tab",
+        oControl->current_ts_count);
     }
 
     if (oControl->RepTs_d18OevapS_sum){
@@ -1449,12 +1471,19 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 		
-    if (oControl->RepTs_cClgroundwater){
+    if (oControl->RepTs_cClGWall){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_groundwater.tab");
-      oReport->ReportTimeSeries(oTracking->getcClgroundwater(),
+      oReport->ReportTimeSeries(oTracking->getcClGWall(),
 				oControl->path_ResultsFolder + "cCl_groundwater.tab",
 				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_cClGWtop){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_watertable.tab");
+      oReport->ReportTimeSeries(oTracking->getcClGWtop(),
+        oControl->path_ResultsFolder + "cCl_watertable.tab",
+        oControl->current_ts_count);
     }
 		
     if(oControl->sw_TPD){
@@ -1555,12 +1584,19 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-    if (oControl->RepTs_Agegroundwater){
+    if (oControl->RepTs_AgeGWall){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "Age_groundwater.tab");
-      oReport->ReportTimeSeries(oTracking->getAgegroundwater(),
+      oReport->ReportTimeSeries(oTracking->getAgeGWall(),
 				oControl->path_ResultsFolder + "Age_groundwater.tab",
 				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeGWtop){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "Age_tablewater.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeGWtop(),
+        oControl->path_ResultsFolder + "Age_watertable.tab",
+        oControl->current_ts_count);
     }
     if (oControl->RepTs_AgeevapS_sum){
       if(oControl->GetTimeStep() <= oControl->report_times)

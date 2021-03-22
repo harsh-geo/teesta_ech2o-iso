@@ -153,6 +153,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d2Hsoil3 = 0" << endl;
     ofOut << "Rep_d2HsoilAv = 0" << endl;
     ofOut << "Rep_d2Hgroundwater = 0" << endl;
+    ofOut << "Rep_d2Hwatertable = 0" << endl;
     ofOut << "Rep_d2HevapS = 0" << endl;
     ofOut << "Rep_d2HevapS_sum = 0" << endl;
     ofOut << "Rep_d2HevapI = 0" << endl;
@@ -175,6 +176,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d18Osoil3 = 0" << endl;
     ofOut << "Rep_d18OsoilAv = 0" << endl;
     ofOut << "Rep_d18Ogroundwater = 0" << endl;
+    ofOut << "Rep_d18Owatertable = 0" << endl;
     ofOut << "Rep_d18OevapS = 0" << endl;
     ofOut << "Rep_d18OevapS_sum = 0" << endl;
     ofOut << "Rep_d18OevapI = 0" << endl;
@@ -197,6 +199,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_cClsoil3 = 0" << endl;
     ofOut << "Rep_cClsoilAv = 0" << endl;
     ofOut << "Rep_cClgroundwater = 0" << endl;
+    ofOut << "Rep_cClwatertable = 0" << endl;
     ofOut << "Rep_cClsoil1_MobileWater = 0" << endl ;
     ofOut << "Rep_cClsoil2_MobileWater = 0" << endl ;
     ofOut << "Rep_cClsoil1_TightlyBound = 0" << endl ;
@@ -212,6 +215,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_Agesoil3 = 0" << endl;
     ofOut << "Rep_AgesoilAv = 0" << endl;
     ofOut << "Rep_Agegroundwater = 0" << endl;
+    ofOut << "Rep_Agewatertable = 0" << endl;
     ofOut << "Rep_AgeevapS = 0" << endl;
     ofOut << "Rep_AgeevapS_sum = 0" << endl;
     ofOut << "Rep_AgeevapI = 0" << endl;
@@ -252,6 +256,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d2Hsoil3 = 0" << endl;
     ofOut << "Ts_d2HsoilAv = 0" << endl;
     ofOut << "Ts_d2Hgroundwater = 1" << endl;
+    ofOut << "Ts_d2Hwatertable = 1" << endl;
     ofOut << "Ts_d2HevapS = 0" << endl;
     ofOut << "Ts_d2HevapS_sum = 1" << endl;
     ofOut << "Ts_d2HevapI = 0" << endl;
@@ -274,6 +279,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d18Osoil3 = 0" << endl;
     ofOut << "Ts_d18OsoilAv = 0" << endl;
     ofOut << "Ts_d18Ogroundwater = 1" << endl;
+    ofOut << "Ts_d18Owatertable = 1" << endl;
     ofOut << "Ts_d18OevapS = 0" << endl;
     ofOut << "Ts_d18OevapS_sum = 1" << endl;
     ofOut << "Ts_d18OevapI = 0" << endl;
@@ -296,6 +302,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_cClsoil3 = 0" << endl;
     ofOut << "Ts_cClsoilAv = 0" << endl;
     ofOut << "Ts_cClgroundwater = 1" << endl;
+    ofOut << "Ts_cClwatertable = 1" << endl;
     ofOut << "Ts_cClsoil1_MobileWater = 0" << endl ;
     ofOut << "Ts_cClsoil2_MobileWater = 0" << endl ;
     ofOut << "Ts_cClsoil1_TightlyBound = 0" << endl ;
@@ -311,6 +318,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_Agesoil3 = 0" << endl;
     ofOut << "Ts_AgesoilAv = 0" << endl;
     ofOut << "Ts_Agegroundwater = 1" << endl;
+    ofOut << "Ts_Agewatertable = 1" << endl;
     ofOut << "Ts_AgeevapS = 0" << endl;
     ofOut << "Ts_AgeevapS_sum = 0" << endl;
     ofOut << "Ts_AgeevapI = 1" << endl;

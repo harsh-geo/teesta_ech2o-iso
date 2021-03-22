@@ -114,7 +114,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
       cClin = _FcClLattoGW->matrix[r][c] / LattoGW ;
       _cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
 					  LattoGW, cClin, L3toL2+GWtoLat, mixmod);
-      _cClgroundwater->matrix[r][c] = _cClsoil3->matrix[r][c];
+      //_cClgroundwater->matrix[r][c] = _cClsoil3->matrix[r][c];
     }
     if(ctrl.sw_Age){
       Agein = _FAgeLattoGW->matrix[r][c] / LattoGW ;
@@ -388,7 +388,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
     } else {      
       if(ctrl.sw_2H){
 	//d2Hin = (L1toSrf*_d2Hsoil1->matrix[r][c] + GWtoChn *_d2Hgroundwater->matrix[r][c] +
-	d2Hin = (L1toSrf*_d2Hsoil1->matrix[r][c] + GWtoChn *_d2Hgroundwater->matrix[r][c] +
+	d2Hin = (L1toSrf*_d2Hsoil1->matrix[r][c] + GWtoChn *_d2Hsoil3->matrix[r][c] +
 		 _Fd2HLattoChn->matrix[r][c]) / FinSrf ;
 	_d2Hsurface->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _d2Hsurface->matrix[r][c], FinSrf, d2Hin, 

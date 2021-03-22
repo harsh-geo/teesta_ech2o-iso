@@ -461,7 +461,7 @@ struct Budget {
       initL1_d2H = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getd2Hsoil1(), b);
       initL2_d2H = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getd2Hsoil2(), b);
       initL3_d2H = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getd2Hsoil3(), b);
-      initGW_d2H = AccountTrckStorages(b->getInitGroundwater(), trck->getd2Hgroundwater(), b);
+      initGW_d2H = AccountTrckStorages(b->getInitGroundwater(), trck->getd2HGWall(), b);
     }
 
     if(ctrl->sw_trck && ctrl->sw_18O){
@@ -509,7 +509,7 @@ struct Budget {
       initL1_d18O = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getd18Osoil1(), b);
       initL2_d18O = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getd18Osoil2(), b);
       initL3_d18O = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getd18Osoil3(), b);
-      initGW_d18O = AccountTrckStorages(b->getInitGroundwater(), trck->getd18Ogroundwater(), b);
+      initGW_d18O = AccountTrckStorages(b->getInitGroundwater(), trck->getd18OGWall(), b);
     }
 
     if(ctrl->sw_trck && ctrl->sw_Cl){
@@ -550,7 +550,7 @@ struct Budget {
       initL1_cCl = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getcClsoil1(), b);
       initL2_cCl = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getcClsoil2(), b);
       initL3_cCl = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getcClsoil3(), b);
-      initGW_cCl = AccountTrckStorages(b->getInitGroundwater(), trck->getcClgroundwater(), b);
+      initGW_cCl = AccountTrckStorages(b->getInitGroundwater(), trck->getcClGWall(), b);
     }
     
     if(ctrl->sw_trck && ctrl->sw_Age){
@@ -597,7 +597,7 @@ struct Budget {
       initL1_Age = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getAgesoil1(), b);
       initL2_Age = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getAgesoil2(), b);
       initL3_Age = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getAgesoil3(), b);
-      initGW_Age = AccountTrckStorages(b->getInitGroundwater(), trck->getAgegroundwater(), b);
+      initGW_Age = AccountTrckStorages(b->getInitGroundwater(), trck->getAgeGWall(), b);
     }
     // ---------------------------------------------------------------------------------------
       

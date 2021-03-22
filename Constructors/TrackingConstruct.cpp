@@ -50,7 +50,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d2Hsoil_12 = NULL;
   _d2Hsoil3 = NULL;
   _d2HsoilAv = NULL;
-  _d2Hgroundwater = NULL;
+  _d2HGWall = NULL;
+  _d2HGWtop = NULL;
   _d2HevapS_sum = NULL;
   _d2HevapI_sum = NULL;
   _d2HevapT_sum = NULL;
@@ -75,7 +76,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d18Osoil_12 = NULL;
   _d18Osoil3 = NULL;
   _d18OsoilAv = NULL;
-  _d18Ogroundwater = NULL;
+  _d18OGWall = NULL;
+  _d18OGWtop = NULL;
   _d18OevapS_sum = NULL;
   _d18OevapI_sum = NULL;
   _d18OevapT_sum = NULL;
@@ -100,7 +102,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsoil_12 = NULL;
   _cClsoil3 = NULL;
   _cClsoilAv = NULL;
-  _cClgroundwater = NULL;
+  _cClGWall = NULL;
+  _cClGWtop = NULL;
   _cClGWtoChn = NULL;
   _cClSrftoChn = NULL;
   _cClRecharge = NULL;
@@ -122,7 +125,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _Agesoil_12 = NULL;
   _Agesoil3 = NULL;
   _AgesoilAv = NULL;
-  _Agegroundwater = NULL;
+  _AgeGWall = NULL;
+  _AgeGWtop = NULL;
   _AgeevapS_sum = NULL;
   _AgeevapI_sum = NULL;
   _AgeevapT_sum = NULL;
@@ -161,7 +165,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2Hsoil_12 = new grid(*bsn.getDEM());
       _d2Hsoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil3, ctrl.MapType);
       _d2HsoilAv = new grid(*bsn.getDEM());
-      _d2Hgroundwater = new grid(*bsn.getDEM());
+      _d2HGWall = new grid(*bsn.getDEM());
+      _d2HGWtop = new grid(*bsn.getDEM());
       _d2HevapS_sum = new grid(*bsn.getDEM());
       _d2HevapI_sum = new grid(*bsn.getDEM());
       _d2HevapT_sum = new grid(*bsn.getDEM());
@@ -174,344 +179,354 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _Fd2HLattoGW = new grid(*bsn.getDEM());
 
       if(ctrl.sw_TPD){
-	_d2H_MW1 = new grid(*bsn.getDEM());
-	_d2H_MW2 = new grid(*bsn.getDEM());
-	_d2H_TB1 = new grid(*bsn.getDEM());
-	_d2H_TB2 = new grid(*bsn.getDEM());
-      }
-    }
+       _d2H_MW1 = new grid(*bsn.getDEM());
+       _d2H_MW2 = new grid(*bsn.getDEM());
+       _d2H_TB1 = new grid(*bsn.getDEM());
+       _d2H_TB2 = new grid(*bsn.getDEM());
+     }
+   }
 
-    if(ctrl.sw_18O){
+   if(ctrl.sw_18O){
       //_d18Oinput = new grid(*bsn.getDEM(), -60);
-      _d18Ocanopy_sum = new grid(*bsn.getDEM());
-      _d18Osnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osnowpack, ctrl.MapType);
-      _d18Osnowmelt = new grid(*bsn.getDEM());
-      _d18Osurface = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
-      _d18Osoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil1, ctrl.MapType);
-      _d18Osoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil2, ctrl.MapType);
-      _d18Osoil_12 = new grid(*bsn.getDEM());
-      _d18Osoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil3, ctrl.MapType);
-      _d18OsoilAv = new grid(*bsn.getDEM());
-      _d18Ogroundwater = new grid(*bsn.getDEM());
-      _d18OevapS_sum = new grid(*bsn.getDEM());
-      _d18OevapI_sum = new grid(*bsn.getDEM());
-      _d18OevapT_sum = new grid(*bsn.getDEM());
-      _d18OGWtoChn = new grid(*bsn.getDEM());
-      _d18OSrftoChn = new grid(*bsn.getDEM());
-      _d18ORecharge = new grid(*bsn.getDEM());
-      _d18Oleakage = new grid(*bsn.getDEM());	    
-      _Fd18OLattoSrf = new grid(*bsn.getDEM());
-      _Fd18OLattoChn = new grid(*bsn.getDEM());
-      _Fd18OLattoGW = new grid(*bsn.getDEM());
+    _d18Ocanopy_sum = new grid(*bsn.getDEM());
+    _d18Osnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osnowpack, ctrl.MapType);
+    _d18Osnowmelt = new grid(*bsn.getDEM());
+    _d18Osurface = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
+    _d18Osoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil1, ctrl.MapType);
+    _d18Osoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil2, ctrl.MapType);
+    _d18Osoil_12 = new grid(*bsn.getDEM());
+    _d18Osoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil3, ctrl.MapType);
+    _d18OsoilAv = new grid(*bsn.getDEM());
+    _d18OGWall = new grid(*bsn.getDEM());
+    _d18OGWtop = new grid(*bsn.getDEM());
+    _d18OevapS_sum = new grid(*bsn.getDEM());
+    _d18OevapI_sum = new grid(*bsn.getDEM());
+    _d18OevapT_sum = new grid(*bsn.getDEM());
+    _d18OGWtoChn = new grid(*bsn.getDEM());
+    _d18OSrftoChn = new grid(*bsn.getDEM());
+    _d18ORecharge = new grid(*bsn.getDEM());
+    _d18Oleakage = new grid(*bsn.getDEM());	    
+    _Fd18OLattoSrf = new grid(*bsn.getDEM());
+    _Fd18OLattoChn = new grid(*bsn.getDEM());
+    _Fd18OLattoGW = new grid(*bsn.getDEM());
 
-      if(ctrl.sw_TPD){
-	_d18O_MW1 = new grid(*bsn.getDEM());	    
-	_d18O_MW2 = new grid(*bsn.getDEM());	    
-	_d18O_TB1 = new grid(*bsn.getDEM());	    
-	_d18O_TB2 = new grid(*bsn.getDEM());	    
-      }
-    }
+    if(ctrl.sw_TPD){
+     _d18O_MW1 = new grid(*bsn.getDEM());	    
+     _d18O_MW2 = new grid(*bsn.getDEM());	    
+     _d18O_TB1 = new grid(*bsn.getDEM());	    
+     _d18O_TB2 = new grid(*bsn.getDEM());	    
+   }
+ }
 
 
-    if(ctrl.sw_Cl){
-      _cClcanopy_sum = new grid(*bsn.getDEM());
-      _cClsnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsnowpack, ctrl.MapType);
-      _cClsnowmelt = new grid(*bsn.getDEM());
-      _cClsurface = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
-      _cClsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil1, ctrl.MapType);
-      _cClsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil2, ctrl.MapType);
-      _cClsoil_12 = new grid(*bsn.getDEM());
-      _cClsoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil3, ctrl.MapType);
-      _cClsoilAv = new grid(*bsn.getDEM());
-      _cClgroundwater = new grid(*bsn.getDEM());
-      _cClGWtoChn = new grid(*bsn.getDEM());
-      _cClSrftoChn = new grid(*bsn.getDEM());
-      _cClRecharge = new grid(*bsn.getDEM());
-      _cClleakage = new grid(*bsn.getDEM());	    
-      _FcClLattoSrf = new grid(*bsn.getDEM());
-      _FcClLattoChn = new grid(*bsn.getDEM());
-      _FcClLattoGW = new grid(*bsn.getDEM());
+ if(ctrl.sw_Cl){
+  _cClcanopy_sum = new grid(*bsn.getDEM());
+  _cClsnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsnowpack, ctrl.MapType);
+  _cClsnowmelt = new grid(*bsn.getDEM());
+  _cClsurface = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
+  _cClsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil1, ctrl.MapType);
+  _cClsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil2, ctrl.MapType);
+  _cClsoil_12 = new grid(*bsn.getDEM());
+  _cClsoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil3, ctrl.MapType);
+  _cClsoilAv = new grid(*bsn.getDEM());
+  _cClGWall = new grid(*bsn.getDEM());
+  _cClGWtop = new grid(*bsn.getDEM());
+  _cClGWtoChn = new grid(*bsn.getDEM());
+  _cClSrftoChn = new grid(*bsn.getDEM());
+  _cClRecharge = new grid(*bsn.getDEM());
+  _cClleakage = new grid(*bsn.getDEM());	    
+  _FcClLattoSrf = new grid(*bsn.getDEM());
+  _FcClLattoChn = new grid(*bsn.getDEM());
+  _FcClLattoGW = new grid(*bsn.getDEM());
 
-      if(ctrl.sw_TPD){
-	_cCl_MW1 = new grid(*bsn.getDEM());	    
-	_cCl_MW2 = new grid(*bsn.getDEM());	    
-	_cCl_TB1 = new grid(*bsn.getDEM());	    
-	_cCl_TB2 = new grid(*bsn.getDEM());	    
-      }
-    }
-   
-    if(ctrl.sw_Age){
+  if(ctrl.sw_TPD){
+   _cCl_MW1 = new grid(*bsn.getDEM());	    
+   _cCl_MW2 = new grid(*bsn.getDEM());	    
+   _cCl_TB1 = new grid(*bsn.getDEM());	    
+   _cCl_TB2 = new grid(*bsn.getDEM());	    
+ }
+}
+
+if(ctrl.sw_Age){
       //_Ageinput = new grid(*bsn.getDEM(), -60);
-      _Agecanopy_sum = new grid(*bsn.getDEM());
-      _Agesnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesnowpack, ctrl.MapType);
-      _Agesnowmelt = new grid(*bsn.getDEM());
-      _Agesurface = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
-      _Agesoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil1, ctrl.MapType);
-      _Agesoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil2, ctrl.MapType);
-      _Agesoil_12 = new grid(*bsn.getDEM());
-      _Agesoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil3, ctrl.MapType);
-      _AgesoilAv = new grid(*bsn.getDEM());
-      _Agegroundwater = new grid(*bsn.getDEM());
-      _AgeevapS_sum = new grid(*bsn.getDEM());
-      _AgeevapI_sum = new grid(*bsn.getDEM());
-      _AgeevapT_sum = new grid(*bsn.getDEM());
-      _AgeGWtoChn = new grid(*bsn.getDEM());
-      _AgeSrftoChn = new grid(*bsn.getDEM());
-      _AgeRecharge = new grid(*bsn.getDEM());
-      _Ageleakage = new grid(*bsn.getDEM());
-      _FAgeLattoSrf = new grid(*bsn.getDEM());
-      _FAgeLattoChn = new grid(*bsn.getDEM());
-      _FAgeLattoGW = new grid(*bsn.getDEM());
+  _Agecanopy_sum = new grid(*bsn.getDEM());
+  _Agesnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesnowpack, ctrl.MapType);
+  _Agesnowmelt = new grid(*bsn.getDEM());
+  _Agesurface = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
+  _Agesoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil1, ctrl.MapType);
+  _Agesoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil2, ctrl.MapType);
+  _Agesoil_12 = new grid(*bsn.getDEM());
+  _Agesoil3 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil3, ctrl.MapType);
+  _AgesoilAv = new grid(*bsn.getDEM());
+  _AgeGWall = new grid(*bsn.getDEM());
+  _AgeGWtop = new grid(*bsn.getDEM());
+  _AgeevapS_sum = new grid(*bsn.getDEM());
+  _AgeevapI_sum = new grid(*bsn.getDEM());
+  _AgeevapT_sum = new grid(*bsn.getDEM());
+  _AgeGWtoChn = new grid(*bsn.getDEM());
+  _AgeSrftoChn = new grid(*bsn.getDEM());
+  _AgeRecharge = new grid(*bsn.getDEM());
+  _Ageleakage = new grid(*bsn.getDEM());
+  _FAgeLattoSrf = new grid(*bsn.getDEM());
+  _FAgeLattoChn = new grid(*bsn.getDEM());
+  _FAgeLattoGW = new grid(*bsn.getDEM());
 
       // Age domain
-      std::ifstream file((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str());
-      if (file.is_open()){
+  std::ifstream file((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str());
+  if (file.is_open()){
 	//if (access((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str(), F_OK) != -1) {
-	printf("Age domain file found! Ages will only be incremented in this 'control volume'...\n");
-	_AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_AgeDomain, ctrl.MapType);
-      }
-      else{
-	printf("Age domain file not found! Using the whole simulation domain as 'control volume'...\n");
-	_AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
-      }
+   printf("Age domain file found! Ages will only be incremented in this 'control volume'...\n");
+   _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_AgeDomain, ctrl.MapType);
+ }
+ else{
+   printf("Age domain file not found! Using the whole simulation domain as 'control volume'...\n");
+   _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
+ }
 
-      if(ctrl.sw_TPD){
-	_Age_MW1 = new grid(*bsn.getDEM());
-	_Age_MW2 = new grid(*bsn.getDEM());
-	_Age_MW12 = new grid(*bsn.getDEM());
-	_Age_TB1 = new grid(*bsn.getDEM());
-	_Age_TB2 = new grid(*bsn.getDEM());
-	_Age_TB12 = new grid(*bsn.getDEM());
-      }
-    }
+ if(ctrl.sw_TPD){
+   _Age_MW1 = new grid(*bsn.getDEM());
+   _Age_MW2 = new grid(*bsn.getDEM());
+   _Age_MW12 = new grid(*bsn.getDEM());
+   _Age_TB1 = new grid(*bsn.getDEM());
+   _Age_TB2 = new grid(*bsn.getDEM());
+   _Age_TB12 = new grid(*bsn.getDEM());
+ }
+}
 
-    try{
+try{
 
       //Partial check of maps mainly to make sure no no data is written within the valid domain
-      CheckMapsTrck(ctrl, bsn);
+  CheckMapsTrck(ctrl, bsn);
       /*if(errno!=0){
 	cout << "Error creating tracking maps: " << endl;
 	throw string("  ");
       }*/
-      
+  
       // If Two-pore domain, initialize the maps based on inputs maps
-      if(ctrl.sw_TPD){
-	CalcInitTPD(bsn, ctrl);
+  if(ctrl.sw_TPD){
+   CalcInitTPD(bsn, ctrl);
 	/*if(errno!=0){
 	  cout << "Error calculating the initial tightly-bound / mobile tracking signatures: " << endl;
 	  throw string("  ");
 	  }*/
-      }
-      
-    } catch (string e){
-      cout << "Check the  " << e << " maps, error " << strerror(errno) << endl;
-      throw;
-    }
+ }
+ 
+} catch (string e){
+  cout << "Check the  " << e << " maps, error " << strerror(errno) << endl;
+  throw;
+}
 
-	  
-  }catch (std::bad_alloc &)
-    { cerr << " Cleaning tracking objects..." << "\n";
-	    
+
+}catch (std::bad_alloc &)
+{ cerr << " Cleaning tracking objects..." << "\n";
+
       // Ratios
-      if(_d2Hcanopy_sum)
+if(_d2Hcanopy_sum)
 	delete _d2Hcanopy_sum;
-      if(_d2Hsnowpack)
+if(_d2Hsnowpack)
 	delete _d2Hsnowpack;
-      if(_d2Hsnowmelt)
+if(_d2Hsnowmelt)
 	delete _d2Hsnowmelt;
-      if(_d2Hsurface)
+if(_d2Hsurface)
 	delete _d2Hsurface;
-      if(_d2Hsoil1)
+if(_d2Hsoil1)
 	delete _d2Hsoil1;
-      if(_d2Hsoil2)
+if(_d2Hsoil2)
 	delete _d2Hsoil2;
-      if(_d2Hsoil_12)
+if(_d2Hsoil_12)
 	delete _d2Hsoil_12;
-      if(_d2Hsoil3)
+if(_d2Hsoil3)
 	delete _d2Hsoil3;
-      if(_d2HsoilAv)
+if(_d2HsoilAv)
 	delete _d2HsoilAv;
-      if(_d2Hgroundwater)
-	delete _d2Hgroundwater;
-      if(_d2HevapS_sum)
+if(_d2HGWall)
+	delete _d2HGWall;
+if(_d2HGWtop)
+  delete _d2HGWtop;
+if(_d2HevapS_sum)
 	delete _d2HevapS_sum;
-      if(_d2HevapI_sum)
+if(_d2HevapI_sum)
 	delete _d2HevapI_sum;
-      if(_d2HevapT_sum)
+if(_d2HevapT_sum)
 	delete _d2HevapT_sum;
-      if(_d2HGWtoChn)
+if(_d2HGWtoChn)
 	delete _d2HGWtoChn;
-      if(_d2HSrftoChn)
+if(_d2HSrftoChn)
 	delete _d2HSrftoChn;
-      if(_d2HRecharge)
+if(_d2HRecharge)
 	delete _d2HRecharge;
-      if(_d2Hleakage)
+if(_d2Hleakage)
 	delete _d2Hleakage;
-      if(_Fd2HLattoGW)
+if(_Fd2HLattoGW)
 	delete _Fd2HLattoGW;
-      if(_Fd2HLattoSrf)
+if(_Fd2HLattoSrf)
 	delete _Fd2HLattoSrf;
-      if(_Fd2HLattoChn)
+if(_Fd2HLattoChn)
 	delete _Fd2HLattoChn;
 
-      if(_d2H_MW1)
+if(_d2H_MW1)
 	delete _d2H_MW1;
-      if(_d2H_MW2)
+if(_d2H_MW2)
 	delete _d2H_MW2;
-      if(_d2H_TB1)
+if(_d2H_TB1)
 	delete _d2H_TB1;
-      if(_d2H_TB2)
+if(_d2H_TB2)
 	delete _d2H_TB2;
-	    
-      if(_d18Ocanopy_sum)
+if(_d18Ocanopy_sum)
 	delete _d18Ocanopy_sum;
-      if(_d18Osnowpack)
+if(_d18Osnowpack)
 	delete _d18Osnowpack;
-      if(_d18Osnowmelt)
+if(_d18Osnowmelt)
 	delete _d18Osnowmelt;
-      if(_d18Osurface)
+if(_d18Osurface)
 	delete _d18Osurface;
-      if(_d18Osoil1)
+if(_d18Osoil1)
 	delete _d18Osoil1;
-      if(_d18Osoil2)
+if(_d18Osoil2)
 	delete _d18Osoil2;
-      if(_d18Osoil_12)
+if(_d18Osoil_12)
 	delete _d18Osoil_12;
-      if(_d18Osoil3)
+if(_d18Osoil3)
 	delete _d18Osoil3;
-      if(_d18OsoilAv)
+if(_d18OsoilAv)
 	delete _d18OsoilAv;
-      if(_d18Ogroundwater)
-	delete _d18Ogroundwater;
-      if(_d18OevapS_sum)
+if(_d18OGWall)
+	delete _d18OGWall;
+if(_d18OGWtop)
+  delete _d18OGWtop;
+if(_d18OevapS_sum)
 	delete _d18OevapS_sum;
-      if(_d18OevapI_sum)
+if(_d18OevapI_sum)
 	delete _d18OevapI_sum;
-      if(_d18OevapT_sum)
+if(_d18OevapT_sum)
 	delete _d18OevapT_sum;
-      if(_d18OGWtoChn)
+if(_d18OGWtoChn)
 	delete _d18OGWtoChn;
-      if(_d18OSrftoChn)
+if(_d18OSrftoChn)
 	delete _d18OSrftoChn;
-      if(_d18ORecharge)
+if(_d18ORecharge)
 	delete _d18ORecharge;
-      if(_d18Oleakage)
+if(_d18Oleakage)
 	delete _d18Oleakage;
-      if(_Fd18OLattoGW)
+if(_Fd18OLattoGW)
 	delete _Fd18OLattoGW;
-      if(_Fd18OLattoSrf)
+if(_Fd18OLattoSrf)
 	delete _Fd18OLattoSrf;
-      if(_Fd18OLattoChn)
+if(_Fd18OLattoChn)
 	delete _Fd18OLattoChn;
-      if(_d18O_MW1)
+if(_d18O_MW1)
 	delete _d18O_MW1;
-      if(_d18O_MW2)
+if(_d18O_MW2)
 	delete _d18O_MW2;
-      if(_d18O_TB1)
+if(_d18O_TB1)
 	delete _d18O_TB1;
-      if(_d18O_TB2)
+if(_d18O_TB2)
 	delete _d18O_TB2;
 
-      if(_cClcanopy_sum)
+if(_cClcanopy_sum)
 	delete _cClcanopy_sum;
-      if(_cClsnowpack)
+if(_cClsnowpack)
 	delete _cClsnowpack;
-      if(_cClsnowmelt)
+if(_cClsnowmelt)
 	delete _cClsnowmelt;
-      if(_cClsurface)
+if(_cClsurface)
 	delete _cClsurface;
-      if(_cClsoil1)
+if(_cClsoil1)
 	delete _cClsoil1;
-      if(_cClsoil2)
+if(_cClsoil2)
 	delete _cClsoil2;
-      if(_cClsoil_12)
+if(_cClsoil_12)
 	delete _cClsoil_12;
-      if(_cClsoil3)
+if(_cClsoil3)
 	delete _cClsoil3;
-      if(_cClsoilAv)
+if(_cClsoilAv)
 	delete _cClsoilAv;
-      if(_cClgroundwater)
-	delete _cClgroundwater;
-      if(_cClGWtoChn)
+if(_cClGWall)
+	delete _cClGWall;
+if(_cClGWtop)
+  delete _cClGWtop;
+if(_cClGWtoChn)
 	delete _cClGWtoChn;
-      if(_cClSrftoChn)
+if(_cClSrftoChn)
 	delete _cClSrftoChn;
-      if(_cClRecharge)
+if(_cClRecharge)
 	delete _cClRecharge;
-      if(_cClleakage)
+if(_cClleakage)
 	delete _cClleakage;
-      if(_FcClLattoGW)
+if(_FcClLattoGW)
 	delete _FcClLattoGW;
-      if(_FcClLattoSrf)
+if(_FcClLattoSrf)
 	delete _FcClLattoSrf;
-      if(_FcClLattoChn)
+if(_FcClLattoChn)
 	delete _FcClLattoChn;
-      if(_cCl_MW1)
+if(_cCl_MW1)
 	delete _cCl_MW1;
-      if(_cCl_MW2)
+if(_cCl_MW2)
 	delete _cCl_MW2;
-      if(_cCl_TB1)
+if(_cCl_TB1)
 	delete _cCl_TB1;
-      if(_cCl_TB2)
+if(_cCl_TB2)
 	delete _cCl_TB2;
-      
-      if(_Agecanopy_sum)
+
+if(_Agecanopy_sum)
 	delete _Agecanopy_sum;
-      if(_Agesnowpack)
+if(_Agesnowpack)
 	delete _Agesnowpack;
-      if(_Agesnowmelt)
+if(_Agesnowmelt)
 	delete _Agesnowmelt;
-      if(_Agesurface)
+if(_Agesurface)
 	delete _Agesurface;
-      if(_Agesoil1)
+if(_Agesoil1)
 	delete _Agesoil1;
-      if(_Agesoil2)
+if(_Agesoil2)
 	delete _Agesoil2;
-      if(_Agesoil_12)
+if(_Agesoil_12)
 	delete _Agesoil_12;
-      if(_Agesoil3)
+if(_Agesoil3)
 	delete _Agesoil3;
-      if(_AgesoilAv)
+if(_AgesoilAv)
 	delete _AgesoilAv;
-      if(_Agegroundwater)
-	delete _Agegroundwater;
-      if(_AgeevapS_sum)
+if(_AgeGWall)
+	delete _AgeGWall;
+if(_AgeGWtop)
+  delete _AgeGWtop;
+if(_AgeevapS_sum)
 	delete _AgeevapS_sum;
-      if(_AgeevapI_sum)
+if(_AgeevapI_sum)
 	delete _AgeevapI_sum;
-      if(_AgeevapT_sum)
+if(_AgeevapT_sum)
 	delete _AgeevapT_sum;
-      if(_AgeGWtoChn)
+if(_AgeGWtoChn)
 	delete _AgeGWtoChn;
-      if(_AgeSrftoChn)
+if(_AgeSrftoChn)
 	delete _AgeSrftoChn;
-      if(_AgeRecharge)
+if(_AgeRecharge)
 	delete _AgeRecharge;
-      if(_Ageleakage)
+if(_Ageleakage)
 	delete _Ageleakage;
-      if(_FAgeLattoGW)
+if(_FAgeLattoGW)
 	delete _FAgeLattoGW;
-      if(_FAgeLattoSrf)
+if(_FAgeLattoSrf)
 	delete _FAgeLattoSrf;
-      if(_FAgeLattoChn)
+if(_FAgeLattoChn)
 	delete _FAgeLattoChn;
-      if(_AgeDomain)
+if(_AgeDomain)
 	delete _AgeDomain;
-      if(_Age_MW1)
+if(_Age_MW1)
 	delete _Age_MW1;
-      if(_Age_MW2)
+if(_Age_MW2)
 	delete _Age_MW2;
-      if(_Age_MW12)
+if(_Age_MW12)
 	delete _Age_MW12;
-      if(_Age_TB1)
+if(_Age_TB1)
 	delete _Age_TB1;
-      if(_Age_TB2)
+if(_Age_TB2)
 	delete _Age_TB2;
-      if(_Age_TB12)
+if(_Age_TB12)
 	delete _Age_TB12;
-	    	    
-      throw;
-    }
+
+throw;
+}
 }
 
 

@@ -85,7 +85,7 @@ int CalculateBudgets(){
 				oBasin->getProotzoneL2(),
 				oBasin->getSoilWaterDepthL3(), oTracking->getd2Hsoil3(),
 				oBasin->getProotzoneL3(),
-				oBasin->getGrndWater2(), oTracking->getd2Hgroundwater(),
+				oBasin->getGrndWater(), oTracking->getd2HGWall(),
 			       oBasin);//, oControl);
 
 
@@ -143,7 +143,7 @@ int CalculateBudgets(){
 				 oBasin->getProotzoneL2(),
 				 oBasin->getSoilWaterDepthL3(), oTracking->getd18Osoil3(),
 				 oBasin->getProotzoneL3(),
-				 oBasin->getGrndWater2(), oTracking->getd18Ogroundwater(),
+				 oBasin->getGrndWater(), oTracking->getd18OGWall(),
 				 oBasin);//, oControl);
 
       // d18O for Basind18OSummary.txt
@@ -194,7 +194,7 @@ int CalculateBudgets(){
 				 oBasin->getProotzoneL2(),
 				 oBasin->getSoilWaterDepthL3(), oTracking->getcClsoil3(),
 				 oBasin->getProotzoneL3(),
-				 oBasin->getGrndWater2(), oTracking->getcClgroundwater(),
+				 oBasin->getGrndWater(), oTracking->getcClGWall(),
 				 oBasin);//, oControl);
 
       // cCl for BasincClSummary.txt
@@ -245,7 +245,7 @@ int CalculateBudgets(){
 				oBasin->getProotzoneL2(),
 				oBasin->getSoilWaterDepthL3(), oTracking->getAgesoil3(),
 				oBasin->getProotzoneL3(),
-				oBasin->getGrndWater2(), oTracking->getAgegroundwater(),
+				oBasin->getGrndWater(), oTracking->getAgeGWall(),
 				oBasin);//, oControl);
       // Age for BasinAgeSummary.txt
       oBudget->InstEvaporation_Age(oBasin->getEvaporationS_all(), oTracking->getAgeevapS_sum(), 

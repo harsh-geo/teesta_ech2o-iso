@@ -386,7 +386,7 @@ struct Control{
   string fn_d2Hsoil1;
   string fn_d2Hsoil2;
   string fn_d2Hsoil3;
-  string fn_d2Hgroundwater;
+  //string fn_d2Hgroundwater;
   
   string fn_d18Oprecip; // O eighteen signature in precipitations (d18O, per mil)
   //string fn_d18Ocanopy;
@@ -395,7 +395,7 @@ struct Control{
   string fn_d18Osoil1;
   string fn_d18Osoil2;
   string fn_d18Osoil3;
-  string fn_d18Ogroundwater;
+  //string fn_d18Ogroundwater;
 
   string fn_cClprecip; // Chloride concentration in precipitations (cCl, mg L-1)
   //string fn_cClcanopy;
@@ -404,7 +404,7 @@ struct Control{
   string fn_cClsoil1;
   string fn_cClsoil2;
   string fn_cClsoil3;
-  string fn_cClgroundwater;
+  //string fn_cClgroundwater;
   
   //string fn_Agecanopy;
   string fn_Agesnowpack;
@@ -412,7 +412,7 @@ struct Control{
   string fn_Agesoil1;
   string fn_Agesoil2;
   string fn_Agesoil3;
-  string fn_Agegroundwater;
+  //string fn_Agegroundwater;
   
   /* maps report */
   bool Rep_Moist_MW1;
@@ -431,7 +431,8 @@ struct Control{
   bool Rep_d2HsoilUp;
   bool Rep_d2Hsoil3;
   bool Rep_d2HsoilAv;
-  bool Rep_d2Hgroundwater;
+  bool Rep_d2HGWall;
+  bool Rep_d2HGWtop;
   bool Rep_d2HevapS;
   bool Rep_d2HevapS_sum;
   bool Rep_d2HevapI;
@@ -453,7 +454,8 @@ struct Control{
   bool Rep_d18OsoilUp;
   bool Rep_d18Osoil3;
   bool Rep_d18OsoilAv;
-  bool Rep_d18Ogroundwater;
+  bool Rep_d18OGWall;
+  bool Rep_d18OGWtop;
   bool Rep_d18OevapS;
   bool Rep_d18OevapS_sum;
   bool Rep_d18OevapI;
@@ -475,7 +477,8 @@ struct Control{
   bool Rep_cClsoilUp;
   bool Rep_cClsoil3;
   bool Rep_cClsoilAv;
-  bool Rep_cClgroundwater;
+  bool Rep_cClGWall;
+  bool Rep_cClGWtop;
   bool Rep_cCl_MW1;
   bool Rep_cCl_MW2;
   bool Rep_cCl_TB1;
@@ -490,7 +493,8 @@ struct Control{
   bool Rep_AgesoilUp;
   bool Rep_Agesoil3;
   bool Rep_AgesoilAv;
-  bool Rep_Agegroundwater;
+  bool Rep_AgeGWall;
+  bool Rep_AgeGWtop;
   bool Rep_AgeevapS;
   bool Rep_AgeevapS_sum;
   bool Rep_AgeevapI;
@@ -524,7 +528,8 @@ struct Control{
   bool RepTs_d2HsoilUp;
   bool RepTs_d2Hsoil3;
   bool RepTs_d2HsoilAv;
-  bool RepTs_d2Hgroundwater;
+  bool RepTs_d2HGWall;
+  bool RepTs_d2HGWtop;
   bool RepTs_d2HevapS;
   bool RepTs_d2HevapS_sum;
   bool RepTs_d2HevapI;
@@ -546,7 +551,8 @@ struct Control{
   bool RepTs_d18OsoilUp;
   bool RepTs_d18Osoil3;
   bool RepTs_d18OsoilAv;
-  bool RepTs_d18Ogroundwater;
+  bool RepTs_d18OGWall;
+  bool RepTs_d18OGWtop;
   bool RepTs_d18OevapS;
   bool RepTs_d18OevapS_sum;
   bool RepTs_d18OevapI;
@@ -568,7 +574,8 @@ struct Control{
   bool RepTs_cClsoilUp;
   bool RepTs_cClsoil3;
   bool RepTs_cClsoilAv;
-  bool RepTs_cClgroundwater;
+  bool RepTs_cClGWall;
+  bool RepTs_cClGWtop;
   bool RepTs_cCl_MW1;
   bool RepTs_cCl_MW2;
   bool RepTs_cCl_TB1;
@@ -583,7 +590,8 @@ struct Control{
   bool RepTs_AgesoilUp;
   bool RepTs_Agesoil3;
   bool RepTs_AgesoilAv;
-  bool RepTs_Agegroundwater;
+  bool RepTs_AgeGWall;
+  bool RepTs_AgeGWtop;
   bool RepTs_AgeevapS;
   bool RepTs_AgeevapS_sum;
   bool RepTs_AgeevapI;

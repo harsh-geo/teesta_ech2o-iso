@@ -399,19 +399,16 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      ///// TO BE UPDATED ===================================================
 	      // Assuming chloride is not taken up by roots -> concentration in soils
 	      if(ctrl.sw_Cl){
-		if(dth1 > RNDOFFERR){
+		if(dth1 > RNDOFFERR)
 		  trck.setcClsoil1(r, c,
 				   trck.getcClsoil1()->matrix[r][c] * (1+ dth1/theta));
-		}
 		if(dth2 > RNDOFFERR)
 		  trck.setcClsoil2(r, c,
 				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/theta2));
-		if(dth3 > RNDOFFERR){
+		if(dth3 > RNDOFFERR)
 		  trck.setcClsoil3(r, c,
 				   trck.getcClsoil3()->matrix[r][c] * (1+ dth3/theta3));
-		  trck.setcClgroundwater(r, c, trck.getcClsoil3()->matrix[r][c]);
-		}
-	      }
+			}
 	      //////////// ===========================================================
 	      if(ctrl.sw_Age){
 		fForest->setAgeevapT(s, r, c,
@@ -455,11 +452,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		if(dth2 > RNDOFFERR)
 		  trck.setcClsoil2(r, c,
 				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/theta2));
-		if(dth3 > RNDOFFERR){
+		if(dth3 > RNDOFFERR)
 		  trck.setcClsoil3(r, c,
 				   trck.getcClsoil3()->matrix[r][c] * (1+ dth3/theta3));
-		  trck.setcClgroundwater(r, c, trck.getcClsoil3()->matrix[r][c]);
-		}
 	      }
 	      if(ctrl.sw_Age){
 		fForest->setAgeevapT(s, r, c,
