@@ -61,6 +61,10 @@ int Grove::CreateGrids(grid *base){
 		_LeafWatPot = new grid (*base);
 		_rootfrac1 = new grid (*base);
 		_rootfrac2 = new grid (*base);
+		_rootdepth95 = new grid (*base);
+		_theta_wp1 = new grid (*base);
+  		_theta_wp2 = new grid (*base);
+  		_theta_wp3 = new grid (*base);
 
 	}catch(const exception& e){
 

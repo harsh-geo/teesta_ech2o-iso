@@ -69,8 +69,8 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
     // (departs from EcH2O's evaporation conceptualization of evap!
     th_r = bsn.getSoilMoistR1()->matrix[r][c];
     th_s = bsn.getPorosityL1()->matrix[r][c];
-    psiae = bsn.getPsiAE()->matrix[r][c];
-    bclambda = bsn.getBClambda()->matrix[r][c];
+    psiae = bsn.getPsiAEL1()->matrix[r][c];
+    bclambda = bsn.getBClambdaL1()->matrix[r][c];
     hs = expl(psiae*powl((V_old/d1-th_r)/(th_s-th_r),-bclambda)*18.0145/(8.3145*Ts*1000)); // waterpot*molarmass/(R*Ts*waterdensity)
   } else {
     std::cout << "Wrong option in the surface humidity toggle switch for fractionation. Please verify the configuration file" << std::endl;

@@ -104,10 +104,18 @@ Basin::~Basin(){
     delete _porosityL2;
   if(_porosityL3)
     delete _porosityL3;
-  if(_psi_ae)
-    delete _psi_ae;
-  if(_BClambda)
-    delete _BClambda;
+      if(_psi_aeL1)
+  delete _psi_aeL1;
+if(_psi_aeL2)
+  delete _psi_aeL2;
+if(_psi_aeL3)
+  delete _psi_aeL3;
+      if(_BClambdaL1)
+  delete _BClambdaL1;
+if(_BClambdaL2)
+  delete _BClambdaL2;
+if(_BClambdaL3)
+  delete _BClambdaL3;
   if(_theta_rL1)
     delete _theta_rL1;
   if(_theta_rL2)

@@ -95,9 +95,10 @@ public:
 
   UINT4 SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
 				 REAL8 theta_r1, REAL8 theta_r2, REAL8 theta_r3,
-				 REAL8 rootdepth, 
-				 REAL8 psiae, REAL8 bclambda, REAL8 ra, 
-				 REAL8 &DelCanStor, REAL8 &evap_a, REAL8 &transp_a,
+				 REAL8 froot1, REAL8 froot2, REAL8 froot3, REAL8 rootdepth, 
+				 REAL8 psiae, REAL8 bclambda, 
+         REAL8 ra, REAL8 &DelCanStor, REAL8 &evap_a, 
+         REAL8 &transpL1_a, REAL8 &transpL2_a, REAL8 &transpL3_a, 
 				 REAL8 &LE_a, REAL8 &H_a, REAL8 &netR_a,
 				 UINT4 s, UINT4 r, UINT4 c);
   int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor, REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
@@ -167,6 +168,9 @@ public:
   REAL8 getKRoot(UINT4 n) const {
     return _species[n].Kroot;
   }
+  REAL8 getWiltingPointPsi(UINT4 n) const {
+    return _species[n].WiltingPoint;
+  }
 
   REAL8 getSperry_d(UINT4 n, UINT4 row, UINT4 col) const {
     return _species[n].sperry_d;
@@ -205,6 +209,18 @@ public:
   }
   grid *getRootFrac2(UINT4 n) const {
     return _species[n]._rootfrac2;
+  }
+  grid *getRootDepth95(UINT4 n) const {
+    return _species[n]._rootdepth95;
+  }
+  grid *getWiltingPointVWC1(UINT4 n) const {
+    return _species[n]._theta_wp1;
+  }
+  grid *getWiltingPointVWC2(UINT4 n) const {
+    return _species[n]._theta_wp2;
+  }
+  grid *getWiltingPointVWC3(UINT4 n) const {
+    return _species[n]._theta_wp3;
   }
 
 
@@ -300,7 +316,19 @@ public:
   void setRootFrac2Species(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _species[n]._rootfrac2->matrix[row][col] = value;
   }
-
+  void setRootDepth95(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._rootdepth95->matrix[row][col] = value;
+  }
+  void setWiltingPointVWC1(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._theta_wp1->matrix[row][col] = value;
+  }
+  void setWiltingPointVWC2(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._theta_wp2->matrix[row][col] = value;
+  }
+  void setWiltingPointVWC3(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._theta_wp3->matrix[row][col] = value;
+  }
+  
   // -- Tracking
   // getters
   grid *getd2Hcanopy(UINT4 n) const {

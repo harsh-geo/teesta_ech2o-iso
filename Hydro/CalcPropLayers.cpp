@@ -130,21 +130,70 @@ int Basin::CalcFieldCapacity(){
 	    c = _vSortedGrid.cells[j].col;
 	    
 	    _fieldcapL1->matrix[r][c] =
-	      powl(_psi_ae->matrix[r][c] / 3.36 ,1/_BClambda->matrix[r][c])
+	      powl(_psi_aeL1->matrix[r][c] / 3.36 ,1/_BClambdaL1->matrix[r][c])
 	      * (_porosityL1->matrix[r][c] - _theta_rL1->matrix[r][c])
 	      + _theta_rL1->matrix[r][c];
 
 	    _fieldcapL2->matrix[r][c] =
-	      powl(_psi_ae->matrix[r][c] / 3.36 ,1/_BClambda->matrix[r][c])
+	      powl(_psi_aeL2->matrix[r][c] / 3.36 ,1/_BClambdaL2->matrix[r][c])
 	      * (_porosityL2->matrix[r][c] - _theta_rL2->matrix[r][c])
 	      + _theta_rL2->matrix[r][c];
 
 	    _fieldcapL3->matrix[r][c] =
-	      powl(_psi_ae->matrix[r][c] / 3.36 ,1/_BClambda->matrix[r][c])
+	      powl(_psi_aeL3->matrix[r][c] / 3.36 ,1/_BClambdaL3->matrix[r][c])
 	      * (_porosityL3->matrix[r][c] - _theta_rL3->matrix[r][c])
 	      + _theta_rL3->matrix[r][c];
 
 	  }
 		
+	return EXIT_SUCCESS;
+}
+
+// Soil water content at wilting point for each species
+int Basin::CalcWiltingPoint(){
+
+ 	UINT4 r, c;
+  	UINT4 s, psi_wp, nsp;
+  
+  	nsp = fForest->getNumSpecies();
+
+#pragma omp parallel default(none) \
+  	private(r, c, s, psi_wp) shared(nsp)
+  { 
+#pragma omp for nowait    
+
+  	for (UINT4 j = 0; j < _vSortedGrid.cells.size(); j++)
+      {
+		r = _vSortedGrid.cells[j].row;
+		c = _vSortedGrid.cells[j].col;
+
+		for (s = 0; s < nsp; s++) {
+
+		  if (s != nsp - 1) { //if this is bare ground set fracs to 0
+	    	
+	    	psi_wp = fForest->getWiltingPointPsi(s);
+
+	    	fForest->setWiltingPointVWC1(s, r, c,
+	    		powl(_psi_aeL1->matrix[r][c] / psi_wp ,
+	    			1/_BClambdaL1->matrix[r][c])
+	    		* (_porosityL1->matrix[r][c] - _theta_rL1->matrix[r][c])
+	    		+ _theta_rL1->matrix[r][c]);
+
+	    	fForest->setWiltingPointVWC2(s, r, c,
+	    		powl(_psi_aeL2->matrix[r][c] / psi_wp ,
+	    			1/_BClambdaL2->matrix[r][c])
+	    		* (_porosityL2->matrix[r][c] - _theta_rL2->matrix[r][c])
+	    		+ _theta_rL2->matrix[r][c]);
+
+	    	fForest->setWiltingPointVWC3(s, r, c,
+	    		powl(_psi_aeL3->matrix[r][c] / psi_wp ,
+	    			1/_BClambdaL3->matrix[r][c])
+	    		* (_porosityL3->matrix[r][c] - _theta_rL3->matrix[r][c])
+	    		+ _theta_rL3->matrix[r][c]);
+	    }
+
+	  }
+	} // for
+  } //end omp parallel block
 	return EXIT_SUCCESS;
 }

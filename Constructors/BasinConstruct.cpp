@@ -80,7 +80,7 @@ Basin::Basin(Control &ctrl)
     _Ksat0 = NULL;
     _kKsat = NULL;
     if(ctrl.toggle_Ksat==0){
-      // Constant porosity
+      // Constant Ksat over profiles
       _KsatL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
       _KsatL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
       _KsatL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
@@ -123,11 +123,25 @@ Basin::Basin(Control &ctrl)
       _porosityL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_porosL2, ctrl.MapType);
       _porosityL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_porosL3, ctrl.MapType);
     }
-    _psi_ae = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
-    _BClambda = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
+    _psi_aeL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
+    _BClambdaL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
     _theta_rL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
-    _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
-    _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+    if(ctrl.sw_Zpf){
+      _psi_aeL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_aeL2, ctrl.MapType);
+      _psi_aeL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_aeL3, ctrl.MapType);
+      _BClambdaL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambdaL2, ctrl.MapType);
+      _BClambdaL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambdaL3, ctrl.MapType);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL2, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL3, ctrl.MapType);
+    } else{
+      _psi_aeL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
+      _psi_aeL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
+      _BClambdaL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
+      _BClambdaL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+    }
+    
     _soildepth = new grid(ctrl.path_BasinFolder + ctrl.fn_soildepth, ctrl.MapType);
     _depth_layer1 = new grid(ctrl.path_BasinFolder + ctrl.fn_depth_layer1, ctrl.MapType);
     _depth_layer2 = new grid(ctrl.path_BasinFolder + ctrl.fn_depth_layer2, ctrl.MapType);
@@ -336,7 +350,7 @@ Basin::Basin(Control &ctrl)
       CalcFieldCapacity();	
       if(errno!=0){
 	cout << "Error creating field capacity: " << endl;
-	throw string("psi_ae, BClambda, poros, theta_r ");
+	throw string("psi_ae, BClambda, poros, theta_r components");
       }
 	
       //Reads initial streamflow map and populate _ponding variable with initial storage in stream
@@ -351,6 +365,12 @@ Basin::Basin(Control &ctrl)
       if(errno!=0){
 	cout << "Error creating root distributions: " << endl;
 	throw string("kroot, soil depths  ");
+      }
+      // From the wilting point (in m of head) for each species --> equivalent moisture in each layer
+      CalcWiltingPoint();
+      if(errno!=0){
+  cout << "Error creating root distributions: " << endl;
+  throw string("wilting point");
       }
 
       // From the specified tightly-bound / mobile tension threshold, the threshold moisture is calculated using the Brooks-Corey formula 
@@ -441,10 +461,18 @@ Basin::Basin(Control &ctrl)
 	delete _porosityL2;
       if(_porosityL3)
 	delete _porosityL3;
-      if(_psi_ae)
-	delete _psi_ae;
-      if(_BClambda)
-	delete _BClambda;
+      if(_psi_aeL1)
+	delete _psi_aeL1;
+if(_psi_aeL2)
+  delete _psi_aeL2;
+if(_psi_aeL3)
+  delete _psi_aeL3;
+      if(_BClambdaL1)
+	delete _BClambdaL1;
+if(_BClambdaL2)
+  delete _BClambdaL2;
+if(_BClambdaL3)
+  delete _BClambdaL3;
       if(_theta_rL1)
 	delete _theta_rL1;
       if(_theta_rL2)

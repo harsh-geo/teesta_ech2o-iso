@@ -352,7 +352,7 @@ Table 1.
    gs\_vpd\_coeff(m-1) , 0.0019
    gs\_psi\_low(m) , 153
    gs\_psi\_high(m) , 3.36
-   WiltingPnt , 0.05
+   WiltingPnt(m) , 153
    SpecificLeafArea(m2g-1) , 0.003
    SpecificRootArea(m2kg-1) , 0.022
    Crown2StemDRat , 0.25

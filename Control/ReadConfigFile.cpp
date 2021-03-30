@@ -67,6 +67,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     sw_reinfilt = Config.read<bool>("Reinfiltration");
     sw_channel = Config.read<bool>("Channel");
+    sw_Zpf = Config.read<bool>("Pedotransfer_Parameters_profile");
+
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
 
@@ -138,6 +140,15 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
     Config.readInto(fn_theta_r, "Residual_soil_moisture");
+    if(sw_Zpf){
+        Config.readInto(fn_psi_aeL2, "Air_entry_pressure_Layer2");
+        Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
+        Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");
+        Config.readInto(fn_BClambdaL3, "Brooks_Corey_lambda_Layer3");
+        Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+        Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
+    }
+    
     Config.readInto(fn_soildepth, "Soil_depth");
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
     Config.readInto(fn_paramWp, "Veget_water_use_param2");

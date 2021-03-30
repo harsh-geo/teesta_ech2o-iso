@@ -53,7 +53,7 @@ struct Grove {
   REAL8 gs_vpd_coeff; //curvature coefficient for vapor pressure deficit factor in stomatal conductance
   REAL8 gs_lwp_low; //lwp level for complete closure on stomatal conductance (- m of head)
   REAL8 gs_lwp_high; //lwp level for no hydrologic control on stomatal conductance (- m of head)
-  REAL8 WiltingPoint; //volumetric soil moisture at wilting point for the species
+  REAL8 WiltingPoint; // wilting point for the species in (-m of head)
   REAL8 SLA; //specific leaf area (m2 g-1)
   REAL8 SRA; //specific root area (m2 g-1)
   REAL8 Crown2Stem; //crown to stem diameter ratio (m m-1)
@@ -110,7 +110,10 @@ struct Grove {
   grid *_LeafWatPot; // leaf water potential (positive m of head)
   grid *_rootfrac1; // root fraction in first layer
   grid *_rootfrac2; // root fraction in second layer
-
+  grid *_rootdepth95; // depth above which 95% of the roots are found (m)
+  grid *_theta_wp1; // volumetric water content at wilting point, layer 1 (m3 m-3)
+  grid *_theta_wp2; // volumetric water content at wilting point, layer 2 (m3 m-3)
+  grid *_theta_wp3; // volumetric water content at wilting point, layer 3 (m3 m-3)
   //
   ifstream ifLAI; // LAI files handle
   

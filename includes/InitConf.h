@@ -61,7 +61,8 @@ struct Control{
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
   bool sw_channel; //switch to turn on and off the channel option
-
+  bool sw_Zpf; // switch for depth-dependent pedotransfer function
+  
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer
@@ -93,9 +94,15 @@ struct Control{
   string fn_porosL2; // layer 2 porosity (if specified)(m3.m-3)
   string fn_porosL3; // layer 3 porosity (if specified)(m3.m-3)
   string fn_kporos; // porosity profile coeff (if activated) (m)
-  string fn_psi_ae; //soil air entry pressure m
-  string fn_BClambda; //brooks and corey lambda param
-  string fn_theta_r; //residual soil moisture
+  string fn_psi_ae; //soil air entry pressure in layer 1 or whole profile (m)
+  string fn_psi_aeL2; //soil air entry pressure in layer 2 (m)
+  string fn_psi_aeL3; //soil air entry pressure in layer 3 (m)
+  string fn_BClambda; //brooks and corey lambda param L1 or whole profile (-)
+  string fn_BClambdaL2; //brooks and corey lambda param L2 (-)
+  string fn_BClambdaL3; //brooks and corey lambda param L3 (-)
+  string fn_theta_r; //residual soil moisture L1 or whole profile
+  string fn_theta_rL2; //residual soil moisture L2
+  string fn_theta_rL3; //residual soil moisture L3
   string fn_soildepth; //soil depth in m
   string fn_depth_layer1; //depth of layer 1 in m
   string fn_depth_layer2;  //depth of layer 2 in m. Layer 3 evaluated from soil depth

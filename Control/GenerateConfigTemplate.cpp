@@ -84,7 +84,8 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "#== Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
-    ofOut << "Channel = 1" << endl << endl << endl;
+    ofOut << "Channel = 1" << endl ;
+    ofOut << "Pedotransfer_Parameters_profile = 0" << endl << endl << endl;
 
     ofOut << "# TOGGLE SWITCHES:" << endl << endl;
     ofOut << "# Hydraulic conductivity and porosity profiles --> 3 options each: " << endl ;
@@ -175,8 +176,14 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Porosity_Layer2 = poros.L2.map # if poros profile = 2" << endl;
     ofOut << "Porosity_Layer3 = poros.L3.map # if poros profile = 2" << endl;
     ofOut << "Air_entry_pressure = psi_ae.map " << endl;
+    ofOut << "Air_entry_pressure_Layer2 = psi_ae.map # if pedotransfer param profile = 1" << endl;
+    ofOut << "Air_entry_pressure_Layer3 = psi_ae.map # if pedotransfer param profile = 1" << endl;
     ofOut << "Brooks_Corey_lambda = BClambda.map " << endl;
+    ofOut << "Brooks_Corey_lambda_Layer2 = BClambda.map # if pedotransfer param profile = 1" << endl;
+    ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map # if pedotransfer param profile = 1" << endl;
     ofOut << "Residual_soil_moisture = theta_r.map " << endl;
+    ofOut << "Residual_soil_moisture_Layer2 = theta_r.map # if pedotransfer param profile = 1" << endl;
+    ofOut << "Residual_soil_moisture_Layer3 = theta_r.map # if pedotransfer param profile = 1" << endl;
     ofOut << "Soil_depth = soildepth.map " << endl;
     ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
     ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;

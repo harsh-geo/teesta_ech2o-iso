@@ -43,7 +43,7 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 	
 	double KvKh = _KvKs->matrix[r][c];
 	double Ks1 = _KsatL1->matrix[r][c] * KvKh;
-	double psi = _psi_ae->matrix[r][c];
+	double psi = _psi_aeL1->matrix[r][c];
 
 	double DT = dt; //secs
 	double tp = 0; //ponding time in secs

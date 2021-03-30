@@ -42,9 +42,8 @@ int Forest::CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm,
 	REAL8 f_light, f_temp, f_vpd, f_psi;
 	REAL8 shelter_factor;
 	REAL8 gs;
-	REAL8 gsmin = 0.00000000000001; //arbitrary number to set as minimum canopy conductance so its inverse (resistance) doesn't explode when divided by zero conductance
-
-
+	REAL8 gsmin = 0.00000000000001; 
+	//arbitrary number to set as minimum canopy conductance so its inverse (resistance) doesn't explode when divided by zero conductance
 
 	shelter_factor = 1; //.8; //account to the shading effect of leaves
 
@@ -78,8 +77,7 @@ int Forest::CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm,
 	gs = gsmax * lai * shelter_factor * f_light * f_temp * f_vpd * f_psi;
 
 	_species[j]._CanopyConductance->matrix[r][c] =
-			gs < gsmin ?
-					gsmin : gs;
+			gs < gsmin ? gsmin : gs;
 
 	dgsdlwp =  gsmax * lai* shelter_factor * f_light * f_temp * f_vpd;
 

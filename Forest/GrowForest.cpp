@@ -42,7 +42,8 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
   REAL8 airTemp, optTemp, maxTemp, minTemp;
   REAL8 Wc, Wp, UsableTheta, Wr, gsmax;
   REAL8 fa, ft, fw;
-  REAL8 theta_wp;
+  //REAL8 theta_wp;
+  REAL8 theta_wp1, theta_wp2, theta_wp3;
   REAL8 fc1, fc2, fc3;
   REAL8 theta, theta2, theta3;
   REAL8 froot1, froot2, froot3;
@@ -58,7 +59,8 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
   private( r, c, alpha, beta, par, E, lai, forestAge,			\
 	   airTemp, optTemp, maxTemp, minTemp, Wc, Wp, gsmax,		\
 	   UsableTheta, Wr, fa, ft ,fw, fc1, fc2, fc3, BeerK,		\
-	   theta_wp, theta, theta2, theta3, froot1, froot2, froot3)	\
+	   theta_wp1, theta_wp2, theta_wp3, theta, theta2, theta3, \
+     froot1, froot2, froot3)	\
   //shared(j,bas, atm, ctrl,dt)
 
     for (unsigned int k = 0; k < _vSortedGrid.cells.size(); k++) {
@@ -81,27 +83,28 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
       Wc = bas.getParamWc()->matrix[r][c];
       Wp = bas.getParamWp()->matrix[r][c];
       gsmax = _species[j].gsmax;
-      theta_wp = _species[j].WiltingPoint;
+      //theta_wp = _species[j].WiltingPoint;
+      theta_wp1 = getWiltingPointVWC1(j)->matrix[r][c];
+      theta_wp2 = getWiltingPointVWC2(j)->matrix[r][c];
+      theta_wp3 = getWiltingPointVWC3(j)->matrix[r][c];
+
       theta = bas.getSoilMoist1()->matrix[r][c]; // moisture in soil L1 at time t
       theta2 = bas.getSoilMoist2()->matrix[r][c];
       theta3 = bas.getSoilMoist3()->matrix[r][c];
       froot1 = _species[j]._rootfrac1->matrix[r][c];
-      froot2 = _species[j]._rootfrac2->matrix[r][c];
-      //froot1 = bas.getRootFrac1()->matrix[r][c];
-      //froot2 = bas.getRootFrac2()->matrix[r][c];    
+      froot2 = _species[j]._rootfrac2->matrix[r][c];    
       froot3 = 1-froot1-froot2;
       
       //psi_ae = bas.getPsiAE()->matrix[r][c];
       BeerK = _species[j].KBeers;
       
-
       fc1 = bas.getFieldCapacityL1()->matrix[r][c];
       fc2 = bas.getFieldCapacityL2()->matrix[r][c];
       fc3 = bas.getFieldCapacityL3()->matrix[r][c];
 
-      UsableTheta = max<REAL8>(0,min<REAL8>(1,(theta-theta_wp)/(fc1-theta_wp)))*froot1 +
-	max<REAL8>(0,min<REAL8>(1,(theta2-theta_wp)/(fc2-theta_wp)))*froot2 +
-	max<REAL8>(0,min<REAL8>(1,(theta3-theta_wp)/(fc3-theta_wp)))*froot3;
+      UsableTheta = max<REAL8>(0,min<REAL8>(1,(theta-theta_wp1)/(fc1-theta_wp1)))*froot1 +
+      max<REAL8>(0,min<REAL8>(1,(theta2-theta_wp2)/(fc2-theta_wp2)))*froot2 +
+      max<REAL8>(0,min<REAL8>(1,(theta3-theta_wp3)/(fc3-theta_wp3)))*froot3;
       
       //      if (UsableTheta > bas.getFieldCapacity()->matrix[r][c])
       //UsableTheta = 1;

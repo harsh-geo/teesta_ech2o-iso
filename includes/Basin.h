@@ -74,8 +74,8 @@ class Basin {
   grid *_bedrock_leak; // Fraction of _KsatL3*KvKs for deep drainage / leakage (0-1)
   grid *_random_roughness; //terrain roughness to calculate aerodynamic resistance (m)
   grid *_theta_rL1, *_theta_rL2, *_theta_rL3; //residual soil moisture volumetric in each layer (initially the same for all layers, corrected in case theta_rL* > porosityL*).
-  grid *_psi_ae; // soil air entry pressure in m
-  grid *_BClambda; //Brooks and Corey lambda parameter
+  grid *_psi_aeL1, *_psi_aeL2, *_psi_aeL3; // soil air entry pressure in m
+  grid *_BClambdaL1, *_BClambdaL2, *_BClambdaL3; //Brooks and Corey lambda parameter
   grid *_soildepth; //soil depth m
   grid *_depth_layer1; //depth of layer 1. 0.1 m by default
   grid *_depth_layer2; //depth of layer 2. Depth of layer 3 is calculated form depth
@@ -229,6 +229,7 @@ class Basin {
   int CalcKsatLayers(Control &ctrl);
   int CalcPorosLayers(Control &ctrl);
   int CalcFieldCapacity();
+  int CalcWiltingPoint();
   int CalcInitialStreamStorage();
   int CalcRootDistrib();
   int CalcTPDMoisture(Control &ctrl);
@@ -751,11 +752,23 @@ public:
   grid *getSoilMoistR3() const {
     return _theta_rL3;
   }
-  grid *getPsiAE() const {
-    return _psi_ae;
+  grid *getPsiAEL1() const {
+    return _psi_aeL1;
   }
-  grid *getBClambda() const {
-    return _BClambda;
+  grid *getPsiAEL2() const {
+    return _psi_aeL2;
+  }
+  grid *getPsiAEL3() const {
+    return _psi_aeL3;
+  }
+  grid *getBClambdaL1() const {
+    return _BClambdaL1;
+  }
+    grid *getBClambdaL2() const {
+    return _BClambdaL2;
+  }
+  grid *getBClambdaL3() const {
+    return _BClambdaL3;
   }
 
   grid *getFieldCapacityL1() const {
