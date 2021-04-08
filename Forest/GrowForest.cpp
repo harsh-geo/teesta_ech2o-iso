@@ -70,8 +70,8 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
       if (_species[j]._fraction->matrix[r][c] < RNDOFFERR) //if there are no trees of teh species there is nothign to grow
 	continue;
 
-      alpha = _species[j].alpha;
-      beta = _species[j].beta;
+      alpha = _species[j].alpha; //Canopy quantum efficiency  (gC J-1)
+      beta = _species[j].beta; //canopy water efficiency (gC m-1)
       par = atm.getIncomingShortWave()->matrix[r][c] * dt * 0.47; //dt to convert watts to joules. Assume 47% of incoming solar radiation is par
       E = _species[j]._Transpiration->matrix[r][c] * dt; //total amount of transpiration for the time period (m)
       lai = _species[j]._LAI->matrix[r][c];
@@ -109,7 +109,8 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
       //      if (UsableTheta > bas.getFieldCapacity()->matrix[r][c])
       //UsableTheta = 1;
 
-      Wr = /*_species[j]._fraction->matrix[r][c] **/UsableTheta; //TODO: URGENT: improve competition for water. no competition now*/
+      Wr = /*_species[j]._fraction->matrix[r][c] **/UsableTheta; 
+      //TODO: URGENT: improve competition for water. no competition now*/
 
       fa = Calculate_fa(_species[j].MaxAge, forestAge);
       ft = Calculate_ft(airTemp, maxTemp, minTemp, optTemp);
@@ -121,10 +122,8 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
       _species[j]._NPP->matrix[r][c] = _species[j]._GPP->matrix[r][c] * _species[j].GPP2NPP;
       
       if (_species[j].vegtype == 2){
-          
-	ft = expl(-BeerK * lai) ;
-	fw = Wr;//1 / (1 + powl(psi_ae/_species[j].lwp_d, _species[j].lwp_c));
-          
+        ft = expl(-BeerK * lai) ;
+      	fw = Wr;//1 / (1 + powl(psi_ae/_species[j].lwp_d, _species[j].lwp_c));  
       }
 
       // Dynamic allocation:
@@ -133,11 +132,10 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
       // - veg_dyn = 2 : LAI forced from input times series (update from ech2o.cpp)
       if(ctrl.toggle_veg_dyn == 1){
 
-	if (_species[j].vegtype == 1)
-	  GrowGrass(j, r, c, dt);
-        else	  
-	  GrowTrees(j, r, c, dt, fa, ft, fw,
-		    atm.getMinTemperature()->matrix[r][c], UsableTheta);
+	     if(_species[j].vegtype == 1)
+	       GrowGrass(j, r, c, dt);
+       else	  
+	       GrowTrees(j, r, c, dt, fa, ft, fw, atm.getMinTemperature()->matrix[r][c], UsableTheta);
 
       }
 

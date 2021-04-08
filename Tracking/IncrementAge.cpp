@@ -61,8 +61,10 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl){
 	
 	_Agesnowpack->matrix[r][c] = bsn.getSnowWaterEquiv()->matrix[r][c] > RNDOFFERR ?
 	  _Agesnowpack->matrix[r][c] + dt : 0.0 ; // Snowpack
-	_Agesurface->matrix[r][c] = bsn.getPondingWater()->matrix[r][c] > RNDOFFERR ?
-	  _Agesurface->matrix[r][c] + dt : 0.0 ;// Ponding
+	_Ageponding->matrix[r][c] = bsn.getPondingWater()->matrix[r][c] > RNDOFFERR ?
+	  _Ageponding->matrix[r][c] + dt : 0.0 ;// Ponding
+	_Agechannel->matrix[r][c] = bsn.getChannelWater()->matrix[r][c] > RNDOFFERR ?
+	  _Agechannel->matrix[r][c] + dt : 0.0 ;// Ponding
 	//_Agegroundwater->matrix[r][c] = bsn.getGrndWater()->matrix[r][c] > RNDOFFERR ?
 	//  _Agegroundwater->matrix[r][c] + dt : 0.0; // Groundwater
 	

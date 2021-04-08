@@ -87,8 +87,8 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getStreamflow(), "Q", oControl->current_ts_count);
   if (oControl->Rep_Saturation_Area)
     WriteMapSeries(oBasin->getSatArea(), "SatA", oControl->current_ts_count);
-  if (oControl->Rep_Ponding)
-    WriteMapSeries(oBasin->getPondingWater(), "Pdg", oControl->current_ts_count);
+  if (oControl->Rep_Surface_Water)
+    WriteMapSeries(oBasin->getChannelWater(), "SrfS", oControl->current_ts_count);
   if (oControl->Rep_Soil_Water_Content_Average)
     WriteMapSeries(oBasin->getSoilMoist_av(), "SWCav", oControl->current_ts_count);
   if (oControl->Rep_Soil_Water_Content_12)
@@ -244,8 +244,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oAtmosphere->getd2Hprecip(), "dHpcp", oControl->current_ts_count);
     if (oControl->Rep_d2Hsnowpack)
       WriteMapSeries(oTracking->getd2Hsnowpack(), "dHsnw", oControl->current_ts_count);
-    if (oControl->Rep_d2Hsurface)
-      WriteMapSeries(oTracking->getd2Hsurface(), "dHsrf", oControl->current_ts_count);
+    if (oControl->Rep_d2Hponding)
+      WriteMapSeries(oTracking->getd2Hponding(), "dHpnd", oControl->current_ts_count);
+    if (oControl->Rep_d2Hchannel)
+      WriteMapSeries(oTracking->getd2Hchannel(), "dHchn", oControl->current_ts_count);
     if (oControl->Rep_d2Hsoil1)
       WriteMapSeries(oTracking->getd2Hsoil1(), "dHsL1", oControl->current_ts_count);
     if (oControl->Rep_d2Hsoil2)
@@ -285,8 +287,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oAtmosphere->getd18Oprecip(), "dOpcp", oControl->current_ts_count);
     if (oControl->Rep_d18Osnowpack)
       WriteMapSeries(oTracking->getd18Osnowpack(), "dOsnw", oControl->current_ts_count);
-    if (oControl->Rep_d18Osurface)
-      WriteMapSeries(oTracking->getd18Osurface(), "dOsrf", oControl->current_ts_count);
+    if (oControl->Rep_d18Oponding)
+      WriteMapSeries(oTracking->getd18Oponding(), "dOpnd", oControl->current_ts_count);
+    if (oControl->Rep_d18Ochannel)
+      WriteMapSeries(oTracking->getd18Ochannel(), "dOchn", oControl->current_ts_count);
     if (oControl->Rep_d18Osoil1)
       WriteMapSeries(oTracking->getd18Osoil1(), "dOsL1", oControl->current_ts_count);
     if (oControl->Rep_d18Osoil2)
@@ -327,8 +331,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oAtmosphere->getcClprecip(), "Clpcp", oControl->current_ts_count);
     if (oControl->Rep_cClsnowpack)
       WriteMapSeries(oTracking->getcClsnowpack(), "Clsnw", oControl->current_ts_count);
-    if (oControl->Rep_cClsurface)
-      WriteMapSeries(oTracking->getcClsurface(), "Clsrf", oControl->current_ts_count);
+    if (oControl->Rep_cClponding)
+      WriteMapSeries(oTracking->getcClponding(), "Clpnd", oControl->current_ts_count);
+    if (oControl->Rep_cClchannel)
+      WriteMapSeries(oTracking->getcClchannel(), "Clchn", oControl->current_ts_count);
     if (oControl->Rep_cClsoil1)
       WriteMapSeries(oTracking->getcClsoil1(), "ClsL1", oControl->current_ts_count);
     if (oControl->Rep_cClsoil2)
@@ -360,8 +366,10 @@ if (oControl->Rep_TranspiL3acc)
      WriteMapSeries(oTracking->getAgecanopy_sum(), "Agecnp", oControl->current_ts_count);
     if (oControl->Rep_Agesnowpack)
       WriteMapSeries(oTracking->getAgesnowpack(), "Agesnw", oControl->current_ts_count);
-    if (oControl->Rep_Agesurface)
-      WriteMapSeries(oTracking->getAgesurface(), "Agesrf", oControl->current_ts_count);
+    if (oControl->Rep_Ageponding)
+      WriteMapSeries(oTracking->getAgeponding(), "Agepnd", oControl->current_ts_count);
+    if (oControl->Rep_Agechannel)
+      WriteMapSeries(oTracking->getAgechannel(), "Agechn", oControl->current_ts_count);
     if (oControl->Rep_Agesoil1)
       WriteMapSeries(oTracking->getAgesoil1(), "AgesL1", oControl->current_ts_count);
     if (oControl->Rep_Agesoil2)
@@ -757,11 +765,11 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "Streamflow.tab",
 			      oControl->current_ts_count);
   }
-  if (oControl->RepTs_Ponding){
+  if (oControl->RepTs_Surface_Water){
     if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "Ponding.tab");
-    oReport->ReportTimeSeries(oBasin->getPondingWater(),
-			      oControl->path_ResultsFolder + "Ponding.tab",
+      oReport->RenameFile(oControl->path_ResultsFolder + "SurfaceStorage.tab");
+    oReport->ReportTimeSeries(oBasin->getChannelWater(),
+			      oControl->path_ResultsFolder + "SurfaceStorage.tab",
 			      oControl->current_ts_count);
   }
   if (oControl->RepTs_Soil_Water_Content_Average){
@@ -1146,12 +1154,19 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-    if (oControl->RepTs_d2Hsurface){
+    if (oControl->RepTs_d2Hponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_surface.tab");
-      oReport->ReportTimeSeries(oTracking->getd2Hsurface(),
-				oControl->path_ResultsFolder + "d2H_surface.tab",
+	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_ponding.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hponding(),
+				oControl->path_ResultsFolder + "d2H_ponding.tab",
 				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d2Hchannel){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_channel.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hchannel(),
+        oControl->path_ResultsFolder + "d2H_channel.tab",
+        oControl->current_ts_count);
     }
 
     if (oControl->RepTs_d2Hsoil1){
@@ -1285,12 +1300,19 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-    if (oControl->RepTs_d18Osurface){
+    if (oControl->RepTs_d18Oponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_surface.tab");
-      oReport->ReportTimeSeries(oTracking->getd18Osurface(),
-				oControl->path_ResultsFolder + "d18O_surface.tab",
+	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_ponding.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Oponding(),
+				oControl->path_ResultsFolder + "d18O_ponding.tab",
 				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_d18Ochannel){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_channel.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Ochannel(),
+        oControl->path_ResultsFolder + "d18O_channel.tab",
+        oControl->current_ts_count);
     }
 
     if (oControl->RepTs_d18Osoil1){
@@ -1424,12 +1446,20 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-    if (oControl->RepTs_cClsurface){
+    if (oControl->RepTs_cClponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_surface.tab");
-      oReport->ReportTimeSeries(oTracking->getcClsurface(),
-				oControl->path_ResultsFolder + "cCl_surface.tab",
+	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_ponding.tab");
+      oReport->ReportTimeSeries(oTracking->getcClponding(),
+				oControl->path_ResultsFolder + "cCl_ponding.tab",
 				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClchannel){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_channel.tab");
+      oReport->ReportTimeSeries(oTracking->getcClchannel(),
+        oControl->path_ResultsFolder + "cCl_channel.tab",
+        oControl->current_ts_count);
     }
 
     if (oControl->RepTs_cClsoil1){
@@ -1536,12 +1566,20 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-    if (oControl->RepTs_Agesurface){
+    if (oControl->RepTs_Ageponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "Age_surface.tab");
-      oReport->ReportTimeSeries(oTracking->getAgesurface(),
-				oControl->path_ResultsFolder + "Age_surface.tab",
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_ponding.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeponding(),
+				oControl->path_ResultsFolder + "Age_ponding.tab",
 				oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Agechannel){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "Age_channel.tab");
+      oReport->ReportTimeSeries(oTracking->getAgechannel(),
+        oControl->path_ResultsFolder + "Age_channel.tab",
+        oControl->current_ts_count);
     }
 
     if (oControl->RepTs_Agesoil1){

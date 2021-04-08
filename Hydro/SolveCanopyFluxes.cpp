@@ -532,7 +532,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  _FluxCnptoSnow->matrix[r][c] += snow * p * dt;
        
 	  // Mix in surface pool from rain throughfall
-	  trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
+	  if(rain > RNDOFFERR)
+	  	trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
 	}
      
 	_snow->matrix[r][c] +=  snow * dt * p;

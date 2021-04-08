@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -55,7 +55,9 @@ class Tracking {
   // Snowmelt
   grid *_d2Hsnowmelt, *_d18Osnowmelt, *_cClsnowmelt, *_Agesnowmelt;
   // Ponding
-  grid *_d2Hsurface, *_d18Osurface, *_cClsurface, *_Agesurface;
+  grid *_d2Hponding, *_d18Oponding, *_cClponding, *_Ageponding;
+  // Ponding
+  grid *_d2Hchannel, *_d18Ochannel, *_cClchannel, *_Agechannel;
   // Vadose layer 1
   grid *_d2Hsoil1, *_d18Osoil1, *_cClsoil1, *_Agesoil1;
   // Vadose layer 2
@@ -73,13 +75,13 @@ class Tracking {
   // Tightly-bound water 1
   grid *_d2H_TB1, *_d18O_TB1, *_cCl_TB1, *_Age_TB1;
   // Tightly-bound water 2
-  grid *_d2H_TB2, *_d18O_TB2, *_cCl_TB2, *_Age_TB2; 
+  grid *_d2H_TB2, *_d18O_TB2, *_cCl_TB2, *_Age_TB2;
   // Tightly-bound water 1+2
   grid *_Age_MW12, *_Age_TB12;
   // Groundwater (all)
-  grid *_d2HGWall, *_d18OGWall, *_cClGWall, *_AgeGWall; 
+  grid *_d2HGWall, *_d18OGWall, *_cClGWall, *_AgeGWall;
   // Groundwater (uppermost part)
-  grid *_d2HGWtop, *_d18OGWtop, *_cClGWtop, *_AgeGWtop; 
+  grid *_d2HGWtop, *_d18OGWtop, *_cClGWtop, *_AgeGWtop;
   // Signature of evaporating water (not for Cl)
   grid *_d2HevapS_sum, *_d18OevapS_sum, *_AgeevapS_sum;
   grid *_d2HevapI_sum, *_d18OevapI_sum, *_AgeevapI_sum;
@@ -95,81 +97,82 @@ class Tracking {
   grid *_cClGWtoChn, *_cClSrftoChn, *_cClRecharge;
   grid *_AgeGWtoChn, *_AgeSrftoChn, *_AgeRecharge;
 
-  //vectors containing signature of water output for each cell with no drainage (ldd value of 5). 
-  // The vectCell structure contains the row and col  
+  //vectors containing signature of water output for each cell with no drainage (ldd value of 5).
+  // The vectCell structure contains the row and col
   //of that cell with no output and the area draining to that cell
   // surface output
   vectCells _d2HOvlndOutput, _d18OOvlndOutput, _cClOvlndOutput, _AgeOvlndOutput;
   // groundwater output
-  vectCells _d2HGwtrOutput, _d18OGwtrOutput, _cClGwtrOutput, _AgeGwtrOutput; 
+  vectCells _d2HGwtrOutput, _d18OGwtrOutput, _cClGwtrOutput, _AgeGwtrOutput;
 
   // Control volume (area) from transit/residence times tracking: only where _Age_domain > 0
   // are water ages incremented. By default, it is the whole simulation domain
   grid *_AgeDomain ;
-  
+
   //check maps mainly to make sure no nodata values are in the domain.
   void CheckMapsTrck(Control &ctrl, Basin &bsn);
 
  public:
-  
+
   //Constructors
   Tracking();
   Tracking(Control &ctrl, Basin &bsn);
-  
+
   //Destructor
   ~Tracking();
-  
-  void MixingV_down(Basin &bsn, Control &ctrl, 
+
+  void MixingV_down(Basin &bsn, Control &ctrl,
 		    double &d1, double &d2, double &d3, double &fc,
 		    int r, int c, int step);
-  
-  void MixingV_latup(Basin &bsn, Control &ctrl, 
+
+  void MixingV_latup(Basin &bsn, Control &ctrl,
 		     double &d1, double &d2, double &d3, double &fc,
 		     double &Qk1, double &dtdx, double &dx, int r, int c);
-  
-  void MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl, 
+
+  void MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 		     double &d1, double &theta_new,
 		     double Ts, double &etp, double &beta,
 		     double &d2Hevap, double &d18Oevap, double &Agevap,
 		     int r, int c);
-  
+
   void MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl, double &h, double &dh, int r, int c);
-  
+
   void MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl, double &rain, double &p, int r, int c);
-  
-  void FCdownstream(Basin &bsn, Control &ctrl, 
-		    double &Qk1, double &dtdx, double &dx, int r, int c, int rr, int cc);
+
+  void FCdownstream(Basin &bsn, Control &ctrl,
+		    //double &Qk1, double &dtdx, double &dx,
+        int r, int c, int rr, int cc);
 
   void MixingTPD_postET(Basin &bsn, Control &ctrl,
 			double &dtheta, double &dtheta2,
 			double &kTB_L1, double &kTB_L2,
 			double &kMW_L1, double &kMW_L2,
 			int r, int c);
-  
+
   // Outlet lateral fluxes' signatures
-  void OutletVals(Control &ctrl, int mode, int r, int c);
+  void OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c);
 
   // Generic function for both isotopes, using the 'iso' toggle: 0=deuterium, 1=oxygen18
   int Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
 		 REAL8 V_old, REAL8 V_new, REAL8 &theta,
 		 REAL8 &di_old, REAL8 &di_new, REAL8 &di_evap,
 		 REAL8 &Ts, int r, int c, int iso);
-  
+
   // Age increment at end of time step
   int IncrementAge(Basin &bsn, Control &ctrl);
-  
+
   // Soil averaged quantities
   int CalcTrcksoil_12(Basin &bsn, int mode);
   int CalcTrcksoil_Av(Basin &bsn, int mode);
   int CalcTrcksoil_GW(Basin &bsn, int mode);
- 
+
   // Convert grid from isotopic ratios to isotopic deltas
   void Ratio2DeltaGrid(const Basin &bsn, const grid &m, grid &mO, int iso);
   void Ratio2DeltaGrid_L1L2(const Basin &bsn, const grid &mL1, const grid &mL2, grid &mO, int iso);
   void Ratio2DeltaGrid_SoilAv(const Basin &bsn, const grid &mL1, const grid &mL2,
 			      const grid &mL3, const grid &mGW, grid &mO, int iso);
   //int ReadConfigTrck(Control &ctrl, string confilename = "configTrck.ini");
-  
+
   // Conversion from soil to two-pore and vice-versa
   int CalcInitTPD(Basin &bsn, Control &ctrl);
   int CalcTPDtoLayers(Basin &bsn, Control &ctrl);
@@ -184,8 +187,11 @@ class Tracking {
   grid *getd2Hsnowpack() const {
     return _d2Hsnowpack;
   }
-  grid *getd2Hsurface() const {
-    return _d2Hsurface;
+  grid *getd2Hponding() const {
+    return _d2Hponding;
+  }
+  grid *getd2Hchannel() const {
+    return _d2Hchannel;
   }
   grid *getd2Hsoil1() const {
     return _d2Hsoil1;
@@ -231,7 +237,7 @@ class Tracking {
   }
   const vectCells *getd2HOvlndOutput() const {
     return &_d2HOvlndOutput;
-  }  
+  }
   const vectCells *getd2HGwtrOutput() const {
     return &_d2HGwtrOutput;
   }
@@ -248,8 +254,8 @@ class Tracking {
     return _d2H_TB2;
   }
   // -------
-  
-  
+
+
   // 18O
   //grid *getd18Oprecip() const {
   //  return _d18Oprecip;
@@ -260,8 +266,11 @@ class Tracking {
   grid *getd18Osnowpack() const {
     return _d18Osnowpack;
   }
-  grid *getd18Osurface() const {
-    return _d18Osurface;
+  grid *getd18Oponding() const {
+    return _d18Oponding;
+  }
+  grid *getd18Ochannel() const {
+    return _d18Ochannel;
   }
   grid *getd18Osoil1() const {
     return _d18Osoil1;
@@ -307,7 +316,7 @@ class Tracking {
   }
   const vectCells *getd18OOvlndOutput() const {
     return &_d18OOvlndOutput;
-  }  
+  }
   const vectCells *getd18OGwtrOutput() const {
     return &_d18OGwtrOutput;
   }
@@ -335,8 +344,11 @@ class Tracking {
   grid *getcClsnowpack() const {
     return _cClsnowpack;
   }
-  grid *getcClsurface() const {
-    return _cClsurface;
+  grid *getcClponding() const {
+    return _cClponding;
+  }
+  grid *getcClchannel() const {
+    return _cClchannel;
   }
   grid *getcClsoil1() const {
     return _cClsoil1;
@@ -373,7 +385,7 @@ class Tracking {
   }
   const vectCells *getcClOvlndOutput() const {
     return &_cClOvlndOutput;
-  }  
+  }
   const vectCells *getcClGwtrOutput() const {
     return &_cClGwtrOutput;
   }
@@ -398,8 +410,11 @@ class Tracking {
   grid *getAgesnowpack() const {
     return _Agesnowpack;
   }
-  grid *getAgesurface() const {
-    return _Agesurface;
+  grid *getAgeponding() const {
+    return _Ageponding;
+  }
+  grid *getAgechannel() const {
+    return _Agechannel;
   }
   grid *getAgesoil1() const {
     return _Agesoil1;
@@ -451,7 +466,7 @@ class Tracking {
 
   const vectCells *getAgeOvlndOutput() const {
     return &_AgeOvlndOutput;
-  }  
+  }
   const vectCells *getAgeGwtrOutput() const {
     return &_AgeGwtrOutput;
   }
@@ -474,7 +489,7 @@ class Tracking {
     return _Age_TB12;
   }
   // ---
-  
+
   // --- Setters
   // - 2H
   void setd2Hcanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
@@ -498,7 +513,7 @@ class Tracking {
   // - 18O
   void setd18Ocanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _d18Ocanopy_sum->matrix[row][col] = value;
-  }  
+  }
   void setd18OevapS_sum(UINT4 row, UINT4 col, REAL8 value) {
     _d18OevapS_sum->matrix[row][col] = value;
   }
@@ -517,16 +532,16 @@ class Tracking {
   // - Chloride
   void setcClcanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _cClcanopy_sum->matrix[row][col] = value;
-  }  
+  }
   void setcClsoil1(UINT4 row, UINT4 col, REAL8 value) {
     _cClsoil1->matrix[row][col] = value;
-  }  
+  }
   void setcClsoil2(UINT4 row, UINT4 col, REAL8 value) {
     _cClsoil2->matrix[row][col] = value;
-  }  
+  }
   void setcClsoil3(UINT4 row, UINT4 col, REAL8 value) {
     _cClsoil3->matrix[row][col] = value;
-  }  
+  }
   void resetFcClLat() { // reset summed lateral contributions
     _FcClLattoGW->reset();
     _FcClLattoChn->reset();
@@ -536,7 +551,7 @@ class Tracking {
   // - Age
   void setAgecanopy_sum(UINT4 row, UINT4 col, REAL8 value) {
     _Agecanopy_sum->matrix[row][col] = value;
-  }    
+  }
   void setAgeevapS_sum(UINT4 row, UINT4 col, REAL8 value) {
     _AgeevapS_sum->matrix[row][col] = value;
   }
@@ -564,7 +579,7 @@ class Tracking {
       inew = iold;
     return inew;
   }
-  
+
   // Mixing when one input one output: two modes to apporximate what aggregated h and i
   // values the DE approximation uses.
   // If mode = 0, h=hold and i=inew. Mixing without change of volume due to output.
@@ -576,8 +591,7 @@ class Tracking {
     double hsum = 0;
 
     if(mode==0)
-      inew = hold + qin > RNDOFFERR ?
-	(iold*hold + iin*qin)/ (hold + qin) : iold;
+      inew = hold + qin > RNDOFFERR ? (iold*hold + iin*qin)/ (hold + qin) : iold;
     /* else if (mode==1) */
     /*   inew = hold + qin - 0.5*qout > RNDOFFERR ?  */
     /* 	((iold+1000)*(hold-0.5*qout) + (iin+1000)*qin)/ (hold - 0.5*qout + qin) -1000 : iold; */
@@ -591,7 +605,7 @@ class Tracking {
     //}
     else if(mode ==1) {
       hsum = 0.5*(hold+qin+std::max<double>(0,hold-qout));
-      inew = 0.5*hsum+qin > RNDOFFERR ? 
+      inew = 0.5*hsum+qin > RNDOFFERR ?
 	//((iold+1000)*(hsum-0.5*qin) + (iin+1000)*qin)/ (hsum + 0.5*qin) -1000 : iold;
       	(iold*(hsum-0.5*qin) + iin*qin)/ (hsum + 0.5*qin) : iold;
     }

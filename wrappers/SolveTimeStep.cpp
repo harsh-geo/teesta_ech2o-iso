@@ -41,7 +41,7 @@ int SolveTimeStep(){
   // if(oControl->sw_veg_dyn)
   // commented out the "if", otherwise GPP and NPP are not calculated in "static"
   // (toggle_veg_dyn=0) and "LAI-forced" (toggle_veg_dyn=2) modes??
-    oBasin->CalculateGrowForest(*oAtmosphere, *oControl);
+  oBasin->CalculateGrowForest(*oAtmosphere, *oControl);
 
   //oBasin->DailySurfaceRouting(*oAtmosphere, *oControl);
   //if(oControl->toggle_soil_water_profile < 2)

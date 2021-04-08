@@ -44,7 +44,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d2Hcanopy_sum = NULL;
   _d2Hsnowpack = NULL;
   _d2Hsnowmelt = NULL;
-  _d2Hsurface = NULL;
+  _d2Hponding = NULL;
+  _d2Hchannel = NULL;
   _d2Hsoil1 = NULL;
   _d2Hsoil2 = NULL;
   _d2Hsoil_12 = NULL;
@@ -70,7 +71,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d18Ocanopy_sum = NULL;
   _d18Osnowpack = NULL;
   _d18Osnowmelt = NULL;
-  _d18Osurface = NULL;
+  _d18Oponding = NULL;
+  _d18Ochannel = NULL;
   _d18Osoil1 = NULL;
   _d18Osoil2 = NULL;
   _d18Osoil_12 = NULL;
@@ -96,7 +98,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClcanopy_sum = NULL;
   _cClsnowpack = NULL;
   _cClsnowmelt = NULL;
-  _cClsurface = NULL;
+  _cClponding = NULL;
+  _cClchannel = NULL;
   _cClsoil1 = NULL;
   _cClsoil2 = NULL;
   _cClsoil_12 = NULL;
@@ -119,7 +122,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _Agecanopy_sum = NULL;
   _Agesnowpack = NULL;
   _Agesnowmelt = NULL;
-  _Agesurface = NULL;
+  _Ageponding = NULL;
+  _Agechannel = NULL;
   _Agesoil1 = NULL;
   _Agesoil2 = NULL;
   _Agesoil_12 = NULL;
@@ -159,7 +163,9 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2Hcanopy_sum = new grid(*bsn.getDEM());
       _d2Hsnowpack = new grid(ctrl.path_BasinFolder+ctrl.fn_d2Hsnowpack, ctrl.MapType);
       _d2Hsnowmelt = new grid(*bsn.getDEM());
-      _d2Hsurface = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
+      _d2Hponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
+      if(ctrl.sw_channel)
+        _d2Hchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
       _d2Hsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil1, ctrl.MapType);
       _d2Hsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil2, ctrl.MapType);
       _d2Hsoil_12 = new grid(*bsn.getDEM());
@@ -191,7 +197,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     _d18Ocanopy_sum = new grid(*bsn.getDEM());
     _d18Osnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osnowpack, ctrl.MapType);
     _d18Osnowmelt = new grid(*bsn.getDEM());
-    _d18Osurface = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
+    _d18Oponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
+    _d18Ochannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
     _d18Osoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil1, ctrl.MapType);
     _d18Osoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil2, ctrl.MapType);
     _d18Osoil_12 = new grid(*bsn.getDEM());
@@ -223,7 +230,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClcanopy_sum = new grid(*bsn.getDEM());
   _cClsnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsnowpack, ctrl.MapType);
   _cClsnowmelt = new grid(*bsn.getDEM());
-  _cClsurface = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
+  _cClponding = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
+  _cClchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
   _cClsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil1, ctrl.MapType);
   _cClsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil2, ctrl.MapType);
   _cClsoil_12 = new grid(*bsn.getDEM());
@@ -252,7 +260,8 @@ if(ctrl.sw_Age){
   _Agecanopy_sum = new grid(*bsn.getDEM());
   _Agesnowpack = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesnowpack, ctrl.MapType);
   _Agesnowmelt = new grid(*bsn.getDEM());
-  _Agesurface = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
+  _Ageponding = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
+  _Agechannel = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
   _Agesoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil1, ctrl.MapType);
   _Agesoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil2, ctrl.MapType);
   _Agesoil_12 = new grid(*bsn.getDEM());
@@ -327,8 +336,10 @@ if(_d2Hsnowpack)
 	delete _d2Hsnowpack;
 if(_d2Hsnowmelt)
 	delete _d2Hsnowmelt;
-if(_d2Hsurface)
-	delete _d2Hsurface;
+if(_d2Hponding)
+	delete _d2Hponding;
+if(_d2Hchannel)
+  delete _d2Hchannel;
 if(_d2Hsoil1)
 	delete _d2Hsoil1;
 if(_d2Hsoil2)
@@ -378,8 +389,10 @@ if(_d18Osnowpack)
 	delete _d18Osnowpack;
 if(_d18Osnowmelt)
 	delete _d18Osnowmelt;
-if(_d18Osurface)
-	delete _d18Osurface;
+if(_d18Oponding)
+  delete _d18Oponding;
+if(_d18Ochannel)
+	delete _d18Ochannel;
 if(_d18Osoil1)
 	delete _d18Osoil1;
 if(_d18Osoil2)
@@ -429,8 +442,10 @@ if(_cClsnowpack)
 	delete _cClsnowpack;
 if(_cClsnowmelt)
 	delete _cClsnowmelt;
-if(_cClsurface)
-	delete _cClsurface;
+if(_cClponding)
+  delete _cClponding;
+if(_cClchannel)
+	delete _cClchannel;
 if(_cClsoil1)
 	delete _cClsoil1;
 if(_cClsoil2)
@@ -474,8 +489,10 @@ if(_Agesnowpack)
 	delete _Agesnowpack;
 if(_Agesnowmelt)
 	delete _Agesnowmelt;
-if(_Agesurface)
-	delete _Agesurface;
+if(_Ageponding)
+  delete _Ageponding;
+if(_Agechannel)
+	delete _Agechannel;
 if(_Agesoil1)
 	delete _Agesoil1;
 if(_Agesoil2)

@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -49,6 +49,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	//surface routing parameters
 	REAL8 ponding = 0;
+	REAL8 Schannel = 0;
 	REAL8 theta1 = 0;
 	REAL8 theta2 = 0;
 	REAL8 theta3 = 0;
@@ -65,9 +66,9 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	REAL8 Si1j1 = 0; //storage in channel at the end of time step
 
 //	grid *upstreamBC = new grid(*_GrndWater); //holds the upstream boundary conditions
-	
+
 	dtdx = dt / _dx;
-	
+
 	// Reinitialize to zero the fluxes modified earlier / in the previous time step
 	_FluxExfilt->reset();
 	_FluxL2toL1->reset();
@@ -77,7 +78,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	_FluxLattoChn->reset();
 	_FluxLattoGW->reset();
 
-	
+
 	if(ctrl.sw_trck){
 	  _FluxSrftoL1->reset();
 	  _FluxL1toL2->reset();
@@ -118,7 +119,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		gw = std::max<double>(0, (theta3-fc)*d3);
 
 		//if reinfiltration switch is on is not a channel cell or the channel switch is off
-		if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)) 
+		if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0))
 		  Infilt_GreenAmpt(ctrl, f, F, theta1, theta2, theta3, ponding, gw, dt, r, c);
 
 		// Tracking
@@ -133,7 +134,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		  // Back up ponding before GW seepage (for rivers)
 		  _ponding->matrix[r][c] = ponding;
 		}
-    
+
 		// For the rest of the routine, theta3 is only the content of the non-saturated
 		// part of L3
 		if (theta3 > fc) {
@@ -142,10 +143,12 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		} else
 		  gw = 0;
 
+		//if this is a channel cell and channels are activated
 		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) {
-		  //if this is a channel cell and channels are activated
-		  //maxR = ( _porosity->matrix[r][c] - fc ) * soildepth;
-		  //calculates the maximum gravitational water that can go
+
+			Schannel = _Schannel->matrix[r][c];
+
+			// Groundwater seepage in the channel
 			qc = _KsatL3->matrix[r][c] * gw
 					* (1 - expl(-_chGWparam->matrix[r][c] * gw));
 			gw -= qc * dtdx;
@@ -193,7 +196,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 					+ (dtdx * qj1i) + hji1 + R - deficit;
 			theta2 += returnflow / d2;
 			_FluxL3toL2->matrix[r][c] = returnflow ;
-			
+
 			if (theta2 > poros2) {
 				theta1 += (theta2 - poros2) * d2 / d1;
 				_FluxL2toL1->matrix[r][c] = (theta2 - poros2) * d2 ;
@@ -212,9 +215,10 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		//channel routing
 		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) {
 
-			ponding += qc * dtdx;
+			//ponding += qc * dtdx;
+			Schannel += ponding + qc * dtdx;
 
-			qall = ponding * _dx / dt;
+      qall = Schannel * _dx / dt; //ponding * _dx / dt;
 
 			KinematicWave(Qk1, Si1j1, Qij1, qall, dt, r, c);
 
@@ -225,12 +229,12 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 			// For lack of a better solution, it is the amount of ponding that is effectively
 			// routed AFTER all groundwater and upstream streamflow has been used
 			// (since groundwater effectively enters the stream)
-			_FluxGWtoChn->matrix[r][c] = qc*dtdx ;	    
-			_FluxSrftoChn->matrix[r][c] = std::max<double>(0.0,(Qk1 - (Qij1 + qc*_dx))*dtdx/_dx);
+			_FluxGWtoChn->matrix[r][c] = qc*dtdx ;
+			_FluxSrftoChn->matrix[r][c] = ponding ; // std::max<double>(0.0,(Qk1 - (Qij1 + qc*_dx))*dtdx/_dx);
 			// Accumulated fluxes
 			_AccGWtoChn->matrix[r][c] += _FluxGWtoChn->matrix[r][c];
 			_AccSrftoChn->matrix[r][c] += _FluxSrftoChn->matrix[r][c];
-			
+
 			ponding = 0;
 
 		}
@@ -261,8 +265,8 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		  break;
 		case 5: //if it is an outlet store the outflow m3s-1
 		  _dailyGwtrOutput.cells.push_back(cell(r, c, (alpha * hj1i1 * _dx)));
-		  _dailyOvlndOutput.cells.push_back(cell(r, c, Qk1+ponding * _dx *_dx / dt)); 
-		  //second term needed to account for outer at outlets with no channel	      
+		  _dailyOvlndOutput.cells.push_back(cell(r, c, Qk1+ponding * _dx *_dx / dt));
+		  //second term needed to account for outer at outlets with no channel
 		    break;
 		case 6:
 		  rr = r;
@@ -293,7 +297,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		  // Add the previously calculated *discharge* (not elevation) to the downstream cell
 		  _GWupstreamBC->matrix[rr][cc] += hj1i1 * alpha;
 		  _Disch_upstreamBC->matrix[rr][cc] += Qk1;
-		  _ponding->matrix[rr][cc] += ponding;	
+		  _ponding->matrix[rr][cc] += ponding;
 		  // Input water for downstream cells (additive)
 		  _FluxLattoSrf->matrix[rr][cc] += ponding ;
 		  _FluxLattoChn->matrix[rr][cc] += Qk1*dtdx/_dx;
@@ -315,29 +319,34 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 		// Tracking of lateral in/out + return + seepage
 		if(ctrl.sw_trck){
-		  trck.MixingV_latup(*this, ctrl, d1, d2, d3, fc, 
+		  trck.MixingV_latup(*this, ctrl, d1, d2, d3, fc,
 				     Qk1, dtdx, _dx, r, c);
 		  // Tracking lateral inputs to the downstream cell
 		  // Summed tracking contribution downstream cells (for mixing)
 		  if(lat_ok == 1)
-		    trck.FCdownstream(*this, ctrl, Qk1, dtdx, _dx, r, c, rr, cc);
+		    trck.FCdownstream(*this, ctrl, //Qk1, dtdx, _dx,
+						r, c, rr, cc);
 		  else
 		    // Catchment outlets / pits' values
-		    trck.OutletVals(ctrl, 1, r, c);
+		    trck.OutletVals(*this, ctrl, 1, r, c);
 		}
-    
+
 		// Update ponding and water contents
-		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)
-			_ponding->matrix[r][c] = Si1j1 / (_dx * _dx);
-		else
+		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0){
+			_Schannel->matrix[r][c] = Si1j1 / (_dx * _dx);
+			_ponding->matrix[r][c] = 0.0; //Si1j1 / (_dx * _dx);
+		} else {
+			_Schannel->matrix[r][c] = 0.0;
 			_ponding->matrix[r][c] = 0.0;
+		}
+
 
 		_soilmoist1->matrix[r][c] = theta1;
 		_soilmoist2->matrix[r][c] = theta2;
 		_soilmoist3->matrix[r][c] = theta3 + hj1i1 / d3;
 		// Groundwater is not calculated here anymore, as it may involve
 		// L1 and L2 saturated contents
-		//_GrndWater->matrix[r][c] = hj1i1; 
+		//_GrndWater->matrix[r][c] = hj1i1;
 
 		// Save river discharge
 		_Disch_old->matrix[r][c] = Qk1;
@@ -358,7 +367,8 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	// Save previous GW and surface state
 	//*_GrndWater_old = *_GrndWater; // no need anymore
-	*_ponding_old = *_ponding;
+	//*_Schannel_old = *_Schannel;
+	//*_ponding_old = *_ponding;
 
 //	if(upstreamBC)
 //		delete upstreamBC;

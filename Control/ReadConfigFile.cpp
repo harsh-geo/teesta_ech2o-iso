@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -72,7 +72,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
 
-    // Vegetation dynamics 
+    // Vegetation dynamics
     toggle_veg_dyn = Config.read<int>("Vegetation_dynamics");
     if(toggle_veg_dyn == 2)
       Config.readInto(fn_LAI_timeseries, "TimeSeries_LAI");
@@ -131,24 +131,23 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_randrough, "Terrain_Random_Roughness");
     Config.readInto(fn_slope, "Slope");
     Config.readInto(fn_poros0, "Top-of-profile_Porosity");
+    Config.readInto(fn_theta_r, "Residual_soil_moisture");
     if(toggle_Poros==1)
       Config.readInto(fn_kporos, "Porosity_Profile_Coeff");
     if(toggle_Poros==2){
       Config.readInto(fn_porosL2, "Porosity_Layer2");
       Config.readInto(fn_porosL3, "Porosity_Layer3");
+      Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+      Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
-    Config.readInto(fn_theta_r, "Residual_soil_moisture");
     if(sw_Zpf){
         Config.readInto(fn_psi_aeL2, "Air_entry_pressure_Layer2");
         Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
         Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");
         Config.readInto(fn_BClambdaL3, "Brooks_Corey_lambda_Layer3");
-        Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
-        Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
-    
     Config.readInto(fn_soildepth, "Soil_depth");
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
     Config.readInto(fn_paramWp, "Veget_water_use_param2");
@@ -218,7 +217,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Infilt_Cap = Config.read<bool>("Report_Infilt_Cap");
     Rep_Streamflow = Config.read<bool>("Report_Streamflow");
     Rep_Saturation_Area = Config.read<bool>("Report_Saturation_Area");
-    Rep_Ponding = Config.read<bool>("Report_Ponding");
+    //Rep_Ponding = Config.read<bool>("Report_Ponding");
+    Rep_Surface_Water = Config.read<bool>("Report_Surface_Water");
     Rep_Soil_Water_Content_Average = Config.read<bool>("Report_Soil_Water_Content_Average");
     Rep_Soil_Water_Content_12 = Config.read<bool>("Report_Soil_Water_Content_Up");
     Rep_Soil_Water_Content_L1 = Config.read<bool>("Report_Soil_Water_Content_L1");
@@ -334,7 +334,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_SWE = Config.read<bool>("Ts_SWE");
     RepTs_Infilt_Cap = Config.read<bool>("Ts_Infilt_Cap");
     RepTs_Streamflow = Config.read<bool>("Ts_Streamflow");
-    RepTs_Ponding = Config.read<bool>("Ts_Ponding");
+    //RepTs_Ponding = Config.read<bool>("Ts_Ponding");
+    RepTs_Surface_Water = Config.read<bool>("Ts_Surface_Water");
     RepTs_Soil_Water_Content_Average = Config.read<bool>("Ts_Soil_Water_Content_Average");
     RepTs_Soil_Water_Content_12 = Config.read<bool>("Ts_Soil_Water_Content_Up");
     RepTs_Soil_Water_Content_L1 = Config.read<bool>("Ts_Soil_Water_Content_L1");
@@ -409,7 +410,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_ChntoLat = Config.read<bool>("Ts_Stream_Outflow");
     RepTs_SrftoLat = Config.read<bool>("Ts_Overland_Outflow");
     RepTs_GWtoLat = Config.read<bool>("Ts_Groundwater_Outflow");
-    
+
   }
   catch(ConfigFile::file_not_found &fn){
     cout << "File " << fn.filename << " not found\n";

@@ -232,7 +232,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Infilt_Cap = 0 " << endl;
     ofOut << "Report_Streamflow = 0 " << endl;
     ofOut << "Report_Saturation_Area = 0 " << endl;
-    ofOut << "Report_Ponding = 0 " << endl;
+    ofOut << "Report_Surface_Water = 0 " << endl;
+    //ofOut << "Report_Ponding = 0 " << endl;
     ofOut << "Report_Soil_Water_Content_Average = 0 " << endl;
     ofOut << "Report_Soil_Water_Content_Up = 0 " << endl;
     ofOut << "Report_Soil_Water_Content_L1 = 0 " << endl;
@@ -352,7 +353,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_SWE = 1 " << endl;
     ofOut << "Ts_Infilt_Cap = 0 " << endl;
     ofOut << "Ts_Streamflow = 0 " << endl;
-    ofOut << "Ts_Ponding = 0 " << endl;
+    ofOut << "Ts_Surface_Water = 0 " << endl;
+    //ofOut << "Ts_Ponding = 0 " << endl;
     ofOut << "Ts_Soil_Water_Content_Average = 1 " << endl;
     ofOut << "Ts_Soil_Water_Content_Up = 0 " << endl;
     ofOut << "Ts_Soil_Water_Content_L1 = 1 " << endl;

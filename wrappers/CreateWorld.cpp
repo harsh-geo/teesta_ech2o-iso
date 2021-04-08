@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -68,7 +68,7 @@ int CreateWorld(char* argv[]){
   ofSummary << "Precip\t";
   ofSummary << "SWE\t";
   ofSummary << "Intrcp\t";
-  ofSummary << "Surface\t";
+  ofSummary << "Stream\t";
   ofSummary << "SoilW\t";
   ofSummary << "SoilL1\t";
   ofSummary << "SoilL2\t";
@@ -95,9 +95,9 @@ int CreateWorld(char* argv[]){
     ofSummary << "\tCl_MBE";
   if(oControl->sw_trck and oControl->sw_Age)
     ofSummary << "\tAge_MBE";
-  
+
   ofSummary << "\n";
-  
+
   // == d2H Summary ==========================================================
   // ---
   if(oControl->sw_trck and oControl->sw_2H){
@@ -105,7 +105,7 @@ int CreateWorld(char* argv[]){
       ofd2HSummary.open((oControl->path_ResultsFolder + "Basind2HSummary.txt").c_str());
       if(!ofd2HSummary)
 	throw std::ios::failure("Error opening Basind2HSummary.txt buffer\n");
-      
+
     }catch(const std::exception &e){
       cout << e.what() << endl;
       throw;
@@ -114,7 +114,7 @@ int CreateWorld(char* argv[]){
     ofd2HSummary << "StorAll\t";
     ofd2HSummary << "Snow\t";
     ofd2HSummary << "Intercp\t";
-    ofd2HSummary << "Surface\t";
+    ofd2HSummary << "Stream\t";
     ofd2HSummary << "Soil\t";
     ofd2HSummary << "SoilL1\t";
     ofd2HSummary << "SoilL2\t";
@@ -142,7 +142,7 @@ int CreateWorld(char* argv[]){
       ofd18OSummary.open((oControl->path_ResultsFolder + "Basind18OSummary.txt").c_str());
       if(!ofd18OSummary)
 	throw std::ios::failure("Error opening Basind18OSummary.txt buffer\n");
-      
+
     }catch(const std::exception &e){
       cout << e.what() << endl;
       throw;
@@ -151,7 +151,7 @@ int CreateWorld(char* argv[]){
     ofd18OSummary << "StorAll\t";
     ofd18OSummary << "Snow\t";
     ofd18OSummary << "Intercp\t";
-    ofd18OSummary << "Surface\t";
+    ofd18OSummary << "Stream\t";
     ofd18OSummary << "Soil\t";
     ofd18OSummary << "SoilL1\t";
     ofd18OSummary << "SoilL2\t";
@@ -179,7 +179,7 @@ int CreateWorld(char* argv[]){
       ofcClSummary.open((oControl->path_ResultsFolder + "BasincClSummary.txt").c_str());
       if(!ofcClSummary)
 	throw std::ios::failure("Error opening BasincClSummary.txt buffer\n");
-      
+
     }catch(const std::exception &e){
       cout << e.what() << endl;
       throw;
@@ -188,7 +188,7 @@ int CreateWorld(char* argv[]){
     ofcClSummary << "StorAll\t";
     ofcClSummary << "Snow\t";
     ofcClSummary << "Intercp\t";
-    ofcClSummary << "Surface\t";
+    ofcClSummary << "Stream\t";
     ofcClSummary << "Soil\t";
     ofcClSummary << "SoilL1\t";
     ofcClSummary << "SoilL2\t";
@@ -212,7 +212,7 @@ int CreateWorld(char* argv[]){
       ofAgeSummary.open((oControl->path_ResultsFolder + "BasinAgeSummary.txt").c_str());
       if(!ofAgeSummary)
 	throw std::ios::failure("Error opening BasinAgeSummary.txt buffer\n");
-      
+
     }catch(const std::exception &e){
       cout << e.what() << endl;
       throw;
@@ -221,7 +221,7 @@ int CreateWorld(char* argv[]){
     ofAgeSummary << "StorAll\t";
     ofAgeSummary << "Snow\t";
     ofAgeSummary << "Intercp\t";
-    ofAgeSummary << "Surface\t";
+    ofAgeSummary << "Stream\t";
     ofAgeSummary << "Soil\t";
     ofAgeSummary << "SoilL1\t";
     ofAgeSummary << "SoilL2\t";
@@ -241,6 +241,6 @@ int CreateWorld(char* argv[]){
     ofAgeSummary << "Rchrge\n";
 
   }
-  
+
   return EXIT_SUCCESS;
 }

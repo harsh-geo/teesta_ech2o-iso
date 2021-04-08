@@ -38,8 +38,10 @@ Tracking::~Tracking(){
     delete _d2Hsnowpack;
   if(_d2Hsnowmelt)
     delete _d2Hsnowmelt;
-  if(_d2Hsurface)
-    delete _d2Hsurface;
+  if(_d2Hponding)
+    delete _d2Hponding;
+  if(_d2Hchannel)
+    delete _d2Hchannel;
   if(_d2Hsoil1)
     delete _d2Hsoil1;
   if(_d2Hsoil2)
@@ -89,8 +91,10 @@ Tracking::~Tracking(){
     delete _d18Osnowpack;
   if(_d18Osnowmelt)
     delete _d18Osnowmelt;
-  if(_d18Osurface)
-    delete _d18Osurface;
+  if(_d18Oponding)
+    delete _d18Oponding;
+  if(_d18Ochannel)
+    delete _d18Ochannel;
   if(_d18Osoil1)
     delete _d18Osoil1;
   if(_d18Osoil2)
@@ -140,8 +144,10 @@ Tracking::~Tracking(){
     delete _cClsnowpack;
   if(_cClsnowmelt)
     delete _cClsnowmelt;
-  if(_cClsurface)
-    delete _cClsurface;
+  if(_cClponding)
+    delete _cClponding;
+  if(_cClchannel)
+    delete _cClchannel;
   if(_cClsoil1)
     delete _cClsoil1;
   if(_cClsoil2)
@@ -186,8 +192,10 @@ Tracking::~Tracking(){
     delete _Agesnowpack;
   if(_Agesnowmelt)
     delete _Agesnowmelt;
-  if(_Agesurface)
-    delete _Agesurface;
+  if(_Ageponding)
+    delete _Ageponding;
+  if(_Agechannel)
+    delete _Agechannel;
   if(_Agesoil1)
     delete _Agesoil1;
   if(_Agesoil2)

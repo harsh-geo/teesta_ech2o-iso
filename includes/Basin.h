@@ -108,7 +108,8 @@ class Basin {
   grid *_soil_dry_heatcap; //dry soil heat capacity Jm-3C-1
   grid *_soil_dry_thermcond; //dry soil thermal conductivity Wm-1C-1
   grid *_snow; //snow water equivalent in m
-  grid *_ponding; // water ponding on the soil surface in m
+  grid *_ponding; // non-channel water ponding on the soil surface in m
+  grid *_Schannel; // channel storage in m
   grid *_infilt_cap; //infilt capacity m s-1
   grid *_IsSaturated; // Saturated locations
   grid *_soilmoist1; // average volumetric soil moisture over layer 1 or over entire soil profile
@@ -131,7 +132,7 @@ class Basin {
 
   grid *_CanopyStorage; //current water stored in the canopy (m)
   grid *_GravityWater; //current water stored in the soil beyond field capacity (m) (percolation or water traveling in the vadose zone)
-  grid *_ponding_old; //water stored at the surface at the beginning of the time step (0 if not channel, m)
+  //grid *_ponding_old; //water stored at the surface at the beginning of the time step (0 if not channel, m)
   grid *_GrndWater; //water stored in the gw system at the end of the time step (m)
   grid *_GrndWater2; //water stored along the continuum gw system from the surface (e.g. perched aquifers, m)
   grid *_GWupstreamBC; //gw flux upstream boundary condition (m2.s-1)
@@ -426,9 +427,12 @@ public:
   grid *getPondingWater() const {
     return _ponding;
   }
-  grid *getPonding_old() const {
-    return _ponding_old;
+  grid *getChannelWater() const {
+    return _Schannel;
   }
+  // grid *getPonding_old() const {
+  //   return _ponding_old;
+  // }
   grid *getStreamflow() const {
     return _Disch_old;
   }

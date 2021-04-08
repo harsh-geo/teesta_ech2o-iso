@@ -47,7 +47,7 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getd2Hsnowpack()->matrix[r][c] == getd2Hsnowpack()->nodata) {
 	  string e("Initial d2H map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getd2Hsurface()->matrix[r][c] == getd2Hsurface()->nodata) {
+	if (getd2Hchannel()->matrix[r][c] == getd2Hchannel()->nodata) {
 	  string e("Initial d2H map in channel contains no data values inside the valid channel domain...\n");
 	  throw e;}
 	if (getd2Hsoil1()->matrix[r][c] ==getd2Hsoil1()->nodata) {
@@ -68,7 +68,7 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getd18Osnowpack()->matrix[r][c] == getd18Osnowpack()->nodata) {
 	  string e("Initial d18O map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getd18Osurface()->matrix[r][c] == getd18Osurface()->nodata) {
+	if (getd18Ochannel()->matrix[r][c] == getd18Ochannel()->nodata) {
 	  string e("Initial d18O map in channel contains no data values inside the valid channel domain...\n");
 	  throw e;}
 	if (getd18Osoil1()->matrix[r][c] == getd18Osoil1()->nodata) {
@@ -89,7 +89,7 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getcClsnowpack()->matrix[r][c] == getcClsnowpack()->nodata) {
 	  string e("Initial cCl map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getcClsurface()->matrix[r][c] == getcClsurface()->nodata) {
+	if (getcClchannel()->matrix[r][c] == getcClchannel()->nodata) {
 	  string e("Initial cCl map in channel contains no data values inside the valid channel domain...\n");
 	  throw e;}
 	if (getcClsoil1()->matrix[r][c] == getcClsoil1()->nodata) {
@@ -110,7 +110,7 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getAgesnowpack()->matrix[r][c] == getAgesnowpack()->nodata) {
 	  string e("Initial Age map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getAgesurface()->matrix[r][c] == getAgesurface()->nodata) {
+	if (getAgechannel()->matrix[r][c] == getAgechannel()->nodata) {
 	  string e("Initial Age map in channel contains no data values inside the valid channel domain...\n");
 	  throw e;}
 	if (getAgesoil1()->matrix[r][c] == getAgesoil1()->nodata) {

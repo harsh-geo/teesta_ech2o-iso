@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -60,10 +60,10 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 ponding = 0;
   REAL8 gw = 0; //gravitational water
   REAL8 leak = 0; //bedrock leakage flux;
-  
+
   double d1, d2, d3; // soil layers' depths
   double fc; //field capacity in third layer (for tracking)
-  
+
   //aerodynamic resistance parameters
   REAL8 za; //height of wind speed measurements
   REAL8 z0u; // roughness length for understory
@@ -92,8 +92,9 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   // Set EvapS to zero before looping over baresoil/understory
   _EvaporationS_all->reset();
 
+  // Tracking: initial reset of lateral output signatures
   if(ctrl.sw_trck)
-    trck.OutletVals(ctrl, 0, 0, 0);
+    trck.OutletVals(*this, ctrl, 0, 0, 0);
 
 #pragma omp parallel default(shared) \
   private(r, c, ra, rs, Ts, Tsold, Tdold, LAI, BeersK, Temp_can, emis_can, \
@@ -111,14 +112,14 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	r = _vSortedGrid.cells[j].row;
 	c = _vSortedGrid.cells[j].col;
 
-	// Initialize Age of evapS to zero, 
+	// Initialize Age of evapS to zero,
 	if(ctrl.sw_trck && ctrl.sw_2H)
-	  trck.setd2HevapS_sum(r, c, -1000); 
+	  trck.setd2HevapS_sum(r, c, -1000);
 	if(ctrl.sw_trck && ctrl.sw_18O)
 	  trck.setd18OevapS_sum(r, c, -1000);
 	if(ctrl.sw_trck && ctrl.sw_Age)
 	  trck.setAgeevapS_sum(r, c, 0);
-	
+
 	wind = atm.getWindSpeed()->matrix[r][c];
 
 	theta = _soilmoist1->matrix[r][c]; //soil moisture at time t
@@ -127,7 +128,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	ponding = _ponding->matrix[r][c]; //surface ponding at time t
 	//gw = _GravityWater->matrix[r][c]; //gravity water at time t
 	leak = 0;
-	
+
 	fc = _fieldcapL3->matrix[r][c];
 	d1 = _depth_layer1->matrix[r][c];
 	d2 = _depth_layer2->matrix[r][c];
@@ -135,7 +136,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	//gravity water in L3 at time t
 	gw = std::max<double>(0, (theta3-fc)*d3);
-	
+
 	nr = 0;
 	le = 0;
 	sens = 0;
@@ -149,8 +150,8 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	// Infiltration + percolation if exceeds porosity
 	Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw,
-			 dt, r, c); 
-	// Percolation if exceeding field capacity (L1 and L2), 
+			 dt, r, c);
+	// Percolation if exceeding field capacity (L1 and L2),
 	// goes to GW in L3 (and bedrock leakage if activated)
 	SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding, gw, leak, dt, r, c);
 
@@ -169,10 +170,10 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	if(ctrl.Rep_WaterTableDepth == 1 || ctrl.RepTs_WaterTableDepth == 1)
 	  CalcSoilMoistureProfile(atm, ctrl, getSoilMoist_av()->matrix[r][c], r,c);
 	*/
-	
+
 	// Tracking
 	if(ctrl.sw_trck)
-	  _soilmoist1->matrix[r][c] = theta; 
+	  _soilmoist1->matrix[r][c] = theta;
 
 	nsp = fForest->getNumSpecies();
 	treeheight = 0;
@@ -219,7 +220,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 				      emis_can, Temp_can, nr, le, sens, grndh, snowh, mltht,
 				      Tsold, evap, ponding, theta, Ts, Tdold, p, r, c, s);
 
-	    
+
 	    _Evaporation->matrix[r][c] += evap; //evaporation at t=t+1 (weighted by p)
 	    _EvaporationS_all->matrix[r][c] += evap; //soil evaporation at t=t+1 (weighted by p)
 	    // individual component of Esoil and ET (below vegetation only, de-weighted!)
@@ -228,15 +229,15 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      etc = fForest->getEvapoTransp(s, r, c);
 	      fForest->setETSpecies(s, r, c, etc + evap/p);
 	    }
-	    
-	    
+
+
 	  }//for over the species
 
 	// Update soil moisture objects
 	_soilmoist1->matrix[r][c] = theta; //soil moisture at t=t+1
 	_soilmoist2->matrix[r][c] = theta2;
 	_soilmoist3->matrix[r][c] = theta3;
-	
+
 	_netrad_srf->matrix[r][c] = nr;
 	_latheat_srf->matrix[r][c] = le;
 	_sensheat_srf->matrix[r][c] = sens;

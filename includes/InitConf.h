@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -49,7 +49,7 @@ struct Control{
   float report_times; //times at which report outputs time series
   float reportMap_times; //times at which report outputs maps
   float reportMap_start; // absolute time from which report outputs maps
-  
+
   float current_t_step; //current time step (seconds)
   unsigned int current_ts_count; //current count of time step
 
@@ -62,7 +62,7 @@ struct Control{
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
   bool sw_channel; //switch to turn on and off the channel option
   bool sw_Zpf; // switch for depth-dependent pedotransfer function
-  
+
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer
@@ -74,7 +74,7 @@ struct Control{
   // LAI time series binaries (if toggle_veg_dyn ==2)
   // file names (per species) = name below + "_"+ species number (starting at 0) + ".bin"
   string fn_LAI_timeseries;
-  
+
   /*Base maps filenames*/
   string fn_dem; //local base dem filename that forces grid geometry
   string fn_ldd; //local drain direction map filename
@@ -140,7 +140,7 @@ struct Control{
   string fn_precip; //
   string fn_rel_humid; //relative humidity
   string fn_wind_speed; //wind speed ms-1
-  
+
   /*Forest patches and forest input files*/
   int NumSpecs; //number of tree species in the simulation
   string fn_patches;
@@ -166,7 +166,7 @@ struct Control{
   bool Rep_Infilt_Cap;
   bool Rep_Streamflow;
   bool Rep_Saturation_Area;
-  bool Rep_Ponding;
+  bool Rep_Surface_Water;
   bool Rep_Soil_Water_Content_Average;
   bool Rep_Soil_Water_Content_12;
   bool Rep_Soil_Water_Content_L1;
@@ -194,7 +194,7 @@ struct Control{
   bool Rep_Snow_Heat;
   bool Rep_Soil_Temperature;
   bool Rep_Skin_Temperature;
-  
+
   bool Rep_GWtoChn;
   bool Rep_SrftoChn;
   bool Rep_GWtoChnacc;
@@ -208,7 +208,7 @@ struct Control{
   bool Rep_Recharge;
   bool Rep_ReturnL2;
   bool Rep_Leakage;
-  
+
   bool Rep_LattoSrf;
   bool Rep_LattoChn;
   bool Rep_LattoGW;
@@ -243,7 +243,7 @@ struct Control{
   bool Rep_Einterception_sum;
   bool Rep_Esoil_sum;
   bool Rep_Canopy_Water_Stor_sum;
-  
+
   bool Rep_Veget_frac;
   bool Rep_Stem_Density;
   bool Rep_RootFrac1Species;
@@ -266,7 +266,7 @@ struct Control{
   bool Rep_Transpiration;
   bool Rep_Einterception;
   bool Rep_Esoil;
-  
+
   /*time series reporting input files*/
   string fn_rep_mask;
 
@@ -282,7 +282,7 @@ struct Control{
   bool RepTs_SWE;
   bool RepTs_Infilt_Cap;
   bool RepTs_Streamflow;
-  bool RepTs_Ponding;
+  bool RepTs_Surface_Water;
   bool RepTs_Soil_Water_Content_Average;
   bool RepTs_Soil_Water_Content_12;
   bool RepTs_Soil_Water_Content_L1;
@@ -319,7 +319,7 @@ struct Control{
   bool RepTs_Recharge;
   bool RepTs_ReturnL2;
   bool RepTs_Leakage;
-  
+
   bool RepTs_LattoSrf;
   bool RepTs_LattoChn;
   bool RepTs_LattoGW;
@@ -335,7 +335,7 @@ struct Control{
   bool RepTs_Einterception_sum;
   bool RepTs_Esoil_sum;
   bool RepTs_Canopy_Water_Stor_sum;
-  
+
   bool RepTs_Veget_frac;
   bool RepTs_Stem_Density;
   bool RepTs_RootFrac1Species;
@@ -357,7 +357,7 @@ struct Control{
   bool RepTs_Transpiration;
   bool RepTs_Einterception;
   bool RepTs_Esoil;
-  
+
   // Tracking  -------------------------------------------------
   // Tracking inputs
   string fn_tracking;
@@ -373,15 +373,15 @@ struct Control{
   int toggle_hs; // toggle to choose which surface relative humidity for fractionation: 0->hs=1, 1->Lee&Pielke 1992, 2->Soderberg 2012
   int toggle_n; // toggle to choose how the turbulent factor is calculated for kinetic fractionation: 0->n=1, 1->follows Mathieu and Bariac 1996
   int toggle_ek; // choose how kinetic fractio. factor is calculated: 0=Merlivat, 1=Vogt, 2=Merlivat & Jouzel
-  int toggle_mix; // choose how input+output mixing is done: 
+  int toggle_mix; // choose how input+output mixing is done:
   // 0->immediate mixing without volume change with output, (Vag=V(t), Cag=C(t+1))
-  // 1->using average "useful" volume (still without sotrage limit if Fin or Fout >> Vt, Vt+1): 
+  // 1->using average "useful" volume (still without sotrage limit if Fin or Fout >> Vt, Vt+1):
   //    Cag=(C(t)+C(t+1))/2, Vag=(V(t)+Fin+max(0,V(t)-Fout))/2
 
   // Input map for the ageing domain (allows to have a control volume where allow lateral
   // inputs enter with age = 0 if desired
   string fn_AgeDomain;
-    
+
   string fn_psi_MW; // Transition pressure (in meters of head) from tightly-bound
   // to tightly-bound to mobile water (if sw_TPD =1)
 
@@ -394,7 +394,7 @@ struct Control{
   string fn_d2Hsoil2;
   string fn_d2Hsoil3;
   //string fn_d2Hgroundwater;
-  
+
   string fn_d18Oprecip; // O eighteen signature in precipitations (d18O, per mil)
   //string fn_d18Ocanopy;
   string fn_d18Osnowpack;
@@ -412,7 +412,7 @@ struct Control{
   string fn_cClsoil2;
   string fn_cClsoil3;
   //string fn_cClgroundwater;
-  
+
   //string fn_Agecanopy;
   string fn_Agesnowpack;
   string fn_Agesurface;
@@ -420,7 +420,7 @@ struct Control{
   string fn_Agesoil2;
   string fn_Agesoil3;
   //string fn_Agegroundwater;
-  
+
   /* maps report */
   bool Rep_Moist_MW1;
   bool Rep_Moist_MW2;
@@ -432,7 +432,8 @@ struct Control{
   bool Rep_d2Hcanopy;
   bool Rep_d2Hcanopy_sum;
   bool Rep_d2Hsnowpack;
-  bool Rep_d2Hsurface;
+  bool Rep_d2Hponding;
+  bool Rep_d2Hchannel;
   bool Rep_d2Hsoil1;
   bool Rep_d2Hsoil2;
   bool Rep_d2HsoilUp;
@@ -450,12 +451,13 @@ struct Control{
   bool Rep_d2H_MW2;
   bool Rep_d2H_TB1;
   bool Rep_d2H_TB2;
-  
+
   bool Rep_d18Oprecip;
   bool Rep_d18Ocanopy;
   bool Rep_d18Ocanopy_sum;
   bool Rep_d18Osnowpack;
-  bool Rep_d18Osurface;
+  bool Rep_d18Oponding;
+  bool Rep_d18Ochannel;
   bool Rep_d18Osoil1;
   bool Rep_d18Osoil2;
   bool Rep_d18OsoilUp;
@@ -478,7 +480,8 @@ struct Control{
   bool Rep_cClcanopy;
   bool Rep_cClcanopy_sum;
   bool Rep_cClsnowpack;
-  bool Rep_cClsurface;
+  bool Rep_cClponding;
+  bool Rep_cClchannel;
   bool Rep_cClsoil1;
   bool Rep_cClsoil2;
   bool Rep_cClsoilUp;
@@ -490,11 +493,12 @@ struct Control{
   bool Rep_cCl_MW2;
   bool Rep_cCl_TB1;
   bool Rep_cCl_TB2;
-  
+
   bool Rep_Agecanopy;
   bool Rep_Agecanopy_sum;
   bool Rep_Agesnowpack;
-  bool Rep_Agesurface;
+  bool Rep_Ageponding;
+  bool Rep_Agechannel;
   bool Rep_Agesoil1;
   bool Rep_Agesoil2;
   bool Rep_AgesoilUp;
@@ -517,7 +521,7 @@ struct Control{
   bool Rep_Age_TB1;
   bool Rep_Age_TB2;
   bool Rep_Age_TBUp;
-  
+
   // Time series
   bool RepTs_Moist_MW1;
   bool RepTs_Moist_MW2;
@@ -529,7 +533,8 @@ struct Control{
   bool RepTs_d2Hcanopy;
   bool RepTs_d2Hcanopy_sum;
   bool RepTs_d2Hsnowpack;
-  bool RepTs_d2Hsurface;
+  bool RepTs_d2Hponding;
+  bool RepTs_d2Hchannel;
   bool RepTs_d2Hsoil1;
   bool RepTs_d2Hsoil2;
   bool RepTs_d2HsoilUp;
@@ -547,12 +552,13 @@ struct Control{
   bool RepTs_d2H_MW2;
   bool RepTs_d2H_TB1;
   bool RepTs_d2H_TB2;
-  
+
   bool RepTs_d18Oprecip;
   bool RepTs_d18Ocanopy;
   bool RepTs_d18Ocanopy_sum;
   bool RepTs_d18Osnowpack;
-  bool RepTs_d18Osurface;
+  bool RepTs_d18Oponding;
+  bool RepTs_d18Ochannel;
   bool RepTs_d18Osoil1;
   bool RepTs_d18Osoil2;
   bool RepTs_d18OsoilUp;
@@ -570,12 +576,13 @@ struct Control{
   bool RepTs_d18O_MW2;
   bool RepTs_d18O_TB1;
   bool RepTs_d18O_TB2;
-    
+
   bool RepTs_cClprecip;
   bool RepTs_cClcanopy;
   bool RepTs_cClcanopy_sum;
   bool RepTs_cClsnowpack;
-  bool RepTs_cClsurface;
+  bool RepTs_cClponding;
+  bool RepTs_cClchannel;
   bool RepTs_cClsoil1;
   bool RepTs_cClsoil2;
   bool RepTs_cClsoilUp;
@@ -587,11 +594,12 @@ struct Control{
   bool RepTs_cCl_MW2;
   bool RepTs_cCl_TB1;
   bool RepTs_cCl_TB2;
-    
+
   bool RepTs_Agecanopy;
   bool RepTs_Agecanopy_sum;
   bool RepTs_Agesnowpack;
-  bool RepTs_Agesurface;
+  bool RepTs_Ageponding;
+  bool RepTs_Agechannel;
   bool RepTs_Agesoil1;
   bool RepTs_Agesoil2;
   bool RepTs_AgesoilUp;
@@ -615,16 +623,16 @@ struct Control{
   bool RepTs_Age_TB2;
   bool RepTs_Age_TBUp;
     // --------------------------
-  
-  
+
+
   Control(){ 	current_ts_count = 1;
     toggle_ra = 0;
   };
 
   int ReadConfigFile(string confilename = "config.ini");
-  
+
   int ReadConfigTrck(string confilename = "configTrck.ini");
-  
+
   void AdvanceTimeStep(){
     current_ts_count++;
     current_t_step = current_ts_count * dt;

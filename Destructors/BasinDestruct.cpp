@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -78,6 +78,8 @@ Basin::~Basin(){
     delete _Temp_d;
   if(_ponding)
     delete _ponding;
+  if(_Schannel)
+    delete _Schannel;
   if(_Ksat0)
     delete _Ksat0;
   if(_kKsat)
@@ -104,18 +106,18 @@ Basin::~Basin(){
     delete _porosityL2;
   if(_porosityL3)
     delete _porosityL3;
-      if(_psi_aeL1)
-  delete _psi_aeL1;
-if(_psi_aeL2)
-  delete _psi_aeL2;
-if(_psi_aeL3)
-  delete _psi_aeL3;
-      if(_BClambdaL1)
-  delete _BClambdaL1;
-if(_BClambdaL2)
-  delete _BClambdaL2;
-if(_BClambdaL3)
-  delete _BClambdaL3;
+  if(_psi_aeL1)
+    delete _psi_aeL1;
+  if(_psi_aeL2)
+    delete _psi_aeL2;
+  if(_psi_aeL3)
+    delete _psi_aeL3;
+  if(_BClambdaL1)
+    delete _BClambdaL1;
+  if(_BClambdaL2)
+    delete _BClambdaL2;
+  if(_BClambdaL3)
+    delete _BClambdaL3;
   if(_theta_rL1)
     delete _theta_rL1;
   if(_theta_rL2)
@@ -216,8 +218,8 @@ if(_BClambdaL3)
   if(fForest)
     delete fForest;
 
-  if(_ponding_old)
-    delete _ponding_old;
+  // if(_ponding_old)
+  //   delete _ponding_old;
   if(_FluxCnptoSrf)
     delete _FluxCnptoSrf;
   if(_FluxCnptoSnow)
@@ -259,10 +261,10 @@ if(_BClambdaL3)
   if(_FluxGWtoLat)
     delete _FluxGWtoLat;
   if(_FluxGWtoChn)
-	delete _FluxGWtoChn;
+	 delete _FluxGWtoChn;
   if(_FluxSrftoChn)
     delete _FluxSrftoChn;
-  
+
   if(_AccInfilt)
     delete _AccInfilt;
   if(_AccExfilt)

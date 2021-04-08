@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -65,12 +65,12 @@ class Atmosphere{
   grid *_d2Hprecip; //Isotopic signature of precipitation (2H per mil)
   grid *_d18Oprecip; //Isotopic signature of precipitation (18O per mil)
   grid *_cClprecip; // Chloride concentration in precipitation (mg L-1)
-  
+
   void CountNumZones();
   vectCells SortGrid(int zoneId);
   UINT4 InitiateClimateMap(ifstream & ifHandle, grid & ClimMap);
   // internal function that updates a climate map
-  int UpdateClimateMap(ifstream & ifHandle, grid & ClimMap);
+  UINT4 UpdateClimateMap(ifstream & ifHandle, grid & ClimMap);
   int AdjustPrecip();
 
   //climate data file handles
@@ -85,9 +85,9 @@ class Atmosphere{
   ifstream ifd2Hprecip;
   ifstream ifd18Oprecip;
   ifstream ifcClprecip;
-  
+
  public:
-  
+
   Atmosphere();
   Atmosphere(Control &ctrl);
   ~Atmosphere();
@@ -147,7 +147,7 @@ class Atmosphere{
   {
     return _Wind_speed;
   }
-  
+
   // Tracer tracking
   grid *getd2Hprecip() const
   {
@@ -161,7 +161,7 @@ class Atmosphere{
   {
     return _cClprecip;
   }
-  
+
   //setter
   void setPrecip(UINT4 row, UINT4 col, REAL8 value)
   {

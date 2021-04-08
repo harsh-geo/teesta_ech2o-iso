@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -44,6 +44,7 @@ struct Budget {
   //init storages
   double initsnowpack; //m3
   double initponding; //m3
+  double initchannel; //m3
   //double initvadose; //m3
   double initL1, initL2, initL3; //m3
   //double initgravwater; //m3
@@ -53,17 +54,18 @@ struct Budget {
   REAL8 canopy; //m3
   double snowpack; //m3
   double ponding; //m3
+  double channel; //m3
   double vadose; //m3
   double soilL1, soilL2, soilL3; //m3
   double rootzone; //m3
   //double gravwater; //m3
   double grndwater; //m3
-  
+
   //water inputs
   double precipitation;
   double snowfall;
-  
-  
+
+
   //water outputs
   double evaporation; //m3s-1
   double evaporationS; //m3s-1
@@ -72,22 +74,22 @@ struct Budget {
   double leakage; //m3s-1
   double ovlndflow; //m3s-1
   double gwtrflow; //m3s-1
-  
+
   // internal fluxes
   double gwtochn; //m3
   double srftochn; //m3
   double recharge; //m3
-  
+
   //saturation extent
   double satarea; //%
-  
+
   double AccountFluxes(const grid *map, const Basin *b);
   double AccountFluxes(const grid *map, const Atmosphere *b);
   double AccountFluxes(const vectCells *timeseries, const Basin *b);
   double AccountStorages(const grid *map, const Basin *b);
   double AccountStorages(const grid *map1, const grid *map2, const Basin *b);
   double AccountRelArea(const grid *map, const Basin *b);
-  
+
   void TotalPrecipitation(const grid* map, const Atmosphere *b);
   void TotalEvaporation(const grid* map, const Basin *b);
   void TotalEvaporationS(const grid* map, const Basin *b);
@@ -99,6 +101,7 @@ struct Budget {
   void TotalStorage(	const grid *Canopy,
 			const grid *Snow,
 			const grid *Ponding,
+      const grid *Channel,
 			//const grid *Vadose,
 			const grid *SoilL1,
 			const grid *SoilL2,
@@ -116,32 +119,33 @@ struct Budget {
 
   // Tracking --------------------------------------------------------------------------
   double MBErr_d2H, MBErr_d18O, MBErr_cCl, MBErr_Age;
-  
+
   double AccountTrckFluxes(const grid *map1, const grid *map2, const Basin *b);
   double AccountTrckFluxes2(const grid *map1, const grid *map2, const Basin *b);
   double AccountTrckFluxes(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const grid *map, const Atmosphere *b);//, const Control *ctrl);
   double AccountTrckFluxes(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckFluxes2(const vectCells *timeseries1, const vectCells *timeseries2);
-  double AccountTrckStorages(const grid *map1, const grid *map2, const Basin *b); 
-  double AccountTrckStorages2(const grid *map1, const grid *map2, const Basin *b); 
-  double AccountTrckVadose(const grid *mapL1, const grid *mapCL1, 
-			   const grid *mapL2, const grid *mapCL2, 
-			   const grid *mapL3, const grid *mapCL3, 
-			   //const grid *mapGW, const grid *mapCGW, 
-			   const Basin *b); 
-  double AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const grid *mappL1, 
-			     const grid *mapL2, const grid *mapCL2, const grid *mappL2, 
-			     const grid *mapL3, const grid *mapCL3, const grid *mappL3, 
-			     //const grid *mapGW, const grid *mapCGW, 
-			     const Basin *b); 
-  double AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy, 
-			   const grid *mapSnow, const grid *mapCSnow, 
-			   const grid *mapSurface, const grid *mapCSurface, 
-			   const grid *mapL1, const grid *mapCL1, 
-			   const grid *mapL2, const grid *mapCL2, 
-			   const grid *mapL3, const grid *mapCL3, 
-			   //const grid *mapGW, const grid *mapCGW, 
+  double AccountTrckStorages(const grid *map1, const grid *map2, const Basin *b);
+  double AccountTrckStorages2(const grid *map1, const grid *map2, const Basin *b);
+  double AccountTrckVadose(const grid *mapL1, const grid *mapCL1,
+			   const grid *mapL2, const grid *mapCL2,
+			   const grid *mapL3, const grid *mapCL3,
+			   //const grid *mapGW, const grid *mapCGW,
+			   const Basin *b);
+  double AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const grid *mappL1,
+			     const grid *mapL2, const grid *mapCL2, const grid *mappL2,
+			     const grid *mapL3, const grid *mapCL3, const grid *mappL3,
+			     //const grid *mapGW, const grid *mapCGW,
+			     const Basin *b);
+  double AccountTrckDomain(const grid *mapScanopy, const grid *mapCcanopy,
+			   const grid *mapSsnow, const grid *mapCsnow,
+			   const grid *mapSponding, const grid *mapCponding,
+         const grid *mapSchannel, const grid *mapCchannel,
+			   const grid *mapSL1, const grid *mapCL1,
+			   const grid *mapSL2, const grid *mapCL2,
+			   const grid *mapSL3, const grid *mapCL3,
+			   //const grid *mapGW, const grid *mapCGW,
 			   const Basin *b);
   double AccountTrckET(const grid* evapS, const grid* CevapS,
 		       const grid* evapI, const grid* CevapI,
@@ -169,19 +173,20 @@ struct Budget {
   void TotalStorage_d2H( const grid *Canopy, const grid *Canopy_d2H,
 			const grid *Snow, const grid *Snow_d2H,
 			const grid *Ponding, const grid *Ponding_d2H,
+      const grid *Channel, const grid *Channel_d2H,
 			const grid *SoilL1_Water, const grid *SoilL1_d2H,
 			 const grid *ProotzoneL1,
 			 const grid *SoilL2, const grid *SoilL2_d2H,
-			 const grid *ProotzoneL2,			       
+			 const grid *ProotzoneL2,
 			 const grid *SoilL3, const grid *SoilL3_d2H,
 			 const grid *ProotzoneL3,
 			 const grid *GWater, const grid *GWater_d2H,
 			const Basin *b);//, const Control *ctrl);
-  void InstPrecipitation_d2H(const grid* precip, const grid* Cprecip, 
+  void InstPrecipitation_d2H(const grid* precip, const grid* Cprecip,
 			     const Basin *b);
-  void InstEvaporation_d2H(const grid* evapS, const grid* CevapS, 
-			    const grid* evapI, const grid* CevapI, 
-			    const grid* evapT, const grid* CevapT, 
+  void InstEvaporation_d2H(const grid* evapS, const grid* CevapS,
+			    const grid* evapI, const grid* CevapI,
+			    const grid* evapT, const grid* CevapT,
 			    const Basin *b);
   void InstEvaporationS_d2H(const grid* map1, const grid* map2, const Basin *b);
   void InstEvaporationI_d2H(const grid* map1, const grid* map2, const Basin *b);
@@ -189,12 +194,12 @@ struct Budget {
   void InstBedrockLeakage_d2H(const grid* map1, const grid* map2, const Basin*b);
   void InstOvlndFlow_d2H(const vectCells *timeseries1, const vectCells *timeseries2);
   void InstGrndFlow_d2H(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstOut_d2H(const grid* evapS, const grid* CevapS, 
-			   const grid* evapI, const grid* CevapI, 
-			   const grid* evapT, const grid* CevapT, 
+  void InstOut_d2H(const grid* evapS, const grid* CevapS,
+			   const grid* evapI, const grid* CevapI,
+			   const grid* evapT, const grid* CevapT,
 			   const grid* leakage, const grid* Cleakage,
 			   const vectCells *OvlndOut, const vectCells *COvlndOut,
-			   const vectCells *GWOut, const vectCells *CGWOut, 
+			   const vectCells *GWOut, const vectCells *CGWOut,
 			   const Basin *b);
   void InstSrftoChn_d2H(const grid* map1, const grid* map2, const Basin*b);
   void InstGWtoChn_d2H(const grid* map1, const grid* map2, const Basin*b);
@@ -210,19 +215,20 @@ struct Budget {
   void TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
 			  const grid *Snow, const grid *Snow_d18O,
 			  const grid *Ponding, const grid *Ponding_d18O,
+        const grid *Channel, const grid *Channel_d18O,
 			  const grid *SoilL1_Water, const grid *SoilL1_d18O,
 			  const grid *ProotzoneL1,
 			  const grid *SoilL2, const grid *SoilL2_d18O,
-			  const grid *ProotzoneL2,			       
+			  const grid *ProotzoneL2,
 			  const grid *SoilL3, const grid *SoilL3_d18O,
 			  const grid *ProotzoneL3,
  			  const grid *GWater, const grid *GWater_d18O,
 			  const Basin *b);//, const Control *ctrl);
-  void InstPrecipitation_d18O(const grid* precip, const grid* Cprecip, 
+  void InstPrecipitation_d18O(const grid* precip, const grid* Cprecip,
 			      const Basin *b);
-  void InstEvaporation_d18O(const grid* evapS, const grid* CevapS, 
-			    const grid* evapI, const grid* CevapI, 
-			    const grid* evapT, const grid* CevapT, 
+  void InstEvaporation_d18O(const grid* evapS, const grid* CevapS,
+			    const grid* evapI, const grid* CevapI,
+			    const grid* evapT, const grid* CevapT,
 			    const Basin *b);
   void InstEvaporationS_d18O(const grid* map1, const grid* map2, const Basin *b);
   void InstEvaporationI_d18O(const grid* map1, const grid* map2, const Basin *b);
@@ -230,12 +236,12 @@ struct Budget {
   void InstBedrockLeakage_d18O(const grid* map1, const grid* map2, const Basin*b);
   void InstOvlndFlow_d18O(const vectCells *timeseries1, const vectCells *timeseries2);
   void InstGrndFlow_d18O(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstOut_d18O(const grid* evapS, const grid* CevapS, 
-			   const grid* evapI, const grid* CevapI, 
-			   const grid* evapT, const grid* CevapT, 
+  void InstOut_d18O(const grid* evapS, const grid* CevapS,
+			   const grid* evapI, const grid* CevapI,
+			   const grid* evapT, const grid* CevapT,
 			   const grid* leakage, const grid* Cleakage,
 			   const vectCells *OvlndOut, const vectCells *COvlndOut,
-			   const vectCells *GWOut, const vectCells *CGWOut, 
+			   const vectCells *GWOut, const vectCells *CGWOut,
 			   const Basin *b);
   void InstSrftoChn_d18O(const grid* map1, const grid* map2, const Basin*b);
   void InstGWtoChn_d18O(const grid* map1, const grid* map2, const Basin*b);
@@ -248,27 +254,28 @@ struct Budget {
   void TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
 			  const grid *Snow, const grid *Snow_cCl,
 			  const grid *Ponding, const grid *Ponding_cCl,
+        const grid *Channel, const grid *Channel_cCl,
 			  const grid *SoilL1_Water, const grid *SoilL1_cCl,
 			  const grid *ProotzoneL1,
 			  const grid *SoilL2, const grid *SoilL2_cCl,
-			  const grid *ProotzoneL2,			       
+			  const grid *ProotzoneL2,
 			  const grid *SoilL3, const grid *SoilL3_cCl,
 			  const grid *ProotzoneL3,
  			  const grid *GWater, const grid *GWater_cCl,
 			  const Basin *b);//, const Control *ctrl);
-  void InstPrecipitation_cCl(const grid* precip, const grid* Cprecip, 
+  void InstPrecipitation_cCl(const grid* precip, const grid* Cprecip,
 			      const Basin *b);
   void InstBedrockLeakage_cCl(const grid* map1, const grid* map2, const Basin*b);
   void InstOvlndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
   void InstGrndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
   void InstOut_cCl(const grid* leakage, const grid* Cleakage,
 		   const vectCells *OvlndOut, const vectCells *COvlndOut,
-		   const vectCells *GWOut, const vectCells *CGWOut, 
+		   const vectCells *GWOut, const vectCells *CGWOut,
 		   const Basin *b);
   void InstSrftoChn_cCl(const grid* map1, const grid* map2, const Basin*b);
   void InstGWtoChn_cCl(const grid* map1, const grid* map2, const Basin*b);
   void InstRecharge_cCl(const grid* map1, const grid* map2, const Basin*b);
-  
+
   void TotalPrecipitation_Age();//const grid* map, const Atmosphere *b);//, const Control *ctrl);
   void TotalEvaporationS_Age(const grid* map1, const grid* map2, const Basin *b);
   void TotalEvaporationI_Age(const grid* map1, const grid* map2, const Basin *b);
@@ -279,17 +286,18 @@ struct Budget {
   void TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
 			 const grid *Snow, const grid *Snow_Age,
 			 const grid *Ponding, const grid *Ponding_Age,
+       const grid *Channel, const grid *Channel_Age,
 			 const grid *SoilL1_Water, const grid *SoilL1_Age,
 			 const grid *ProotzoneL1,
 			 const grid *SoilL2, const grid *SoilL2_Age,
-			 const grid *ProotzoneL2,			       
+			 const grid *ProotzoneL2,
 			 const grid *SoilL3, const grid *SoilL3_Age,
 			 const grid *ProotzoneL3,
 			 const grid *GWater, const grid *GWater_Age,
 			 const Basin *b);//, const Control *ctrl);
-  void InstEvaporation_Age(const grid* evapS, const grid* CevapS, 
-			    const grid* evapI, const grid* CevapI, 
-			    const grid* evapT, const grid* CevapT, 
+  void InstEvaporation_Age(const grid* evapS, const grid* CevapS,
+			    const grid* evapI, const grid* CevapI,
+			    const grid* evapT, const grid* CevapT,
 			    const Basin *b);
   void InstEvaporationS_Age(const grid* map1, const grid* map2, const Basin *b);
   void InstEvaporationI_Age(const grid* map1, const grid* map2, const Basin *b);
@@ -297,21 +305,22 @@ struct Budget {
   void InstBedrockLeakage_Age(const grid* map1, const grid* map2, const Basin*b);
   void InstOvlndFlow_Age(const vectCells *timeseries1, const vectCells *timeseries2);
   void InstGrndFlow_Age(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstOut_Age(const grid* evapS, const grid* CevapS, 
-			   const grid* evapI, const grid* CevapI, 
-			   const grid* evapT, const grid* CevapT, 
+  void InstOut_Age(const grid* evapS, const grid* CevapS,
+			   const grid* evapI, const grid* CevapI,
+			   const grid* evapT, const grid* CevapT,
 			   const grid* leakage, const grid* Cleakage,
 			   const vectCells *OvlndOut, const vectCells *COvlndOut,
-			   const vectCells *GWOut, const vectCells *CGWOut, 
+			   const vectCells *GWOut, const vectCells *CGWOut,
 			   const Basin *b);
   void InstSrftoChn_Age(const grid* map1, const grid* map2, const Basin*b);
   void InstGWtoChn_Age(const grid* map1, const grid* map2, const Basin*b);
   void InstRecharge_Age(const grid* map1, const grid* map2, const Basin*b);
 
-    
+
   double initcanopy_d2H, initcanopy_d18O, initcanopy_cCl, initcanopy_Age; //m3.'tracer-unit'
   double initsnowpack_d2H, initsnowpack_d18O, initsnowpack_cCl, initsnowpack_Age; //m3.'tracer-unit'
   double initponding_d2H, initponding_d18O, initponding_cCl, initponding_Age; //m3.'tracer-unit'
+  double initchannel_d2H, initchannel_d18O, initchannel_cCl, initchannel_Age; //m3.'tracer-unit'
   double initL1_d2H, initL1_d18O, initL1_cCl, initL1_Age; //m3.'tracer-unit'
   double initL2_d2H, initL2_d18O, initL2_cCl, initL2_Age; //m3.'tracer-unit'
   double initL3_d2H, initL3_d18O, initL3_cCl, initL3_Age; //m3.'tracer-unit'
@@ -320,6 +329,7 @@ struct Budget {
   double canopy_d2H, canopy_d18O, canopy_cCl, canopy_Age; //m3.'tracer-unit'
   double snowpack_d2H, snowpack_d18O, snowpack_cCl, snowpack_Age; //m3.'tracer-unit'
   double ponding_d2H, ponding_d18O, ponding_cCl, ponding_Age; //m3.'tracer-unit'
+  double channel_d2H, channel_d18O, channel_cCl, channel_Age; //m3.'tracer-unit'
   double soilL1_d2H, soilL1_d18O, soilL1_cCl, soilL1_Age; //m3.'tracer-unit'
   double soilL2_d2H, soilL2_d18O, soilL2_cCl, soilL2_Age; //m3.'tracer-unit'
   double soilL3_d2H, soilL3_d18O, soilL3_cCl, soilL3_Age; //m3.'tracer-unit'
@@ -333,10 +343,10 @@ struct Budget {
   double leakage_d2H, leakage_d18O, leakage_cCl, leakage_Age; //m3
   double ovlndflow_d2H, ovlndflow_d18O, ovlndflow_cCl, ovlndflow_Age; //m3
   double gwtrflow_d2H, gwtrflow_d18O, gwtrflow_cCl, gwtrflow_Age; //m3
-  
+
   // Values specificially for Basind2HSummary.txt
   double d2Hprecip, d2HTot, d2Hvadose, d2Hrootzone;
-  double d2Hcanopy, d2Hsnowpack, d2Hponding;
+  double d2Hcanopy, d2Hsnowpack, d2Hponding, d2Hchannel;
   double d2HsoilL1, d2HsoilL2, d2HsoilL3, d2Hgrndwater;
   // "instantaneous" output ages
   double d2HET, d2HevapS, d2HevapI, d2HevapT;
@@ -345,7 +355,7 @@ struct Budget {
 
   // Values specificially for Basind18OSummary.txt
   double d18Oprecip, d18OTot, d18Ovadose, d18Orootzone;
-  double d18Ocanopy, d18Osnowpack, d18Oponding;
+  double d18Ocanopy, d18Osnowpack, d18Oponding, d18Ochannel;
   double d18OsoilL1, d18OsoilL2, d18OsoilL3, d18Ogrndwater;
   // "instantaneous" output ages
   double d18OET, d18OevapS, d18OevapI, d18OevapT;
@@ -354,7 +364,7 @@ struct Budget {
 
   // Values specificially for BasincClSummary.txt
   double cClprecip, cClTot, cClvadose, cClrootzone;
-  double cClcanopy, cClsnowpack, cClponding;
+  double cClcanopy, cClsnowpack, cClponding, cClchannel;
   double cClsoilL1, cClsoilL2, cClsoilL3, cClgrndwater;
   // "instantaneous" output ages
   double cClgwtochn, cClsrftochn, cClrecharge;
@@ -362,7 +372,7 @@ struct Budget {
 
   // Values specificially for BasinAgeSummary.txt
   double AgeTot, Agevadose, Agerootzone;
-  double Agecanopy, Agesnowpack, Ageponding;
+  double Agecanopy, Agesnowpack, Ageponding, Agechannel;
   double AgesoilL1, AgesoilL2, AgesoilL3, Agegrndwater;
   // "instantaneous" output ages
   double AgeET, AgeevapS, AgeevapI, AgeevapT;
@@ -372,7 +382,7 @@ struct Budget {
 
   void TrckBalanceError(const Control *ctrl);
   // -----------------------------------------------------------------------------------------
-  
+
   //constructor inline
   Budget(const Basin *b, const Control *ctrl, const Tracking *trck)
   {
@@ -381,6 +391,7 @@ struct Budget {
     canopy = 0;
     snowpack = 0;
     ponding = 0;
+    channel = 0;
     soilL1 = 0;
     soilL2 = 0;
     soilL3 = 0;
@@ -403,10 +414,11 @@ struct Budget {
     srftochn = 0;
     gwtochn = 0;
     satarea = 0;
-    
+
     //calculate initial storages
     initsnowpack = AccountStorages(b->getSnowWaterEquiv(), b);
     initponding = AccountStorages(b->getPondingWater(), b);
+    initchannel = AccountStorages(b->getChannelWater(), b);
     //initvadose = AccountStorages(b->getSoilWaterDepth(), b);
     initL1 = AccountStorages(b->getSoilWaterDepthL1(), b);
     initL2 = AccountStorages(b->getSoilWaterDepthL2(), b);
@@ -420,6 +432,7 @@ struct Budget {
       canopy_d2H = 0;
       snowpack_d2H = 0;
       ponding_d2H = 0;
+      channel_d2H = 0;
       soilL1_d2H = 0;
       soilL2_d2H = 0;
       soilL3_d2H = 0;
@@ -430,12 +443,13 @@ struct Budget {
       transpiration_d2H = 0;
       leakage_d2H = 0;
       ovlndflow_d2H = 0;
-      gwtrflow_d2H = 0; 
+      gwtrflow_d2H = 0;
       // Values for Basind2HSummary.txt
       d2Hprecip = 0;
       d2Hcanopy = 0 ;
       d2Hsnowpack = 0;
       d2Hponding = 0;
+      d2Hchannel = 0;
       d2HsoilL1 = 0;
       d2HsoilL2 = 0;
       d2HsoilL3 = 0;
@@ -453,11 +467,12 @@ struct Budget {
       d2Hgwtochn = 0;
       d2Hsrftochn = 0;
       d2Hrecharge = 0;
-      d2HOut = 0;     
+      d2HOut = 0;
       //calculate initial storages
       initcanopy_d2H = 0;
       initsnowpack_d2H = AccountTrckStorages(b->getSnowWaterEquiv(), trck->getd2Hsnowpack(), b);
-      initponding_d2H = AccountTrckStorages(b->getPondingWater(), trck->getd2Hsurface(), b);
+      initponding_d2H = AccountTrckStorages(b->getPondingWater(), trck->getd2Hponding(), b);
+      initchannel_d2H = AccountTrckStorages(b->getChannelWater(), trck->getd2Hchannel(), b);
       initL1_d2H = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getd2Hsoil1(), b);
       initL2_d2H = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getd2Hsoil2(), b);
       initL3_d2H = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getd2Hsoil3(), b);
@@ -468,6 +483,7 @@ struct Budget {
       canopy_d18O = 0;
       snowpack_d18O = 0;
       ponding_d18O = 0;
+      channel_d18O = 0;
       soilL1_d18O = 0;
       soilL2_d18O = 0;
       soilL3_d18O = 0;
@@ -484,6 +500,7 @@ struct Budget {
       d18Ocanopy = 0 ;
       d18Osnowpack = 0;
       d18Oponding = 0;
+      d18Ochannel = 0;
       d18OsoilL1 = 0;
       d18OsoilL2 = 0;
       d18OsoilL3 = 0;
@@ -501,11 +518,12 @@ struct Budget {
       d18Ogwtochn = 0;
       d18Osrftochn = 0;
       d18Orecharge = 0;
-      d18OOut = 0;      
+      d18OOut = 0;
       //calculate initial storages
       initcanopy_d18O = 0;
       initsnowpack_d18O = AccountTrckStorages(b->getSnowWaterEquiv(), trck->getd18Osnowpack(), b);
-      initponding_d18O = AccountTrckStorages(b->getPondingWater(), trck->getd18Osurface(), b);
+      initponding_d18O = AccountTrckStorages(b->getPondingWater(), trck->getd18Oponding(), b);
+      initchannel_d18O = AccountTrckStorages(b->getChannelWater(), trck->getd18Ochannel(), b);
       initL1_d18O = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getd18Osoil1(), b);
       initL2_d18O = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getd18Osoil2(), b);
       initL3_d18O = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getd18Osoil3(), b);
@@ -516,6 +534,7 @@ struct Budget {
       canopy_cCl = 0;
       snowpack_cCl = 0;
       ponding_cCl = 0;
+      channel_cCl = 0;
       soilL1_cCl = 0;
       soilL2_cCl = 0;
       soilL3_cCl = 0;
@@ -529,6 +548,7 @@ struct Budget {
       cClcanopy = 0 ;
       cClsnowpack = 0;
       cClponding = 0;
+      cClchannel = 0;
       cClsoilL1 = 0;
       cClsoilL2 = 0;
       cClsoilL3 = 0;
@@ -542,22 +562,24 @@ struct Budget {
       cClgwtochn = 0;
       cClsrftochn = 0;
       cClrecharge = 0;
-      cClOut = 0;      
+      cClOut = 0;
       //calculate initial storages
       initcanopy_cCl = 0;
       initsnowpack_cCl = AccountTrckStorages(b->getSnowWaterEquiv(), trck->getcClsnowpack(), b);
-      initponding_cCl = AccountTrckStorages(b->getPondingWater(), trck->getcClsurface(), b);
+      initponding_cCl = AccountTrckStorages(b->getPondingWater(), trck->getcClponding(), b);
+      initchannel_cCl = AccountTrckStorages(b->getChannelWater(), trck->getcClchannel(), b);
       initL1_cCl = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getcClsoil1(), b);
       initL2_cCl = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getcClsoil2(), b);
       initL3_cCl = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getcClsoil3(), b);
       initGW_cCl = AccountTrckStorages(b->getInitGroundwater(), trck->getcClGWall(), b);
     }
-    
+
     if(ctrl->sw_trck && ctrl->sw_Age){
       precipitation_Age = 0;
       canopy_Age = 0 ;
       snowpack_Age = 0;
       ponding_Age = 0;
+      channel_Age = 0;
       soilL1_Age = 0;
       soilL2_Age = 0;
       soilL3_Age = 0;
@@ -567,11 +589,12 @@ struct Budget {
       transpiration_Age = 0;
       leakage_Age = 0;
       ovlndflow_Age = 0;
-      gwtrflow_Age = 0;      
+      gwtrflow_Age = 0;
       // Values for BasinAgeSummary.txt
       Agecanopy = 0 ;
       Agesnowpack = 0;
       Ageponding = 0;
+      Agechannel = 0;
       AgesoilL1 = 0;
       AgesoilL2 = 0;
       AgesoilL3 = 0;
@@ -593,14 +616,15 @@ struct Budget {
       //calculate initial storages
       initcanopy_Age = 0;
       initsnowpack_Age = AccountTrckStorages(b->getSnowWaterEquiv(), trck->getAgesnowpack(), b);
-      initponding_Age = AccountTrckStorages(b->getPondingWater(), trck->getAgesurface(), b);
+      initponding_Age = AccountTrckStorages(b->getPondingWater(), trck->getAgeponding(), b);
+      initchannel_Age = AccountTrckStorages(b->getChannelWater(), trck->getAgechannel(), b);
       initL1_Age = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getAgesoil1(), b);
       initL2_Age = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getAgesoil2(), b);
       initL3_Age = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getAgesoil3(), b);
       initGW_Age = AccountTrckStorages(b->getInitGroundwater(), trck->getAgeGWall(), b);
     }
     // ---------------------------------------------------------------------------------------
-      
+
   }
 
 };
