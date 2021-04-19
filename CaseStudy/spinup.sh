@@ -6,7 +6,7 @@ NITER=11
 while [ $COUNT -lt $NITER ]
 do
 	echo "Running iteration ${COUNT}"
-	xterm -e ech2o_iso config.ini
+	xterm -e ech2o config.ini
 	
 	echo "finished run, copying files"
 	cp -f ./Outputs/root0_00.365 ./Spatial/root_0.map
