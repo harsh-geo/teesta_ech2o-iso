@@ -284,9 +284,8 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
       LET = LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c);
       LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
       x[2] = atm.getTemperature()->matrix[r][c];
-      _species[s]._Temp_c->matrix[r][c] = x[2];
     }
-
+    
     evap_a = std::min<REAL8>(-evap_a, fabs(-LE / (rho_w * lambda))); //swap sign since outgoing evaporation is negative and we accumulate it as positive. Also checks for negative evap
     transp_a = std::max<REAL8>(0.0, -LET / (rho_w * lambda)); //swap sign since outgoing evaporation is negative and we accumulate it as positive. Also checks for negative evap
 
@@ -297,6 +296,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     H_a = SensHeatCanopy(atm, ra, x[2], r, c);
     netR_a = NetRadCanopy(atm, x[2], emissivity, albedo, BeerK, LAI, r, c);
     
+    _species[s]._Temp_c->matrix[r][c] = x[2];
     _species[s]._NetR_Can->matrix[r][c] = netR_a ; //Net radiation
     _species[s]._LatHeat_CanE->matrix[r][c] = LE ; // Latent heat of canopy evap
     _species[s]._LatHeat_CanT->matrix[r][c] = LET; // Latent heat of transpiration
