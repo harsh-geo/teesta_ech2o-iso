@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -69,7 +69,7 @@ class Forest {
   // LAI data file handles
   ifstream ifLAI;
   // -------------------------------------------------------------
-  
+
 
   /*State variables*/
 
@@ -95,12 +95,21 @@ public:
 
   UINT4 SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
 				 REAL8 theta_r1, REAL8 theta_r2, REAL8 theta_r3,
-				 REAL8 froot1, REAL8 froot2, REAL8 froot3, REAL8 rootdepth, 
-				 REAL8 psiae, REAL8 bclambda, 
-         REAL8 ra, REAL8 &DelCanStor, REAL8 &evap_a, 
-         REAL8 &transpL1_a, REAL8 &transpL2_a, REAL8 &transpL3_a, 
+				 REAL8 froot1, REAL8 froot2, REAL8 froot3, REAL8 rootdepth,
+				 REAL8 psiae, REAL8 bclambda,
+         REAL8 ra, REAL8 &DelCanStor, REAL8 &evap_a,
+         REAL8 &transpL1_a, REAL8 &transpL2_a, REAL8 &transpL3_a,
 				 REAL8 &LE_a, REAL8 &H_a, REAL8 &netR_a,
 				 UINT4 s, UINT4 r, UINT4 c);
+  UINT4 NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
+         REAL8 rootdepth, REAL8 Sold, REAL8 denom, REAL8 RWUmax,
+         REAL8 psiae, REAL8 bclambda, REAL8 ra,
+         REAL8 airTP, REAL8 airRH, REAL8 fA, REAL8 fB, REAL8 fC,
+         REAL8 LAI, REAL8 albedo, REAL8 emissivity, REAL8 BeerK,
+         REAL8 lwp_low, REAL8 lwp_high, REAL8 gamma, REAL8 leavesurfRH,
+         REAL8 &evap_a, REAL8 &lambda,
+         REAL8 &LET, REAL8 &LE, REAL8 &H, REAL8 &netR, REAL8 &Tc, REAL8 &gc,
+         UINT4 s, UINT4 r, UINT4 c);
   int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor, REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
   int GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl);
 
@@ -164,7 +173,7 @@ public:
   REAL8 getBeersCoeff(UINT4 n, UINT4 row, UINT4 col) const {
     return _species[n].KBeers;
   }
-    
+
   REAL8 getKRoot(UINT4 n) const {
     return _species[n].Kroot;
   }
@@ -328,7 +337,7 @@ public:
   void setWiltingPointVWC3(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _species[n]._theta_wp3->matrix[row][col] = value;
   }
-  
+
   // -- Tracking
   // getters
   grid *getd2Hcanopy(UINT4 n) const {
@@ -360,7 +369,7 @@ public:
   grid *getcClcanopy(UINT4 n) const {
     return _species[n]._cClcanopy;
   }
-  
+
   grid *getAgecanopy(UINT4 n) const {
     return _species[n]._Agecanopy;
   }
@@ -396,7 +405,7 @@ public:
   }
   void setd18OevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _species[n]._d18OevapI->matrix[row][col] = value;
-  } 
+  }
   void setd18OevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _species[n]._d18OevapT->matrix[row][col] = value;
   }
@@ -404,8 +413,8 @@ public:
   void setcClcanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _species[n]._cClcanopy->matrix[row][col] = value;
   }
-  
-  void setAgecanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) { 
+
+  void setAgecanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _species[n]._Agecanopy->matrix[row][col] = value;
   }
   void setAgeevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
@@ -419,8 +428,8 @@ public:
   }
 
   //external interface that updates all LAI maps by calling UpdateLAIMap
-  int AdvanceLAIMaps(); 
-  
+  int AdvanceLAIMaps();
+
   /*  //setters
       void setEvapoTransp(REAL8 ET, UINT4 n, UINT4 row, UINT4 col){
       _species[n]._ET->matrix[row][col] = ET;

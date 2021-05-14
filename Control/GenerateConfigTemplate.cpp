@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -75,23 +75,28 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "#" << endl << "#Water tracking (isotopes and/or ages)" << endl;
     ofOut << "Tracking = 1" << endl ;
-    ofOut << "TrackingConfig = ./configTrck.ini" << endl << endl; 
+    ofOut << "TrackingConfig = ./configTrck.ini" << endl << endl;
 
     ofOut << "#" << endl << "# Options section" << endl << "#" << endl << endl;
-    
+
     ofOut << "MapTypes = csf" << endl;
     ofOut << "Species_State_Variable_Input_Method = tables # maps or tables" << endl << endl;
 
     ofOut << "#== Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
     ofOut << "Channel = 1" << endl ;
-    ofOut << "Pedotransfer_Parameters_profile = 0" << endl << endl << endl;
+    ofOut << "# Experimental feature (may make the model unstable if activated): " << endl ;
+    ofOut << "Root_Uptake_Redistribution = 0" << endl << endl << endl;
 
     ofOut << "# TOGGLE SWITCHES:" << endl << endl;
     ofOut << "# Hydraulic conductivity and porosity profiles --> 3 options each: " << endl ;
     ofOut << "# 0=constant, 1=exponential profile, 2=defined for each layer" << endl ;
     ofOut << "Hydraulic_Conductivity_profile = 0" << endl ;
     ofOut << "Porosity_profile = 0 " << endl;
+    ofOut << "# Pedotransfer parameter profiles (residual moisture, air-entry pressure" << endl ;
+    ofOut << "# and Brooks & Corey lambda), maps read for each layer if activated: " << endl ;
+    ofOut << "Pedotransfer_Parameters_profile = 0 " << endl << endl ;
+
     ofOut << "# Vegetation dynamics (via allocation): 3 modes" << endl;
     ofOut << "# 0 -> desactivated, no dynamic allocation and constant LAI to initial value" <<endl;
     ofOut << "# 1 -> fully activated" << endl;
@@ -100,7 +105,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Used only if Vegetation_dynamics = 2. Files names for each species is" << endl;
     ofOut << "# name below + '_'+ species number (starting at 0) + '.bin'" << endl;
     ofOut<< "TimeSeries_LAI = LAI" << endl << endl;
-    
+
     ofOut << "# Aerodynamic resistance choices: " << endl;
     ofOut << "# 0 = Penman Monteith option " << endl;
     ofOut << "# 1 = Thom and Oliver 1977 " << endl;
@@ -307,7 +312,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Groundwater_Recharge = 0" << endl ;
     ofOut << "Report_Leakage_Out_of_System = 0" << endl ;
     ofOut << "Report_Return_Flow_to_Layer2 = 0" << endl ;
-	
+
     ofOut << "Report_Overland_Inflow = 0" << endl ;
     ofOut << "Report_Stream_Inflow = 0" << endl;
     ofOut << "Report_Groundwater_Inflow = 0 " << endl ;
@@ -315,7 +320,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Stream_Outflow = 0" << endl;
     ofOut << "Report_Groundwater_Outflow = 0" << endl ;
 
-    ofOut << "# (cumulated fluxes)" << endl;   
+    ofOut << "# (cumulated fluxes)" << endl;
     ofOut << "Report_Infiltration_acc = 0" << endl ;
     ofOut << "Report_Return_Flow_Surface_acc = 0" << endl ;
     ofOut << "Report_Percolation_to_Layer2_acc = 0" << endl ;
@@ -336,7 +341,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Groundwater_Outflow_acc = 0" << endl << endl;
     ofOut << "Report_GW_to_Channel_acc = 0 " << endl;
     ofOut << "Report_Surface_to_Channel_acc = 0 " << endl;
-    
+
     ofOut << "# ---------   " << endl;
     ofOut << "# Report time series section " << endl;
     ofOut << "#   " << endl << endl;
@@ -438,4 +443,3 @@ void GenerateConfigTemplate(const char *fn){
     exit(EXIT_FAILURE);
   }
 }
-

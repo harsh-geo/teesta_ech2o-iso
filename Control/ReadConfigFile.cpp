@@ -67,10 +67,11 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     sw_reinfilt = Config.read<bool>("Reinfiltration");
     sw_channel = Config.read<bool>("Channel");
-    sw_Zpf = Config.read<bool>("Pedotransfer_Parameters_profile");
+    sw_dyn_RWU = Config.read<bool>("Root_Uptake_Redistribution");
 
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
+    sw_zPTF = Config.read<bool>("Pedotransfer_Parameters_profile");
 
     // Vegetation dynamics
     toggle_veg_dyn = Config.read<int>("Vegetation_dynamics");
@@ -89,8 +90,6 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     //toggle_soil_water_profile = Config.read<int>("Soil_water_profile_opt");
     toggle_ra = Config.read<int>("Aerodyn_resist_opt");
     toggle_rs = Config.read<int>("Soil_resistance_opt");
-
-
 
     starttime = Config.read<float>("Simul_start");
     endtime = Config.read<float>("Simul_end");
@@ -132,17 +131,17 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_slope, "Slope");
     Config.readInto(fn_poros0, "Top-of-profile_Porosity");
     Config.readInto(fn_theta_r, "Residual_soil_moisture");
-    if(toggle_Poros==1)
+    if(toggle_Poros == 1)
       Config.readInto(fn_kporos, "Porosity_Profile_Coeff");
-    if(toggle_Poros==2){
+    if(toggle_Poros == 2){
       Config.readInto(fn_porosL2, "Porosity_Layer2");
       Config.readInto(fn_porosL3, "Porosity_Layer3");
-      Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
-      Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
-    if(sw_Zpf){
+    if(sw_zPTF){
+        Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+        Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
         Config.readInto(fn_psi_aeL2, "Air_entry_pressure_Layer2");
         Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
         Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");

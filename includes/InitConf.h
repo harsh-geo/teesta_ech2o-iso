@@ -61,7 +61,9 @@ struct Control{
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
   bool sw_channel; //switch to turn on and off the channel option
-  bool sw_Zpf; // switch for depth-dependent pedotransfer function
+  bool sw_dyn_RWU; // switch for indenpendently considering the layers'
+  // in the root water uptake calculation, enabling compensation between layers
+  bool sw_zPTF; // switch for depth-dependent pedotransfer function
 
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation

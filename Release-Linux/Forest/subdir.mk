@@ -2,7 +2,7 @@
 # Automatically-generated file. Do not edit!
 ################################################################################
 
-# Add inputs and outputs from these tool invocations to the build variables 
+# Add inputs and outputs from these tool invocations to the build variables
 CPP_SRCS += \
 ../Forest/AdvanceLAIMaps.cpp \
 ../Forest/CalculateCanopyConduct.cpp \
@@ -18,12 +18,13 @@ CPP_SRCS += \
 ../Forest/LatHeatCanopy.cpp \
 ../Forest/MapGetters.cpp \
 ../Forest/NetRadCanopy.cpp \
+../Forest/NoSperryEnergyWaterBalance.cpp \
 ../Forest/SensHeatCanopy.cpp \
 ../Forest/SetSpeciesParameters.cpp \
 ../Forest/SetSpeciesStateVars.cpp \
 ../Forest/SetSpeciesStateVarsMaps.cpp \
 ../Forest/SolveCanopyEnergyBalance.cpp  \
-../Forest/UpdateLAIMap.cpp 
+../Forest/UpdateLAIMap.cpp
 
 OBJS += \
 ./Forest/AdvanceLAIMaps.o \
@@ -40,12 +41,13 @@ OBJS += \
 ./Forest/LatHeatCanopy.o \
 ./Forest/MapGetters.o \
 ./Forest/NetRadCanopy.o \
+./Forest/NoSperryEnergyWaterBalance.o \
 ./Forest/SensHeatCanopy.o \
 ./Forest/SetSpeciesParameters.o \
 ./Forest/SetSpeciesStateVars.o \
 ./Forest/SetSpeciesStateVarsMaps.o \
 ./Forest/SolveCanopyEnergyBalance.o \
-./Forest/UpdateLAIMap.o 
+./Forest/UpdateLAIMap.o
 
 CPP_DEPS += \
 ./Forest/AdvanceLAIMaps.d \
@@ -62,12 +64,13 @@ CPP_DEPS += \
 ./Forest/LatHeatCanopy.d \
 ./Forest/MapGetters.d \
 ./Forest/NetRadCanopy.d \
+./Forest/NoSperryEnergyWaterBalance.d \
 ./Forest/SensHeatCanopy.d \
 ./Forest/SetSpeciesParameters.d \
 ./Forest/SetSpeciesStateVars.d \
 ./Forest/SetSpeciesStateVarsMaps.d \
 ./Forest/SolveCanopyEnergyBalance.d \
-./Forest/UpdateLAIMap.d 
+./Forest/UpdateLAIMap.d
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -77,5 +80,3 @@ Forest/%.o: ../Forest/%.cpp
 	g++ -DCPU_LITTLE_ENDIAN -I"../includes" -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
-
-
