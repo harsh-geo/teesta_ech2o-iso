@@ -262,9 +262,11 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 				theta_wp = getWiltingPointVWC1(s)->matrix[r][c];
 				theta_wp2 = getWiltingPointVWC2(s)->matrix[r][c];
 				theta_wp3 = getWiltingPointVWC3(s)->matrix[r][c];
-				RWUmax = std::min<REAL8>(d1, rootdepth)*(theta1-theta_wp)+
-									std::min<REAL8>(d2, std::max<REAL8>(0.0,rootdepth-d1))*(theta2-theta_wp2)+
-									std::min<REAL8>(d3, std::max<REAL8>(0.0,rootdepth-d1-d2))*(theta3-theta_wp3);
+				//RWUmax = std::min<REAL8>(d1, rootdepth)*(theta1-theta_wp)+
+				//				std::min<REAL8>(d2, std::max<REAL8>(0.0,rootdepth-d1))*(theta2-theta_wp2)+
+				//					std::min<REAL8>(d3, std::max<REAL8>(0.0,rootdepth-d1-d2))*(theta3-theta_wp3);
+				RWUmax = std::min<REAL8>(d, rootdepth)*(f1n*(theta1-theta_wp)+ \
+									f2n*(theta2-theta_wp2)+f3n*(theta3-theta_wp3));
 
 				NoSperryEnergyWaterBalance(bas, atm, ctrl,
 					std::min<REAL8>(rootdepth, d),
@@ -277,6 +279,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
 				// Transpiration rate (m.s-1)
 				transp_a = std::max<REAL8>(0.0, -LET / (rho_w * lambda));
+
 				//
 				LE_a = LET + LE ;
 
@@ -687,13 +690,13 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 			// Variables used for later budgets
 	    LE_a = LE + LET + LET2 + LET3;
 
+			// Final check if canopy temperature is below 0 (to factor in fusion)
+			lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
+
 			// Convert to transpriation rates (no root fraction, already in LET*)
 			transp_a = std::max<REAL8>(0.0, -LET / (rho_w * lambda));
 			transp2_a = std::max<REAL8>(0.0, -LET2 / (rho_w * lambda));
 			transp3_a = std::max<REAL8>(0.0, -LET3 / (rho_w * lambda));
-
-			// Final check if canopy temperature is below 0 (to factor in fusion)
-			lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 
 			// TO BE IMPROVED (here it modifies gc 4 times...)
 			//Updates canopy conductance with final values of soil potential

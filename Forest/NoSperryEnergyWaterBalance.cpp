@@ -191,6 +191,9 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 		netR = NetRadCanopy(atm, Tc, emissivity, albedo, BeerK, LAI, r, c);
 	}
 
+	// Evap - Latent heat conversion: should snow melting be factored in?
+	lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
+
 	// Make sure E is lower (LE less negative) than maximum canopy evaporation
 	// (from original evap_a) without sign swap since outgoing evaporation
 	// was already negative (to be corrected?)
@@ -207,9 +210,6 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 	// With vertically-variable PTF functions, gc will be weight-summed after
 	if(ctrl.sw_zPTF == 1)
 		gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
-
-	// Evap - Latent heat conversion: should snow melting be factored in?
-	lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 	//////////////////////////////////////////
 
   return EXIT_SUCCESS;

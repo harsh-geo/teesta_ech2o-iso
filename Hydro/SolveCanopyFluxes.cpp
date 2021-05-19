@@ -254,7 +254,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  //theta_available = froot1*std::max<REAL8>(0.0,theta - fForest->getWiltingPointVWC1(s)->matrix[r][c]) +
       //        froot2*std::max<REAL8>(0.0,theta2-fForest->getWiltingPointVWC2(s)->matrix[r][c]) +
       //        froot3*std::max<REAL8>(0.0,theta3-fForest->getWiltingPointVWC3(s)->matrix[r][c]);
-      theta_available = (theta-theta_r1) * froot1 + (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
+    //theta_available = (theta-theta_r1) * froot1 + (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
 	  //cout << "theta_a : " << theta_available << ", theta : " << theta <<
 	  //  ", theta2 : " << theta2 << ", theta3 : " << theta3 << endl;
 
@@ -380,7 +380,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  }
 
 	  // Transpiration-related update etc.
-	  if(ctrl.sw_zPTF || ctrl.sw_dyn_RWU){
+	  if(ctrl.sw_zPTF | ctrl.sw_dyn_RWU){
 
 	  	// In this case the transiration rates have been explicitely calculated
       // for each layer in SolveCanopyEnergrBalance, and transp is transpL1
@@ -399,6 +399,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	  	transp_f += transp * p;
 
+      theta_available = (theta-theta_r1) * froot1n + \
+        (theta2-theta_r2) * froot2n + (theta3-theta_r3) * froot3n;
 	  	//pTrp1 = (theta-fForest->getWiltingPointVWC1(s)->matrix[r][c])*froot1 / theta_available;
 	  	//pTrp2 = (theta2-fForest->getWiltingPointVWC2(s)->matrix[r][c])*froot2 / theta_available;
 	  	//pTrp3 = (theta3-fForest->getWiltingPointVWC3(s)->matrix[r][c])*froot3 / theta_available;
