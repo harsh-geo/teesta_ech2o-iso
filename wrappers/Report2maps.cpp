@@ -1631,7 +1631,7 @@ int Report2Ts(){
     }
     if (oControl->RepTs_AgeGWtop){
       if(oControl->GetTimeStep() <= oControl->report_times)
-  oReport->RenameFile(oControl->path_ResultsFolder + "Age_tablewater.tab");
+  oReport->RenameFile(oControl->path_ResultsFolder + "Age_watertable.tab");
       oReport->ReportTimeSeries(oTracking->getAgeGWtop(),
         oControl->path_ResultsFolder + "Age_watertable.tab",
         oControl->current_ts_count);
