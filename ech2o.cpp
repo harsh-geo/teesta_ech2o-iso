@@ -59,6 +59,7 @@ int main(int argc, char* argv[]) {
       //cout << "\nstart time step " << oControl->current_ts_count << "\n";
 
       if (oControl->current_t_step >= oControl->starttime) {
+
 	SolveTimeStep();
 
 	CalculateBudgets();

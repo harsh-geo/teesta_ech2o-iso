@@ -87,8 +87,10 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getStreamflow(), "Q", oControl->current_ts_count);
   if (oControl->Rep_Saturation_Area)
     WriteMapSeries(oBasin->getSatArea(), "SatA", oControl->current_ts_count);
-  if (oControl->Rep_Surface_Water)
-    WriteMapSeries(oBasin->getChannelWater(), "SrfS", oControl->current_ts_count);
+  if (oControl->Rep_Ponding_Storage)
+    WriteMapSeries(oBasin->getPondingWater(), "PndS", oControl->current_ts_count);
+  if (oControl->Rep_Channel_Storage)
+    WriteMapSeries(oBasin->getChannelWater(), "ChnS", oControl->current_ts_count);
   if (oControl->Rep_Soil_Water_Content_Average)
     WriteMapSeries(oBasin->getSoilMoist_av(), "SWCav", oControl->current_ts_count);
   if (oControl->Rep_Soil_Water_Content_12)
@@ -765,11 +767,18 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "Streamflow.tab",
 			      oControl->current_ts_count);
   }
-  if (oControl->RepTs_Surface_Water){
+  if (oControl->RepTs_Ponding_Storage){
     if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "SurfaceStorage.tab");
+      oReport->RenameFile(oControl->path_ResultsFolder + "Ponding.tab");
+    oReport->ReportTimeSeries(oBasin->getPondingWater(),
+			      oControl->path_ResultsFolder + "Ponding.tab",
+			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_Channel_Storage){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "ChannelStorage.tab");
     oReport->ReportTimeSeries(oBasin->getChannelWater(),
-			      oControl->path_ResultsFolder + "SurfaceStorage.tab",
+			      oControl->path_ResultsFolder + "ChannelStorage.tab",
 			      oControl->current_ts_count);
   }
   if (oControl->RepTs_Soil_Water_Content_Average){

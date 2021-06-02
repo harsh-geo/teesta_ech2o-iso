@@ -197,13 +197,15 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 	// Make sure E is lower (LE less negative) than maximum canopy evaporation
 	// (from original evap_a) without sign swap since outgoing evaporation
 	// was already negative (to be corrected?)
-	LE = std::max<REAL8>(evap_a*rho_w*lambda, LE);
+	LE = std::min<REAL8>(0.0,std::max<REAL8>(evap_a*rho_w*lambda,
+		LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c)));
 
   /// Make sure root uptake does not pass wilting point
 	// (using LET -negative-, so we take LET (less negative) > LET_RWUmax)
   // REAL8 Tp = transp_a * ctrl.dt;
   // REAL8 WaterAv = std::max<REAL8>(0.0,theta - theta_wp) * rootdepth;
-  LET = std::max<REAL8>(-RWUmax*rho_w*lambda/ctrl.dt, LET);
+  LET = std::min<REAL8>(0.0,std::max<REAL8>(-RWUmax*rho_w*lambda/ctrl.dt,
+		LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c)));
 
 	//Updates canopy conductance with final values of soil potential
 	CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c);

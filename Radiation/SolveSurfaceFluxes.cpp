@@ -243,7 +243,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	_sensheat_srf->matrix[r][c] = sens;
 	_netrad_tot->matrix[r][c] = nr + _netrad_veg->matrix[r][c];
 	_latheat_tot->matrix[r][c] = le + _latheat_veg->matrix[r][c];
-	_sensheat_tot->matrix[r][c] = sens + _sensheat_tot->matrix[r][c];
+	_sensheat_tot->matrix[r][c] = sens + _sensheat_veg->matrix[r][c];
 	_grndheat->matrix[r][c] = grndh;
 	_snwheat->matrix[r][c] = snowh;
 	_Temp_s_old->matrix[r][c] = Tsold;

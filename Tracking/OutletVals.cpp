@@ -78,7 +78,7 @@ void Tracking::OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c)
       _cClGwtrOutput.cells.push_back(cell(r, c, _cClsoil3->matrix[r][c]));
       if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
         _cClOvlndOutput.cells.push_back(cell(r, c, _cClchannel->matrix[r][c]));
-      else
+      else 
         _cClOvlndOutput.cells.push_back(cell(r, c, _cClponding->matrix[r][c]));
     }
     // Age
@@ -86,9 +86,9 @@ void Tracking::OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c)
       //_AgeGwtrOutput.cells.push_back(cell(r, c, _Agegroundwater->matrix[r][c]));
       _AgeGwtrOutput.cells.push_back(cell(r, c, _Agesoil3->matrix[r][c]));
       if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
-        _AgeOvlndOutput.cells.push_back(cell(r, c, _Agechannel->matrix[r][c]));
+	_AgeOvlndOutput.cells.push_back(cell(r, c, _Agechannel->matrix[r][c]));
       else
-        _AgeOvlndOutput.cells.push_back(cell(r, c, _Ageponding->matrix[r][c]));
+	_AgeOvlndOutput.cells.push_back(cell(r, c, _Ageponding->matrix[r][c]));
     }
   }
 }
