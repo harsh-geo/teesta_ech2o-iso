@@ -244,10 +244,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
         dimvec += 2 ;
     }
 
-    colvec x(dimvec);
-    colvec deltax(dimvec);
-    colvec F(dimvec);
-    mat J = zeros<mat>(dimvec,dimvec);
+    // colvec x(dimvec);
+    // colvec deltax(dimvec);
+    // colvec F(dimvec);
+    // mat J = zeros<mat>(dimvec,dimvec);
 
 		if(ctrl.sw_dyn_RWU == 0){
 
@@ -369,7 +369,13 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 		} else {
       // Energy balance is solved while simultaneously keeping all layers'
 			// terms in the system of equations
-      /* state variables in all cases (here starting in first if for practical reasons):
+
+		      colvec x(dimvec);
+    colvec deltax(dimvec);
+    colvec F(dimvec);
+    mat J = zeros<mat>(dimvec,dimvec);
+
+		  /* state variables in all cases (here starting in first if for practical reasons):
       * x[0]: Sold (L1) - (degree of saturation in L1 at time t+1)
       * x[1]: psi (L1) - soil water potential in L1 at time t+1
       * x[2]: Ts - Leaf temperature
@@ -633,7 +639,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
 	      k++;
 
-		} while (norm(F, "inf") > 0.000001 && k < MAX_ITER);
+		} while (norm(F, "inf") > 0.00001 && k < MAX_ITER);
 
 	    if (k >= MAX_ITER)
 	      std::cout

@@ -29,24 +29,57 @@
  */
 #include <iostream>
 #include "Sativa.h"
+//#include <chrono>
 
+//time_t step0, step1, step2, step3, step4 ;
 
 int SolveTimeStep(){
 
+  //stringstream stream, stream2, stream3, stream4;
+  //auto t0 = chrono::system_clock::now();
+  
   //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
-  oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
 
+  oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
+  /* DEBUG 
+  chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;
+  double execution_time = elapsed_time.count();
+  stream << fixed << setprecision(3) << execution_time;
+  cout << endl << "SolveCanopyFluxes: " << stream.str() << "sec" << endl;
+  t0 = chrono::system_clock::now();
+  */
   oBasin->SolveSurfaceFluxes(*oAtmosphere, *oControl, *oTracking);
 
+  /* DEBUG
+  elapsed_time = chrono::system_clock::now() - t0;
+  execution_time = elapsed_time.count();
+  stream2 << fixed << setprecision(3) << execution_time;
+  cout << "SolveSurfaceFluxes: " << stream2.str() << "sec" << endl;
+  t0 = chrono::system_clock::now();
+  */
   // if(oControl->sw_veg_dyn)
   // commented out the "if", otherwise GPP and NPP are not calculated in "static"
   // (toggle_veg_dyn=0) and "LAI-forced" (toggle_veg_dyn=2) modes??
   oBasin->CalculateGrowForest(*oAtmosphere, *oControl);
 
+  /* DEBUG
+  elapsed_time = chrono::system_clock::now() - t0;
+  execution_time = elapsed_time.count();
+  stream3 << fixed << setprecision(3) << execution_time;
+  cout << "Plant dynamics: " << stream3.str() << "sec" << endl;
+  t0 = chrono::system_clock::now();
+  */
   //oBasin->DailySurfaceRouting(*oAtmosphere, *oControl);
   //if(oControl->toggle_soil_water_profile < 2)
   oBasin->DailyGWRouting(*oAtmosphere, *oControl, *oTracking);
 
+  /* DEBUG
+  elapsed_time = chrono::system_clock::now() - t0;
+  execution_time = elapsed_time.count();
+  stream4 << fixed << setprecision(3) << execution_time;
+  cout << "Lateral Routing: " << stream4.str() << "sec" << endl;
+  t0 = chrono::system_clock::now();
+  */
   // Groundwater volume and table depth (if necessary)
   oBasin->CalculateGrndWaterVol();
   if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)

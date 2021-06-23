@@ -4,5 +4,5 @@
 
 USER_OBJS :=
 
-LIBS := -larmadillo -lboost_serialization -lcsf -llapack -lblas
+LIBS := -lcsf -lboost_serialization -larmadillo -llapack -lblas
 # only uncomment -llapack and -lblas calls if armadillo prompts linker errors (arma:: etc.) 

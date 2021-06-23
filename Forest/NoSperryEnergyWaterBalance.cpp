@@ -167,7 +167,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 
     k++;
 
-} while (norm(F, "inf") > 0.000001 && k < MAX_ITER);
+} while (norm(F, "inf") > 0.00001 && k < MAX_ITER);
 
   if (k >= MAX_ITER)
     std::cout
