@@ -164,8 +164,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2Hsnowpack = new grid(ctrl.path_BasinFolder+ctrl.fn_d2Hsnowpack, ctrl.MapType);
       _d2Hsnowmelt = new grid(*bsn.getDEM());
       _d2Hponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
-      if(ctrl.sw_channel)
-        _d2Hchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
+      _d2Hchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
       _d2Hsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil1, ctrl.MapType);
       _d2Hsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil2, ctrl.MapType);
       _d2Hsoil_12 = new grid(*bsn.getDEM());

@@ -617,7 +617,7 @@ struct Budget {
       initcanopy_Age = 0;
       initsnowpack_Age = AccountTrckStorages(b->getSnowWaterEquiv(), trck->getAgesnowpack(), b);
       initponding_Age = AccountTrckStorages(b->getPondingWater(), trck->getAgeponding(), b);
-      initchannel_Age = AccountTrckStorages(b->getChannelWater(), trck->getAgechannel(), b);
+      initchannel_Age = AccountTrckStorages(b->getChannelWater(), trck->getAgechannel(), b) ;
       initL1_Age = AccountTrckStorages(b->getSoilWaterDepthL1(), trck->getAgesoil1(), b);
       initL2_Age = AccountTrckStorages(b->getSoilWaterDepthL2(), trck->getAgesoil2(), b);
       initL3_Age = AccountTrckStorages(b->getSoilWaterDepthL3(), trck->getAgesoil3(), b);

@@ -96,7 +96,7 @@ void Budget::TotalStorage_d2H( const grid *Canopy, const grid *Canopy_d2H,
   d2Hcanopy = AccountTrckStorages2(Canopy, Canopy_d2H, b);
   d2Hsnowpack = AccountTrckStorages2(Snow, Snow_d2H, b);
   d2Hponding = AccountTrckStorages2(Ponding, Ponding_d2H, b);
-	d2Hchannel = AccountTrckStorages2(Channel, Channel_d2H, b);
+  d2Hchannel = AccountTrckStorages2(Channel, Channel_d2H, b);
   d2HsoilL1 = AccountTrckStorages2(SoilL1, SoilL1_d2H, b);
   d2HsoilL2 = AccountTrckStorages2(SoilL2, SoilL2_d2H, b);
   d2HsoilL3 = AccountTrckStorages2(SoilL3, SoilL3_d2H, b);

@@ -180,8 +180,9 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		hj1i1 = (dtdx * qj1i + hji1 + R - returnflow - deficit)
 				/ (1 + alpha * dtdx); //R is in meters so no need to multiply by dt here
 
-		if (deficit > 0 && hj1i1 < 0) {
+		if ((deficit > 0 && hj1i1 < 0) | (d==5 && ctrl.sw_lat_exit==0)) {
 		  // If there's deficit and negative head -> capillary flow to L3, no GW outflow
+		    // Same thing if it's a pit but there's no lateral outflow at the outlet
 			theta3 += (dtdx * qj1i + hji1 + R - returnflow) / d3;
 			hj1i1 = 0;
 		} else if (deficit > 0 && hj1i1 >= 0)
@@ -218,9 +219,14 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 			//ponding += qc * dtdx;
 			Schannel += ponding + qc * dtdx;
 
-      qall = Schannel * _dx / dt; //ponding * _dx / dt;
-
-			KinematicWave(Qk1, Si1j1, Qij1, qall, dt, r, c);
+			if(ctrl.sw_lat_exit == 0 && d==5){
+			  Qk1 = 0 ;
+			  Si1j1 = Qij1 + Schannel * _dx * _dx ; // no need for qall
+			}
+			else{
+			  qall = Schannel * _dx / dt; //ponding * _dx / dt;
+			  KinematicWave(Qk1, Si1j1, Qij1, qall, dt, r, c);
+			}			  
 
 			//Qk1 = ponding * _dx*_dx/dt  + Qij1 ;// oooold (before kinematic wave)
 
@@ -263,11 +269,14 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		  cc = c-1;
 		  lat_ok = 1;
 		  break;
-		case 5: //if it is an outlet store the outflow m3s-1
-		  _dailyGwtrOutput.cells.push_back(cell(r, c, (alpha * hj1i1 * _dx)));
-		  _dailyOvlndOutput.cells.push_back(cell(r, c, Qk1+ponding * _dx *_dx / dt));
-		  //second term needed to account for outer at outlets with no channel
-		    break;
+		case 5:
+		  if(ctrl.sw_lat_exit){
+		    //if it is an outlet store the outflow m3s-1
+		    _dailyGwtrOutput.cells.push_back(cell(r, c, (alpha * hj1i1 * _dx)));
+		    _dailyOvlndOutput.cells.push_back(cell(r, c, Qk1+ponding * _dx *_dx / dt));
+		    //second term needed to account for outer at outlets with no channel
+		  }
+		  break;
 		case 6:
 		  rr = r;
 		  cc = c+1;
@@ -307,15 +316,17 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		  _AccLattoChn->matrix[rr][cc] += Qk1*dtdx/_dx ;
 		  _AccLattoGW->matrix[rr][cc] += hj1i1 * alpha * dtdx;
 		}
-
-		// Outgoing water (outside of lat_ok because can be 0)
-		_FluxSrftoLat->matrix[r][c] = ponding ;
-		_FluxGWtoLat->matrix[r][c] = hj1i1 * alpha * dtdx ;
-		_FluxChntoLat->matrix[r][c] = Qk1*dtdx / _dx ;
-		// Accumulated outgoing water
-		_AccSrftoLat->matrix[r][c] += _FluxSrftoLat->matrix[r][c];
-		_AccGWtoLat->matrix[r][c] += _FluxGWtoLat->matrix[r][c];
-		_AccChntoLat->matrix[r][c] += _FluxChntoLat->matrix[r][c];
+		
+		if(ctrl.sw_lat_exit){
+		  // Outgoing water (outside of lat_ok because can be 0)
+		  _FluxSrftoLat->matrix[r][c] = ponding ;
+		  _FluxGWtoLat->matrix[r][c] = hj1i1 * alpha * dtdx ;
+		  _FluxChntoLat->matrix[r][c] = Qk1*dtdx / _dx ;
+		  // Accumulated outgoing water
+		  _AccSrftoLat->matrix[r][c] += _FluxSrftoLat->matrix[r][c];
+		  _AccGWtoLat->matrix[r][c] += _FluxGWtoLat->matrix[r][c];
+		  _AccChntoLat->matrix[r][c] += _FluxChntoLat->matrix[r][c];
+		}
 
 		// Tracking of lateral in/out + return + seepage
 		if(ctrl.sw_trck){
@@ -326,20 +337,21 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		  if(lat_ok == 1)
 		    trck.FCdownstream(*this, ctrl, //Qk1, dtdx, _dx,
 						r, c, rr, cc);
-		  else
+		  else if(ctrl.sw_lat_exit)
 		    // Catchment outlets / pits' values
 		    trck.OutletVals(*this, ctrl, 1, r, c);
 		}
 
 		// Update ponding and water contents
 		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0){
-			_Schannel->matrix[r][c] = Si1j1 / (_dx * _dx);
-			_ponding->matrix[r][c] = 0.0; //Si1j1 / (_dx * _dx);
+		  _Schannel->matrix[r][c] = Si1j1 / (_dx * _dx);
+		  _ponding->matrix[r][c] = 0.0; //Si1j1 / (_dx * _dx);
 		} else {
-			_Schannel->matrix[r][c] = 0.0;
-			_ponding->matrix[r][c] = 0.0;
+		  _Schannel->matrix[r][c] = 0.0;
+		  // Keep ponding at outlet if no lateral output
+		  if(ctrl.sw_lat_exit | (ctrl.sw_lat_exit==0 && d!=5)) 
+		    _ponding->matrix[r][c] = 0.0;
 		}
-
 
 		_soilmoist1->matrix[r][c] = theta1;
 		_soilmoist2->matrix[r][c] = theta2;

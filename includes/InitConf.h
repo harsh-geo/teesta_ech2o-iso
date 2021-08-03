@@ -61,6 +61,7 @@ struct Control{
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
   bool sw_channel; //switch to turn on and off the channel option
+  bool sw_lat_exit; //switch to turn on and off the lateral outputs at the outlets
   bool sw_dyn_RWU; // switch for indenpendently considering the layers'
   // in the root water uptake calculation, enabling compensation between layers
   bool sw_zPTF; // switch for depth-dependent pedotransfer function
@@ -168,7 +169,8 @@ struct Control{
   bool Rep_Infilt_Cap;
   bool Rep_Streamflow;
   bool Rep_Saturation_Area;
-  bool Rep_Surface_Water;
+  bool Rep_Ponding_Storage;
+  bool Rep_Channel_Storage;
   bool Rep_Soil_Water_Content_Average;
   bool Rep_Soil_Water_Content_12;
   bool Rep_Soil_Water_Content_L1;
@@ -284,7 +286,8 @@ struct Control{
   bool RepTs_SWE;
   bool RepTs_Infilt_Cap;
   bool RepTs_Streamflow;
-  bool RepTs_Surface_Water;
+  bool RepTs_Ponding_Storage;
+  bool RepTs_Channel_Storage;
   bool RepTs_Soil_Water_Content_Average;
   bool RepTs_Soil_Water_Content_12;
   bool RepTs_Soil_Water_Content_L1;

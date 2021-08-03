@@ -42,13 +42,12 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
     r = bsn.getSortedGrid().cells[j].row;
     c = bsn.getSortedGrid().cells[j].col;
     try {
-
       if(ctrl.sw_trck && ctrl.sw_2H){
 	if (getd2Hsnowpack()->matrix[r][c] == getd2Hsnowpack()->nodata) {
 	  string e("Initial d2H map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getd2Hchannel()->matrix[r][c] == getd2Hchannel()->nodata) {
-	  string e("Initial d2H map in channel contains no data values inside the valid channel domain...\n");
+	if (getd2Hponding()->matrix[r][c] == getd2Hponding()->nodata) {
+	  string e("Initial d2H map in ponding contains no data values inside the valid ponding domain...\n");
 	  throw e;}
 	if (getd2Hsoil1()->matrix[r][c] ==getd2Hsoil1()->nodata) {
 	  string e("Initial d2H map in layer 1 contains no data values inside the valid domain...\n");
@@ -68,8 +67,8 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getd18Osnowpack()->matrix[r][c] == getd18Osnowpack()->nodata) {
 	  string e("Initial d18O map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getd18Ochannel()->matrix[r][c] == getd18Ochannel()->nodata) {
-	  string e("Initial d18O map in channel contains no data values inside the valid channel domain...\n");
+	if (getd18Oponding()->matrix[r][c] == getd18Oponding()->nodata) {
+	  string e("Initial d18O map in ponding contains no data values inside the valid ponding domain...\n");
 	  throw e;}
 	if (getd18Osoil1()->matrix[r][c] == getd18Osoil1()->nodata) {
 	  string e("Initial d18O map in layer 1 contains no data values inside the valid domain...\n");
@@ -89,8 +88,8 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getcClsnowpack()->matrix[r][c] == getcClsnowpack()->nodata) {
 	  string e("Initial cCl map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getcClchannel()->matrix[r][c] == getcClchannel()->nodata) {
-	  string e("Initial cCl map in channel contains no data values inside the valid channel domain...\n");
+	if (getcClponding()->matrix[r][c] == getcClponding()->nodata) {
+	  string e("Initial cCl map in ponding contains no data values inside the valid ponding domain...\n");
 	  throw e;}
 	if (getcClsoil1()->matrix[r][c] == getcClsoil1()->nodata) {
 	  string e("Initial cCl map in layer 1 contains no data values inside the valid domain...\n");
@@ -110,8 +109,8 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
 	if (getAgesnowpack()->matrix[r][c] == getAgesnowpack()->nodata) {
 	  string e("Initial Age map in snowpack contains no data values inside the valid domain...\n");
 	  throw e;}
-	if (getAgechannel()->matrix[r][c] == getAgechannel()->nodata) {
-	  string e("Initial Age map in channel contains no data values inside the valid channel domain...\n");
+	if (getAgeponding()->matrix[r][c] == getAgeponding()->nodata) {
+	  string e("Initial Age map in ponding contains no data values inside the valid ponding domain...\n");
 	  throw e;}
 	if (getAgesoil1()->matrix[r][c] == getAgesoil1()->nodata) {
 	  string e("Initial Age map in layer 1 contains no data values inside the valid domain...\n");

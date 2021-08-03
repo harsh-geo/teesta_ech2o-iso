@@ -41,6 +41,7 @@ int SolveTimeStep(){
   //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
 
   oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
+
   /* DEBUG 
   chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;
   double execution_time = elapsed_time.count();
@@ -57,6 +58,7 @@ int SolveTimeStep(){
   cout << "SolveSurfaceFluxes: " << stream2.str() << "sec" << endl;
   t0 = chrono::system_clock::now();
   */
+
   // if(oControl->sw_veg_dyn)
   // commented out the "if", otherwise GPP and NPP are not calculated in "static"
   // (toggle_veg_dyn=0) and "LAI-forced" (toggle_veg_dyn=2) modes??
@@ -80,6 +82,7 @@ int SolveTimeStep(){
   cout << "Lateral Routing: " << stream4.str() << "sec" << endl;
   t0 = chrono::system_clock::now();
   */
+
   // Groundwater volume and table depth (if necessary)
   oBasin->CalculateGrndWaterVol();
   if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
