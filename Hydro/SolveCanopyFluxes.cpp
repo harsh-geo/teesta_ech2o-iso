@@ -315,14 +315,14 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      REAL8 kr = fForest->getKRoot(s);
 	      froot1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
 	      froot2n = froot2 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
-	      froot3n = (expl(-kr*(d1+d2))-expl(-kr*rootdepth)) / (1-expl(-kr*rootdepth)) ;
+	      froot3n = std::max<REAL8>(0.0, 1-froot1n-froot2n) ; //(expl(-kr*(d1+d2))-expl(-kr*rootdepth)) / (1-expl(-kr*rootdepth)) ;
 	    }
 	    
 	  } else if(rootdepth > d1){
 	    // if L1 and L2 with root water uptake
 	    REAL8 kr = fForest->getKRoot(s);
 	    froot1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth)) ; // / (f1 + f2);
-	    froot2n = (expl(-kr*d1)-expl(-kr*rootdepth)) / (1-expl(-kr*rootdepth)) ; // f2 / (f1 + f2);
+	    froot2n = std::max<REAL8>(0.0, 1-froot1n) ; //(expl(-kr*d1)-expl(-kr*rootdepth)) / (1-expl(-kr*rootdepth)) ; // f2 / (f1 + f2);
 	    
 	  }
 	  
