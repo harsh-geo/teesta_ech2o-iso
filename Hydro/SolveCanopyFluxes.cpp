@@ -339,7 +339,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 					    bclambda, //bclambdaL2, bclambdaL3,
 					    ra, DelCanStor, evap, transp, transpL2, transpL3,
 					    LE, H, netR,
-					    s, r, c);
+					    p, s, r, c);
 	  
 	  /* DEBUG
 	     chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;

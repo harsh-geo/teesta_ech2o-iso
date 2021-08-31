@@ -43,9 +43,11 @@ int Forest::SetSpeciesParameters(Control &ctrl){
 
   }
   if(_Nsp - 1 < _tableParams->r)
-    cout << "WARNING: number of species in config.ini less than species in table " << ctrl.fn_paramtable << endl;
+    //cout << "WARNING: number of species in config.ini less than species in table " << ctrl.fn_paramtable << endl;
+    cout << "WARNING: number of species in config.ini ("<< _Nsp-1 <<") smaller than in table " << ctrl.fn_paramtable << " (" << _tableParams->r << ")" << endl;
   if(_Nsp - 1 > _tableParams->r){
-    cout << "ERROR: number of species in config.ini larger than species provided in table " << ctrl.fn_paramtable << endl;
+    //cout << "ERROR: number of species in config.ini larger than species provided in table " << ctrl.fn_paramtable << endl;
+    cout << "ERROR: number of species in config.ini ("<< _Nsp-1 <<") larger than that provided in table " << ctrl.fn_paramtable << " (" << _tableParams->r << ")" << endl;
     throw(EXIT_FAILURE);
   }
   if(_tableParams->c !=40){
