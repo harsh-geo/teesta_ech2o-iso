@@ -85,6 +85,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "#== Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
     ofOut << "Channel = 1" << endl ;
+    ofOut << "Channel_Infiltration = 1" << endl ;
     ofOut << "# Are there lateral outputs (surface and saturated subsurface) from the domain ?" << endl ;
     ofOut << "Lateral_Exit = 1" << endl ;
     ofOut << "# Experimental feature (may make the model unstable if activated): " << endl ;

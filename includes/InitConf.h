@@ -61,6 +61,7 @@ struct Control{
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
   bool sw_channel; //switch to turn on and off the channel option
+  bool sw_channel_infilt; //switch to turn on and off the channel infiltration option
   bool sw_lat_exit; //switch to turn on and off the lateral outputs at the outlets
   bool sw_dyn_RWU; // switch for indenpendently considering the layers'
   // in the root water uptake calculation, enabling compensation between layers

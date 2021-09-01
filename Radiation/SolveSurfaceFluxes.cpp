@@ -122,10 +122,12 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	wind = atm.getWindSpeed()->matrix[r][c];
 
-	theta = _soilmoist1->matrix[r][c]; //soil moisture at time t
+	// Soil moisture at time t
+	theta = _soilmoist1->matrix[r][c]; 
 	theta2 = _soilmoist2->matrix[r][c];
 	theta3 = _soilmoist3->matrix[r][c];
-	ponding = _ponding->matrix[r][c]; //surface ponding at time t
+	// Surface water at time t (done later)
+	// ponding = _ponding->matrix[r][c]; //surface ponding at time t
 	//gw = _GravityWater->matrix[r][c]; //gravity water at time t
 	leak = 0;
 
@@ -148,11 +150,21 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	Tdold = 0;
 	BeersK = 0;
 
-	// Infiltration + percolation if exceeds porosity
-	Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw,
-			 dt, r, c);
+	// Infiltration (+ percolation if exceeds porosity)
+	//surface water at time t
+	if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0){
+	  // Channel: surface water is all channel water
+	  ponding = _Schannel->matrix[r][c];
+	  if(ctrl.sw_channel_infilt) // channel infiltration?
+	    Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw, dt, r, c);
+	} else {
+	  ponding = _ponding->matrix[r][c];
+	  Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw, dt, r, c);
+	}
+
 	// Percolation if exceeding field capacity (L1 and L2),
 	// goes to GW in L3 (and bedrock leakage if activated)
+	// run in all cases, even if there is no ponding or channel infiltration
 	SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding, gw, leak, dt, r, c);
 
 	// Tracking
@@ -160,7 +172,11 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, r, c, 0);
 
 	// Update global objects
-	_ponding->matrix[r][c] = ponding;
+	if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)
+	  _Schannel->matrix[r][c] = ponding ;
+	else
+	  _ponding->matrix[r][c] = ponding;
+	
 	//_GravityWater->matrix[r][c] = gw;
 	//_GrndWater->matrix[r][c] = gw;
 	_Leakage->matrix[r][c] = leak;

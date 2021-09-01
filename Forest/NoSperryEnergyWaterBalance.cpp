@@ -174,7 +174,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 
 } while (norm(F, "inf") > 0.00001 && k < MAX_ITER);
   
-  if (k >= MAX_ITER){
+  if (k >= MAX_ITER and norm(deltax, 2)>RNDOFFERR){
     if(l==0)
       std::cout
         << "WARNING: non-convergence in canopy energy balance for species " << s << " (p=" << p <<

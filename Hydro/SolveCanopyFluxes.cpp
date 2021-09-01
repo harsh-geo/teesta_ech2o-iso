@@ -288,7 +288,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    
 	    if(ctrl.sw_Cl)
 	      fForest->setcClcanopy(s, r, c,
-				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? -1000 :
+				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? 0.0 :
 				    trck.InputMix(fForest->getIntercWater(s, r, c) - DelCanStor,
 						  fForest->getcClcanopy(s)->matrix[r][c],
 						  DelCanStor,

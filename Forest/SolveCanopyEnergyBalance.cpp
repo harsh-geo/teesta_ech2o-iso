@@ -300,12 +300,11 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	RWUmax = std::min<REAL8>(d1, rootdepth)*(theta1-std::max<REAL8>(theta_r1,theta_wp));
 
 	// DEBUG
-	if(Sold>1 or Sold <=0){
+	/*if(Sold>1 or Sold <=0){
 	  cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L1: " << Sold <<
 	    ", th1: " << theta1 << ", poros1: " << poros1 <<
 	    ", th_wp1: " << theta_wp << ", th_r1: " << theta_r1 << endl ;
-	}
-
+	    }*/
 	// To avoid crash if theta1 = theta_r1 (can happen after soil evap)
 	if(Sold<=0)
 	  Sold = 1e-12;
@@ -327,12 +326,12 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	  theta_wp2 = getWiltingPointVWC2(s)->matrix[r][c];
 	  RWUmax = std::min<REAL8>(d2, rootdepth-d1)*(theta2-std::max<REAL8>(theta_r2,theta_wp2));
 
-	  if(Sold2>1 or Sold2 <=0){
+	  // dEBUG
+	  /*if(Sold2>1 or Sold2 <=0){
 	    cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L2: " << Sold2 <<
 	      ", th2: " << theta2 << ", poros2: " << poros2 <<
 	      ", th_wp2: " << theta_wp2 << ", th_r2: " << theta_r2 << endl ;
-	  }
-
+	      }*/
 	  // To avoid crash if theta2 = theta_r2 (unlikely)
 	  if(Sold2<=0)
 	    Sold2 = 1e-12;
@@ -357,17 +356,15 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	  
 	  theta_wp3 = getWiltingPointVWC3(s)->matrix[r][c];
 	  RWUmax = std::min<REAL8>(d3, rootdepth-d1-d2)*(theta3-std::max<REAL8>(theta_r3,theta_wp3));
-
-	  if(Sold3>1 or Sold3 <=0){
+	  //DEBUG
+	  /*if(Sold3>1 or Sold3 <=0){
 	    cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L3: " << Sold3 <<
 	      ", th3: " << theta3 << ", poros3: " << poros3 <<
 	      ", th_wp3: " << theta_wp3 << ", th_r3: " << theta_r3 << endl ;
-	  }
-
+	      }*/
 	  // To avoid crash if theta3 = theta_r3
 	  if(Sold3<=0)
 	    Sold3 = 1e-12;
-
 	  
 	  bclambda3 = bas.getBClambdaL3()->matrix[r][c];
 	  psiae3 = bas.getPsiAEL3()->matrix[r][c];
@@ -420,11 +417,11 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
       Sold = (theta1-theta_r1) / denom ;
 
       // DEBUG
-      if(Sold>1 or Sold <=0){
+      /*if(Sold>1 or Sold <=0){
 	cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L1: " << Sold <<
 	  ", th1: " << theta1 << ", poros1: " << poros1 <<
 	  ", th_wp1: " << theta_wp << ", th_r1: " << theta_r1 << endl ;
-      }
+	  }*/
       // To avoid crash if theta1 = theta_r1 (can happen after soil evap)
       if(Sold<=0)
 	Sold = 1e-12;
@@ -448,16 +445,18 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	    */
         denom2 = poros2-theta_r2 ;
         Sold2 = (theta2-theta_r2) / denom2 ;	
-	if(Sold2>1 or Sold2 <=0){
+        bclambda2 = bas.getBClambdaL2()->matrix[r][c];
+        psiae2 = bas.getPsiAEL2()->matrix[r][c];
+	// DEBUG
+	/*if(Sold2>1 or Sold2 <=0){
 	  cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L2: " << Sold2 <<
 	    ", th2: " << theta2 << ", poros2: " << poros2 <<
 	    ", th_wp2: " << theta_wp2 << ", th_r2: " << theta_r2 << endl ;
-	}
+	    }*/
 	// To avoid crash if theta2 = theta_r2 (unlikely?)
 	if(Sold2<=0)
 	  Sold2 = 1e-12;
-        bclambda2 = bas.getBClambdaL2()->matrix[r][c];
-        psiae2 = bas.getPsiAEL2()->matrix[r][c];
+	
         //provide initial guess  for loop
         x[0] = Sold;
         x[1] = psiae / powl(x[0], bclambda);
@@ -476,23 +475,24 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
         */
         denom2 = poros2-theta_r2 ;
         Sold2 = (theta2-theta_r2) / denom2 ;	
-	if(Sold2>1 or Sold2 <=0){
+        denom3 = poros3-theta_r3 ;
+        Sold3 = (theta3-theta_r3) / denom3 ;
+
+	// DEBUG
+	/*if(Sold2>1 or Sold2 <=0){
 	  cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L2: " << Sold2 <<
 	    ", th2: " << theta2 << ", poros2: " << poros2 <<
 	    ", th_wp2: " << theta_wp2 << ", th_r2: " << theta_r2 << endl ;
 	}
 	// To avoid crash if theta2 = theta_r2 (unlikely?)
-	if(Sold2<=0)
-	  Sold2 = 1e-12;
-
-        denom3 = poros3-theta_r3 ;
-        Sold3 = (theta3-theta_r3) / denom3 ;
 	if(Sold3>1 or Sold3 <=0){
 	  cout << "WARNING: S>1 or S<=0: [r"<< r << ", c" << c << "], Sold_L3: " << Sold3 <<
 	    ", th3: " << theta3 << ", poros3: " << poros3 <<
 	    ", th_wp3: " << theta_wp3 << ", th_r3: " << theta_r3 << endl ;
-	}
-	// To avoid crash if theta3 = theta_r3 (unlikely?)
+	    }*/
+	// To avoid crash if theta* = theta_r* (unlikely?)
+	if(Sold2<=0)
+	  Sold2 = 1e-12;
 	if(Sold3<=0)
 	  Sold3 = 1e-12;
 
@@ -725,7 +725,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	
       } while (norm(F, "inf") > 0.00001 && k < MAX_ITER);
       
-      if (k >= MAX_ITER)
+      if (k >= MAX_ITER and norm(deltax, 2)>RNDOFFERR)
 	std::cout
 	  << "WARNING: non-convergence in canopy energy balance for species " << s << " (p=" << p <<
 	  "), cell [row " << r << ", col " << c << "] - closure err: " << norm(deltax, 2)

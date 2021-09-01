@@ -44,6 +44,10 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double SnowtoSrf = 0;
   double FinSrf = 0;
   double pond_old = 0;
+  double d2Hsurf = 0;
+  double d18Osurf = 0;
+  double cClsurf = 0;
+  double Agesurf = 0;
   double d2Hin = 0 ;
   double d18Oin = 0;
   double cClin = 0;
@@ -66,26 +70,57 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double MW1toMW2 = 0;
 
   double d_old = 0;
- 
-  if(ctrl.sw_2H and step==0){
-    _d2HGWtoChn->reset();
-    _d2HSrftoChn->reset();
-    _d2HRecharge->reset();
+
+  if(ctrl.sw_2H) {
+    if(step==0){
+      _d2HGWtoChn->reset();
+      _d2HSrftoChn->reset();
+      _d2HRecharge->reset();
+    }
+    if (step == 0 and ctrl.sw_channel_infilt and
+	ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
+      d2Hsurf = _d2Hchannel->matrix[r][c];
+    else
+      d2Hsurf = _d2Hponding->matrix[r][c];
   }
-  if(ctrl.sw_18O and step==0){
-    _d18OGWtoChn->reset();
-    _d18OSrftoChn->reset();
-    _d18ORecharge->reset();
+  
+  if(ctrl.sw_18O){
+    if(step==0){
+      _d18OGWtoChn->reset();
+      _d18OSrftoChn->reset();
+      _d18ORecharge->reset();
+    }
+    if (step == 0 and ctrl.sw_channel_infilt and
+	ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
+      d18Osurf = _d18Ochannel->matrix[r][c];
+    else
+      d18Osurf = _d18Oponding->matrix[r][c];
   }
-  if(ctrl.sw_Cl and step==0){
-    _cClGWtoChn->reset();
-    _cClSrftoChn->reset();
-    _cClRecharge->reset();
+
+  if(ctrl.sw_Cl){
+    if(step==0){
+      _cClGWtoChn->reset();
+      _cClSrftoChn->reset();
+      _cClRecharge->reset();
+    }
+    if (step == 0 and ctrl.sw_channel_infilt and
+	ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
+      cClsurf = _cClchannel->matrix[r][c];
+    else
+      cClsurf = _cClponding->matrix[r][c];
   }
-  if(ctrl.sw_Age and step==0){
-    _AgeGWtoChn->reset();
-    _AgeSrftoChn->reset();
-    _AgeRecharge->reset();
+
+  if(ctrl.sw_Age){
+    if(step==0){
+      _AgeGWtoChn->reset();
+      _AgeSrftoChn->reset();
+      _AgeRecharge->reset();
+    }
+    if (step == 0 and ctrl.sw_channel_infilt and
+       ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
+      Agesurf = _Agechannel->matrix[r][c];
+    else
+      Agesurf = _Ageponding->matrix[r][c];
   }
     
   if(ctrl.sw_TPD){
@@ -106,7 +141,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     // L3: Percolation only from mobile water water in L2 (MW2toL3 = L2toL3). 
   }
 
-  // Surface (if reinfiltrating) ----------------------------------------------------
+  // Surface (if from GWrouting=lateral connexion) ---------------------------------------------
+
   if(step == 1){
 
     // Fluxes in
@@ -167,91 +203,81 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     if(ctrl.sw_TPD and SrftoL1>RNDOFFERR){
       if(ctrl.sw_2H){
 	d_old = _d2H_TB1->matrix[r][c];
-	_d2H_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1, 
-					  _d2H_TB1->matrix[r][c],
-					  SrftoTB1, _d2Hponding->matrix[r][c]);
+	_d2H_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
+					  _d2H_TB1->matrix[r][c], SrftoTB1, d2Hsurf);
       
 	if(abs(_d2H_TB1->matrix[r][c])>300)
 	  cout << r << " " << c << "| d2H " << 
 	    "| dTB1_new:" << _d2H_TB1->matrix[r][c] << "| dTB1_old:" << d_old << 
-	    "| dSrf:" << _d2Hponding->matrix[r][c] << "| SrftoTB1:" << SrftoTB1 << endl;
+	    "| dSrf:" << d2Hsurf << "| SrftoTB1:" << SrftoTB1 << endl;
       
 	d_old = _d2H_MW1->matrix[r][c];      
 	_d2H_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d2H_MW1->matrix[r][c], 
-		   SrftoMW1, _d2Hponding->matrix[r][c], L1toL2, mixmod) : 
-	  _d2Hponding->matrix[r][c] ;
+		   SrftoMW1, d2Hsurf, L1toL2, mixmod) : d2Hsurf ;
       
 	if(abs(_d2H_MW1->matrix[r][c])>300) // or (r==40 and c==92))
 	  cout << r << " " << c << "| d2H " << 
 	    "| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old << 
-	    "| dSrf:" << _d2Hponding->matrix[r][c] <<
-	    "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
+	    "| dSrf:" << d2Hsurf << "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
       }
     
       if(ctrl.sw_18O){
 	d_old = _d18O_TB1->matrix[r][c];
 	_d18O_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1, 
-					   _d18O_TB1->matrix[r][c],
-					   SrftoTB1, _d18Oponding->matrix[r][c]);
+					   _d18O_TB1->matrix[r][c], SrftoTB1, d18Osurf);
       
 	if(abs(_d18O_TB1->matrix[r][c])>100)
 	  cout << r << " " << c << "| d18O " << 
 	    "| dTB1_new:" << _d18O_TB1->matrix[r][c] << "| dTB1_old:" << d_old << 
-	    "| dSrf:" << _d18Oponding->matrix[r][c] << "| SrftoTB1:" << SrftoTB1 << endl;
+	    "| dSrf:" << d18Osurf << "| SrftoTB1:" << SrftoTB1 << endl;
       
 	d_old = _d18O_MW1->matrix[r][c];
       
 	_d18O_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d18O_MW1->matrix[r][c], 
-		   SrftoMW1, _d18Oponding->matrix[r][c], L1toL2, mixmod) : 
-	  _d18Oponding->matrix[r][c] ;
+		   SrftoMW1, d18Osurf, L1toL2, mixmod) : d18Osurf ;
       
 	if(abs(_d18O_MW1->matrix[r][c])>100) // or (r==40 and c==92))
 	  cout << r << " " << c << "| d18O " << 
 	    "| dMW1_new:" << _d18O_MW1->matrix[r][c] << "| dMW1_old:" << d_old << 
-	    "| dSrf:" << _d18Oponding->matrix[r][c] <<
-	    "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
+	    "| dSrf:" << d18Osurf << "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
       
       }
 
       if(ctrl.sw_Cl){
 	_cCl_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1, 
-					   _cCl_TB1->matrix[r][c],
-					   SrftoTB1, _cClponding->matrix[r][c]);
+					   _cCl_TB1->matrix[r][c], SrftoTB1, cClsurf);
       	_cCl_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _cCl_MW1->matrix[r][c], 
-		   SrftoMW1, _cClponding->matrix[r][c], L1toL2, mixmod) : 
-	  _cClponding->matrix[r][c] ;
+		   SrftoMW1, cClsurf, L1toL2, mixmod) : cClsurf ;
       
       }
 
       if(ctrl.sw_Age){
 	_Age_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1, 
-					  _Age_TB1->matrix[r][c], 
-					  SrftoTB1, _Ageponding->matrix[r][c]);
+					  _Age_TB1->matrix[r][c], SrftoTB1, Agesurf);
 	_Age_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _Age_MW1->matrix[r][c], 
-		   SrftoMW1, _Ageponding->matrix[r][c], L1toL2, mixmod) : 
-	  _Ageponding->matrix[r][c] ;
+		   SrftoMW1, Agesurf, L1toL2, mixmod) : Agesurf ;
       
       }
     } else if (SrftoL1>RNDOFFERR){ // Soil-averaged
       if(ctrl.sw_2H)
 	_d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
-					   SrftoL1, _d2Hponding->matrix[r][c], L1toL2, mixmod);
+					   SrftoL1, d2Hsurf, L1toL2, mixmod);
 
       if(ctrl.sw_18O)
 	_d18Osoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d18Osoil1->matrix[r][c],
-					    SrftoL1, _d18Oponding->matrix[r][c], L1toL2, mixmod);
+					    SrftoL1, d18Osurf, L1toL2, mixmod);
 
       if(ctrl.sw_Cl)
 	_cClsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _cClsoil1->matrix[r][c],
-					    SrftoL1, _cClponding->matrix[r][c], L1toL2, mixmod);
+					   SrftoL1, cClsurf, L1toL2, mixmod);
 
       if(ctrl.sw_Age)
 	_Agesoil1->matrix[r][c] = InOutMix(theta1_old*d1, _Agesoil1->matrix[r][c],
-					   SrftoL1, _Ageponding->matrix[r][c], L1toL2, mixmod);
+					   SrftoL1, Agesurf, L1toL2, mixmod);
     
     }
     
