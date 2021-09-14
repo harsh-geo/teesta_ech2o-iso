@@ -33,7 +33,7 @@
 void Budget::TotalStorage( const grid *Canopy,
 			   const grid *Snow,
 			   const grid *Ponding,
-				 const grid *Channel,
+			   const grid *Channel,
 			   //const grid *Vadose,
 			   const grid *SoilL1,
 			   const grid *SoilL2,
@@ -48,7 +48,7 @@ void Budget::TotalStorage( const grid *Canopy,
   canopy = AccountStorages(Canopy, b);
   snowpack = AccountStorages(Snow, b);
   ponding = AccountStorages(Ponding, b);
-	channel = AccountStorages(Channel, b);
+  channel = AccountStorages(Channel, b);
   //vadose = AccountStorages(Vadose, b);
   soilL1 = AccountStorages(SoilL1, b);
   soilL2 = AccountStorages(SoilL2, b);
@@ -67,7 +67,7 @@ void Budget::TotalStorage( const grid *Canopy,
 void Budget::TotalStorage_d2H( const grid *Canopy, const grid *Canopy_d2H,
 			       const grid *Snow, const grid *Snow_d2H,
 			       const grid *Ponding, const grid *Ponding_d2H,
-						 const grid *Channel, const grid *Channel_d2H,
+			       const grid *Channel, const grid *Channel_d2H,
 			       const grid *SoilL1, const grid *SoilL1_d2H,
 			       const grid *ProotzoneL1,
 			       const grid *SoilL2, const grid *SoilL2_d2H,
@@ -85,7 +85,7 @@ void Budget::TotalStorage_d2H( const grid *Canopy, const grid *Canopy_d2H,
   canopy_d2H = AccountTrckStorages(Canopy, Canopy_d2H, b);
   snowpack_d2H = AccountTrckStorages(Snow, Snow_d2H, b);
   ponding_d2H = AccountTrckStorages(Ponding, Ponding_d2H, b);
-	channel_d2H = AccountTrckStorages(Channel, Channel_d2H, b);
+  channel_d2H = AccountTrckStorages(Channel, Channel_d2H, b);
   soilL1_d2H = AccountTrckStorages(SoilL1, SoilL1_d2H, b);
   soilL2_d2H = AccountTrckStorages(SoilL2, SoilL2_d2H, b);
   soilL3_d2H = AccountTrckStorages(SoilL3, SoilL3_d2H, b);
@@ -152,7 +152,7 @@ void Budget::TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
   canopy_d18O = AccountTrckStorages(Canopy, Canopy_d18O, b);
   snowpack_d18O = AccountTrckStorages(Snow, Snow_d18O, b);
   ponding_d18O = AccountTrckStorages(Ponding, Ponding_d18O, b);
-	channel_d18O = AccountTrckStorages(Channel, Channel_d18O, b);
+  channel_d18O = AccountTrckStorages(Channel, Channel_d18O, b);
   soilL1_d18O = AccountTrckStorages(SoilL1, SoilL1_d18O, b);
   soilL2_d18O = AccountTrckStorages(SoilL2, SoilL2_d18O, b);
   soilL3_d18O = AccountTrckStorages(SoilL3, SoilL3_d18O, b);
@@ -163,7 +163,7 @@ void Budget::TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
   d18Ocanopy = AccountTrckStorages2(Canopy, Canopy_d18O, b);
   d18Osnowpack = AccountTrckStorages2(Snow, Snow_d18O, b);
   d18Oponding = AccountTrckStorages2(Ponding, Ponding_d18O, b);
-	d18Ochannel = AccountTrckStorages2(Channel, Channel_d18O, b);
+  d18Ochannel = AccountTrckStorages2(Channel, Channel_d18O, b);
   d18OsoilL1 = AccountTrckStorages2(SoilL1, SoilL1_d18O, b);
   d18OsoilL2 = AccountTrckStorages2(SoilL2, SoilL2_d18O, b);
   d18OsoilL3 = AccountTrckStorages2(SoilL3, SoilL3_d18O, b);
@@ -185,7 +185,7 @@ void Budget::TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
   d18OTot = AccountTrckDomain(Canopy, Canopy_d18O,
 			      Snow, Snow_d18O,
 			      Ponding, Ponding_d18O,
-						Channel, Channel_d18O,
+			      Channel, Channel_d18O,
 			      SoilL1, SoilL1_d18O,
 			      SoilL2, SoilL2_d18O,
 			      SoilL3, SoilL3_d18O,
@@ -201,7 +201,7 @@ void Budget::TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
 void Budget::TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
 			       const grid *Snow, const grid *Snow_cCl,
 			       const grid *Ponding, const grid *Ponding_cCl,
-						 const grid *Channel, const grid *Channel_cCl,
+			       const grid *Channel, const grid *Channel_cCl,
 			       const grid *SoilL1, const grid *SoilL1_cCl,
 			       const grid *ProotzoneL1,
 			       const grid *SoilL2, const grid *SoilL2_cCl,
@@ -219,7 +219,7 @@ void Budget::TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
   canopy_cCl = AccountTrckStorages(Canopy, Canopy_cCl, b);
   snowpack_cCl = AccountTrckStorages(Snow, Snow_cCl, b);
   ponding_cCl = AccountTrckStorages(Ponding, Ponding_cCl, b);
-	channel_cCl = AccountTrckStorages(Channel, Channel_cCl, b);
+  channel_cCl = AccountTrckStorages(Channel, Channel_cCl, b);
   soilL1_cCl = AccountTrckStorages(SoilL1, SoilL1_cCl, b);
   soilL2_cCl = AccountTrckStorages(SoilL2, SoilL2_cCl, b);
   soilL3_cCl = AccountTrckStorages(SoilL3, SoilL3_cCl, b);
@@ -230,7 +230,7 @@ void Budget::TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
   cClcanopy = AccountTrckStorages2(Canopy, Canopy_cCl, b);
   cClsnowpack = AccountTrckStorages2(Snow, Snow_cCl, b);
   cClponding = AccountTrckStorages2(Ponding, Ponding_cCl, b);
-	cClchannel = AccountTrckStorages2(Channel, Channel_cCl, b);
+  cClchannel = AccountTrckStorages2(Channel, Channel_cCl, b);
   cClsoilL1 = AccountTrckStorages2(SoilL1, SoilL1_cCl, b);
   cClsoilL2 = AccountTrckStorages2(SoilL2, SoilL2_cCl, b);
   cClsoilL3 = AccountTrckStorages2(SoilL3, SoilL3_cCl, b);
@@ -265,7 +265,7 @@ void Budget::TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
 void Budget::TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
 			       const grid *Snow, const grid *Snow_Age,
 			       const grid *Ponding, const grid *Ponding_Age,
-						 const grid *Channel, const grid *Channel_Age,
+			       const grid *Channel, const grid *Channel_Age,
 			       const grid *SoilL1, const grid *SoilL1_Age,
 			       const grid *ProotzoneL1,
 			       const grid *SoilL2, const grid *SoilL2_Age,
@@ -284,7 +284,7 @@ void Budget::TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
   canopy_Age = AccountTrckStorages(Canopy, Canopy_Age, b);
   snowpack_Age = AccountTrckStorages(Snow, Snow_Age, b);
   ponding_Age = AccountTrckStorages(Ponding, Ponding_Age, b);
-	channel_Age = AccountTrckStorages(Channel, Channel_Age, b);
+  channel_Age = AccountTrckStorages(Channel, Channel_Age, b);
   soilL1_Age = AccountTrckStorages(SoilL1, SoilL1_Age, b);
   soilL2_Age = AccountTrckStorages(SoilL2, SoilL2_Age, b);
   soilL3_Age = AccountTrckStorages(SoilL3, SoilL3_Age, b);
@@ -295,7 +295,7 @@ void Budget::TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
   Agecanopy = AccountTrckStorages2(Canopy, Canopy_Age, b);
   Agesnowpack = AccountTrckStorages2(Snow, Snow_Age, b);
   Ageponding = AccountTrckStorages2(Ponding, Ponding_Age, b);
-	Agechannel = AccountTrckStorages2(Channel, Channel_Age, b);
+  Agechannel = AccountTrckStorages2(Channel, Channel_Age, b);
   AgesoilL1 = AccountTrckStorages2(SoilL1, SoilL1_Age, b);
   AgesoilL2 = AccountTrckStorages2(SoilL2, SoilL2_Age, b);
   AgesoilL3 = AccountTrckStorages2(SoilL3, SoilL3_Age, b);
@@ -317,7 +317,7 @@ void Budget::TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
   AgeTot = AccountTrckDomain(Canopy, Canopy_Age,
 			     Snow, Snow_Age,
 			     Ponding, Ponding_Age,
-					 Channel, Channel_Age,
+			     Channel, Channel_Age,
 			     SoilL1, SoilL1_Age,
 			     SoilL2, SoilL2_Age,
 			     SoilL3, SoilL3_Age,

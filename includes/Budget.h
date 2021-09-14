@@ -79,6 +79,7 @@ struct Budget {
   double gwtochn; //m3
   double srftochn; //m3
   double recharge; //m3
+  double infiltration; //m3
 
   //saturation extent
   double satarea; //%
@@ -101,7 +102,7 @@ struct Budget {
   void TotalStorage(	const grid *Canopy,
 			const grid *Snow,
 			const grid *Ponding,
-      const grid *Channel,
+			const grid *Channel,
 			//const grid *Vadose,
 			const grid *SoilL1,
 			const grid *SoilL2,
@@ -114,6 +115,7 @@ struct Budget {
   void TotalGWtoChn(const grid* map, const Basin*b);
   void TotalSrftoChn(const grid* map, const Basin*b);
   void TotalRecharge(const grid* map, const Basin*b);
+  void TotalInfiltration(const grid* map, const Basin*b);
 
   void MassBalanceError(const Control *ctrl);
 
@@ -410,6 +412,7 @@ struct Budget {
     ovlndflow = 0;
     gwtrflow = 0;
 
+    infiltration = 0;
     recharge = 0;
     srftochn = 0;
     gwtochn = 0;

@@ -72,9 +72,10 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   // "effective" root fraction using 95% rooting depth (rootdepth)
   // e.g. if rootdepth falls in L2 but f3>0, f3n = 0 and f1n and f2n are readjusted
   REAL8 rootdepth;
-  REAL8 froot1n ;
-  REAL8 froot2n ;
-  REAL8 froot3n ;
+  REAL8 f1n ;
+  REAL8 f2n ;
+  REAL8 f3n ;
+  REAL8 kr;
   //soil layer depths
   REAL8 d;
   REAL8 d1;
@@ -130,10 +131,10 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	   transp, transpL1, transpL2, transpL3, \
 	   LE, H, netR, evap_f, transp_f, D, DelCanStor, \
 	   theta, theta2, theta3, theta_available, ra,			\
-	   psi_ae, bclambda, \
-	   rootdepth, froot1, froot2, froot3, froot1n, froot2n, froot3n,\
-     d, d1, d2, d3, \
-	   theta_r1, theta_r2, theta_r3,					\
+	   psi_ae, bclambda,						\
+	   rootdepth, froot1, froot2, froot3, f1n, f2n, f3n, kr,	\
+	   d, d1, d2, d3,						\
+	   theta_r1, theta_r2, theta_r3,				\
 	   pTrp1, pTrp2, pTrp3, veg_p, d2HevapT_f, d18OevapT_f, AgeevapT_f, \
 	   d2HevapI_f, d18OevapI_f, AgeevapI_f,				\
 	   d2Hcanopy_f, d18Ocanopy_f, cClcanopy_f, Agecanopy_f,		\
@@ -200,27 +201,29 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       theta_MW2 = 0;
 
       if(ctrl.sw_trck and ctrl.sw_TPD){
-	       theta_MW1 = _moist_MW1->matrix[r][c];
-	        theta_MW2 = _moist_MW2->matrix[r][c];
+	theta_MW1 = _moist_MW1->matrix[r][c];
+	theta_MW2 = _moist_MW2->matrix[r][c];
       }
 
       // --- LOOP ON SPECIES --------------------------------------
       for (s = 0; s < nsp; s++) {
+
         p = fForest->getPropSpecies(s, r, c);
-	      if (p == 0)
-	       continue; //if no species j present, continue
 
-	      DelCanStor = 0;
-	      D = 0;
-	      evap = 0;
-	      transpL1 = transpL2 = transpL3 = transp = 0;
-	      LE = H = 0 ;
-	      netR = 0;
-
-	      if (s == nsp - 1) { //if this is bare ground set D to precip and skip the tree stuff
-
-	         D = atm.getPrecipitation()->matrix[r][c];
-
+	if (p == 0)
+	  continue; //if no species j present, continue
+	
+	DelCanStor = 0;
+	D = 0;
+	evap = 0;
+	transpL1 = transpL2 = transpL3 = transp = 0;
+	LE = H = 0 ;
+	netR = 0;
+	
+	if (s == nsp - 1) { //if this is bare ground set D to precip and skip the tree stuff
+	  
+	  D = atm.getPrecipitation()->matrix[r][c];
+	  
         } else {
 
 	  wind = atm.getWindSpeed()->matrix[r][c];
@@ -237,27 +240,47 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  theta = _soilmoist1->matrix[r][c];
 	  theta2 = _soilmoist2->matrix[r][c];
 	  theta3 = _soilmoist3->matrix[r][c];
+
 	  // root fraction in each layer for this vegetation type
 	  froot1 = fForest->getRootFrac1(s)->matrix[r][c];
 	  froot2 = fForest->getRootFrac2(s)->matrix[r][c];
 	  froot3 = 1 - froot1 - froot2;
+
+	  //theta_available = (theta-theta_r1) * froot1 + 
+	  //  (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
+	  
 	  // root depth is the depth above which are 95% of roots
 	  rootdepth = fForest->getRootDepth95(s)->matrix[r][c];
-	  froot1n = 1;
-	  froot2n = 0;
-	  froot3n = 0;
-	  /*if (froot1 > 0.95)
-	    rootdepth = d1;
-	  else if ((froot1 + froot2) > 0.95)
-	  rootdepth = d1 + d2;
-	  */
+	  //rootdepth = _Zroot95->matrix[r][c];
+	  // Effective fractions:
+	  // e.g. if rootdepth falls in L2 but f3>0, f3 = 0 and f1 and froot2 are readjusted
+	  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){	  
+	    f1n = froot1 ;
+	    f2n = froot2 ;
+	    f3n = froot3 ;
+	    if(rootdepth < d){ //rootdepth within d
+	      if(rootdepth > (d1+d2)) {
+		// L1, L2 and L3 with root water uptake
+		kr = fForest->getKRoot(s);
+		f1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
+		f2n = froot2 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
+		f3n = 1 - f1n - f2n;
+	      } else if(rootdepth > d1){
+		// if L1 and L2 with root water uptake
+		kr = fForest->getKRoot(s);
+		f1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth)) ; // / (froot1 + froot2);
+		f2n = 1 - f1n ;
+		f3n = 0;
+	      } else {
+		f1n = 1 ;
+		f2n = f3n = 0 ;
+	      }
+	    }
+	    froot1 = f1n ;
+	    froot2 = f2n ;
+	    froot3 = f3n ;
+	  }
 
-	  //theta_available = froot1*std::max<REAL8>(0.0,theta - fForest->getWiltingPointVWC1(s)->matrix[r][c]) +
-	  //        froot2*std::max<REAL8>(0.0,theta2-fForest->getWiltingPointVWC2(s)->matrix[r][c]) +
-	  //        froot3*std::max<REAL8>(0.0,theta3-fForest->getWiltingPointVWC3(s)->matrix[r][c]);
-	  //theta_available = (theta-theta_r1) * froot1 + (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
-	  //cout << "theta_a : " << theta_available << ", theta : " << theta <<
-	  //  ", theta2 : " << theta2 << ", theta3 : " << theta3 << endl;
 
 	  ra = CalcAerodynResist(wind, za, 0, 0, z0o, zdo, treeheight,
 				 fForest->getLAISpecies(s, r, c),
@@ -304,37 +327,15 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  }
 	  // -----------------------------------
 	  
-	  // If rootdepth <= d1, froot*n stick to initial values
-	  if(rootdepth > (d1+d2)) {
-	    // L1, L2 and L3 with root water uptake
-	    if(rootdepth > d){ //rootdepth beyong d, all layer keep original fraction
-	      froot1n = froot1 ;
-	      froot2n = froot2 ;
-	      froot3n = froot3 ;
-	    } else {
-	      REAL8 kr = fForest->getKRoot(s);
-	      froot1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
-	      froot2n = froot2 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
-	      froot3n = std::max<REAL8>(0.0, 1-froot1n-froot2n) ; //(expl(-kr*(d1+d2))-expl(-kr*rootdepth)) / (1-expl(-kr*rootdepth)) ;
-	    }
-	    
-	  } else if(rootdepth > d1){
-	    // if L1 and L2 with root water uptake
-	    REAL8 kr = fForest->getKRoot(s);
-	    froot1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth)) ; // / (f1 + f2);
-	    froot2n = std::max<REAL8>(0.0, 1-froot1n) ; //(expl(-kr*d1)-expl(-kr*rootdepth)) / (1-expl(-kr*rootdepth)) ; // f2 / (f1 + f2);
-	    
-	  }
-	  
 	  //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
 	  //stringstream stream;
-	  //auto t0 = chrono::system_clock::now();
-	  
+	  //auto t0 = chrono::system_clock::now(); 
 	  
 	  // TODO : Implement fractionation in canopy interception in SolveCanopyEnergyBalance
 	  fForest->SolveCanopyEnergyBalance(*this, atm, ctrl,
 					    theta_r1, theta_r2, theta_r3,
-					    froot1n, froot2n, froot3n, rootdepth,
+					    froot1, froot2, froot3,
+					    std::min<REAL8>(d, rootdepth),
 					    psi_ae, //psi_aeL2, psi_aeL3,
 					    bclambda, //bclambdaL2, bclambdaL3,
 					    ra, DelCanStor, evap, transp, transpL2, transpL3,
@@ -391,9 +392,10 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      AgeevapI_f += fForest->getAgeevapI(s)->matrix[r][c] * p * evap ;
 	    }
 	  }
-	  
+
+  
 	  // Transpiration-related update etc.
-	  if(ctrl.sw_zPTF | ctrl.sw_dyn_RWU){
+	  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
 	    
 	    // In this case the transiration rates have been explicitely calculated
 	    // for each layer in SolveCanopyEnergrBalance, and transp is transpL1
@@ -402,7 +404,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    transp = transpL1 + transpL2 + transpL3 ;
 	    transp_f += transp * p;
 	    
-	    if (transp > RNDOFFERR){
+	    if (transp > 0){
 	      pTrp1 = transpL1 / transp ; // ((theta-theta_r1)*froot1) / theta_available;
 	      pTrp2 = transpL2 / transp ; // ((theta2-theta_r2)*froot2) / theta_available;
 	      pTrp3 = transpL3 / transp ; // ((theta3-theta_r3)*froot3) / theta_available;
@@ -411,22 +413,40 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  } else {
 	    
 	    transp_f += transp * p;
+
+	    // Available water (no profile case)
+	    f1n = std::max<REAL8>(0.0,froot1*(theta-std::max<REAL8>(theta_r1,fForest->getWiltingPointVWC1(s)->matrix[r][c])));
+	    f2n = std::max<REAL8>(0.0,froot2*(theta2-std::max<REAL8>(theta_r2,fForest->getWiltingPointVWC2(s)->matrix[r][c])));
+	    f3n = std::max<REAL8>(0.0,froot3*(theta3-std::max<REAL8>(theta_r3,fForest->getWiltingPointVWC3(s)->matrix[r][c])));
+	    //f1n = (theta-theta_r1) * froot1 ;
+	    //f2n = (theta2-theta_r2) * froot2 ;
+	  //f3n = (theta3-theta_r3) * froot3 ;
 	    
-	    theta_available = (theta-theta_r1) * froot1n +		\
-	      (theta2-theta_r2) * froot2n + (theta3-theta_r3) * froot3n;
+	    theta_available = f1n + f2n + f3n ;
+	    //theta_available = (theta-theta_r1) * froot1 + (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
+	    
+	    //cout << "theta_a : " << theta_available << ", theta : " << theta <<
+	    //  ", theta2 : " << theta2 << ", theta3 : " << theta3 << endl;
+	    
+	        
 	    //pTrp1 = (theta-fForest->getWiltingPointVWC1(s)->matrix[r][c])*froot1 / theta_available;
 	    //pTrp2 = (theta2-fForest->getWiltingPointVWC2(s)->matrix[r][c])*froot2 / theta_available;
 	    //pTrp3 = (theta3-fForest->getWiltingPointVWC3(s)->matrix[r][c])*froot3 / theta_available;
-	    pTrp1 = (theta  - theta_r1)*froot1n / theta_available;
-	    pTrp2 = (theta2 - theta_r2)*froot2n / theta_available;
-	    pTrp3 = (theta3 - theta_r3)*froot3n / theta_available;
+	    if(transp > 0 && theta_available > 0) {
+	      //pTrp1 = (theta  - theta_r1)*froot1 / theta_available;
+	      //pTrp2 = (theta2 - theta_r2)*froot2 / theta_available;
+	      //pTrp3 = (theta3 - theta_r3)*froot3 / theta_available;
+	      pTrp1 = f1n / theta_available ;
+	      pTrp2 = f2n / theta_available ;
+	      pTrp3 = f3n / theta_available ;
+	    }
 	    
 	    transpL1 = transp * pTrp1 ;
 	    transpL2 = transp * pTrp2 ;
 	    transpL3 = transp * pTrp3 ;
 	    
 	  } // end if
-	  
+
 	  dth1 = transpL1 * p * dt / d1 ;
 	  dth2 = transpL2 * p * dt / d2 ;
 	  dth3 = transpL3 * p * dt / d3 ;
@@ -556,13 +576,13 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  _soilmoist2->matrix[r][c] = theta2;
 	  _soilmoist3->matrix[r][c] = theta3;
     
-	      } // end if bare / veg
-	      
-	      //Tp = atm.getTemperature()->matrix[r][c];
-	      maxTp = atm.getMaxTemperature()->matrix[r][c];
-	      minTp = atm.getMinTemperature()->matrix[r][c];
-	      sno_rain_thres = atm.getRainSnowTempThreshold();
-
+	} // end if bare / veg
+	
+	//Tp = atm.getTemperature()->matrix[r][c];
+	maxTp = atm.getMaxTemperature()->matrix[r][c];
+	minTp = atm.getMinTemperature()->matrix[r][c];
+	sno_rain_thres = atm.getRainSnowTempThreshold();
+	
 	if(maxTp <= sno_rain_thres){
 	  snow = D;
 	  rain = 0;
@@ -575,28 +595,28 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  snow = D * max<REAL8>(0.0, (sno_rain_thres - minTp) /(maxTp - minTp));
 	  rain = D - snow;
 	}
-
+	
 	// Water tracking
 	if(ctrl.sw_trck){
 	  // Used later in SolveSurfaceFluxes
 	  _FluxCnptoSrf->matrix[r][c] += rain * p * dt;
 	  _FluxCnptoSnow->matrix[r][c] += snow * p * dt;
-
+	  
 	  // Mix in surface pool from rain throughfall
 	  if(rain > RNDOFFERR)
-	  	trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
+	    trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
 	}
-
+	
 	_snow->matrix[r][c] +=  snow * dt * p;
 	_ponding->matrix[r][c] += rain * dt * p;
-
+	
       } //end for over species
-
+      
       // Cumulative values of layer contribution to transpiration
       _AccTranspiL1->matrix[r][c] += _FluxTranspiL1->matrix[r][c];
       _AccTranspiL2->matrix[r][c] += _FluxTranspiL2->matrix[r][c];
       _AccTranspiL3->matrix[r][c] += _FluxTranspiL3->matrix[r][c];
-
+      
       // Vegetation-summed values
       _Evaporation->matrix[r][c] = evap_f + transp_f; //total evaporation for the entire cell
       _Transpiration_all->matrix[r][c]  = transp_f ;

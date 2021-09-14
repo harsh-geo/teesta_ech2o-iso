@@ -84,6 +84,19 @@ Grove::~Grove(){
 			delete _Esoil;
 	if(_LeafWatPot)
 		delete _LeafWatPot;
+	if(_rootfrac1)
+	  delete _rootfrac1 ;
+	if(_rootfrac2)
+	  delete _rootfrac2 ;
+	if(_rootdepth95)
+	  delete _rootdepth95 ;
+	if(_theta_wp1)
+	  delete _theta_wp1 ;
+	if(_theta_wp2)
+	  delete _theta_wp2 ;
+	if(_theta_wp3)
+	  delete _theta_wp3 ;
+
 
 	// Tracking
 	if(_d2Hcanopy)

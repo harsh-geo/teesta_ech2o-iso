@@ -138,12 +138,12 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     if(toggle_Poros == 2){
       Config.readInto(fn_porosL2, "Porosity_Layer2");
       Config.readInto(fn_porosL3, "Porosity_Layer3");
+      Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+      Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
     if(sw_zPTF){
-        Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
-        Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
         Config.readInto(fn_psi_aeL2, "Air_entry_pressure_Layer2");
         Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
         Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");

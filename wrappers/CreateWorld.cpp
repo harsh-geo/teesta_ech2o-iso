@@ -68,7 +68,7 @@ int CreateWorld(char* argv[]){
   ofSummary << "Precip\t";
   ofSummary << "SWE\t";
   ofSummary << "Intrcp\t";
-  ofSummary << "Stream\t";
+  ofSummary << "Surface\t";
   ofSummary << "SoilW\t";
   ofSummary << "SoilL1\t";
   ofSummary << "SoilL2\t";

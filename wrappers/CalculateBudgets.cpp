@@ -56,6 +56,7 @@ int CalculateBudgets(){
 			oBasin);
   oBudget->TotalSrftoChn(oBasin->getFluxSrftoChn(), oBasin);
   oBudget->TotalGWtoChn(oBasin->getFluxGWtoChn(), oBasin);
+  oBudget->TotalInfiltration(oBasin->getFluxInfilt(), oBasin);
   oBudget->TotalRecharge(oBasin->getFluxRecharge(), oBasin);
   oBudget->TotalSaturationArea(oBasin->getSatArea(), oBasin);
 

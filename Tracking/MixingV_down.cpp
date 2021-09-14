@@ -56,7 +56,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c];
   double L1toL2 = bsn.getFluxL1toL2()->matrix[r][c];
   double L2toL3 = bsn.getFluxL2toL3()->matrix[r][c];
-  double Leak = bsn.getFluxLeakage()->matrix[r][c] * ctrl.dt ;
+  double Leak = step == 0 ? bsn.getFluxLeakage()->matrix[r][c] * ctrl.dt : 0;
 
   int mixmod = ctrl.toggle_mix;
 

@@ -31,7 +31,9 @@
 #include "Forest.h"
 
 int Forest::CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm,
-		const Control &ctrl, const double &lwp, double &dgsdlwp, UINT4 j, UINT4 r, UINT4 c) {
+				   const Control &ctrl, const double &lwp,
+				   double &dgsdlwp,
+				   UINT4 j, UINT4 r, UINT4 c) {
 
 	REAL8 sw_rad;
 	REAL8 gsmax;

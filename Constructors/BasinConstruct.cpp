@@ -109,6 +109,8 @@ Basin::Basin(Control &ctrl)
       _porosityL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
       _porosityL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
       _porosityL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
     }
     if(ctrl.toggle_Poros==1){
       // Exponential profile
@@ -117,12 +119,16 @@ Basin::Basin(Control &ctrl)
       _porosityL1 = new grid(*_DEM);
       _porosityL2 = new grid(*_DEM);
       _porosityL3 = new grid(*_DEM);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
     }
     if(ctrl.toggle_Poros==2){
       // Layer-specificied
       _porosityL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
       _porosityL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_porosL2, ctrl.MapType);
       _porosityL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_porosL3, ctrl.MapType);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL2, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL3, ctrl.MapType);
     }
 
     // Pedotransfer (Brooks-Corey) functions parameters
@@ -134,15 +140,11 @@ Basin::Basin(Control &ctrl)
       _psi_aeL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_aeL3, ctrl.MapType);
       _BClambdaL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambdaL2, ctrl.MapType);
       _BClambdaL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambdaL3, ctrl.MapType);
-      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL2, ctrl.MapType);
-      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL3, ctrl.MapType);
     } else{
       _psi_aeL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
       _psi_aeL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
       _BClambdaL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
       _BClambdaL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
-      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
-      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
     }
 
     _soildepth = new grid(ctrl.path_BasinFolder + ctrl.fn_soildepth, ctrl.MapType);
@@ -579,8 +581,8 @@ if(_BClambdaL3)
       if(fForest)
 	delete fForest;
 
- //      if(_ponding_old)
-	// delete _ponding_old;
+      // if(_ponding_old)
+      // 	delete _ponding_old;
       if(_FluxCnptoSrf)
 	delete _FluxCnptoSrf;
       if(_FluxCnptoSnow)

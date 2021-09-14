@@ -174,24 +174,33 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "DEM = DEM.map" << endl;
     ofOut << "Slope = slope.map " << endl;
     ofOut << "Top-of-profile_Horiz_Hydraulic_Conductivity = Khsat.map " << endl;
-    ofOut << "Horiz_Hydraulic_Conductivity_Profile_Coeff = kKhsat.map # if Ksat profile = 1" << endl;
-    ofOut << "Horiz_Hydraulic_Conductivity_Layer2 = Khsat.L2.map # if Ksat profile = 2" << endl;
-    ofOut << "Horiz_Hydraulic_Conductivity_Layer3 = Khsat.L3.map # if Ksat profile = 2" << endl;
-    ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl;
-    ofOut << "Terrain_Random_Roughness = randrough.map " << endl;
+    ofOut << "# if Ksat profile = 1" << endl;
+    ofOut << "Horiz_Hydraulic_Conductivity_Profile_Coeff = kKhsat.map " << endl;
+    ofOut << "# if Ksat profile = 2" << endl;
+    ofOut << "Horiz_Hydraulic_Conductivity_Layer2 = Khsat.L2.map" << endl;
+    ofOut << "Horiz_Hydraulic_Conductivity_Layer3 = Khsat.L3.map" << endl << endl;
+
+    ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl << endl ;
     ofOut << "Top-of-profile_Porosity = poros.map " << endl;
-    ofOut << "Porosity_Profile_Coeff = kporos.map # if poros profile = 1" << endl;
-    ofOut << "Porosity_Layer2 = poros.L2.map # if poros profile = 2" << endl;
-    ofOut << "Porosity_Layer3 = poros.L3.map # if poros profile = 2" << endl;
+    ofOut << "# if poros profile = 1" << endl;
+    ofOut << "Porosity_Profile_Coeff = kporos.map" << endl;
+    ofOut << "# if poros profile = 2" << endl;
+    ofOut << "Porosity_Layer2 = poros.L2.map" << endl;
+    ofOut << "Porosity_Layer3 = poros.L3.map" << endl << endl;
+
+    ofOut << "Terrain_Random_Roughness = randrough.map " << endl << endl;
+
     ofOut << "Air_entry_pressure = psi_ae.map " << endl;
-    ofOut << "Air_entry_pressure_Layer2 = psi_ae.map # if pedotransfer param profile = 1" << endl;
-    ofOut << "Air_entry_pressure_Layer3 = psi_ae.map # if pedotransfer param profile = 1" << endl;
     ofOut << "Brooks_Corey_lambda = BClambda.map " << endl;
-    ofOut << "Brooks_Corey_lambda_Layer2 = BClambda.map # if pedotransfer param profile = 1" << endl;
-    ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map # if pedotransfer param profile = 1" << endl;
     ofOut << "Residual_soil_moisture = theta_r.map " << endl;
-    ofOut << "Residual_soil_moisture_Layer2 = theta_r.map # if pedotransfer param profile = 1" << endl;
-    ofOut << "Residual_soil_moisture_Layer3 = theta_r.map # if pedotransfer param profile = 1" << endl;
+    ofOut << "# if pedotransfer param profile = 1" << endl;
+    ofOut << "Air_entry_pressure_Layer2 = psi_ae.map" << endl;
+    ofOut << "Air_entry_pressure_Layer3 = psi_ae.map" << endl;
+    ofOut << "Brooks_Corey_lambda_Layer2 = BClambda.map" << endl;
+    ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map" << endl;
+    ofOut << "Residual_soil_moisture_Layer2 = theta_r.map" << endl;
+    ofOut << "Residual_soil_moisture_Layer3 = theta_r.map" << endl << endl ;
+    
     ofOut << "Soil_depth = soildepth.map " << endl;
     ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
     ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;

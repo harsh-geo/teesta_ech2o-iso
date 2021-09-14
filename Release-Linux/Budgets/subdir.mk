@@ -12,6 +12,7 @@ CPP_SRCS += \
 ../Budgets/TotalEvaporationS.cpp \
 ../Budgets/TotalEvaporationI.cpp \
 ../Budgets/TotalGWtoChn.cpp \
+../Budgets/TotalInfiltration.cpp \
 ../Budgets/TotalTranspiration.cpp \
 ../Budgets/TotalLeakage.cpp \
 ../Budgets/TotalOvlndFlow.cpp \
@@ -31,6 +32,7 @@ OBJS += \
 ./Budgets/TotalEvaporationS.o \
 ./Budgets/TotalEvaporationI.o \
 ./Budgets/TotalGWtoChn.o \
+./Budgets/TotalInfiltration.o \
 ./Budgets/TotalTranspiration.o \
 ./Budgets/TotalLeakage.o \
 ./Budgets/TotalOvlndFlow.o \
@@ -50,6 +52,7 @@ CPP_DEPS += \
 ./Budgets/TotalEvaporationS.d \
 ./Budgets/TotalEvaporationI.d \
 ./Budgets/TotalGWtoChn.d \
+./Budgets/TotalInfiltration.d \
 ./Budgets/TotalTranspiration.d \
 ./Budgets/TotalLeakage.d \
 ./Budgets/TotalOvlndFlow.d \

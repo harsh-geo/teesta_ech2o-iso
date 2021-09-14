@@ -56,8 +56,8 @@ int Report2Screen(){
   ofSummary << oBudget->canopy << "\t";
 
   //printf("Ponding (m3): %.2f \n", oBudget->ponding);
-  printf("Stream water (mm): %.2f \n", 1000 * oBudget->channel / area);
-  ofSummary << oBudget->channel << "\t";
+  printf("Surface water (mm): %.2f \n", 1000 * (oBudget->channel+oBudget->ponding) / area);
+  ofSummary <<  (oBudget->channel+oBudget->ponding) << "\t";
 
   //printf("Soil water (m3): %.2f \t", oBudget->vadose);
   printf("Soil water (mm): %.2f \n", 1000 * oBudget->vadose / area);
@@ -112,8 +112,11 @@ int Report2Screen(){
   printf("GW seepage to stream (mm): %.2f \n", 1000 * oBudget->gwtochn / area);
   ofSummary << oBudget->gwtochn << "\t";
 
+  printf("Surface infiltration (mm): %.2f \t", 1000 * oBudget->infiltration / area);
+  //ofSummary << oBudget->srftochn << "\t";
+
   //printf("GW recharge (m3): %.2f \t", oBudget->recharge);
-  printf("Recharge in layer 3 (mm): %.2f \t", 1000 * oBudget->recharge / area);
+  printf("Recharge in layer 3 (mm): %.2f \n", 1000 * oBudget->recharge / area);
   ofSummary << oBudget->recharge << "\t";
 
   // Saturated area (% of the catchment)

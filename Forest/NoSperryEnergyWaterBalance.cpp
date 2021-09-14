@@ -40,7 +40,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 					 REAL8 airTp, REAL8 airRH, REAL8 fA, REAL8 fB, REAL8 fC,
 					 REAL8 LAI, REAL8 albedo, REAL8 emissivity, REAL8 BeerK,
 					 REAL8 lwp_low, REAL8 lwp_high, REAL8 gamma, REAL8 leavesurfRH,
-					 REAL8 &evap_a, REAL8 &lambda,
+					 REAL8 &evap_a, REAL8 &transp_a, REAL8 &lambda,
 					 REAL8 &LET, REAL8 &LE, REAL8 &H, REAL8 &netR, REAL8 &Tc, REAL8 &gc,
 					 UINT4 l, REAL8 p, UINT4 s, UINT4 r, UINT4 c) {
 
@@ -57,8 +57,8 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 
   REAL8 ra_t; //resistance to transpiration ra_t = ra + 1/gc
 
-	// Soil relative humidty ~ leaf stoma RH (NoSperry model)
-	// used in the calculation of soil vapor pressure for latent heat exchanges
+  // Soil relative humidty ~ leaf stoma RH (NoSperry model)
+  // used in the calculation of soil vapor pressure for latent heat exchanges
   REAL8 leafRH;
   REAL8 dleafRHdT = 0;
   REAL8 dEdlwp = 0;
@@ -75,6 +75,16 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
   ea = SatVaporPressure(airTp) * airRH;
 
   // === System to solve the canopy-level energy balance
+
+  int k = 0;
+  
+  /***
+   * state variables:
+   * x[0]: S - (degree of saturation at time t+1)
+   * x[1]: psi_s - soil water potential
+   * x[2]: Ts - Leaf temperature
+   ***/
+  
   colvec x(3);
   colvec deltax(3);
   colvec F(3);
@@ -84,18 +94,88 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
   x[0] = Sold;
   x[1] = psiae / powl(x[0], bclambda);
   x[2] = airTp;
-
+  
   // used to calculate the gc factors other than f_lwp
   // this information is contained in dgcdfgspsi and is used to calculate gc in the solution scheme below
   CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c); 
   
   // Start the loop
-  int k = 0;
+  
   do {
+    
+    // lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
+    
+    // gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
+    // dgs_psidpsi = (x[1] > lwp_low) || (x[1] < lwp_high) ? 0 : - 1/ (lwp_low - lwp_high);
+    
+    // if (gc < 1e-13)
+    //   gc = 1e-13;
+    
+    // ra_t = ra + (1 / gc);
+    
+    // if(x[0]<0)
+    //   x[0] = 0.01;
+    // temp = -x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15));
+    // if (temp >-708.4)
+    //   leafRH = std::min<REAL8>(1,expl(temp));
+    // else
+    //   leafRH = 0;
+    
+    // //leafRH = 1;
+    
+    // LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
+    // LET = LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c);
+    // H = SensHeatCanopy(atm, ra, x[2], r, c);
+    
+    // E = -LET / (rho_w * lambda);
+    // E= std::max<REAL8>(0.0,E);
+    
+    
+    // F[0] = (x[0] - Sold) * denom * rootdepth / dt + E;
+    // F[1] = psiae / powl(x[0], bclambda) - x[1];
+    // F[2] = NetRadCanopy(atm, x[2], emissivity, albedo, BeerK, LAI, r, c)
+    //   + LE + H + LET;
+    
+    
+    // dleafRHdT = leafRH *  x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15)*(x[2]+273.15));
 
+    // // if(leafRH == 1)
+    // // 	dleafRHdpsi_l = 0;
+    // // else
+    // // 	dleafRHdpsi_l = - rho_w * grav * Vw * leafRH  / (Rbar*(x[2]+273.15));
+  
+    // es = SatVaporPressure(x[2]);
+    // desdTs = es * ((17.3 / (x[2] + 237.3)) - 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
+    
+    // //dgcdlwp = gc == 1e-13 ? 0 : - dgcdfgspsi * lwp_c * powl(x[1]/lwp_den, lwp_c) / (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1));
+    
+    // if ((dgcdfgspsi == 0) || (dgs_psidpsi == 0))
+    //   dLETdlwp = 0;
+    // else
+    //   dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ \
+    // 	( gc * gc * gamma *ra_t * ra_t);
+    
+    // dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
+    
+    // dEdlwp = - dLETdlwp / (rho_w * lambda);
+    // dEdT = - dLETdT / (rho_w * lambda);
+    
+    // // Fill out the jacobian
+    // J(0,0) = rootdepth * denom / dt;
+    // J(0,1) = E==0 ?  0 : dEdlwp;
+    // J(0,2) = E==0 ? 0 : dEdT;
+    
+    // J(1,0) = -bclambda * psiae * powl(x[0], -(bclambda + 1));
+    // J(1,1) = -1;
+    
+    // J(2,1) = dLETdlwp;
+    // J(2,2) = fA * powl(x[2] + 273.2, 3) + fB * desdTs * leavesurfRH + fC + dLETdT;
+    
+    // -------
+    
     // Evap - Latent heat conversion: should snow melting be factored in?
     lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
-
+    
     // Vapor pressure at saturation + dependence on canopy temperature
     es = SatVaporPressure(x[2]);
     desdTs = es * ((17.3 / (x[2] + 237.3)) - 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
@@ -105,7 +185,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
     ra_t = ra + (1 / std::max<REAL8>(1e-13, gc));
     if(x[0]<0)
       x[0] = 0.01;
-		// Leaf (stoma) relative humidity : from soil layer (leafRH~soilRH, NoSperry)
+    // Leaf (stoma) relative humidity : from soil layer (leafRH~soilRH, NoSperry)
     temp = -x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15));
     if (temp > -708.4)
       leafRH = std::min<REAL8>(1,expl(temp));
@@ -114,8 +194,8 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
     // Sensitivity of leafRH to canopy temperature
     dleafRHdT = leafRH *  x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15)*(x[2]+273.15));
     /* dgcdlwp = gc == 1e-13 ? 0 : - dgcdfgspsi * lwp_c * powl(x[1]/lwp_den, lwp_c) / \
-       (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1)); */
-    
+    //    (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1)); */
+     
     // -- Latent heat of evaporation of intercepted water, limited by maxium interception evap
     LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
     // Latent heat for root water uptake, making sure it's negative (no condensation)
@@ -132,15 +212,15 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
       dLETdlwp = 0;
     else
       dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ \
-          (gc * gc * gamma * ra_t * ra_t); // *f1n ;
+	(gc * gc * gamma * ra_t * ra_t); // *f1n ;
     // Sensitivity of LET to canopy temperature
     dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT); // *f1n ;
-		// Conversion to E sensitivity for convenience
+    // Conversion to E sensitivity for convenience
     dEdlwp = - dLETdlwp / (rho_w * lambda);
     dEdT = - dLETdT / (rho_w * lambda);
 
     // Target to be minimized
-    F[0] = (x[0] - Sold) * denom * rootdepth / dt - LET/(rho_w * lambda);
+    F[0] = (x[0] - Sold) * denom * rootdepth / dt + E;
     F[1] = psiae / powl(x[0], bclambda) - x[1];
     F[2] = NetRadCanopy(atm, x[2], emissivity, albedo, BeerK, LAI, r, c) + LE + H + LET;
     // Jacobian
@@ -162,17 +242,18 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
       cout << "dx: " << deltax << endl ;
     }
     */
+    
     // solve system
     if (!solve(deltax, J, -F)) {
-    	cout << "Singular Jacobian found in Newton solver for canopy balance.\n";
-     //return 1;
+      cout << "Singular Jacobian found in Newton solver for canopy balance.\n";
+      //return 1;
     }
-
+    
     x += deltax;
-
+    
     k++;
-
-} while (norm(F, "inf") > 0.00001 && k < MAX_ITER);
+    
+  } while (norm(F, "inf") > 0.000001 && k < MAX_ITER);
   
   if (k >= MAX_ITER and norm(deltax, 2)>RNDOFFERR){
     if(l==0)
@@ -195,44 +276,90 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
     //std::cout << "wp1: "<< theta_wp << ", wp2: " << theta_wp2 << ", wp3:" << theta_wp3 << endl;
     //std::cout << "thr1: "<< theta_r1 << ", thr2: " << theta_r2 << ", thr3:" << theta_r3 << endl;
   }
-
+  
   /* DEBUG
-  cout << "F: " << F << endl ;
+     cout << "F: " << F << endl ;
   cout << "dx: " << deltax << endl ;
   cout << "x: " << x << endl ;
   cout << "J: " << J << endl ;
   */
 
   // If the calculated canopy temperature is lower than air temperature make it air temperature
-  Tc = std::max<REAL8>(x[2], atm.getTemperature()->matrix[r][c]);
+  //Tc = std::max<REAL8>(x[2], atm.getTemperature()->matrix[r][c]);
   // -- Recalculate netR and H if Tc correction happened
   // (but not LET and LE, according to ech2o's code)
   if (x[2] < atm.getTemperature()->matrix[r][c]){
-    H = SensHeatCanopy(atm, ra, Tc, r, c);
-    netR = NetRadCanopy(atm, Tc, emissivity, albedo, BeerK, LAI, r, c);
+    LET = LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c);
+    LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
+    x[2] = atm.getTemperature()->matrix[r][c];
+    //H = SensHeatCanopy(atm, ra, Tc, r, c);
+    //netR = NetRadCanopy(atm, Tc, emissivity, albedo, BeerK, LAI, r, c);
   }
-  
+
+  // Evaporation rate //swap sign since outgoing evaporation is negative and
+  // we accumulate it as positive. Also checks for negative evap
+  evap_a = std::min<REAL8>(-evap_a, fabs(-LE / (rho_w * lambda)));
+  transp_a = std::max<REAL8>(0.0, -LET / (rho_w * lambda));
+
+  // Variables used for later budgets
+  H = SensHeatCanopy(atm, ra, x[2], r, c);
+  netR = NetRadCanopy(atm, x[2], emissivity, albedo, BeerK, LAI, r, c);
+
   // Evap - Latent heat conversion: should snow melting be factored in?
-  lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
+  //lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 
   // Make sure E is lower (LE less negative) than maximum canopy evaporation
   // (from original evap_a) without sign swap since outgoing evaporation
   // was already negative (to be corrected?)
-  LE = std::max<REAL8>(evap_a*rho_w*lambda,
-		       std::min<REAL8>(0.0, LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c)));
+  //LE = std::max<REAL8>(evap_a*rho_w*lambda,
+  //		       std::min<REAL8>(0.0, LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c)));
 
   /// Make sure root uptake does not pass wilting point
   // (using LET -negative-, so we take LET (less negative) > LET_RWUmax)
   // REAL8 Tp = transp_a * ctrl.dt;
   // REAL8 WaterAv = std::max<REAL8>(0.0,theta - theta_wp) * rootdepth;
-  LET = std::max<REAL8>(-RWUmax*rho_w*lambda/ctrl.dt,
-			std::min<REAL8>(0.0, LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c)));
+  //LET = std::max<REAL8>(-RWUmax*rho_w*lambda/ctrl.dt,
+  //			std::min<REAL8>(0.0, LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c)));
+
+  // this chunk of code is to make sure we are not transpiring below residual moisture content
+  // Probably not needed anymore since mass balance is enforced in the system of eqs.
+  // solved in this function
+  REAL8 Tp = transp_a * ctrl.dt;
+  ///TODO: change to wilting point (not residual water content)
+  if (RWUmax < Tp)
+    transp_a = RWUmax / ctrl.dt;
   
-  //Updates canopy conductance with final values of soil potential
-  CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c);
-  // With vertically-variable PTF functions, gc will be weight-summed after
-  if(ctrl.sw_zPTF == 1)
+  if(ctrl.sw_zPTF == 0){
+
+    // Update canopy storage
+    //DelCanStor -= evap_a * ctrl.dt; // stored for cross-species update
+    
+    _species[s]._Temp_c->matrix[r][c] = x[2] ;
+    _species[s]._NetR_Can->matrix[r][c] = netR ; //Net radiation
+    _species[s]._LatHeat_CanE->matrix[r][c] = LE ; // Latent heat of canopy evap
+    _species[s]._LatHeat_CanT->matrix[r][c] = LET; // Latent heat of transpiration
+    _species[s]._SensHeat_Can->matrix[r][c] = H ; //SensHeatCanopy(atm, ra, x[2], r, c);
+    
+    _species[s]._Einterception->matrix[r][c] = evap_a;
+    _species[s]._Transpiration->matrix[r][c] = transp_a ;
+    _species[s]._ET->matrix[r][c] = transp_a + evap_a;
+    // then Es is added in surface routines
+    _species[s]._WaterStorage->matrix[r][c] -= evap_a * ctrl.dt; //species-level
+    
+    // Updates canopy conductance with final values of soil potential
+    CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c);
+    
+  } else {
+    
+    // With vertically-variable PTF functions, gc and other flux variables
+    // will be weight-summed outside, in SolveCAnopyEnergyBalance
+    Tc= x[2];
+    //Updates canopy conductance with final values of soil potential
+    CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c);
     gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
+
+  }
+  
   //////////////////////////////////////////
   
   return EXIT_SUCCESS;

@@ -132,7 +132,8 @@ class Basin {
 
   grid *_CanopyStorage; //current water stored in the canopy (m)
   grid *_GravityWater; //current water stored in the soil beyond field capacity (m) (percolation or water traveling in the vadose zone)
-  //grid *_ponding_old; //water stored at the surface at the beginning of the time step (0 if not channel, m)
+  //grid *_ponding_old; //water stored at the surface (not channel) at the beginning of the time step (0 if not channel, m)
+  //grid *_Schannel_old; //water stored in the channel at the beginning of the time step (0 if not channel, m)
   grid *_GrndWater; //water stored in the gw system at the end of the time step (m)
   grid *_GrndWater2; //water stored along the continuum gw system from the surface (e.g. perched aquifers, m)
   grid *_GWupstreamBC; //gw flux upstream boundary condition (m2.s-1)
@@ -429,11 +430,14 @@ public:
   }
   grid *getChannelWater() const {
     return _Schannel;
-  }
-  
-  // grid *getPonding_old() const {
-  //   return _ponding_old;
-  // }
+  } 
+  /* grid *getPondingWater_old() const { */
+  /*    return _ponding_old; */
+  /* } */
+  /* grid *getChannelWater_old() const { */
+  /*   return _Schannel_old; */
+  /* } */
+
   grid *getStreamflow() const {
     return _Disch_old;
   }
