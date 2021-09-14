@@ -417,6 +417,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
       } // end if sw_zPFT
       
     } else {
+
       // Energy balance is solved while simultaneously keeping all layers'
       // terms in the system of equations
       
@@ -759,7 +760,6 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     	 //std::cout << "d1: "<< d1 << ", d2: " << d2 << ", d:" << d << ", rootdepth:" << rootdepth << endl;
     	 //std::cout << "wp1: "<< theta_wp << ", wp2: " << theta_wp2 << ", wp3:" << theta_wp3 << endl;
     	 //std::cout << "thr1: "<< theta_r1 << ", thr2: " << theta_r2 << ", thr3:" << theta_r3 << endl;
-
       */
       
       // Save final values
@@ -780,13 +780,13 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
       // -- Recalculate netR and H if Tc correction happened
       // (but not LET and LE, according to ech2o's code)
       if (x[2] < atm.getTemperature()->matrix[r][c]){
-	LET = LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c);
-	LET2 = LatHeatCanopy(bas, atm, leafRH, ra_t2, x[2], r, c);
-	LET3 = LatHeatCanopy(bas, atm, leafRH, ra_t3, x[2], r, c);
-	LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
-	x[2] = atm.getTemperature()->matrix[r][c];
-	//H = SensHeatCanopy(atm, ra, Tc, r, c);
-	//netR = NetRadCanopy(atm, Tc, emissivity, albedo, BeerK, LAI, r, c);
+	     LET = LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c);
+	     LET2 = LatHeatCanopy(bas, atm, leafRH, ra_t2, x[2], r, c);
+	     LET3 = LatHeatCanopy(bas, atm, leafRH, ra_t3, x[2], r, c);
+	     LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
+	     x[2] = atm.getTemperature()->matrix[r][c];
+	     //H = SensHeatCanopy(atm, ra, Tc, r, c);
+	     //netR = NetRadCanopy(atm, Tc, emissivity, albedo, BeerK, LAI, r, c);
       }
 
       // Evaporation rate //swap sign since outgoing evaporation is negative and

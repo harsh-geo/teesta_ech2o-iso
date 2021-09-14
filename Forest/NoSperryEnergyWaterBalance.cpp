@@ -101,77 +101,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
   
   // Start the loop
   
-  do {
-    
-    // lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
-    
-    // gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
-    // dgs_psidpsi = (x[1] > lwp_low) || (x[1] < lwp_high) ? 0 : - 1/ (lwp_low - lwp_high);
-    
-    // if (gc < 1e-13)
-    //   gc = 1e-13;
-    
-    // ra_t = ra + (1 / gc);
-    
-    // if(x[0]<0)
-    //   x[0] = 0.01;
-    // temp = -x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15));
-    // if (temp >-708.4)
-    //   leafRH = std::min<REAL8>(1,expl(temp));
-    // else
-    //   leafRH = 0;
-    
-    // //leafRH = 1;
-    
-    // LE = LatHeatCanopy(bas, atm, leavesurfRH, ra, x[2], r, c);
-    // LET = LatHeatCanopy(bas, atm, leafRH, ra_t, x[2], r, c);
-    // H = SensHeatCanopy(atm, ra, x[2], r, c);
-    
-    // E = -LET / (rho_w * lambda);
-    // E= std::max<REAL8>(0.0,E);
-    
-    
-    // F[0] = (x[0] - Sold) * denom * rootdepth / dt + E;
-    // F[1] = psiae / powl(x[0], bclambda) - x[1];
-    // F[2] = NetRadCanopy(atm, x[2], emissivity, albedo, BeerK, LAI, r, c)
-    //   + LE + H + LET;
-    
-    
-    // dleafRHdT = leafRH *  x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15)*(x[2]+273.15));
-
-    // // if(leafRH == 1)
-    // // 	dleafRHdpsi_l = 0;
-    // // else
-    // // 	dleafRHdpsi_l = - rho_w * grav * Vw * leafRH  / (Rbar*(x[2]+273.15));
-  
-    // es = SatVaporPressure(x[2]);
-    // desdTs = es * ((17.3 / (x[2] + 237.3)) - 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
-    
-    // //dgcdlwp = gc == 1e-13 ? 0 : - dgcdfgspsi * lwp_c * powl(x[1]/lwp_den, lwp_c) / (x[1] * ( powl(x[1]/lwp_den, lwp_c) + 1) * ( powl(x[1]/lwp_den, lwp_c) + 1));
-    
-    // if ((dgcdfgspsi == 0) || (dgs_psidpsi == 0))
-    //   dLETdlwp = 0;
-    // else
-    //   dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ \
-    // 	( gc * gc * gamma *ra_t * ra_t);
-    
-    // dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
-    
-    // dEdlwp = - dLETdlwp / (rho_w * lambda);
-    // dEdT = - dLETdT / (rho_w * lambda);
-    
-    // // Fill out the jacobian
-    // J(0,0) = rootdepth * denom / dt;
-    // J(0,1) = E==0 ?  0 : dEdlwp;
-    // J(0,2) = E==0 ? 0 : dEdT;
-    
-    // J(1,0) = -bclambda * psiae * powl(x[0], -(bclambda + 1));
-    // J(1,1) = -1;
-    
-    // J(2,1) = dLETdlwp;
-    // J(2,2) = fA * powl(x[2] + 273.2, 3) + fB * desdTs * leavesurfRH + fC + dLETdT;
-    
-    // -------
+  do {  
     
     // Evap - Latent heat conversion: should snow melting be factored in?
     lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
@@ -266,15 +196,6 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 	<< "WARNING: non-convergence in canopy energy balance for species " << s << " (p=" << p <<
 	"), layer "<< l << ", cell [row " << r << ", col " << c << "] - closure err: " << norm(deltax, 2)
 	<< endl;
-    //std::cout << x ;
-    /*std::cout << "d1: " << bas.getSoilDepth1()->matrix[r][c] <<
-      ", d2: " << bas.getSoilDepth2()->matrix[r][c] <<
-      ", d: " << bas.getSoilDepth()->matrix[r][c] << 
-      ", rootdepth: " << rootdepth << "---------" << endl ;*/
-    //std::cout << "f1n: "<< f1 << ", f2n: " << f2 << ", f3n:" << f3 << endl;
-    //std::cout << "d1: "<< d1 << ", d2: " << d2 << ", d:" << d << ", rootdepth:" << rootdepth << endl;
-    //std::cout << "wp1: "<< theta_wp << ", wp2: " << theta_wp2 << ", wp3:" << theta_wp3 << endl;
-    //std::cout << "thr1: "<< theta_r1 << ", thr2: " << theta_r2 << ", thr3:" << theta_r3 << endl;
   }
   
   /* DEBUG

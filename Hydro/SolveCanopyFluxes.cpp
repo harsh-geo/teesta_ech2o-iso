@@ -341,14 +341,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 					    ra, DelCanStor, evap, transp, transpL2, transpL3,
 					    LE, H, netR,
 					    p, s, r, c);
-	  
-	  /* DEBUG
-	     chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;
-	     double execution_time = elapsed_time.count();
-	     stream << fixed << setprecision(7) << execution_time;
-	     cout << "SolveCanopyEnBalance, cell #" << j << " :" << stream.str() << "sec" << endl;
-	  */
-	  
+
 	  // Canopy evap-related update etc.
 	  _CanopyStorage->matrix[r][c] += DelCanStor * p;
 	  

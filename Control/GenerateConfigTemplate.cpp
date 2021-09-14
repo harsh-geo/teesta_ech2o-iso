@@ -151,11 +151,11 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Maps below this line to be contained in folder pointed by Maps_Folder" << endl;
     ofOut << "#" << endl;
 
-    ofOut << "#" << endl << "# Drainage network" << endl << "#" << endl;
+    ofOut << "# Site geometry : Digital Elevation Model and slope:" << endl;
+    ofOut << "DEM = DEM.map" << endl;
+    ofOut << "Slope = slope.map " << endl ;
+    ofOut << "#" << endl << "# Local drainage direction" << endl << "#" << endl;
     ofOut << "local_drain_direc = ldd.map" << endl;
-    ofOut << "channel_width = chanwidth.map" << endl;
-    ofOut << "channel_gw_transfer_param = chanparam.map" << endl;
-    ofOut << "mannings_n = chanmanningn.map" << endl;
 
     ofOut << "#   " << endl;
     ofOut << "# Hydrologic Initial Conditions  " << endl;
@@ -168,11 +168,11 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Soil_moisture_3 = Init_soilmoisture.L3.map " << endl;
     ofOut << "Soil_temperature = Init_soiltemp.map " << endl << endl;
 
-    ofOut << "#   " << endl;
-    ofOut << "#Soil parameters  " << endl;
-    ofOut << "#   " << endl;
-    ofOut << "DEM = DEM.map" << endl;
-    ofOut << "Slope = slope.map " << endl;
+    ofOut << "# Channel parameters  " << endl;
+    ofOut << "channel_width = chanwidth.map" << endl;
+    ofOut << "channel_gw_transfer_param = chanparam.map" << endl;
+    ofOut << "mannings_n = chanmanningn.map" << endl << endl ;
+    ofOut << "# Subsurface parameters  " << endl;
     ofOut << "Top-of-profile_Horiz_Hydraulic_Conductivity = Khsat.map " << endl;
     ofOut << "# if Ksat profile = 1" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Profile_Coeff = kKhsat.map " << endl;
@@ -357,7 +357,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# ---------   " << endl;
     ofOut << "# Report time series section " << endl;
     ofOut << "#   " << endl << endl;
-    ofOut << "TS_mask = Tsmask.map " << endl << "#" << endl;
+    ofOut << "TS_mask = Tsmask.map # map of where time series are located" << endl << "#" << endl;
     ofOut << "Ts_OutletDischarge = 1 " << endl;
     ofOut << "Ts_Long_Rad_Down = 0 " << endl;
     ofOut << "Ts_Short_Rad_Down = 0 " << endl;
@@ -369,7 +369,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_MaxAir_Temperature = 0 " << endl;
     ofOut << "Ts_SWE = 1 " << endl;
     ofOut << "Ts_Infilt_Cap = 0 " << endl;
-    ofOut << "Ts_Streamflow = 0 " << endl;
+    ofOut << "Ts_Streamflow = 1 " << endl;
     ofOut << "Ts_Ponding = 0 " << endl;
     ofOut << "Ts_Channel_Storage = 0 " << endl;
     ofOut << "Ts_Soil_Water_Content_Average = 1 " << endl;
