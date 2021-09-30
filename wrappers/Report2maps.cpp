@@ -154,6 +154,8 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getFluxGWtoChn(), "GWChn", oControl->current_ts_count);
   if (oControl->Rep_SrftoChn)
     WriteMapSeries(oBasin->getFluxSrftoChn(), "SrfChn", oControl->current_ts_count);
+  if (oControl->Rep_Throughfall)
+    WriteMapSeries(oBasin->getFluxThroughfall(), "ThFall", oControl->current_ts_count);
   if (oControl->Rep_Infilt)
     WriteMapSeries(oBasin->getFluxInfilt(), "Inf", oControl->current_ts_count);
   if (oControl->Rep_Exfilt)
@@ -998,6 +1000,13 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SrftoChn.tab",
 			      oControl->current_ts_count);
   }	
+  if (oControl->RepTs_Throughfall){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "Throughfall.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxThroughfall(),
+            oControl->path_ResultsFolder + "Throughfall.tab",
+            oControl->current_ts_count);
+  }
   if (oControl->RepTs_Infilt){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Infilt.tab");

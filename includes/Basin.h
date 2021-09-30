@@ -170,14 +170,15 @@ class Basin {
 
   // -- Fluxes !!!!! UNIT = m/timestep !!!!! ----------------
   // Vertical (intra-cell) fluxes downwards
-  grid *_FluxCnptoSrf; // canopy/sky to surface
-  grid *_FluxCnptoSnow; // canopy/sky to snowpack
-  grid *_FluxSnowtoSrf; // snowmelt to surface
+  grid *_FluxThroughfall; // thoughfall (both liquid and snow)
   grid *_FluxInfilt; // timestep-cumulated infiltration from first layer
   grid *_FluxPercolL2; // timestep-cumulated percolation L1 to L2
   grid *_FluxPercolL3; // timestep-cumulated percolation L2 to L3
   grid *_FluxRecharge; // timstep-cumulated recharge to L3's GW
   // (for tracking/mixing only)
+  grid *_FluxCnptoSrf; // canopy/sky to surface
+  grid *_FluxCnptoSnow; // canopy/sky to snowpack
+  grid *_FluxSnowtoSrf; // snowpack to surface
   grid *_FluxSrftoL1; // infiltration from first layer (changes twice during time step)
   grid *_FluxL1toL2; // percolation L1 to L2
   grid *_FluxL2toL3; // percolation L2 to L3
@@ -822,6 +823,9 @@ public:
   }
   
   // Internal fluxes
+  grid *getFluxThroughfall() const {
+    return _FluxThroughfall;
+  }
   grid *getFluxInfilt() const {
     return _FluxInfilt;
   }

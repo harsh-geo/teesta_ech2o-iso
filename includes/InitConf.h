@@ -205,6 +205,7 @@ struct Control{
   bool Rep_GWtoChnacc;
   bool Rep_SrftoChnacc;
 
+  bool Rep_Throughfall;
   bool Rep_Infilt;
   bool Rep_Exfilt;
   bool Rep_PercolL2;
@@ -317,6 +318,7 @@ struct Control{
   bool RepTs_GWtoChn;
   bool RepTs_SrftoChn;
 
+  bool RepTs_Throughfall;
   bool RepTs_Infilt;
   bool RepTs_Exfilt;
   bool RepTs_PercolL2;

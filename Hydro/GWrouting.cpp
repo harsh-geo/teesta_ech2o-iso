@@ -147,8 +147,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       //if this is a channel cell and channels are activated
       Schannel = _Schannel->matrix[r][c] ;
       // Groundwater seepage in the channel
-      qc = _KsatL3->matrix[r][c] * gw
-	* (1 - expl(-_chGWparam->matrix[r][c] * gw));
+      qc = _KsatL3->matrix[r][c] * gw	* (1 - expl(-_chGWparam->matrix[r][c] * gw));
       gw -= qc * dtdx;
     }
 

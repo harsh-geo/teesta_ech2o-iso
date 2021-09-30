@@ -285,6 +285,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     // Internal fluxes
     Rep_GWtoChn = Config.read<bool>("Report_GW_to_Channel");
     Rep_SrftoChn = Config.read<bool>("Report_Surface_to_Channel");
+    Rep_Throughfall = Config.read<bool>("Report_Throughfall");
     Rep_Infilt = Config.read<bool>("Report_Infiltration");
     Rep_Exfilt = Config.read<bool>("Report_Return_Flow_Surface");
     Rep_PercolL2 = Config.read<bool>("Report_Percolation_to_Layer2");
@@ -396,6 +397,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     // Internal vertical fluxes
     RepTs_GWtoChn = Config.read<bool>("Ts_GW_to_Channel");
     RepTs_SrftoChn = Config.read<bool>("Ts_Surface_to_Channel");
+    RepTs_Throughfall = Config.read<bool>("Ts_Throughfall");
     RepTs_Infilt = Config.read<bool>("Ts_Infiltration");
     RepTs_Exfilt = Config.read<bool>("Ts_Return_Flow_Surface");
     RepTs_PercolL2 = Config.read<bool>("Ts_Percolation_to_Layer2");

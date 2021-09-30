@@ -235,6 +235,7 @@ Basin::Basin(Control &ctrl)
     _Evaporation = new grid(*_DEM); //actual evaporation in
     _Leakage = new grid(*_DEM); //bedrock leakage flux
 
+    _FluxThroughfall = new grid(*_DEM); // total throughfall (liquid+snow)
     _FluxInfilt = new grid(*_DEM); // surface to L1 (summed over timestep)
     _FluxExfilt = new grid(*_DEM); // L1 to surface (return flow)
     _FluxPercolL2 = new grid(*_DEM); // L1 to L2 (summed over timestep)
@@ -296,7 +297,7 @@ Basin::Basin(Control &ctrl)
 
     if(ctrl.sw_trck){
       _FluxCnptoSrf = new grid(*_DEM); // canopy/sky to surface
-      _FluxCnptoSnow = new grid(*_DEM); // canopy/sky to snowpac
+      _FluxCnptoSnow = new grid(*_DEM); // canopy/sky to snowpack
       _FluxSnowtoSrf = new grid(*_DEM); // snowpack to surface
       _FluxSrftoL1 = new grid(*_DEM); // surface to first layer
       _FluxL1toL2 = new grid(*_DEM); // percolation L1 to L2
@@ -589,6 +590,8 @@ if(_BClambdaL3)
 	delete _FluxCnptoSnow;
       if(_FluxSnowtoSrf)
 	delete _FluxSnowtoSrf;
+      if(_FluxThroughfall)
+  delete _FluxThroughfall;
       if(_FluxInfilt)
 	delete _FluxInfilt;
       if(_FluxExfilt)

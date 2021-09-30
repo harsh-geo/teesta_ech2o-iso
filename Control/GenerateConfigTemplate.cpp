@@ -316,6 +316,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Internal fluxes" << endl;
     ofOut << "Report_GW_to_Channel = 0 " << endl;
     ofOut << "Report_Surface_to_Channel = 0 " << endl;
+    ofOut << "Report_Throughfall = 0" << endl ;
     ofOut << "Report_Infiltration = 0" << endl ;
     ofOut << "Report_Return_Flow_Surface = 0" << endl ;
     ofOut << "Report_Percolation_to_Layer2 = 0" << endl ;
@@ -432,6 +433,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Internal fluxes" << endl;
     ofOut << "Ts_GW_to_Channel = 0 " << endl;
     ofOut << "Ts_Surface_to_Channel = 0 " << endl;
+    ofOut << "Ts_Throughfall = 0" << endl ;
     ofOut << "Ts_Infiltration = 0" << endl ;
     ofOut << "Ts_Return_Flow_Surface = 0" << endl ;
     ofOut << "Ts_Percolation_to_Layer2 = 0" << endl ;

@@ -116,6 +116,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   _latheat_veg->reset();
   _sensheat_veg->reset();
   _netrad_veg->reset();
+  _FluxThroughfall->reset();
   _FluxTranspiL1->reset();
   _FluxTranspiL2->reset();
   _FluxTranspiL3->reset();
@@ -589,6 +590,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  rain = D - snow;
 	}
 	
+	// Total throughfall
+	_FluxThroughfall->matrix[r][c] += (rain+snow) * p * dt;
 	// Water tracking
 	if(ctrl.sw_trck){
 	  // Used later in SolveSurfaceFluxes
