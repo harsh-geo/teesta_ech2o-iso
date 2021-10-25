@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -45,7 +45,7 @@ void Forest::SetStateVarsMaps(Control &ctrl){
 	fn.str(""); fn << "p_" << j << ".map";
 	if(_species[j]._fraction->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
 	  throw fn.str();
-	
+
 	if(ctrl.toggle_veg_dyn!=2){
 	  fn.str(""); fn << "lai_" << j << ".map";
 	  if(_species[j]._LAI->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
@@ -53,7 +53,7 @@ void Forest::SetStateVarsMaps(Control &ctrl){
 	}
 
 	*_species[j]._grassLAI_g = *_species[j]._LAI; //needed to initialize lai for grasses
-	
+
 	   fn.str(""); fn << "age_" << j << ".map";
 	if(_species[j]._AGE->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
 	  throw fn.str();
