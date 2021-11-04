@@ -31,7 +31,7 @@
 #include "Basin.h"
 
 void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
-			     double &d1, double &d2, double &d3, double &fc,
+			     double &d1, double &d2, double &d3, //double &fc,
 			     double &Qk1, double &dtdx, double &dx, int r, int c)
 {
   int mixmod = ctrl.toggle_mix;

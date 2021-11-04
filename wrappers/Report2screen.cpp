@@ -116,7 +116,7 @@ int Report2Screen(){
   //ofSummary << oBudget->srftochn << "\t";
 
   //printf("GW recharge (m3): %.2f \t", oBudget->recharge);
-  printf("Recharge in layer 3 (mm): %.2f \n", 1000 * oBudget->recharge / area);
+  printf("GW recharge (mm): %.2f \n", 1000 * oBudget->recharge / area);
   ofSummary << oBudget->recharge << "\t";
 
   // Saturated area (% of the catchment)

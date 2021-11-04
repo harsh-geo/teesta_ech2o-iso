@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -22,10 +22,10 @@
  *    Marco Maneta
  *******************************************************************************/
 /*
- * UpdateClimateMap.cpp
+ * InitiateLAIMap.cpp
  *
- *  Created on: Oct 16, 2009
- *      Author: Marco Maneta
+ *  Created on: Dec 7, 2018
+ *      Author: Sylvain Kuppel
  */
 
 #include "Forest.h"
@@ -41,7 +41,7 @@ UINT4 Forest::InitiateLAIMap(ifstream &ifHandle, grid &LAIMap){
   float *data = NULL;
   UINT4 data_written = 0;
   UINT4 nzones = 1;
-  
+
   try{
     //reads 256 bytes of comments
     ifHandle.read(comment, sizeof(comment));
@@ -52,11 +52,11 @@ UINT4 Forest::InitiateLAIMap(ifstream &ifHandle, grid &LAIMap){
     ifHandle.read((char *)TS, sizeof(float)*nTs);
     //reads one int with the number of zones
     ifHandle.read((char *)&nZns, sizeof(int));
-    
+
     // reads nZns ints with zone id information into array Zns
     Zns = new UINT4[nZns];
     ifHandle.read((char *)Zns, sizeof(UINT4)*nZns); //read as many zones as there are zones in teh map
-    
+
     if(nZns- nzones < 0){
       cout << "FATAL ERROR: there are " << nzones << " counted in the map " << "and only " << nZns << "in the climate dataset" << endl;
       throw(EXIT_FAILURE);
@@ -67,9 +67,9 @@ UINT4 Forest::InitiateLAIMap(ifstream &ifHandle, grid &LAIMap){
 
     //DEBUG
     //cout << *data << endl;
-    
+
     int r, c;
-    
+
     //store the index of the climate data array that corresponds to the clim zones map
     // so when the map is updated we do not have to cycle anymore though all the climate data
     //that is not needed
@@ -77,28 +77,28 @@ UINT4 Forest::InitiateLAIMap(ifstream &ifHandle, grid &LAIMap){
       {
 	r = _vSortedGrid.cells[k].row;
 	c = _vSortedGrid.cells[k].col;
-	
+
 	LAIMap.matrix[r][c] = data[0];
 	data_written++;
-	
+
       }
-    
+
     delete[] TS;
     delete[] data;
     delete[] Zns;
-    
+
   }catch(int &i){//TODO: clear this crap and implement a decent exception handling system
-    
+
     if(TS)
       delete[] TS;
     if(data)
       delete[] data;
     if(Zns)
       delete[] Zns;
-    
+
     throw;
-    
+
   }
   return data_written;
-  
+
 }
