@@ -118,7 +118,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_climzones, "ClimateZones");
     Config.readInto(fn_patches, "ForestPatches");
 
-    Config.readInto(fn_Ksat0, "Top-of-profile_Horiz_Hydraulic_Conductivity");
+    Config.readInto(fn_Ksat0, "Horiz_Hydraulic_Conductivity");
     if(toggle_Ksat==1)
       Config.readInto(fn_kKsat, "Horiz_Hydraulic_Conductivity_Profile_Coeff");
     if(toggle_Ksat==2){
@@ -128,7 +128,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_kvkh, "Vert_Horz_Anis_ratio");
     Config.readInto(fn_randrough, "Terrain_Random_Roughness");
     Config.readInto(fn_slope, "Slope");
-    Config.readInto(fn_poros0, "Top-of-profile_Porosity");
+    Config.readInto(fn_poros0, "Porosity");
     if(toggle_Poros==1)
       Config.readInto(fn_kporos, "Porosity_Profile_Coeff");
     if(toggle_Poros==2){
