@@ -86,7 +86,7 @@ Coming soon...
 4. Contact
 ----------
 
-If you need assistance compiling the source, contact sylvain.kuppel@ird.fr or marco.maneta@umontana.edu 
+If you need assistance compiling the source, contact sylvain[dot]kuppel[at]ird[dot]fr or marco[dot]maneta[at]umontana[dot]edu 
 
 If you find this documentation to be incomplete, please file a ticket in the appropriate issue tracker:
 
