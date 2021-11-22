@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -164,22 +164,22 @@ void Basin::CheckMaps(Control &ctrl) {
 
       // Compare theta_rL* and porosityL* (and nudge if needed, to avoid inconsistencies when
       // exponential profile or layer-specific toggle are on)
-      if (_theta_rL1->matrix[r][c] > 0.5 * _porosityL1->matrix[r][c]) {
-	string e("WARNING: Topsoil residual soil moisture is > 0.5*topsoil porosity, let's tone it down...\n");
+      if (_theta_rL1->matrix[r][c] > 0.2 * _porosityL1->matrix[r][c]) {
+	string e("WARNING: Topsoil residual soil moisture is > 0.2*topsoil porosity, let's tone it down...\n");
 	//cout << e;
-	_theta_rL1->matrix[r][c] = 0.5 * _porosityL1->matrix[r][c];
+	_theta_rL1->matrix[r][c] = 0.2 * _porosityL1->matrix[r][c];
       }
-      if (_theta_rL2->matrix[r][c] > 0.5 * _porosityL2->matrix[r][c]) {
-	string e("WARNING: Residual soil moisture in layer 2 is > 0.5*(L2's) porosity, let's tone it down...\n");
+      if (_theta_rL2->matrix[r][c] > 0.2 * _porosityL2->matrix[r][c]) {
+	string e("WARNING: Residual soil moisture in layer 2 is > 0.2*(L2's) porosity, let's tone it down...\n");
 	//cout << e;
-	_theta_rL2->matrix[r][c] = 0.5 * _porosityL2->matrix[r][c];
-	// 
+	_theta_rL2->matrix[r][c] = 0.2 * _porosityL2->matrix[r][c];
+	//
       }
-      if (_theta_rL3->matrix[r][c] > 0.5 * _porosityL3->matrix[r][c]) {
-	string e("WARNING: Residual soil moisture in layer 3 is > 0.5*(L3's) porosity, let's tone it down...\n");
+      if (_theta_rL3->matrix[r][c] > 0.2 * _porosityL3->matrix[r][c]) {
+	string e("WARNING: Residual soil moisture in layer 3 is > 0.2*(L3's) porosity, let's tone it down...\n");
 	//cout << e;
-	_theta_rL3->matrix[r][c] = 0.5 * _porosityL3->matrix[r][c];
-	// 
+	_theta_rL3->matrix[r][c] = 0.2 * _porosityL3->matrix[r][c];
+	//
       }
 
       if (_soildepth->matrix[r][c] == _soildepth->nodata)
@@ -296,7 +296,7 @@ void Basin::CheckMaps(Control &ctrl) {
 	_soilmoist3->matrix[r][c] = 1.5*_theta_rL3->matrix[r][c];
 	//
       }
-      
+
       if (_channelwidth->matrix[r][c] < 0)
 	throw string("The channel width map contains negative values\n");
 
