@@ -124,8 +124,10 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     gw2 = std::max<double>(0, (theta2-fc2)*d2);
     gw3 = std::max<double>(0, (theta3-fc3)*d3);
 
-    //if reinfiltration switch is on is not a channel cell or the channel switch is off
-    if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0))
+    //if reinfiltration switch is on +
+    // is not a channel cell or the channel switch is off
+    if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) &&
+        !(d==5 && ctrl.sw_lat_exit==0))
       Infilt_GreenAmpt(ctrl, f, F, theta1, theta2, theta3, ponding,
         gw1, gw2, gw3, dt, r, c);
 
@@ -323,7 +325,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     }
 
     if(ctrl.sw_lat_exit){
-      // Outgoing water (outside of lat_ok because can be 0)
+      // Outgoing water (outside of if(lat_ok) because can be 0)
       _FluxSrftoLat->matrix[r][c] = ponding ;
       _FluxGWtoLat->matrix[r][c] = hj1i1 * alpha * dtdx ;
       _FluxChntoLat->matrix[r][c] = Qk1*dtdx / _dx ;

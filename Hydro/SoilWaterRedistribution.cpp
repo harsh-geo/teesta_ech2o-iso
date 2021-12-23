@@ -163,7 +163,7 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	// -- Bedrock leakage
 	leak = std::max<double>(0, drg3/dt);
 
-	// -- Gravitational water in L3
+	// -- Added gravitational water
 	// (matrices are updated in SolveSurfaceFluxes.cpp)
 	_FluxRecharge->matrix[r][c] += \
 	std::max<double>(0,	max<double>(0,(theta1-thetafc1)*d1)-gw1);
