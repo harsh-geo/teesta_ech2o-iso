@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -173,13 +173,13 @@ void Basin::CheckMaps(Control &ctrl) {
 	string e("WARNING: Residual soil moisture in layer 2 is > 0.2*(L2's) porosity, let's tone it down...\n");
 	//cout << e;
 	_theta_rL2->matrix[r][c] = 0.2 * _porosityL2->matrix[r][c];
-	// 
+	//
       }
       if (_theta_rL3->matrix[r][c] > 0.2 * _porosityL3->matrix[r][c]) {
 	string e("WARNING: Residual soil moisture in layer 3 is > 0.2*(L3's) porosity, let's tone it down...\n");
 	//cout << e;
 	_theta_rL3->matrix[r][c] = 0.2 * _porosityL3->matrix[r][c];
-	// 
+	//
       }
 
       if (_soildepth->matrix[r][c] == _soildepth->nodata)
@@ -296,7 +296,7 @@ void Basin::CheckMaps(Control &ctrl) {
 	_soilmoist3->matrix[r][c] = 1.5*_theta_rL3->matrix[r][c];
 	//
       }
-      
+
       if (_channelwidth->matrix[r][c] < 0)
 	throw string("The channel width map contains negative values\n");
 
