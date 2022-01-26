@@ -122,6 +122,9 @@ class Basin {
   grid *_SoilWaterDepthL2; //soil moisture depth (m) for the second layer
   grid *_SoilWaterDepthL3; //soil moisture depth (m) non-gravitational in the third layer
   grid *_WaterTableDepth; //reconstructed WTD (ignoring perched aquifers)
+  grid *_WaterTableDepth2; //reconstructed WTD (including perched aquifers)
+  grid *_WaterTableDepth_int; //reconstructed WTD (ignoring perched aquifers)
+  grid *_WaterTableDepth2_int; //reconstructed WTD (including perched aquifers)
   grid *_SoilSatDeficit; //soil saturation deficit (1 full deficit - 0 saturation)
   
   grid *_Evaporation; //actual evaporation and transpiration in m s-1
@@ -610,9 +613,9 @@ public:
     return _GrndWater;
   }
 
+      /*
   grid *getWaterTableDepth(Control &ctrl) const {
 
-    /*
       int r, c;
       double theta, eta1, eta2, eta3, fc1, fc2, fc3 ;
       double d, d1, d2;
@@ -688,11 +691,11 @@ public:
       }
       }
       }
-      }*/
+      }
    
     return _WaterTableDepth;
-  }
-  
+    }*/
+
   grid * getSaturationDeficit() const {
     
     int r, c;
@@ -775,7 +778,7 @@ public:
   grid *getBClambdaL1() const {
     return _BClambdaL1;
   }
-    grid *getBClambdaL2() const {
+  grid *getBClambdaL2() const {
     return _BClambdaL2;
   }
   grid *getBClambdaL3() const {
@@ -799,6 +802,20 @@ public:
   grid *getGravityWater() const {
     return _GravityWater;
   }
+  
+  grid *getWaterTableDepth() const {  
+    return _WaterTableDepth;
+  }
+  grid *getWaterTableDepth2() const {  
+    return _WaterTableDepth2;
+  }
+  grid *getWaterTableDepth_int() const {  
+    return _WaterTableDepth_int;
+  }
+  grid *getWaterTableDepth2_int() const {  
+    return _WaterTableDepth2_int;
+  }
+
 
   grid *getGrndWater() const {
     return _GrndWater;

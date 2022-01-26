@@ -41,6 +41,9 @@ int SolveTimeStep(){
   //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
 
   oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
+  // Intermediate calculation of WTD (for test)
+  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
+    oBasin->CalculateWaterTableDepth(*oControl);
 
   /* DEBUG 
   chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;

@@ -102,7 +102,9 @@ int Report2Maps(){
   if (oControl->Rep_Soil_Water_Content_L3)
     WriteMapSeries(oBasin->getSoilMoist3(), "SWC3_", oControl->current_ts_count);
   if (oControl->Rep_WaterTableDepth)
-    WriteMapSeries(oBasin->getWaterTableDepth(*oControl), "WTD_", oControl->current_ts_count);
+    WriteMapSeries(oBasin->getWaterTableDepth(), "WTD_", oControl->current_ts_count);
+  if (oControl->Rep_WaterTableDepth2)
+    WriteMapSeries(oBasin->getWaterTableDepth2(), "WTDp_", oControl->current_ts_count);
   if (oControl->Rep_Soil_Sat_Deficit)
     WriteMapSeries(oBasin->getSaturationDeficit(), "SatDef", oControl->current_ts_count);
   if (oControl->Rep_GWater)
@@ -819,11 +821,34 @@ int Report2Ts(){
 			      oControl->current_ts_count);
   }
   if (oControl->RepTs_WaterTableDepth){
+
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "WaterTableDepth.tab");
-    oReport->ReportTimeSeries(oBasin->getWaterTableDepth(*oControl),
+    oReport->ReportTimeSeries(oBasin->getWaterTableDepth(),
 			      oControl->path_ResultsFolder + "WaterTableDepth.tab",
 			      oControl->current_ts_count);
+
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "WaterTableDepth_int.tab");
+    oReport->ReportTimeSeries(oBasin->getWaterTableDepth_int(),
+			      oControl->path_ResultsFolder + "WaterTableDepth_int.tab",
+			      oControl->current_ts_count);
+
+  }
+  if (oControl->RepTs_WaterTableDepth2){
+    
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "WaterTableDepth_p.tab");
+    oReport->ReportTimeSeries(oBasin->getWaterTableDepth2(),
+			      oControl->path_ResultsFolder + "WaterTableDepth_p.tab",
+			      oControl->current_ts_count);
+
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "WaterTableDepth_p_int.tab");
+    oReport->ReportTimeSeries(oBasin->getWaterTableDepth2_int(),
+			      oControl->path_ResultsFolder + "WaterTableDepth_p_int.tab",
+			      oControl->current_ts_count);
+    
   }
   if (oControl->RepTs_Soil_Sat_Deficit){
     if(oControl->GetTimeStep() <= oControl->report_times)

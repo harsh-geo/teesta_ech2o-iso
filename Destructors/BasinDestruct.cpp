@@ -172,6 +172,12 @@ Basin::~Basin(){
     delete _SoilWaterDepthL3;
   if(_WaterTableDepth)
     delete _WaterTableDepth;
+  if(_WaterTableDepth2)
+    delete _WaterTableDepth2;
+  if(_WaterTableDepth_int)
+    delete _WaterTableDepth_int;
+  if(_WaterTableDepth2_int)
+    delete _WaterTableDepth2_int;
   if(_SoilSatDeficit)
     delete _SoilSatDeficit;
   if(_CanopyStorage)

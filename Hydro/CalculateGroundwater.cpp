@@ -119,6 +119,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
           eta2 - _soilmoist2->matrix[r][c] < RNDOFFERR and
             eta3 - _soilmoist3->matrix[r][c] < RNDOFFERR) {
       _WaterTableDepth->matrix[r][c] = 0.0 ;
+      _WaterTableDepth2->matrix[r][c] = 0.0 ;
       //cout << "no WTD..." ;
     }
     else{
@@ -135,25 +136,24 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
         // Equivalent depth
         _WaterTableDepth->matrix[r][c] = std::min<double>(d, d - hGW);
 
-        /*
-	      if(_soilmoist1->matrix[r][c] - fc1 > RNDOFFERR) {
-	           // (Perched) water table within L1
-	           _WaterTableDepth->matrix[r][c] =
-	           d1*std::min<double>(1.0,(eta1-_soilmoist1->matrix[r][c])/(eta1-fc1));
-	       }
-	         else if(_soilmoist2->matrix[r][c] - fc2 > RNDOFFERR) {
-	            // (Perched)   water table within L2
-	             _WaterTableDept  h->matrix[r][c] =
-	              d1 + d2*std::min<double>(1.0,
-				              (eta2 - _soilmoist2->matrix[r][c])/(eta2 -fc2));
-	         } else if(_soilmoist3->matrix[r][c] - fc3 > RNDOFFERR) {
-	            _WaterTableDepth->matrix[r][c] =
-	             d1+d2+ (d-d1-d2)*std::min<double>(1.0,
-					            (eta3-_soilmoist3->matrix[r][c])/
+	// Depth to water table including perched aquifers (top-down)
+	if(_soilmoist1->matrix[r][c] - fc1 > RNDOFFERR) {
+	  // (Perched) water table within L1
+	  _WaterTableDepth2->matrix[r][c] =
+	    d1*std::min<double>(1.0,(eta1-_soilmoist1->matrix[r][c])/(eta1-fc1));
+	}
+	else if(_soilmoist2->matrix[r][c] - fc2 > RNDOFFERR) {
+	  // (Perched)   water table within L2
+	  _WaterTableDepth2->matrix[r][c] =
+	    d1 + d2*std::min<double>(1.0,
+				     (eta2 - _soilmoist2->matrix[r][c])/(eta2 -fc2));
+	} else if(_soilmoist3->matrix[r][c] - fc3 > RNDOFFERR) {
+	  _WaterTableDepth2->matrix[r][c] =
+	    d1+d2+ (d-d1-d2)*std::min<double>(1.0,
+					      (eta3-_soilmoist3->matrix[r][c])/
 					                 (eta3 - fc3));
-	         } else
-	          _WaterTableDepth->matrix[r][c] = d;
-        */
+	} else
+	  _WaterTableDepth2->matrix[r][c] = d;
       }
 
       // Exponential porosity profile case:

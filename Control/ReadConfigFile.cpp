@@ -226,6 +226,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Soil_Water_Content_L2 = Config.read<bool>("Report_Soil_Water_Content_L2");
     Rep_Soil_Water_Content_L3 = Config.read<bool>("Report_Soil_Water_Content_L3");
     Rep_WaterTableDepth = Config.read<bool>("Report_WaterTableDepth");
+    Rep_WaterTableDepth2 = Config.read<bool>("Report_WaterTableDepth_perched");
     // Time-constant outputs: only reported once
     Rep_RootZone_in_L1 = Config.read<bool>("Report_RootZone_in_L1");
     Rep_RootZone_in_L2 = Config.read<bool>("Report_RootZone_in_L2");
@@ -344,6 +345,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Soil_Water_Content_L2 = Config.read<bool>("Ts_Soil_Water_Content_L2");
     RepTs_Soil_Water_Content_L3 = Config.read<bool>("Ts_Soil_Water_Content_L3");
     RepTs_WaterTableDepth = Config.read<bool>("Ts_WaterTableDepth");
+    RepTs_WaterTableDepth2 = Config.read<bool>("Ts_WaterTableDepth_perched");
     RepTs_Field_Capacity_L1 = Config.read<bool>("Ts_Field_Capacity_L1");
     RepTs_Field_Capacity_L2 = Config.read<bool>("Ts_Field_Capacity_L2");
     RepTs_Field_Capacity_L3 = Config.read<bool>("Ts_Field_Capacity_L3");

@@ -82,6 +82,10 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   UINT4 nsp;
   REAL8 p;//fraction of species s
 
+  // Back up intermdiate water table depth
+  *_WaterTableDepth_int = *_WaterTableDepth ;
+  *_WaterTableDepth2_int = *_WaterTableDepth2 ;
+  
   //needed in the water routing routines
   _dailyOvlndOutput.cells.clear();
   _dailyGwtrOutput.cells.clear();

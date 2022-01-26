@@ -257,6 +257,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Soil_Water_Content_L2 = 0 " << endl;
     ofOut << "Report_Soil_Water_Content_L3 = 0 " << endl;
     ofOut << "Report_WaterTableDepth = 0 " << endl;
+    ofOut << "Report_WaterTableDepth_perched = 0 " << endl;
     ofOut << "# Maps of time-constant variables (only reported once) --" << endl;
     ofOut << "Report_RootZone_in_L1 = 0 " << endl;
     ofOut << "Report_RootZone_in_L2 = 0 " << endl;
@@ -379,6 +380,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_Soil_Water_Content_L2 = 1 " << endl;
     ofOut << "Ts_Soil_Water_Content_L3 = 1 " << endl;
     ofOut << "Ts_WaterTableDepth = 0 " << endl;
+    ofOut << "Ts_WaterTableDepth_perched = 0 " << endl;
     ofOut << "Ts_Field_Capacity_L1 = 0 " << endl;
     ofOut << "Ts_Field_Capacity_L2 = 0 " << endl;
     ofOut << "Ts_Field_Capacity_L3 = 0 " << endl;

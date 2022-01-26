@@ -220,6 +220,9 @@ Basin::Basin(Control &ctrl)
     _SoilWaterDepthL2 = new grid(*_DEM); //soil moisture depth L2 m
     _SoilWaterDepthL3 = new grid(*_DEM); //soil moisture depth L3 (vadose) m
     _WaterTableDepth = new grid(*_DEM); //reconstructed WTD in meters
+    _WaterTableDepth2 = new grid(*_DEM); //reconstructed WTD in meters
+    _WaterTableDepth_int = new grid(*_DEM); //reconstructed WTD in meters
+    _WaterTableDepth2_int = new grid(*_DEM); //reconstructed WTD in meters
     _SoilSatDeficit = new grid(*_DEM); //soil moisture including water below and above field capacity
     _GravityWater = new grid(*_DEM); //soil water storage beyond
     //_ponding_old = new grid(*_DEM); //surface storage at teh beginning of the time step
@@ -536,6 +539,12 @@ if(_BClambdaL3)
 	delete _SoilWaterDepthL3;
       if(_WaterTableDepth)
 	delete _WaterTableDepth;
+      if(_WaterTableDepth2)
+	delete _WaterTableDepth2;
+      if(_WaterTableDepth_int)
+	delete _WaterTableDepth_int;
+      if(_WaterTableDepth2_int)
+	delete _WaterTableDepth2_int;
       if(_SoilSatDeficit)
 	delete _SoilSatDeficit;
       if(_CanopyStorage)
