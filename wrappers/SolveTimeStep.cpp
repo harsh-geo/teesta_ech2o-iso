@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -37,7 +37,7 @@ int SolveTimeStep(){
 
   //stringstream stream, stream2, stream3, stream4;
   //auto t0 = chrono::system_clock::now();
-  
+
   //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
 
   oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
@@ -45,7 +45,7 @@ int SolveTimeStep(){
   if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
     oBasin->CalculateWaterTableDepth(*oControl);
 
-  /* DEBUG 
+  /* DEBUG
   chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;
   double execution_time = elapsed_time.count();
   stream << fixed << setprecision(3) << execution_time;
@@ -93,8 +93,8 @@ int SolveTimeStep(){
 
   // Saturated area
   oBasin->CalculateSatArea(*oControl);
-  
- // Tracking	  
+
+ // Tracking
   if(oControl->sw_trck){
     // If Two-pore...
     if(oControl->sw_TPD){
@@ -104,7 +104,7 @@ int SolveTimeStep(){
       oBasin->CalcFracMobileWater();
     }
 
-    if(oControl->sw_2H){ 
+    if(oControl->sw_2H){
       if(oControl->Rep_d2HsoilUp || oControl->RepTs_d2HsoilUp)
 	oTracking->CalcTrcksoil_12(*oBasin, 1);
       if(oControl->Rep_d2HsoilAv || oControl->RepTs_d2HsoilAv)
@@ -112,7 +112,7 @@ int SolveTimeStep(){
       // In any case, get the groundwater signature
       oTracking->CalcTrcksoil_GW(*oBasin, 1);
     }
-    
+
     if(oControl->sw_18O){
       if(oControl->Rep_d18OsoilUp || oControl->RepTs_d18OsoilUp)
 	oTracking->CalcTrcksoil_12(*oBasin, 2);
@@ -131,7 +131,7 @@ int SolveTimeStep(){
       // In any case, get the groundwater signature
       oTracking->CalcTrcksoil_GW(*oBasin, 3);
     }
-    
+
     if(oControl->sw_Age){
       // Increment age by one time step duration
       oTracking->IncrementAge(*oBasin, *oControl);
@@ -144,6 +144,6 @@ int SolveTimeStep(){
       oTracking->CalcTrcksoil_GW(*oBasin, 4);
     }
   }
-  
+
   return EXIT_SUCCESS;
 }

@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -43,23 +43,23 @@ int Basin::CalculateSatArea(Control &ctrl) {
   shared(ctrl)
   {
     #pragma omp for nowait
-   
+
     for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
-      
+
       r = _vSortedGrid.cells[j].row;
       c = _vSortedGrid.cells[j].col;
       IsSaturated = 0;
-      
+
       //surface routing stuff
       theta1 = _soilmoist1->matrix[r][c];
       poros = _porosityL1->matrix[r][c];
-      
+
       if (fabs(poros - theta1) < RNDOFFERR)
 	IsSaturated = 1;
-      
+
       _IsSaturated->matrix[r][c] = IsSaturated;
-      
+
     }
-  }   
+  }
   return EXIT_SUCCESS;
 }

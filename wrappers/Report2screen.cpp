@@ -36,111 +36,89 @@ int Report2Screen(){
   REAL8 dx = oBasin->getCellSize();
   REAL8 area = ncell * dx * dx;
 
-  // ==== BasinSummary.txt --------------------------------------------------------
-  // -----------------------------------------------------
 
+  // ==== Splash screen --------------------------------------------------------
   // For the splash screen, using mm for flux and stores
-  // makes things more obvious than m3 (to check quickly)!
-  // m3 is kept for BasinSummary.txt
+  // makes things more obvious than m3 for visual check
+
+  printf("\nTotal Precipitation (mm):  %.2f \n", 1000 * oBudget->precipitation / area);
+  printf("Snow storage (SWE, mm): %.2f \t", 1000 * oBudget->snowpack / area);
+  printf("Interception storage (mm): %.2f \n", 1000 * oBudget->canopy /area);
+  printf("Surface water (mm): %.2f \t", 1000 * (oBudget->channel+oBudget->ponding) / area);
+  printf("Subsurface water (mm): %.2f \n", 1000 * oBudget->vadose / area);
+  printf("including RootZone water (mm): %.2f \t", 1000 * oBudget->rootzone / area);
+  printf("and Groundwater (mm): %.2f \n", 1000 * oBudget->grndwater / area);
+  printf("Total Evapotranspiration (mm): %.2f \t", 1000 * oBudget->evaporation / area);
+  printf("Soil Evaporation (mm): %.2f \n", 1000 * oBudget->evaporationS /area);
+  printf("Evaporated interception (mm): %.2f \t", 1000 * oBudget->evaporationI / area);
+  printf("Transpiration (mm): %.2f \n", 1000 * oBudget->transpiration / area);
+  printf("Overland output (mm): %.2f \t", 1000 * oBudget->ovlndflow / area);
+  printf("Subsurface (lateral) output (mm): %.2f \n", 1000 * oBudget->gwtrflow / area);
+  printf("Deep drainage / recharge (output, mm): %.2f \n", 1000 * oBudget->leakage /area);
+  printf("Runoff to stream (mm): %.2f \t", 1000 * oBudget->srftochn / area);
+  printf("GW seepage to stream (mm): %.2f \n", 1000 * oBudget->gwtochn / area);
+  printf("Surface infiltration (mm): %.2f \t", 1000 * oBudget->infiltration / area);
+  printf("In-domain recharge (mm): %.2f \n", 1000 * oBudget->recharge / area);
+  printf("Surface saturated areal fraction: %.2f \n", oBudget->satarea);
+  printf("Mass Balance Error (%): %e \n", oBudget->MBErr);
 
   //printf("\nTotal Precipitation (m3):  %.2f \t", oBudget->precipitation);
-  printf("\nTotal Precipitation (mm):  %.2f \t", 1000 * oBudget->precipitation / area);
-  ofSummary << oBudget->precipitation << "\t";
-
   //printf("SWE (m3): %.2f \n", oBudget->snowpack);
-  printf("SWE (mm): %.2f \n", 1000 * oBudget->snowpack / area);
-  ofSummary << oBudget->snowpack << "\t";
-
   //printf("Canopy Storage (m3): %.2f \t", oBudget->canopy);
-  printf("Interception storage (mm): %.2f \t", 1000 * oBudget->canopy /area);
-  ofSummary << oBudget->canopy << "\t";
-
   //printf("Ponding (m3): %.2f \n", oBudget->ponding);
-  printf("Surface water (mm): %.2f \n", 1000 * (oBudget->channel+oBudget->ponding) / area);
-  ofSummary <<  (oBudget->channel+oBudget->ponding) << "\t";
-
   //printf("Soil water (m3): %.2f \t", oBudget->vadose);
-  printf("Soil water (mm): %.2f \n", 1000 * oBudget->vadose / area);
-  ofSummary << oBudget->vadose << "\t";
-
-  // Only for budget Summary: each layer
-  ofSummary << oBudget->soilL1 << "\t";
-  ofSummary << oBudget->soilL2 << "\t";
-  ofSummary << oBudget->soilL3 << "\t";
-
   //printf("of which Groundwater (m3): %.2f \n", oBudget->grndwater);
-  printf("of which RootZone water (mm): %.2f \t", 1000 * oBudget->rootzone / area);
-  ofSummary << oBudget->rootzone << "\t";
-
   //printf("of which Groundwater (m3): %.2f \n", oBudget->grndwater);
-  printf("and Groundwater (mm): %.2f \n", 1000 * oBudget->grndwater / area);
-  ofSummary << oBudget->grndwater << "\t";
-
   //printf("Total Evapotranspiration (m3): %.2f \t", oBudget->evaporation);
-  printf("Total Evapotranspiration (mm): %.2f \t", 1000 * oBudget->evaporation / area);
-  ofSummary << oBudget->evaporation << "\t";
-
   //printf("Total Soil Evaporation (m3): %.2f \n", oBudget->evaporationS);
-  printf("Soil Evaporation (mm): %.2f \n", 1000 * oBudget->evaporationS /area);
-  ofSummary << oBudget->evaporationS << "\t";
-
   //printf("Total Canopy Evaporation (m3): %.2f \t", oBudget->evaporationI);
-  printf("Canopy Evaporation (mm): %.2f \t", 1000 * oBudget->evaporationI / area);
-  ofSummary << oBudget->evaporationI << "\t";
-
   //printf("Total Transpiration (m3): %.2f \n", oBudget->transpiration);
-  printf("Transpiration (mm): %.2f \n", 1000 * oBudget->transpiration / area);
-  ofSummary << oBudget->transpiration << "\t";
-
   //printf("Bedrock Leak (m3): %.2f \n", oBudget->leakage);
-  printf("Bottom drainage (mm): %.2f \n", 1000 * oBudget->leakage /area);
-  ofSummary << oBudget->leakage << "\t";
-
   //printf("Total OvlndFlow output (m3): %.2f \t", oBudget->ovlndflow);
-  printf("Overland output (mm): %.2f \t", 1000 * oBudget->ovlndflow / area);
-  ofSummary << oBudget->ovlndflow << "\t";
-
   //printf("Total GWFlow output (m3): %.2f \n", oBudget->gwtrflow);
-  printf("Subsurface (lateral) output (mm): %.2f \n", 1000 * oBudget->gwtrflow / area);
-  ofSummary << oBudget->gwtrflow << "\t";
-
   //printf("Run-off to channel (m3): %.2f \t", oBudget->srftochn);
-  printf("Runoff to stream (mm): %.2f \t", 1000 * oBudget->srftochn / area);
-  ofSummary << oBudget->srftochn << "\t";
-
   //printf("GW to channel (m3): %.2f \n", oBudget->gwtochn);
-  printf("GW seepage to stream (mm): %.2f \n", 1000 * oBudget->gwtochn / area);
-  ofSummary << oBudget->gwtochn << "\t";
-
-  printf("Surface infiltration (mm): %.2f \t", 1000 * oBudget->infiltration / area);
-  //ofSummary << oBudget->srftochn << "\t";
-
   //printf("GW recharge (m3): %.2f \t", oBudget->recharge);
-  printf("GW recharge (mm): %.2f \n", 1000 * oBudget->recharge / area);
-  ofSummary << oBudget->recharge << "\t";
-
   // Saturated area (% of the catchment)
-  printf("Surface saturated fraction: %.2f \n", oBudget->satarea);
-  ofSummary << oBudget->satarea << "\t";
 
-  printf("Mass Balance Error (%): %e \n", oBudget->MBErr);
+  // ==== BasinSummary.txt --------------------------------------------------------
+  // m3 is kept for BasinSummary.txt
+
+  ofSummary << oBudget->precipitation << "\t";
+  ofSummary << oBudget->snowpack << "\t";
+  ofSummary << oBudget->canopy << "\t";
+  ofSummary << (oBudget->channel+oBudget->ponding) << "\t";
+  ofSummary << oBudget->vadose << "\t";
+  ofSummary << oBudget->soilL1 << "\t"; // not in splash screen
+  ofSummary << oBudget->soilL2 << "\t"; // not in splash screen
+  ofSummary << oBudget->soilL3 << "\t"; // not in splash screen
+  ofSummary << oBudget->rootzone << "\t";
+  ofSummary << oBudget->grndwater << "\t";
+  ofSummary << oBudget->evaporation << "\t";
+  ofSummary << oBudget->evaporationS << "\t";
+  ofSummary << oBudget->evaporationI << "\t";
+  ofSummary << oBudget->transpiration << "\t";
+  ofSummary << oBudget->leakage << "\t";
+  ofSummary << oBudget->ovlndflow << "\t";
+  ofSummary << oBudget->gwtrflow << "\t";
+  ofSummary << oBudget->srftochn << "\t";
+  ofSummary << oBudget->gwtochn << "\t";
+  ofSummary << oBudget->recharge << "\t";
+  ofSummary << oBudget->satarea << "\t";
   ofSummary << oBudget->MBErr ;//<< "\t";
 
   if(oControl->sw_trck and oControl->sw_2H){
     //printf("Deuterium Mass Balance Error (%): %e \n", oBudget->MBErr_d2H);
     ofSummary << "\t" << oBudget->MBErr_d2H ;
   }
-
   if(oControl->sw_trck and oControl->sw_18O){
     //printf("Oxygen 18 Mass Balance Error (%): %e \n", oBudget->MBErr_d18O);
     ofSummary << "\t" << oBudget->MBErr_d18O ;
   }
-
   if(oControl->sw_trck and oControl->sw_Cl){
     //printf("Chloride Mass Balance Error (%): %e \n", oBudget->MBErr_cCl);
     ofSummary << "\t" << oBudget->MBErr_cCl ;
   }
-
   if(oControl->sw_trck and oControl->sw_Age){
     //printf("Age Mass Balance Error (%): %e \n", oBudget->MBErr_Age);
     ofSummary << "\t" << oBudget->MBErr_Age ;
@@ -149,7 +127,7 @@ int Report2Screen(){
   ofSummary << "\n";
 
   // ==== Basind2HSummary.txt --------------------------------------------------------
-  // -----------------------------------------------------
+
   if(oControl->sw_trck and oControl->sw_2H){
     ofd2HSummary << oBudget->d2HTot << "\t";
     ofd2HSummary << oBudget->d2Hsnowpack << "\t";
@@ -177,7 +155,7 @@ int Report2Screen(){
   }
 
   // ==== Basind18OSummary.txt --------------------------------------------------------
-  // -----------------------------------------------------
+
   if(oControl->sw_trck and oControl->sw_18O){
     ofd18OSummary << oBudget->d18OTot << "\t";
     ofd18OSummary << oBudget->d18Osnowpack << "\t";
@@ -205,7 +183,7 @@ int Report2Screen(){
   }
 
   // ==== BasincClSummary.txt --------------------------------------------------------
-  // -----------------------------------------------------
+
   if(oControl->sw_trck and oControl->sw_Cl){
     ofcClSummary << oBudget->cClTot << "\t";
     ofcClSummary << oBudget->cClsnowpack << "\t";
@@ -229,7 +207,7 @@ int Report2Screen(){
   }
 
   // ==== BasinAgeSummary.txt --------------------------------------------------------
-  // -----------------------------------------------------
+
   if(oControl->sw_trck and oControl->sw_Age){
     ofAgeSummary << oBudget->AgeTot << "\t";
     ofAgeSummary << oBudget->Agesnowpack << "\t";

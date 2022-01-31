@@ -57,7 +57,8 @@ int Basin::CalculateGrndWaterVol() {
     theta2 = _soilmoist2->matrix[r][c];
     theta3 = _soilmoist3->matrix[r][c];
 
-    _GrndWater->matrix[r][c] = \
+
+    _GrndWater->matrix[r][c] =	\
       std::max<double>(0, theta1 - fc1)* d1 +
       std::max<double>(0, theta2 - fc2)* d2 +
       std::max<double>(0, theta3 - fc3)* d3 ;

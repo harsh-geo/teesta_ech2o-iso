@@ -379,10 +379,9 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     _AccL2toL1->matrix[r][c] += _FluxL2toL1->matrix[r][c];
     _AccPercolL3->matrix[r][c] += _FluxPercolL3->matrix[r][c];
     _AccL3toL2->matrix[r][c] += _FluxL3toL2->matrix[r][c];
-    _AccRecharge->matrix[r][c] += _FluxRecharge->matrix[r][c];
     _AccLeakage->matrix[r][c] += _Leakage->matrix[r][c] * dt ;
     _AccEvaporationS->matrix[r][c] += _EvaporationS_all->matrix[r][c] *dt;
-
+    _AccRecharge->matrix[r][c] += _FluxRecharge->matrix[r][c]; // done in calcgrndwater
   }
 
   // Save previous GW and surface state
