@@ -221,6 +221,27 @@ Basin::~Basin(){
   if(_Transpiration_all)
     delete _Transpiration_all;
 
+    if(_GPP_all)
+      delete _GPP_all;
+    if(_NPP_all)
+      delete _NPP_all;
+    if(_RootAlloc_all)
+      delete _RootAlloc_all;
+    if(_StemAlloc_all)
+      delete _StemAlloc_all;
+    if(_LeafAlloc_all)
+      delete _LeafAlloc_all;
+    if(_RootMass_all)
+      delete _RootMass_all;
+    if(_StemMass_all)
+      delete _StemMass_all;
+    if(_LeafMass_all)
+      delete _LeafMass_all;
+    if(_RootDecay_all)
+      delete _RootDecay_all;
+    if(_LeafFall_all)
+      delete _LeafFall_all;
+      
   if(fForest)
     delete fForest;
 

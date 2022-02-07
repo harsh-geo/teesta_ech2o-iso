@@ -32,7 +32,7 @@
 #include <errno.h>
 #include <string.h>
 
-Forest::Forest(Control &ctrl)
+Forest::Forest(Basin &bas, Control &ctrl)
 {
 
   stringstream fn;
@@ -87,9 +87,9 @@ Forest::Forest(Control &ctrl)
     SetSpeciesParameters(ctrl);
 
     if(!ctrl.ForestStateVarsInputType.compare("tables"))
-      SetStateVarsTabs(ctrl);
+      SetStateVarsTabs(bas, ctrl);
     else if(!ctrl.ForestStateVarsInputType.compare("maps"))
-      SetStateVarsMaps(ctrl);
+      SetStateVarsMaps(bas, ctrl);
     else{
       cerr << "Illegal type " << ctrl.ForestStateVarsInputType << endl;
       throw;

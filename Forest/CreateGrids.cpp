@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -45,9 +45,13 @@ int Grove::CreateGrids(grid *base){
 		_BasalArea = new grid (*base);
 		_Height = new grid (*base);
 		_RootMass = new grid (*base);
-		_Del_FoliageMass = new grid (*base);
+		_StemMass = new grid (*base);
+		_LeafMass = new grid (*base);
+		_Del_LeafMass = new grid (*base);
 		_Del_StemMass = new grid (*base);
 		_Del_RootMass = new grid (*base);
+		_LeafFall = new grid (*base);
+		_RootDecay = new grid (*base);
 		_Temp_c = new grid(*base);
 		_NetR_Can = new grid (*base);
 		_LatHeat_CanE = new grid (*base);

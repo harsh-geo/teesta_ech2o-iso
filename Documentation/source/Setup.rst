@@ -132,11 +132,11 @@ karst area or similar), so if we see internal flow sinks it may be due
 to errors in the DEM that to some extent can be corrected with some of
 the functions in PCRaster (see PCRaster documentation for this)
 
-.. Important:: 
+.. Important::
   For technical reasons, |ech2o|-iso needs a buffer of at least 1 cell of
-  no-data (MV) around the drainage network (i.e. the edges of the ldd 
+  no-data (MV) around the drainage network (i.e. the edges of the ldd
   image must be no-data or missing value cells). The easiest way is to
-  calculate the ldd from a DEM image that has blank cells (no data or 
+  calculate the ldd from a DEM image that has blank cells (no data or
   missing values) beyond the domain of interest and that the domain of
   interest does not reach the edge of the image.
 
@@ -275,7 +275,7 @@ An example of a climate file correctly formatted is:
     Windspeed in m/s. Station 1b2. J Doe
     4
     0.5 1 1.5 2
-    2 
+    2
     1 2
     2.4 2.1
     2.0 2.8
@@ -299,7 +299,7 @@ the same structure of the ascii file using 8 bit characters, 32 bit
 signed integers, and 32 bit signed floats.
 
 Eight climate variables are needed to run |ech2o|-iso, each in its own binary file.
-expects the data in the files to be in some specific units. Table 2 
+expects the data in the files to be in some specific units. Table 2
 lists the eight needed climate variables and the
 corresponding units in which the data must be provided.
 If water isotope or chloride tracking is activated, the corresponding climate inputs must be provided (Table 2).
@@ -357,7 +357,7 @@ simulating specific species. Multiple vegetation types can be simulated,
 the number of them is supplied in the ``Number_of_Species`` keyword of
 the configuration file.
 
-|ech2o|-iso needs two types of information to set up the ecological module: 
+|ech2o|-iso needs two types of information to set up the ecological module:
 
 1. vegetation parameters,
 2. initial condition of the state variables tracked.
@@ -388,40 +388,44 @@ in Box 3 and below.
 
 ::
 
-    line 1: numSpecs	NumParams												
-    In each line from line 1 to line numSpecs+1: 40 Comma or
+    line 1: numSpecs	NumParams
+    In each line from line 1 to line numSpecs+1: 41 Comma or
     tab separated numbers with the following elements:
 
     SpeciesID NPP/GPPRatio	gsmax	CanopyQuantumEffic
-    MaxForestAge OptimalTemp MaxTemp MinTemp 
-    FoliageAllocCoef_a	FoliageAllocCoef_b 
+    MaxForestAge OptimalTemp MaxTemp MinTemp
+    FoliageAllocCoef_a	FoliageAllocCoef_b
     StemAllocCoef_a	StemAllocCoef_b	gs_light_coeff	gs_vpd_coeff
     gs_psi_low gs_psi_high WiltingPnt	SpecificLeafArea
-     SpecificRootArea Crown2StemDRat 
+     SpecificRootArea Crown2StemDRat
     TreeShapeParam	WoodDens Fhdmax	Fhdmin LeafTurnoverRate
     MaxLeafTurnoverWaterStress LeafTurnoverWaterStressParam
     MaxLeafTurnoverTempStress LeafTurnoverTempStressParam
     ColdStressParam	RootTurnoverRate MaxCanStorageParam albedo
-    emissivity	KBeers	CanopyWatEffic 
-    Kroot  vegtype 
-    DeadGrassLeafTurnoverRate DeadGrassLeafTurnoverTempAdjustment 
+    emissivity	KBeers	CanopyWatEffic
+    Kroot  vegtype
+    DeadGrassLeafTurnoverRate DeadGrassLeafTurnoverTempAdjustment
+    MaximumLAI
 
 
 SpeciesID
     A unique vegetation identifier (integer).
 
-
 NPP/GPPRatio
-    A NPP to GPP ratio representing a constant respiration loss. Positive real smaller than 1. Typical value around 0.47
+    A NPP to GPP ratio representing a constant respiration loss.
+    Positive real smaller than 1. Typical value around 0.47
 
 gsmax
     Maximum stomatal conductance in :math:`ms^{-1}`. Typical value around 0.009
 
 CanopyQuantumEffic
-    Canopy quantum efficiency representing the light use efficiency, in :math:`gCJ^{-1}` (grams of carbon per absorbed joule of photosynthetically active radiation. Typical value around 0.0000018
+    Canopy quantum efficiency representing the light use efficiency,
+    in :math:`gC J^{-1}` (grams of carbon per absorbed joule of
+    photosynthetically active radiation). Typical value around 1.8e-6
 
 MaxForestAge
-    Typical maximum age for the vegetation, in years
+    Maximum age for the vegetation, in years.
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 OptimalTemp
     Optimal growth temperature for the vegetation type, in degrees C
@@ -433,22 +437,29 @@ MinTemp
     Minimum temperature of comfort for the species, in degrees C
 
 FoliageAllocCoef\_a
-    Foliage allocation coefficient as per 3PG model if ``vegtype=0`` (typical value around 2.235). Dead grass turnover rate (in :math:`m^2KgC^{-1}`) if ``vegtype=1``. Minimum root allocation factor if ``vegtype=2``.
+    if ``vegtype = 0``: Foliage allocation coefficient as per 3PG model (typical value around 2.235).
+    if ``vegtype = 2``. Minimum root allocation factor (typical value around 0.1).
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 FoliageAllocCoef\_b
-    Foliage allocation coefficient as per 3PG model if ``vegtype=0`` (typical value around 0.006). Dead grass leaf turnover adjustment rate (in :math:`m^2KgC^{-1}`) if ``vegtype = 1``. Minimum stem allocation factor if ``vegtype=2``
+    if ``vegtype = 0``: Foliage allocation coefficient as per 3PG model  (typical value around 0.006).
+    if ``vegtype = 2``. Minimum stem allocation factor (typical value around 0.1).
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 StemAllocCoef\_a
-    Stem allocation coefficient as per 3PG model  if ``vegtype=0`` (typical value around 3.3). Coefficient n for allocation of NPP to stems if ``vegtype=1``. Allocation parameter (modulates water and light effect) if ``vegtype=2``.
+    if ``vegtype = 0``: Stem allocation coefficient as per 3PG model (typical value around 3.3).
+    if ``vegtype = 2``: Allocation parameter modulating water and temperature effect (must be < 1).
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 StemAllocCoef\_b
-    Stem allocation coefficient as per 3PG model. Typical value around 0.0000006
+    if ``vegtype=0``: Stem allocation coefficient as per 3PG model (typical value around 6e-7).
+    Unused if ``vegtype = 1`` (grass) or ``vegtype = 2``, although a value (e.g. 0) must be given in all cases.
 
 gs\_light\_coeff
-    Parameter controlling stomatal sensitivity to light. Typical value around 300
+    Parameter controlling stomatal sensitivity to light, in :math:`W m^{-2}`. Typical value around 300
 
-gs\_vpd\_coeff 
-    Parameter controlling stomatal sensitivity to vapor pressure deficit. Typical value around 0.002
+gs\_vpd\_coeff
+    Exponential decay parameter controlling stomatal sensitivity to vapor pressure deficit, in :math:`Pa^{-1}`. Typical value around 0.002
 
 gs_psi_low
     Soil moisture suction potential beyond which stomatal conductance is zero. Typical value around 153 m of suction head.
@@ -457,28 +468,33 @@ gs_psi_high
     Soil moisture suction potential below which stomatal conductance is not limited by soil moisture. Typical value around 3.36 m of suction head.
 
 WiltingPnt
-    Soil moisture suction potential at permanent wilting point. Typical value around 153 m of suction heads.
+    Soil moisture suction potential at permanent wilting point. Typical value around 153 m of suction head.
 
 SpecificLeafArea
-    Specific leaf area, in :math:`m^2KgC^{-1}`
+    Specific leaf area, in :math:`m^2 gC^{-1}`
 
 SpecificRootArea
-    Specific root area, in :math:`m^2KgC^{-1}`
+    Specific root area, in :math:`m^2 gC^{-1}`
 
 Crown2StemDRat
     Allometric parameter controlling the crown to stem diameter ratio as per TreeDyn.
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 TreeShapeParam
-    Tree shape parameter as per TreeDyn. An often appropriate value is 0.4
+    Tree shape parameter as per TreeDyn. An often appropriate value is 0.4.
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 WoodDens
-    Wood density, in :math:`gCm^{-2}`
+    Wood density, in :math:`gC m^{-3}`.
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 Fhdmax
-    Maximum allowed ratio of tree height to stem diameter (0 to 1).
+    Maximum allowed ratio of tree height to stem diameter.
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 Fhdmin
-    Minimum allowed ratio of tree height to stem diameter (0 to 1).
+    Minimum allowed ratio of tree height to stem diameter.
+    Unused if ``vegtype = 1``, although a value (e.g. 0) must be given in all cases.
 
 LeafTurnoverRate
     Base leaf turnover rate, in :math:`s^{-1}`
@@ -502,7 +518,7 @@ RootTurnoverRate
     Base root turnover rate, in :math:`s^{-1}`
 
 MaxCanStorageParam
-    Maximum water storage capacity of the canopy, in :math:`m`
+    Maximum interception storage capacity of the canopy, in :math:`m LAI^{-1}`
 
 albedo
     Albedo of vegetation
@@ -514,19 +530,24 @@ KBeers
     Light extinction coefficient for the canopy as per Beer’s law
 
 CanopyWatEffic
-    Water use efficiency of the canopy, in terms of grams of carbon assimilated per meter of transpired water, :math:`gCm^{-1}`
+    Water use efficiency of the canopy, in grams of carbon assimilated per meter of transpired water, :math:`gCm^{-1}`
 
 Kroot
     Exponential root profile coefficient, :math:`m^{-1}`
 
 vegtype
-    Switch that indicates if the vegetation type is evergreen trees (0), herbaceous (1) or deciduous trees (2)
+    Switch that indicates if the vegetation type is coniferous trees (0), herbaceous (1) or boradleaf trees (2)
 
 DeadGrassLeafTurnoverRate
-    Base Rate of decomposition of dry grass leaves, :math:`s^{-1}`. The value is used only if ``vegtype`` = 1 although a value needs to be supplied in all cases
+    Base Rate of decomposition of dry grass leaves, :math:`s^{-1}`.
+    Used only if ``vegtype = 1`` although a value (e.g. 0) must be given in all cases.
 
 DeadGrassLeafTurnoverTempAdjustment
-    Temperature threshold that triggers the decomposition of dry grass leaves, :math:`\deg C`. The value is used only if ``vegtype`` = 1 although a value needs to be supplied in all cases
+    Temperature threshold that triggers the decomposition of dry grass leaves, :math:`\deg C`.
+    Used only if ``vegtype = 1`` although a value (e.g. 0) must be given in all cases.
+
+MaximumLAI
+    Maximum leaf area index, limiting carbon allocation to leaves, :math:`m^2 m^{-2}`.
 
 Initial conditions for vegetation state variables
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -574,7 +595,7 @@ time-invariant variable since there is no vegetation dispersal and
 encroachment module. If a vegetation type does not exist for a patch,
 indicate a zero in the column for that species in a patch.
 
-Species\_StemDensity\_Table 
+Species\_StemDensity\_Table
 ''''''''''''''''''''''''''''
 
 : Table containing the tree density of each vegetation type in their
@@ -582,32 +603,32 @@ share of patch, in trees per sq. meter. In the current version of the
 model this is a time-invariant variable since there is no vegetation
 dispersal and encroachment module.
 
-Species\_LAI\_Table 
+Species\_LAI\_Table
 ''''''''''''''''''''
 
 : Table containing the initial LAI of each vegetation type. note that
 LAI is defined as the area of leaves over the projected canopy area and
 not area of leaves over patch or pixel area.
 
-Species\_AGE\_Table 
+Species\_AGE\_Table
 ''''''''''''''''''''
 
 : Table containing the average age of trees of each vegetation type in
 each patch. In years.
 
-Species\_BasalArea\_Table 
+Species\_BasalArea\_Table
 ''''''''''''''''''''''''''
 
 : Table containing the total basal area of each type of vegetation in
 each patch, in square meters.
 
-Species\_Height\_table 
+Species\_Height\_table
 '''''''''''''''''''''''
 
 : Table containing the effective height of each type of vegetation in
 each patch, in meters.
 
-Species\_RootMass\_table 
+Species\_RootMass\_table
 '''''''''''''''''''''''''
 
 : Table containing the average root mass of each type of vegetation in
@@ -621,7 +642,7 @@ All tables have identical format as described in Box 4.
     In each line from line 1 to line numPatches+1: PatchID
     followed by NumSpecies comma or tab separated
     numbers with initial information on vegetation variables.
-    The information for each vegetation type is listed in 
+    The information for each vegetation type is listed in
     the same order they appear in the vegetation parameter
     file.
 
@@ -637,7 +658,7 @@ PatchID
     The unique integer identifier for the vegetation patch as identified in the patch map.
 
 
-.. Important:: 
+.. Important::
   The information for the vegetation type is introduced
   in the order in which the vegetation types are listed in the
   vegetation parameterfile (i.e. first number after the ``PatchID`` item

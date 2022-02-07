@@ -200,7 +200,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map" << endl;
     ofOut << "Residual_soil_moisture_Layer2 = theta_r.map" << endl;
     ofOut << "Residual_soil_moisture_Layer3 = theta_r.map" << endl << endl ;
-    
+
     ofOut << "Soil_depth = soildepth.map " << endl;
     ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
     ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;
@@ -236,6 +236,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "#   " << endl;
     ofOut << "#Report map section " << endl;
     ofOut << "#   " << endl << endl ;
+    ofOut << "Report_Vegetation_Summary = 0 " << endl << endl ;
     ofOut << "Report_Long_Rad_Down = 0 " << endl;
     ofOut << "Report_Short_Rad_Down = 0 " << endl;
     ofOut << "Report_Precip = 0 " << endl;
@@ -289,7 +290,17 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Transpiration_Layer3 = 0 " << endl;
     ofOut << "Report_Einterception_sum = 0 " << endl;
     ofOut << "Report_Esoil_sum = 0 " << endl;
-    ofOut << "Report_Canopy_Water_Stor_sum = 0 " << endl << endl;
+    ofOut << "Report_Canopy_Water_Stor_sum = 0 " << endl ;
+    ofOut << "Report_GPP_sum = 0 " << endl;
+    ofOut << "Report_NPP_sum = 0 " << endl;
+    ofOut << "Report_Root_Allocation_sum = 0 " << endl ;
+    ofOut << "Report_Stem_Allocation_sum = 0 " << endl ;
+    ofOut << "Report_Leaf_Allocation_sum = 0 " << endl ;
+    ofOut << "Report_Root_Biomass_sum = 0 " << endl ;
+    ofOut << "Report_Stem_Biomass_sum = 0 " << endl ;
+    ofOut << "Report_Leaf_Biomass_sum = 0 " << endl ;
+    ofOut << "Report_Root_Decay_sum = 0 " << endl ;
+    ofOut << "Report_Leaf_Fall_sum = 0 " << endl  << endl;
 
     ofOut << "Report_Veget_frac = 0 " << endl;
     ofOut << "Report_Stem_Density = 0 " << endl;
@@ -407,7 +418,17 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_Transpiration_Layer3 = 0 " << endl;
     ofOut << "Ts_Einterception_sum = 1 " << endl;
     ofOut << "Ts_Esoil_sum = 1 " << endl;
-    ofOut << "Ts_Canopy_Water_Stor_sum = 0 " << endl << endl;
+    ofOut << "Ts_Canopy_Water_Stor_sum = 0 " << endl ;
+    ofOut << "Ts_GPP_sum = 0 " << endl;
+    ofOut << "Ts_NPP_sum = 0 " << endl;
+    ofOut << "Ts_Root_Allocation_sum = 0 " << endl ;
+    ofOut << "Ts_Stem_Allocation_sum = 0 " << endl ;
+    ofOut << "Ts_Leaf_Allocation_sum = 0 " << endl ;
+    ofOut << "Ts_Root_Biomass_sum = 0 " << endl ;
+    ofOut << "Ts_Stem_Biomass_sum = 0 " << endl ;
+    ofOut << "Ts_Leaf_Biomass_sum = 0 " << endl ;
+    ofOut << "Ts_Root_Decay_sum = 0 " << endl ;
+    ofOut << "Ts_Leaf_Fall_sum = 0 " << endl  << endl;
 
     ofOut << "Ts_Veget_frac = 0 " << endl;
     ofOut << "Ts_Stem_Density = 0 " << endl;

@@ -158,6 +158,7 @@ struct Control{
   string fn_RootMasstable;
 
   /*report flags*/
+  bool Rep_VegSummary;
   bool Rep_Long_Rad_Down;
   bool Rep_Short_Rad_Down;
   bool Rep_Precip;
@@ -274,6 +275,17 @@ struct Control{
   bool Rep_Einterception;
   bool Rep_Esoil;
 
+  bool Rep_GPP_sum ;
+  bool Rep_NPP_sum ;
+  bool Rep_RootAlloc_sum ;
+  bool Rep_StemAlloc_sum ;
+  bool Rep_LeafAlloc_sum ;
+  bool Rep_RootMass_sum ;
+  bool Rep_StemMass_sum ;
+  bool Rep_LeafMass_sum ;
+  bool Rep_RootDecay_sum ;
+  bool Rep_LeafFall_sum ;
+
   /*time series reporting input files*/
   string fn_rep_mask;
 
@@ -367,6 +379,17 @@ struct Control{
   bool RepTs_Transpiration;
   bool RepTs_Einterception;
   bool RepTs_Esoil;
+
+  bool RepTs_GPP_sum ;
+  bool RepTs_NPP_sum ;
+  bool RepTs_RootAlloc_sum ;
+  bool RepTs_StemAlloc_sum ;
+  bool RepTs_LeafAlloc_sum ;
+  bool RepTs_RootMass_sum ;
+  bool RepTs_StemMass_sum ;
+  bool RepTs_LeafMass_sum ;
+  bool RepTs_RootDecay_sum ;
+  bool RepTs_LeafFall_sum ;
 
   // Tracking  -------------------------------------------------
   // Tracking inputs

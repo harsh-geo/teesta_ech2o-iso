@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -30,11 +30,13 @@
 
 #include "Forest.h"
 
-int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T, REAL8 WatUsable, REAL8 dt){
+int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T,
+										REAL8 WatUsable, REAL8 dt, int veg_dyn){
 
 	REAL8 SLA = _species[spec].SLA;
 	REAL8 tp_ltf = 0; //leaf turnover factor due to temperature stress
 	REAL8 wt_ltf = 0; //leaf turnover factor due to water stress
+	REAL8 lai_new, lai_decay, lai_alloc, lai_excess ;
 
 	REAL8 beta1 =  _species[spec].LeafTurnoverColdStressShpParam;
 	REAL8 beta2 =  _species[spec].LeafTurnoverWaterStressShpParam;
@@ -45,8 +47,34 @@ int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T, REAL8 WatUsable, 
 	tp_ltf = Calculate_leaf_turnover_TempStress(maxtemprate, beta1, Tcold, T);
 	wt_ltf = Calculate_leaf_turnover_WaterStress(maxwaterrate, beta2, WatUsable);
 
-	_species[spec]._LAI->matrix[row][col] += max<REAL8>(-0.95*_species[spec]._LAI->matrix[row][col],_species[spec]._Del_FoliageMass->matrix[row][col] * SLA -
-			(_species[spec].LeafTurnover + tp_ltf + wt_ltf) * dt * _species[spec]._LAI->matrix[row][col]);
+	lai_decay = (_species[spec].LeafTurnover + tp_ltf + wt_ltf) * dt * \
+				_species[spec]._LAI->matrix[row][col] ;
+	lai_alloc = _species[spec]._Del_LeafMass->matrix[row][col] * SLA ;
+
+	// Leaf fall cannot result in more than 95% loss of LAI in one go
+	if(lai_decay - lai_alloc > 0.95*_species[spec]._LAI->matrix[row][col])
+			lai_decay = 0.95*_species[spec]._LAI->matrix[row][col] + lai_alloc ;
+
+	_species[spec]._LeafFall->matrix[row][col] = lai_decay / SLA ;
+
+	// Update locally
+	lai_new = _species[spec]._LAI->matrix[row][col] + lai_alloc - lai_decay ;
+	//	Conversely, limit LAI with parameterized maximum, and "excess alloc"
+	// for stem and root redistribution in GrowTree.cpp
+	if(lai_new > _species[spec].LAImax) {
+		lai_excess = lai_new - _species[spec].LAImax ;
+		lai_new = _species[spec].LAImax ;
+		_species[spec]._Del_LeafMass->matrix[row][col] -= lai_excess / SLA ;
+		_species[spec]._Del_StemMass->matrix[row][col] += lai_excess / (2*SLA);
+		_species[spec]._Del_RootMass->matrix[row][col] += lai_excess / (2*SLA);
+	}
+
+	_species[spec]._LeafMass->matrix[row][col] = lai_new / SLA ;
+
+	// Finally, pdate vegetation state object only in fully dynamic mode
+	if(veg_dyn == 1)
+	   _species[spec]._LAI->matrix[row][col] = lai_new ;
+
 
 	return EXIT_SUCCESS;
 

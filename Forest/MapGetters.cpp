@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -72,6 +72,12 @@ grid *Basin::getTreeHeight(UINT4 n) const {
 
 grid *Basin::getRootMass(UINT4 n) const {
 	return fForest->getRootMassSpeciesMap(n);
+}
+grid *Basin::getStemMass(UINT4 n) const {
+	return fForest->getStemMassSpeciesMap(n);
+}
+grid *Basin::getLeafMass(UINT4 n) const {
+	return fForest->getLeafMassSpeciesMap(n);
 }
 
 grid *Basin::getCanopyTemp(UINT4 n) const {

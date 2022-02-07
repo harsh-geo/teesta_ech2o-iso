@@ -223,6 +223,19 @@ class Basin {
   grid *_AccTranspiL1; // Transpiration withdrawal from L1
   grid *_AccTranspiL2; // Transpiration withdrawal from L2
   grid *_AccTranspiL3; // Transpiration withdrawal from L3
+    // --------------------------------------------------------------------------------------
+
+  // Vegetation-summed vegetation state
+  grid *_GPP_all; // gross primary production in gC m-2
+  grid *_NPP_all; // net primary production in gC m-2
+  grid *_RootMass_all; // root biomass (gC m-2)
+  grid *_StemMass_all; // stem biomass (gC m-2)
+  grid *_LeafMass_all;  // leaf biomass (gC m-2)
+  grid *_RootAlloc_all; // biomass allocation to roots (gC m-2)
+  grid *_StemAlloc_all; // biomass allocation to trunk (gC m-2)
+  grid *_LeafAlloc_all; // biomass allocation to leaf (gC m-2)
+  grid *_RootDecay_all; // root biomass loss (gC m-2)
+  grid *_LeafFall_all; // leaf biomass loss (gC m-2)
   // --------------------------------------------------------------------------------------
 
   vectCells SortGridLDD();
@@ -237,6 +250,7 @@ class Basin {
   int CalcFieldCapacity();
   int CalcWiltingPoint();
   int CalcInitialStreamStorage();
+  int CalcInitialVegetationState();
   int CalcRootDistrib();
   int CalcTPDMoisture(Control &ctrl);
 
@@ -692,7 +706,7 @@ public:
       }
       }
       }
-   
+
     return _WaterTableDepth;
     }*/
 
@@ -802,17 +816,17 @@ public:
   grid *getGravityWater() const {
     return _GravityWater;
   }
-  
-  grid *getWaterTableDepth() const {  
+
+  grid *getWaterTableDepth() const {
     return _WaterTableDepth;
   }
-  grid *getWaterTableDepth2() const {  
+  grid *getWaterTableDepth2() const {
     return _WaterTableDepth2;
   }
-  grid *getWaterTableDepth_int() const {  
+  grid *getWaterTableDepth_int() const {
     return _WaterTableDepth_int;
   }
-  grid *getWaterTableDepth2_int() const {  
+  grid *getWaterTableDepth2_int() const {
     return _WaterTableDepth2_int;
   }
 
@@ -966,6 +980,70 @@ public:
     return _channelwidth;
   }
 
+  // For vegetation state, summed over species
+  // --------------------------------------------------
+  // Getters
+  grid *getGPP_all() const {
+    return _GPP_all;
+  }
+  grid *getNPP_all() const {
+    return _NPP_all;
+  }
+  grid *getRootMass_all() const {
+    return _RootMass_all;
+  }
+  grid *getStemMass_all() const {
+    return _StemMass_all;
+  }
+  grid *getLeafMass_all() const {
+    return _LeafMass_all;
+  }
+  grid *getRootAlloc_all() const {
+    return _RootAlloc_all;
+  }
+  grid *getStemAlloc_all() const {
+    return _StemAlloc_all;
+  }
+  grid *getLeafAlloc_all() const {
+    return _LeafAlloc_all;
+  }
+  grid *getRootDecay_all() const {
+    return _RootDecay_all;
+  }
+  grid *getLeafFall_all() const {
+    return _LeafFall_all;
+  }
+  // Setters
+  void setGPP_all(UINT4 row, UINT4 col, REAL8 value) {
+    _GPP_all->matrix[row][col] = value;
+  }
+  void setNPP_all(UINT4 row, UINT4 col, REAL8 value) {
+    _NPP_all->matrix[row][col] = value;
+  }
+  void setRootAlloc_all(UINT4 row, UINT4 col, REAL8 value) {
+    _RootAlloc_all->matrix[row][col] = value;
+  }
+  void setStemAlloc_all(UINT4 row, UINT4 col, REAL8 value) {
+    _StemAlloc_all->matrix[row][col] = value;
+  }
+  void setLeafAlloc_all(UINT4 row, UINT4 col, REAL8 value) {
+    _LeafAlloc_all->matrix[row][col] = value;
+  }
+  void setRootMass_all(UINT4 row, UINT4 col, REAL8 value) {
+    _RootMass_all->matrix[row][col] = value;
+  }
+  void setStemMass_all(UINT4 row, UINT4 col, REAL8 value) {
+    _StemMass_all->matrix[row][col] = value;
+  }
+  void setLeafMass_all(UINT4 row, UINT4 col, REAL8 value) {
+    _LeafMass_all->matrix[row][col] = value;
+  }
+  void setRootDecay_all(UINT4 row, UINT4 col, REAL8 value) {
+    _RootDecay_all->matrix[row][col] = value;
+  }
+  void setLeafFall_all(UINT4 row, UINT4 col, REAL8 value) {
+    _LeafFall_all->matrix[row][col] = value;
+  }
   // Addition tracking
   // ---------------------------------
   grid *getFluxCnptoSrf() const {
@@ -1011,6 +1089,10 @@ public:
   grid *getTreeHeight(UINT4 n) const;
 
   grid *getRootMass(UINT4 n) const;
+
+  grid *getStemMass(UINT4 n) const;
+
+  grid *getLeafMass(UINT4 n) const;
 
   grid *getCanopyTemp(UINT4 n) const;
 

@@ -57,7 +57,7 @@ void Splash(int argc, char* argv[]){
   cout << "                                                                 *** **** ***  |" << endl;
   cout << "|| ECOHYDROLOGICAL MODEL, isotopes and age tracking (EcH2O-iso)                |" << endl;
   cout << "|| University of Montana (USA), University of Aberdeen (UK), and beyond...     |" << endl;
-  cout << "|| "<< VERSION << "                                                            |" << endl;
+  cout << "|| Development version                                                         |" << endl;
   cout << "||_____________________________________________________________________________|" <<endl;
 
 

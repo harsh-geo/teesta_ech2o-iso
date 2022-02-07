@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -45,7 +45,8 @@ int CrunchWorld(){
 
 	if(ofSummary.is_open())
 		ofSummary.close();
-
+	if(ofVegSummary.is_open())
+	  ofVegSummary.close();
 	// Tracking summary files
 	if(ofd2HSummary.is_open())
 	  ofd2HSummary.close();
@@ -55,6 +56,6 @@ int CrunchWorld(){
 	  ofcClSummary.close();
 	if(ofAgeSummary.is_open())
 	  ofAgeSummary.close();
-	
+
 	return EXIT_SUCCESS;
 }

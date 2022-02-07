@@ -65,7 +65,6 @@ struct Budget {
   double precipitation;
   double snowfall;
 
-
   //water outputs
   double evaporation; //m3s-1
   double evaporationS; //m3s-1
@@ -85,6 +84,7 @@ struct Budget {
   double satarea; //%
 
   double AccountFluxes(const grid *map, const Basin *b);
+  double AccountVegFluxes(const grid *map, const Basin *b);
   double AccountFluxes(const grid *map, const Atmosphere *b);
   double AccountFluxes(const vectCells *timeseries, const Basin *b);
   double AccountStorages(const grid *map, const Basin *b);
@@ -119,7 +119,28 @@ struct Budget {
 
   void MassBalanceError(const Control *ctrl);
 
-  // Tracking --------------------------------------------------------------------------
+  // (Living) vegetation stores and fluxes ------------------------------------
+
+  double gpp, npp; // gC
+  double init_root, init_stem, init_leaf ; // gC
+  double root_alloc, stem_alloc, leaf_alloc; // gC
+  double root_mass, stem_mass, leaf_mass; // gC
+  double root_decay, leaf_fall; // gC
+
+  void TotalGPP(const grid* map, const Basin *b);
+  void TotalNPP(const grid* map, const Basin *b);
+  void TotalRootAlloc(const grid* map, const Basin *b);
+  void TotalStemAlloc(const grid* map, const Basin *b);
+  void TotalLeafAlloc(const grid* map, const Basin *b);
+  void TotalRootMass(const grid* map, const Basin *b);
+  void TotalStemMass(const grid* map, const Basin *b);
+  void TotalLeafMass(const grid* map, const Basin *b);
+  void TotalRootDecay(const grid* map, const Basin *b);
+  void TotalLeafFall(const grid* map, const Basin *b);
+
+  double MBErr_veg;
+
+  // Tracking -----------------------------------------------------------------
   double MBErr_d2H, MBErr_d18O, MBErr_cCl, MBErr_Age;
 
   double AccountTrckFluxes(const grid *map1, const grid *map2, const Basin *b);
@@ -430,8 +451,30 @@ struct Budget {
     //initgravwater = AccountStorages(b->getGravityWater(), b);
     //initgrndwater = AccountStorages(b->getGrndWater(),b);
 
+    // Vegetation state ----------------------------------------------
+    if(ctrl->Rep_VegSummary){
+
+      gpp = 0;
+      npp = 0;
+      root_mass = 0;
+      stem_mass = 0;
+      leaf_mass = 0;
+      root_alloc = 0;
+      stem_alloc = 0;
+      leaf_alloc = 0;
+      root_decay = 0;
+      leaf_fall = 0;
+
+      //calculate initial stocks
+      init_root = AccountStorages(b->getRootMass_all(), b);
+      init_stem = AccountStorages(b->getStemMass_all(), b);
+      init_leaf = AccountStorages(b->getLeafMass_all(), b);
+
+    }
+
     // Tracking ---------------------------------------------------------------------
     if(ctrl->sw_trck && ctrl->sw_2H){
+
       canopy_d2H = 0;
       snowpack_d2H = 0;
       ponding_d2H = 0;
@@ -483,6 +526,7 @@ struct Budget {
     }
 
     if(ctrl->sw_trck && ctrl->sw_18O){
+
       canopy_d18O = 0;
       snowpack_d18O = 0;
       ponding_d18O = 0;

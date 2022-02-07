@@ -206,6 +206,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     current_t_step = current_ts_count * dt;
 
+    Rep_VegSummary = Config.read<bool>("Report_Vegetation_Summary");
     Rep_Long_Rad_Down = Config.read<bool>("Report_Long_Rad_Down");
     Rep_Short_Rad_Down = Config.read<bool>("Report_Short_Rad_Down");
     Rep_Precip = Config.read<bool>("Report_Precip");
@@ -259,6 +260,17 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Einterception_sum = Config.read<bool>("Report_Einterception_sum");
     Rep_Esoil_sum = Config.read<bool>("Report_Esoil_sum");
     Rep_Canopy_Water_Stor_sum = Config.read<bool>("Report_Canopy_Water_Stor_sum");
+
+    Rep_GPP_sum = Config.read<bool>("Report_GPP_sum");
+    Rep_NPP_sum = Config.read<bool>("Report_NPP_sum");
+    Rep_RootAlloc_sum = Config.read<bool>("Report_Root_Allocation_sum");
+    Rep_StemAlloc_sum = Config.read<bool>("Report_Stem_Allocation_sum");
+    Rep_LeafAlloc_sum = Config.read<bool>("Report_Leaf_Allocation_sum");
+    Rep_RootMass_sum = Config.read<bool>("Report_Root_Biomass_sum");
+    Rep_StemMass_sum = Config.read<bool>("Report_Stem_Biomass_sum");
+    Rep_LeafMass_sum = Config.read<bool>("Report_Leaf_Biomass_sum");
+    Rep_RootDecay_sum = Config.read<bool>("Report_Root_Decay_sum");
+    Rep_LeafFall_sum = Config.read<bool>("Report_Leaf_Fall_sum");
 
     Rep_Veget_frac = Config.read<bool>("Report_Veget_frac");
     Rep_Stem_Density = Config.read<bool>("Report_Stem_Density");
@@ -365,6 +377,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Snow_Heat = Config.read<bool>("Ts_Snow_Heat");
     RepTs_Soil_Temperature = Config.read<bool>("Ts_Soil_Temperature");
     RepTs_Skin_Temperature = Config.read<bool>("Ts_Skin_Temperature");
+
     RepTs_Total_ET = Config.read<bool>("Ts_Total_ET");
     RepTs_Transpiration_sum = Config.read<bool>("Ts_Transpiration_sum");
     RepTs_Transpi_sum_L1 = Config.read<bool>("Ts_Transpiration_Layer1");
@@ -373,6 +386,17 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Einterception_sum = Config.read<bool>("Ts_Einterception_sum");
     RepTs_Esoil_sum = Config.read<bool>("Ts_Esoil_sum");
     RepTs_Canopy_Water_Stor_sum = Config.read<bool>("Ts_Canopy_Water_Stor_sum");
+
+    RepTs_GPP_sum = Config.read<bool>("Ts_GPP_sum");
+    RepTs_NPP_sum = Config.read<bool>("Ts_NPP_sum");
+    RepTs_RootAlloc_sum = Config.read<bool>("Ts_Root_Allocation_sum");
+    RepTs_StemAlloc_sum = Config.read<bool>("Ts_Stem_Allocation_sum");
+    RepTs_LeafAlloc_sum = Config.read<bool>("Ts_Leaf_Allocation_sum");
+    RepTs_RootMass_sum = Config.read<bool>("Ts_Root_Biomass_sum");
+    RepTs_StemMass_sum = Config.read<bool>("Ts_Stem_Biomass_sum");
+    RepTs_LeafMass_sum = Config.read<bool>("Ts_Leaf_Biomass_sum");
+    RepTs_RootDecay_sum = Config.read<bool>("Ts_Root_Decay_sum");
+    RepTs_LeafFall_sum = Config.read<bool>("Ts_Leaf_Fall_sum");
 
     RepTs_Veget_frac = Config.read<bool>("Ts_Veget_frac");
     RepTs_Stem_Density = Config.read<bool>("Ts_Stem_Density");

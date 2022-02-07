@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -55,17 +55,17 @@ int Report2Maps(){
 
     // Whether each pixel-layer is in the root zone
     // 0 and 1, can be in between when averaging over veg fractions
-    if (oControl->Rep_RootZone_in_L1) 
+    if (oControl->Rep_RootZone_in_L1)
       WriteMap(oBasin->getProotzoneL1(), "RootZone_kL1");
     if (oControl->Rep_RootZone_in_L2)
       WriteMap(oBasin->getProotzoneL2(), "RootZone_kL2");
     if (oControl->Rep_RootZone_in_L3)
       WriteMap(oBasin->getProotzoneL3(), "RootZone_kL3");
-    
+
     // If exponential porosity profile, give field capacity for each.
     // Else, it's the same across the profile
     if(oControl->toggle_Poros>0){
-      if (oControl->Rep_Field_Capacity_L1) 
+      if (oControl->Rep_Field_Capacity_L1)
 	WriteMap(oBasin->getFieldCapacityL1(), "FCap1");
       if (oControl->Rep_Field_Capacity_L2)
 	WriteMap(oBasin->getFieldCapacityL2(), "FCap2");
@@ -76,7 +76,7 @@ int Report2Maps(){
 	  oControl->Rep_Field_Capacity_L3)
 	WriteMap(oBasin->getFieldCapacityL1(), "FCap");
   }
-  
+
   if (oControl->Rep_Canopy_Water_Stor_sum)
     WriteMapSeries(oBasin->getCanopyStorage(), "Cs", oControl->current_ts_count);
   if (oControl->Rep_SWE)
@@ -150,7 +150,28 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getEvaporationI_all(), "EvapI", oControl->current_ts_count);
   if (oControl->Rep_Esoil_sum)
     WriteMapSeries(oBasin->getEvaporationS_all(), "EvapS", oControl->current_ts_count);
- 
+
+  if (oControl->Rep_GPP_sum)
+      WriteMapSeries(oBasin->getGPP_all(), "GPP", oControl->current_ts_count);
+  if (oControl->Rep_NPP_sum)
+      WriteMapSeries(oBasin->getNPP_all(), "NPP", oControl->current_ts_count);
+  if (oControl->Rep_RootAlloc_sum)
+      WriteMapSeries(oBasin->getRootAlloc_all(), "Aroot", oControl->current_ts_count);
+  if (oControl->Rep_StemAlloc_sum)
+      WriteMapSeries(oBasin->getStemAlloc_all(), "Astem", oControl->current_ts_count);
+  if (oControl->Rep_LeafAlloc_sum)
+      WriteMapSeries(oBasin->getLeafAlloc_all(), "Aleaf", oControl->current_ts_count);
+  if (oControl->Rep_RootMass_sum)
+      WriteMapSeries(oBasin->getRootMass_all(), "root", oControl->current_ts_count);
+  if (oControl->Rep_StemMass_sum)
+      WriteMapSeries(oBasin->getStemMass_all(), "stem", oControl->current_ts_count);
+  if (oControl->Rep_LeafMass_sum)
+      WriteMapSeries(oBasin->getLeafMass_all(), "leaf", oControl->current_ts_count);
+  if (oControl->Rep_RootDecay_sum)
+      WriteMapSeries(oBasin->getRootDecay_all(), "Droot", oControl->current_ts_count);
+  if (oControl->Rep_LeafFall_sum)
+      WriteMapSeries(oBasin->getLeafFall_all(), "Dleaf", oControl->current_ts_count);
+
   // Internal vertical fluxes
   if (oControl->Rep_GWtoChn)
     WriteMapSeries(oBasin->getFluxGWtoChn(), "GWChn", oControl->current_ts_count);
@@ -562,19 +583,19 @@ if (oControl->Rep_TranspiL3acc)
 	WriteMapSeries(oBasin->getd2Hcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_18O && oControl->Rep_d18Ocanopy) {
 	name << "dOCs" << i << "_";
 	WriteMapSeries(oBasin->getd18Ocanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Cl && oControl->Rep_cClcanopy) {
 	name << "ClCs" << i << "_";
 	WriteMapSeries(oBasin->getcClcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Age && oControl->Rep_Agecanopy) {
 	name << "AgeCs" << i << "_";
 	WriteMapSeries(oBasin->getAgecanopy(i), name.str() , oControl->current_ts_count);
@@ -640,7 +661,7 @@ if (oControl->Rep_TranspiL3acc)
 ////////////////////////////////////////Time series output section/////////////////////////////////////////
 
 int Report2Ts(){
-  
+
   if(oControl->RepTs_OutletDischarge){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "OutletDisch.tab");
@@ -740,7 +761,7 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-  
+
   if (oControl->RepTs_Canopy_Water_Stor_sum){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "CanopyWaterSotr.tab");
@@ -836,7 +857,7 @@ int Report2Ts(){
 
   }
   if (oControl->RepTs_WaterTableDepth2){
-    
+
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "WaterTableDepth_p.tab");
     oReport->ReportTimeSeries(oBasin->getWaterTableDepth2(),
@@ -848,7 +869,7 @@ int Report2Ts(){
     oReport->ReportTimeSeries(oBasin->getWaterTableDepth2_int(),
 			      oControl->path_ResultsFolder + "WaterTableDepth_p_int.tab",
 			      oControl->current_ts_count);
-    
+
   }
   if (oControl->RepTs_Soil_Sat_Deficit){
     if(oControl->GetTimeStep() <= oControl->report_times)
@@ -929,7 +950,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SensHeat_tot.tab",
 			      oControl->current_ts_count);
   }
-  
+
   if (oControl->RepTs_Grnd_Heat){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "GrndHeat.tab");
@@ -951,7 +972,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SoilTemp.tab",
 			      oControl->current_ts_count);
   }
-	
+
   if (oControl->RepTs_Skin_Temperature){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "SkinTemp.tab");
@@ -1010,6 +1031,77 @@ int Report2Ts(){
 			      oControl->current_ts_count);
   }
 
+  if (oControl->RepTs_GPP_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GPP.tab");
+    oReport->ReportTimeSeries(oBasin->getGPP_all(),
+			      oControl->path_ResultsFolder + "GPP.tab",
+			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_NPP_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "NPP.tab");
+    oReport->ReportTimeSeries(oBasin->getNPP_all(),
+			      oControl->path_ResultsFolder + "NPP.tab",
+			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_RootAlloc_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "RootAlloc.tab");
+    oReport->ReportTimeSeries(oBasin->getRootAlloc_all(),
+            oControl->path_ResultsFolder + "RootAlloc.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_StemAlloc_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "StemAlloc.tab");
+    oReport->ReportTimeSeries(oBasin->getStemAlloc_all(),
+            oControl->path_ResultsFolder + "StemAlloc.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_LeafAlloc_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "LeafAlloc.tab");
+    oReport->ReportTimeSeries(oBasin->getLeafAlloc_all(),
+            oControl->path_ResultsFolder + "LeafAlloc.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_RootMass_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "RootBiomass.tab");
+    oReport->ReportTimeSeries(oBasin->getRootMass_all(),
+            oControl->path_ResultsFolder + "RootBiomass.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_StemMass_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "StemBiomass.tab");
+    oReport->ReportTimeSeries(oBasin->getStemMass_all(),
+            oControl->path_ResultsFolder + "StemBiomass.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_LeafMass_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "LeafBiomass.tab");
+    oReport->ReportTimeSeries(oBasin->getLeafMass_all(),
+            oControl->path_ResultsFolder + "LeafBiomass.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_RootDecay_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "RootDecay.tab");
+    oReport->ReportTimeSeries(oBasin->getRootDecay_all(),
+            oControl->path_ResultsFolder + "RootDecay.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_LeafFall_sum){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "LeafFall.tab");
+    oReport->ReportTimeSeries(oBasin->getLeafFall_all(),
+            oControl->path_ResultsFolder + "LeafFall.tab",
+            oControl->current_ts_count);
+  }
+
   // Some vertical - lateral fluxes
   if (oControl->RepTs_GWtoChn){
     if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1024,7 +1116,7 @@ int Report2Ts(){
     oReport->ReportTimeSeries(oBasin->getFluxSrftoChn(),
 			      oControl->path_ResultsFolder + "SrftoChn.tab",
 			      oControl->current_ts_count);
-  }	
+  }
   if (oControl->RepTs_Throughfall){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Throughfall.tab");
@@ -1131,7 +1223,7 @@ int Report2Ts(){
 			      oControl->current_ts_count);
   }
 
-  // Tracking	
+  // Tracking
   // two-pore domain
   if(oControl->sw_trck and oControl->sw_TPD){
     if (oControl->RepTs_Moist_MW1){
@@ -1388,7 +1480,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_soilL3.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_d18OsoilAv){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilAv.tab");
@@ -1396,7 +1488,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_soilAv.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_d18OGWall){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_groundwater.tab");
@@ -1433,7 +1525,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_evapT.tab",
 				oControl->current_ts_count);
     }
-		
+
     if(oControl->sw_TPD){
       if (oControl->RepTs_d18O_MW1){
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1535,7 +1627,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "cCl_soilL3.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_cClsoilAv){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilAv.tab");
@@ -1543,7 +1635,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "cCl_soilAv.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_cClGWall){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_groundwater.tab");
@@ -1558,7 +1650,7 @@ int Report2Ts(){
         oControl->path_ResultsFolder + "cCl_watertable.tab",
         oControl->current_ts_count);
     }
-		
+
     if(oControl->sw_TPD){
       if (oControl->RepTs_cCl_MW1){
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1946,7 +2038,7 @@ int Report2Ts(){
 	oReport->ReportTimeSeries(oBasin->getd2Hcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_18O && oControl->RepTs_d18Ocanopy) {
 	name << oControl->path_ResultsFolder << "d18Ocanopy_" << i << ".tab";
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1954,7 +2046,7 @@ int Report2Ts(){
 	oReport->ReportTimeSeries(oBasin->getd18Ocanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Cl && oControl->RepTs_cClcanopy) {
 	name << oControl->path_ResultsFolder << "cClcanopy_" << i << ".tab";
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1962,7 +2054,7 @@ int Report2Ts(){
 	oReport->ReportTimeSeries(oBasin->getcClcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Age && oControl->RepTs_Agecanopy) {
 	name << oControl->path_ResultsFolder << "Agecanopy_" << i << ".tab";
 	if(oControl->GetTimeStep() <= oControl->report_times)

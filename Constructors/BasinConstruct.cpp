@@ -72,7 +72,7 @@ Basin::Basin(Control &ctrl)
     //reset errno flag after access trips it to check if svf file exists
     errno=0;
 
-    fForest = new Forest(ctrl); //constructs the Forest object
+    fForest = new Forest(*this, ctrl); //constructs the Forest object
 
     /*basin parameters and properties*/
     _slope = new grid(ctrl.path_BasinFolder + ctrl.fn_slope, ctrl.MapType);
@@ -280,6 +280,18 @@ Basin::Basin(Control &ctrl)
     _AccGWtoChn = new grid(*_DEM); // groundwater to channel (accumlated)
     _AccSrftoChn = new grid(*_DEM); // ponding to channel (accumulated)
 
+    // pixel-summed vegetation state and fluxes
+    _GPP_all = new grid(*_DEM); // gross primary production in gC m-2
+    _NPP_all = new grid(*_DEM); // net primary production in gC m-2
+    _RootMass_all = new grid(*_DEM); // root biomass (gC m-2)
+    _StemMass_all = new grid(*_DEM); // stem biomass (gC m-2)
+    _LeafMass_all = new grid(*_DEM);  // leaf biomass (gC m-2)
+    _RootAlloc_all = new grid(*_DEM); // biomass allocation to roots (gC m-2)
+    _StemAlloc_all = new grid(*_DEM); // biomass allocation to trunk (gC m-2)
+    _LeafAlloc_all = new grid(*_DEM); // biomass allocation to leaf (gC m-2)
+    _RootDecay_all = new grid(*_DEM); // root biomass loss (gC m-2)
+    _LeafFall_all = new grid(*_DEM); // leaf biomass loss (gC m-2)
+
     // Tracking-specific
     _psi_MW = NULL;
     _moist_MW1 = NULL ;
@@ -368,6 +380,14 @@ Basin::Basin(Control &ctrl)
       if(errno!=0){
 	cout << "Error creating stream storage maps: " << endl;
 	throw string("slope, chanmask, chanmann, chanwidth ");
+      }
+
+
+      // From the species root profile and layer depth --> root frac in each layer
+      CalcInitialVegetationState();
+      if(errno!=0){
+        cout << "Error calculating vegetation state : " << endl;
+        throw string(" ");
       }
 
       // From the species root profile and layer depth --> root frac in each layer
@@ -587,6 +607,27 @@ if(_BClambdaL3)
 	delete _EvaporationI_all;
       if(_Transpiration_all)
 	delete _Transpiration_all;
+
+  if(_GPP_all)
+    delete _GPP_all;
+  if(_NPP_all)
+    delete _NPP_all;
+  if(_RootAlloc_all)
+    delete _RootAlloc_all;
+  if(_StemAlloc_all)
+    delete _StemAlloc_all;
+  if(_LeafAlloc_all)
+    delete _LeafAlloc_all;
+  if(_RootMass_all)
+    delete _RootMass_all;
+  if(_StemMass_all)
+    delete _StemMass_all;
+  if(_LeafMass_all)
+    delete _LeafMass_all;
+  if(_RootDecay_all)
+    delete _RootDecay_all;
+  if(_LeafFall_all)
+    delete _LeafFall_all;
 
       if(fForest)
 	delete fForest;

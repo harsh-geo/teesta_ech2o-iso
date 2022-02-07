@@ -60,8 +60,20 @@ int CalculateBudgets(){
   oBudget->TotalRecharge(oBasin->getFluxRecharge(), oBasin);
   oBudget->TotalSaturationArea(oBasin->getSatArea(), oBasin);
 
-   // ---------------------------------------------------------------------------------------------
-
+  // ################################################################################################
+  // Vegetation summary ---------------------------------------------------------------------------------------
+  if(oControl->Rep_VegSummary){
+      oBudget->TotalGPP(oBasin->getGPP_all(), oBasin);
+      oBudget->TotalNPP(oBasin->getNPP_all(), oBasin);
+      oBudget->TotalRootAlloc(oBasin->getRootAlloc_all(), oBasin);
+      oBudget->TotalStemAlloc(oBasin->getStemAlloc_all(), oBasin);
+      oBudget->TotalLeafAlloc(oBasin->getLeafAlloc_all(), oBasin);
+      oBudget->TotalRootMass(oBasin->getRootMass_all(), oBasin);
+      oBudget->TotalStemMass(oBasin->getStemMass_all(), oBasin);
+      oBudget->TotalLeafMass(oBasin->getLeafMass_all(), oBasin);
+      oBudget->TotalRootDecay(oBasin->getRootDecay_all(), oBasin);
+      oBudget->TotalLeafFall(oBasin->getLeafFall_all(), oBasin);
+  }
   // ################################################################################################
   // Tracking ---------------------------------------------------------------------------------------
   if(oControl->sw_trck){

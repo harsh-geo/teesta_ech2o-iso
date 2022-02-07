@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -30,12 +30,18 @@
 
 #include "Forest.h"
 
-int Forest::GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt){
+int Forest::GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
 
+	// Root decay cannot result in more than 95% loss of root mass in one go
+	_species[spec]._RootDecay->matrix[row][col] = min<REAL8>(
+		_species[spec]._RootMass->matrix[row][col]*_species[spec].RootTurnover*dt,
+		0.95*_species[spec]._RootMass->matrix[row][col] +
+		_species[spec]._Del_RootMass->matrix[row][col]);
 
-	_species[spec]._RootMass->matrix[row][col] += max<REAL8>(-0.95*_species[spec]._RootMass->matrix[row][col],
-			_species[spec]._Del_RootMass->matrix[row][col] -
-			_species[spec]._RootMass->matrix[row][col] * _species[spec].RootTurnover * dt);
+	// Update 
+	_species[spec]._RootMass->matrix[row][col] += \
+		_species[spec]._Del_RootMass->matrix[row][col] - \
+		_species[spec]._RootDecay->matrix[row][col] ;
 
 	return EXIT_SUCCESS;
 

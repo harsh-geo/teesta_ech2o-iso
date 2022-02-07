@@ -58,8 +58,8 @@ class Forest {
 
   void checkForestDatabase();
 
-  int SetStateVarsTabs(Control &ctrl);
-  void SetStateVarsMaps(Control &ctrl);
+  int SetStateVarsTabs(Basin &bsn, Control &ctrl);
+  void SetStateVarsMaps(Basin &bsn, Control &ctrl);
   int SetSpeciesParameters(Control &ctrl);
 
   // For LAI input ----------------------------------------------
@@ -73,25 +73,30 @@ class Forest {
 
   /*State variables*/
 
-  int GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, REAL8 fw, REAL8 T, REAL8 usablewater);
+  int GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, REAL8 fw,
+    REAL8 T, REAL8 usablewater, int veg_dyn);
   int GrowStem(UINT4 spec, UINT4 row, UINT4 col);
-  int GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T, REAL8 waterusable, REAL8 dt);
-  int GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt);
+  int GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T, REAL8 waterusable, REAL8 dt, int veg_dyn);
+  int GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn);
 
-  int GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt);
-  int GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt);
+  int GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, int veg_dyn);
+  int GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn);
 
-  double NetRadCanopy(Atmosphere &atm, const double &Ts, REAL8 emiss, REAL8 albedo, REAL8 Kbeers, REAL8 lai, int row, int col);
-  double LatHeatCanopy(Basin &bas, Atmosphere &atm, double soilrelhumid, double ra, const double &Ts, int row, int col);
+  double NetRadCanopy(Atmosphere &atm, const double &Ts, REAL8 emiss,
+    REAL8 albedo, REAL8 Kbeers, REAL8 lai, int row, int col);
+  double LatHeatCanopy(Basin &bas, Atmosphere &atm, double soilrelhumid,
+    double ra, const double &Ts, int row, int col);
   double SensHeatCanopy(Atmosphere &atm, double ra, const double &Ts, int row, int col);
 
 public:
 
   Forest();
-  Forest(Control & ctrl);
+  Forest(Basin & bas, Control & ctrl);
   ~Forest();
 
-  int CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm, const Control &ctrl, const double &lwp, double &dgsdlwp, UINT4 j, UINT4 r, UINT4 c);
+  int CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm,
+    const Control &ctrl, const double &lwp, double &dgsdlwp,
+    UINT4 j, UINT4 r, UINT4 c);
 
   UINT4 SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
 				 REAL8 theta_r1, REAL8 theta_r2, REAL8 theta_r3,
@@ -110,7 +115,8 @@ public:
 				   REAL8 &evap_a, REAL8 &transp_a, REAL8 &lambda,
 				   REAL8 &LET, REAL8 &LE, REAL8 &H, REAL8 &netR, REAL8 &Tc, REAL8 &gc,
 				   UINT4 l, REAL8 p, UINT4 s, UINT4 r, UINT4 c);
-  int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor, REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
+  int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor,
+    REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
   int GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl);
 
 
@@ -271,6 +277,12 @@ public:
 
   grid *getRootMassSpeciesMap(UINT4 n) const {
     return _species[n]._RootMass;
+  }
+  grid *getStemMassSpeciesMap(UINT4 n) const {
+    return _species[n]._StemMass;
+  }
+  grid *getLeafMassSpeciesMap(UINT4 n) const {
+      return _species[n]._LeafMass;
   }
 
   grid *getCanopyTempSpeciesMap(UINT4 n) const {

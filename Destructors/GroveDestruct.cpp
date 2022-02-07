@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -56,12 +56,20 @@ Grove::~Grove(){
 		delete _Height;
 	if(_RootMass)
 		delete _RootMass;
-	if(_Del_FoliageMass)
-		delete _Del_FoliageMass;
+	if(_StemMass)
+		delete _StemMass;
+	if(_LeafMass)
+		delete _LeafMass;
+	if(_Del_LeafMass)
+		delete _Del_LeafMass;
 	if(_Del_StemMass)
 		delete _Del_StemMass;
 	if(_Del_RootMass)
 		delete _Del_RootMass;
+	if(_RootDecay)
+		delete _RootDecay;
+	if(_LeafFall)
+		delete _LeafFall;
 	if(_Temp_c)
 		delete _Temp_c;
 	if(_NetR_Can)

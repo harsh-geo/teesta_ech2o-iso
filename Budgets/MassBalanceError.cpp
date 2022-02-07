@@ -48,26 +48,37 @@ void Budget::MassBalanceError(const Control *ctrl)
   else
     MBErr = 0;
 
+  // Vegetation state and Fluxes
+  if(ctrl->Rep_VegSummary){
+
+    inputs = root_alloc + stem_alloc + leaf_alloc +
+        init_root + init_stem + init_leaf ;
+    outputs = root_decay + leaf_fall ;
+    ds = root_mass + stem_mass + leaf_mass ;
+
+    if(inputs > 0)
+      MBErr_veg = 100/inputs*(inputs-outputs - ds);
+    else
+      MBErr_veg = 0;
+
+  }
+
   // Tracking -------------
 
   //Deuterium balance
   if(ctrl->sw_2H){
 
-    double inputs_d2H = 0.0;
-    double outputs_d2H = 0.0;
-    double ds_d2H = 0.0;
-
-    inputs_d2H = precipitation_d2H + initsnowpack_d2H + initponding_d2H +
+    inputs = precipitation_d2H + initsnowpack_d2H + initponding_d2H +
       initchannel_d2H + initL1_d2H + initL2_d2H + initL3_d2H ; //+ initGW_d2H;
 
-    outputs_d2H = evaporationS_d2H + evaporationI_d2H + transpiration_d2H +
+    outputs = evaporationS_d2H + evaporationI_d2H + transpiration_d2H +
       ovlndflow_d2H + gwtrflow_d2H + leakage_d2H;
 
-    ds_d2H = canopy_d2H + snowpack_d2H + ponding_d2H + channel_d2H +
+    ds = canopy_d2H + snowpack_d2H + ponding_d2H + channel_d2H +
       soilL1_d2H + soilL2_d2H + soilL3_d2H ; //+ grndwater_d2H;
 
     if(inputs>0)
-      MBErr_d2H = 100/inputs_d2H*(inputs_d2H - outputs_d2H - ds_d2H);
+      MBErr_d2H = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_d2H = 0;
 
@@ -76,21 +87,17 @@ void Budget::MassBalanceError(const Control *ctrl)
   // Oxygen 18 balance
   if(ctrl->sw_18O){
 
-    double inputs_d18O = 0.0;
-    double outputs_d18O = 0.0;
-    double ds_d18O = 0.0;
-
-    inputs_d18O = precipitation_d18O + initsnowpack_d18O + initponding_d18O +
+    inputs = precipitation_d18O + initsnowpack_d18O + initponding_d18O +
       initchannel_d18O + initL1_d18O + initL2_d18O + initL3_d18O ; //+ initGW_d18O;
 
-    outputs_d18O = evaporationS_d18O + evaporationI_d18O + transpiration_d18O +
+    outputs = evaporationS_d18O + evaporationI_d18O + transpiration_d18O +
       ovlndflow_d18O + gwtrflow_d18O + leakage_d18O;
 
-    ds_d18O = canopy_d18O + snowpack_d18O + ponding_d18O + channel_d18O +
+    ds = canopy_d18O + snowpack_d18O + ponding_d18O + channel_d18O +
       soilL1_d18O + soilL2_d18O + soilL3_d18O ; //+ grndwater_d18O;
 
     if(inputs>0)
-      MBErr_d18O = 100/inputs_d18O*(inputs_d18O - outputs_d18O - ds_d18O);
+      MBErr_d18O = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_d18O = 0;
   }
@@ -98,30 +105,22 @@ void Budget::MassBalanceError(const Control *ctrl)
   // Chloride balance
   if(ctrl->sw_Cl){
 
-    double inputs_cCl = 0.0;
-    double outputs_cCl = 0.0;
-    double ds_cCl = 0.0;
-
-    inputs_cCl = precipitation_cCl + initsnowpack_cCl + initponding_cCl +
+    inputs = precipitation_cCl + initsnowpack_cCl + initponding_cCl +
       initchannel_cCl + initL1_cCl + initL2_cCl + initL3_cCl ; //+ initGW_cCl;
 
-    outputs_cCl = ovlndflow_cCl + gwtrflow_cCl + leakage_cCl;
+    outputs = ovlndflow_cCl + gwtrflow_cCl + leakage_cCl;
 
-    ds_cCl = canopy_cCl + snowpack_cCl + ponding_cCl + channel_cCl +
+    ds = canopy_cCl + snowpack_cCl + ponding_cCl + channel_cCl +
       soilL1_cCl + soilL2_cCl + soilL3_cCl ; //+ grndwater_cCl;
 
     if(inputs > 0)
-      MBErr_cCl = 100/inputs_cCl*(inputs_cCl - outputs_cCl - ds_cCl);
+      MBErr_cCl = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_cCl = 0;
   }
 
   // Age mass balance
   if(ctrl->sw_Age){
-
-    double inputs_Age = 0.0;
-    double outputs_Age = 0.0;
-    double ds_Age = 0.0;
 
     // Ageing initial storage
     initsnowpack_Age += initsnowpack * ctrl->dt / 86400 ;
@@ -132,18 +131,18 @@ void Budget::MassBalanceError(const Control *ctrl)
     initL3_Age += initL3 * ctrl->dt / 86400 ;
     //initGW_Age += initGW * ctrl->dt / 86400;
 
-    inputs_Age = precipitation_Age + // gradually aging precip (incremented in TotalPrecipitation.cpp)
+    inputs = precipitation_Age + // gradually aging precip (incremented in TotalPrecipitation.cpp)
       initsnowpack_Age + initponding_Age + initchannel_Age +
       initL1_Age + initL2_Age + initL3_Age ; //+ initGW_Age;
 
-    outputs_Age = evaporationS_Age + evaporationI_Age + transpiration_Age +
+    outputs = evaporationS_Age + evaporationI_Age + transpiration_Age +
       ovlndflow_Age + gwtrflow_Age + leakage_Age;
 
-    ds_Age = canopy_Age + snowpack_Age + ponding_Age + channel_Age +
+    ds = canopy_Age + snowpack_Age + ponding_Age + channel_Age +
       soilL1_Age + soilL2_Age + soilL3_Age ; //+ grndwater_Age;
 
-    if(inputs_Age > RNDOFFERR)
-      MBErr_Age = 100/inputs_Age*(inputs_Age - outputs_Age - ds_Age);
+    if(inputs > RNDOFFERR)
+      MBErr_Age = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_Age = 0;
   }

@@ -60,7 +60,7 @@ struct Grove {
   veg_type = 2 (~deciduous trees)
   Fprn -> minimum root allocation factor (-)
   Fpra -> minimum stem allocation factor (-)
-  Sprn -> allocation parameter (modulates water and light effect)
+  Sprn -> allocation parameter (modulates water and temeprature effect)
   Spra -> NOT USED
   */
   REAL8 Fprn;
@@ -68,8 +68,8 @@ struct Grove {
   REAL8 Sprn;
   REAL8 Spra;
 
-  REAL8 gs_light_coeff; //curvature coefficient for light factor in stomatal conductance
-  REAL8 gs_vpd_coeff; //curvature coefficient for vapor pressure deficit factor in stomatal conductance
+  REAL8 gs_light_coeff; //curvature coefficient for light factor in stomatal conductance (W m-2)
+  REAL8 gs_vpd_coeff; //curvature coefficient for vapor pressure deficit factor in stomatal conductance (Pa-1)
   REAL8 gs_lwp_low; //lwp level for complete closure on stomatal conductance (- m of head)
   REAL8 gs_lwp_high; //lwp level for no hydrologic control on stomatal conductance (- m of head)
   REAL8 WiltingPoint; // wilting point for the species in (-m of head)
@@ -93,12 +93,15 @@ struct Grove {
   REAL8 sperry_c; // Sperry model shape exponent (m)
   REAL8 sperry_Kp; // Sperry model hydraulic conductivity tissue (ms-1) used to calculate conductaance using DBH and plant height
   REAL8 RAI_a; // parameter to scale effective RAI as per Daly et al. (2004). Coupled Dynamics of Photosynthesis,.... J Hydromet.
+
   UINT4 vegtype; // 0 = evergreen tree . 1 = grass . 2 = deciduous tree
   REAL8 MaxLeafTurnoverWaterStress; //maximum leaf turnover rate due to water stress (s-1)
   REAL8 LeafTurnoverWaterStressShpParam; //Shape parameter leaf turnover rate due to water stress (-)
   REAL8 MaxLeafTurnoverColdStress; //maximum leaf turnover rate due to cold stress (s-1)
   REAL8 ColdStressTemp; //maximum leaf turnover rate due to cold stress (C)
   REAL8 LeafTurnoverColdStressShpParam; //Shape  parameter leaf turnover rate due to cold stress (-)
+
+  REAL8 LAImax; // Maximum leaf area index reachable (m2 m-2)
 
   /*state variables*/
   grid *_fraction;
@@ -112,10 +115,14 @@ struct Grove {
   grid *_NPP; //net primary production in gCm-2
   grid *_BasalArea; //Average stem cross-sectional area (m2)
   grid *_Height; //tree height (m)
-  grid *_RootMass; //density of roots gC m-2
-  grid *_Del_FoliageMass; //increment of leaf mass gCm-2
+  grid *_RootMass; // biomass density of roots gC m-2
+  grid *_StemMass; // biomass density of stem gC m-2
+  grid *_LeafMass; // biomass density of leaf gC m-2
+  grid *_Del_LeafMass; //increment of leaf mass gCm-2
   grid *_Del_StemMass; //increment of stem mass gCm-2
   grid *_Del_RootMass; //increment of root mass gCm-2
+  grid *_RootDecay; // loss of root mass gC m-2
+  grid *_LeafFall; // loss of leaf mass gC m-2
   grid *_Temp_c; //canopy temperature C
   grid *_NetR_Can;//canopy net radiation Wm-2
   grid *_LatHeat_CanE;//Canopy latent heat E interception Wm-2

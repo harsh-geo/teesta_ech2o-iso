@@ -60,7 +60,13 @@ int Report2Screen(){
   printf("Surface infiltration (mm): %.2f \t", 1000 * oBudget->infiltration / area);
   printf("In-domain recharge (mm): %.2f \n", 1000 * oBudget->recharge / area);
   printf("Surface saturated areal fraction: %.2f \n", oBudget->satarea);
-  printf("Mass Balance Error (%): %e \n", oBudget->MBErr);
+  printf("Water mass Balance Error (%): %e \n", oBudget->MBErr);
+  if(oControl->Rep_VegSummary){
+    printf("GPP (gC.m-2): %.2f \t", oBudget->gpp/area) ;
+    printf("NPP (gC.m-2): %.2f \n", oBudget->npp/area) ;
+    printf("Biomass root/stem/leaf (gC.m-2): %.2f / %.2f / %.2f \n",
+      oBudget->root_mass/area, oBudget->stem_mass/area, oBudget->leaf_mass/area) ;
+  }
 
   //printf("\nTotal Precipitation (m3):  %.2f \t", oBudget->precipitation);
   //printf("SWE (m3): %.2f \n", oBudget->snowpack);
@@ -98,38 +104,48 @@ int Report2Screen(){
   ofSummary << oBudget->evaporationS << "\t";
   ofSummary << oBudget->evaporationI << "\t";
   ofSummary << oBudget->transpiration << "\t";
-  ofSummary << oBudget->leakage << "\t";
   ofSummary << oBudget->ovlndflow << "\t";
   ofSummary << oBudget->gwtrflow << "\t";
+  ofSummary << oBudget->leakage << "\t";
   ofSummary << oBudget->srftochn << "\t";
   ofSummary << oBudget->gwtochn << "\t";
   ofSummary << oBudget->recharge << "\t";
   ofSummary << oBudget->satarea << "\t";
-  ofSummary << oBudget->MBErr ;//<< "\t";
+  ofSummary << oBudget->MBErr << "\n";
 
-  if(oControl->sw_trck and oControl->sw_2H){
-    //printf("Deuterium Mass Balance Error (%): %e \n", oBudget->MBErr_d2H);
-    ofSummary << "\t" << oBudget->MBErr_d2H ;
-  }
-  if(oControl->sw_trck and oControl->sw_18O){
-    //printf("Oxygen 18 Mass Balance Error (%): %e \n", oBudget->MBErr_d18O);
-    ofSummary << "\t" << oBudget->MBErr_d18O ;
-  }
-  if(oControl->sw_trck and oControl->sw_Cl){
-    //printf("Chloride Mass Balance Error (%): %e \n", oBudget->MBErr_cCl);
-    ofSummary << "\t" << oBudget->MBErr_cCl ;
-  }
-  if(oControl->sw_trck and oControl->sw_Age){
-    //printf("Age Mass Balance Error (%): %e \n", oBudget->MBErr_Age);
-    ofSummary << "\t" << oBudget->MBErr_Age ;
-  }
+  // ==== BasinVegSummary.txt --------------------------------------------------------
 
-  ofSummary << "\n";
+  if(oControl->Rep_VegSummary){
+    // cout << oBudget->gpp/area << endl;
+    // cout << oBudget->npp/area << endl;
+    // cout << oBudget->root_alloc/area << endl;
+    // cout << oBudget->stem_alloc/area << endl;
+    // cout << oBudget->leaf_alloc/area << endl;
+    // cout << oBudget->root_mass/area << endl;
+    // cout << oBudget->stem_mass/area << endl;
+    // cout << oBudget->leaf_mass/area << endl;
+    // cout << oBudget->root_decay/area << endl;
+    // cout << oBudget->leaf_fall/area << endl ;
+    cout << oBudget->MBErr_veg/area << endl ;
+    ofVegSummary << oBudget->gpp << "\t";
+    ofVegSummary << oBudget->npp << "\t";
+    ofVegSummary << oBudget->root_alloc << "\t";
+    ofVegSummary << oBudget->stem_alloc << "\t";
+    ofVegSummary << oBudget->leaf_alloc << "\t";
+    ofVegSummary << oBudget->root_mass << "\t";
+    ofVegSummary << oBudget->stem_mass << "\t";
+    ofVegSummary << oBudget->leaf_mass << "\t";
+    ofVegSummary << oBudget->root_decay << "\t";
+    ofVegSummary << oBudget->leaf_fall ;
+    if(oControl->toggle_veg_dyn==1)
+      ofVegSummary << "\t" << oBudget->MBErr_veg ;
+    ofVegSummary << "\n";
+  }
 
   // ==== Basind2HSummary.txt --------------------------------------------------------
 
   if(oControl->sw_trck and oControl->sw_2H){
-    ofd2HSummary << oBudget->d2HTot << "\t";
+    ofd2HSummary << oBudget->d2Hprecip << "\t";
     ofd2HSummary << oBudget->d2Hsnowpack << "\t";
     ofd2HSummary << oBudget->d2Hcanopy << "\t";
     ofd2HSummary << oBudget->d2Hchannel << "\t";
@@ -143,21 +159,19 @@ int Report2Screen(){
     ofd2HSummary << oBudget->d2HevapS << "\t";
     ofd2HSummary << oBudget->d2HevapI << "\t";
     ofd2HSummary << oBudget->d2HevapT << "\t";
-    ofd2HSummary << oBudget->d2Hleakage << "\t";
     ofd2HSummary << oBudget->d2HOvlndOut << "\t";
     ofd2HSummary << oBudget->d2HGWOut << "\t";
-    ofd2HSummary << oBudget->d2HOut << "\t";
+    ofd2HSummary << oBudget->d2Hleakage << "\t";
     ofd2HSummary << oBudget->d2Hsrftochn << "\t";
     ofd2HSummary << oBudget->d2Hgwtochn << "\t";
     ofd2HSummary << oBudget->d2Hrecharge << "\t";
-    ofd2HSummary << oBudget->d2Hprecip << "\n";
-
+    ofd2HSummary << oBudget->MBErr_d2H << "\n" ;
   }
 
   // ==== Basind18OSummary.txt --------------------------------------------------------
 
   if(oControl->sw_trck and oControl->sw_18O){
-    ofd18OSummary << oBudget->d18OTot << "\t";
+    ofd18OSummary << oBudget->d18Oprecip << "\t";
     ofd18OSummary << oBudget->d18Osnowpack << "\t";
     ofd18OSummary << oBudget->d18Ocanopy << "\t";
     ofd18OSummary << oBudget->d18Ochannel << "\t";
@@ -171,21 +185,20 @@ int Report2Screen(){
     ofd18OSummary << oBudget->d18OevapS << "\t";
     ofd18OSummary << oBudget->d18OevapI << "\t";
     ofd18OSummary << oBudget->d18OevapT << "\t";
-    ofd18OSummary << oBudget->d18Oleakage << "\t";
     ofd18OSummary << oBudget->d18OOvlndOut << "\t";
     ofd18OSummary << oBudget->d18OGWOut << "\t";
-    ofd18OSummary << oBudget->d18OOut << "\t";
+    ofd18OSummary << oBudget->d18Oleakage << "\t";
     ofd18OSummary << oBudget->d18Osrftochn << "\t";
     ofd18OSummary << oBudget->d18Ogwtochn << "\t";
     ofd18OSummary << oBudget->d18Orecharge << "\t";
-    ofd18OSummary << oBudget->d18Oprecip << "\n";
+    ofd18OSummary << oBudget->MBErr_d18O << "\n" ;
 
   }
 
   // ==== BasincClSummary.txt --------------------------------------------------------
 
   if(oControl->sw_trck and oControl->sw_Cl){
-    ofcClSummary << oBudget->cClTot << "\t";
+    ofcClSummary << oBudget->cClprecip << "\t";
     ofcClSummary << oBudget->cClsnowpack << "\t";
     ofcClSummary << oBudget->cClcanopy << "\t";
     ofcClSummary << oBudget->cClchannel << "\t";
@@ -195,21 +208,20 @@ int Report2Screen(){
     ofcClSummary << oBudget->cClsoilL3 << "\t";
     ofcClSummary << oBudget->cClrootzone << "\t";
     ofcClSummary << oBudget->cClgrndwater << "\t";
-    ofcClSummary << oBudget->cClleakage << "\t";
     ofcClSummary << oBudget->cClOvlndOut << "\t";
     ofcClSummary << oBudget->cClGWOut << "\t";
-    ofcClSummary << oBudget->cClOut << "\t";
+    ofcClSummary << oBudget->cClleakage << "\t";
     ofcClSummary << oBudget->cClsrftochn << "\t";
     ofcClSummary << oBudget->cClgwtochn << "\t";
     ofcClSummary << oBudget->cClrecharge << "\t";
-    ofcClSummary << oBudget->cClprecip << "\n";
+    ofcClSummary << oBudget->MBErr_cCl << "\n" ;
 
   }
 
   // ==== BasinAgeSummary.txt --------------------------------------------------------
 
   if(oControl->sw_trck and oControl->sw_Age){
-    ofAgeSummary << oBudget->AgeTot << "\t";
+    ofAgeSummary << 0 << "\t";
     ofAgeSummary << oBudget->Agesnowpack << "\t";
     ofAgeSummary << oBudget->Agecanopy << "\t";
     ofAgeSummary << oBudget->Agechannel << "\t";
@@ -223,13 +235,13 @@ int Report2Screen(){
     ofAgeSummary << oBudget->AgeevapS << "\t";
     ofAgeSummary << oBudget->AgeevapI << "\t";
     ofAgeSummary << oBudget->AgeevapT << "\t";
-    ofAgeSummary << oBudget->Ageleakage << "\t";
     ofAgeSummary << oBudget->AgeOvlndOut << "\t";
     ofAgeSummary << oBudget->AgeGWOut << "\t";
-    ofAgeSummary << oBudget->AgeOut << "\t";
+    ofAgeSummary << oBudget->Ageleakage << "\t";
     ofAgeSummary << oBudget->Agesrftochn << "\t";
     ofAgeSummary << oBudget->Agegwtochn << "\t";
-    ofAgeSummary << oBudget->Agerecharge << "\n";
+    ofAgeSummary << oBudget->Agerecharge << "\t";
+    ofAgeSummary << oBudget->MBErr_Age << "\n" ;
   }
 
   return EXIT_SUCCESS;

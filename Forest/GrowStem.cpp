@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -49,7 +49,10 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 	REAL8 Stc; //relative coverage of the stand (m2 m-2) to calculate competition
 	REAL8 Fhd = 0;
 
-	Stc = (PI*0.25) * (lambda * D) * (lambda * D) * numTrees / (_dx * _dx); // Check if division by _fraction is necessary here
+	// Check if division by _fraction is necessary here --> it is
+	// Numtrees/(dx*dx*frac) = StemDensity
+	// Stc = (PI*0.25) * (lambda * D) * (lambda * D) * numTrees / (_dx * _dx * );
+	Stc = (PI*0.25)*(lambda*D)*(lambda*D)*_species[spec]._StemDensity->matrix[row][col];
 
 	if (Stc < 1 && H/D >= Fhdmin)
 		Fhd = Fhdmin;
@@ -65,10 +68,10 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 
 	delD = 4*G /( gamma*PI*phi*D*D*(2*(H/D)+Fhd) );
 	D+=delD;
-	_species[spec]._BasalArea->matrix[row][col] =
-			D * D * 0.25 * PI;
-			//powl(delD * 0.5, 2.0) * PI / 1000;
 
+	// Update tree basal area and height
+	_species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
+			//powl(delD * 0.5, 2.0) * PI / 1000;
 	_species[spec]._Height->matrix[row][col] += Fhd * delD;
 
 
