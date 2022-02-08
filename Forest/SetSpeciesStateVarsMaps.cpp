@@ -35,9 +35,6 @@ void Forest::SetStateVarsMaps(Basin &bas, Control &ctrl){
   UINT4 r,c;
   stringstream fn;
   REAL8 height ;
-  REAL8 roots = 0;
-	REAL8 stems = 0;
-	REAL8 leaves = 0;
 	REAL8 D, gamma, phi;
 
   //for PCRASTER maps

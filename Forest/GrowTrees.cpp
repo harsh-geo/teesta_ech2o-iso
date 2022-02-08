@@ -41,7 +41,7 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
   REAL8 nf = 0;
   REAL8 eta_r, eta_s, omega;
   REAL8 DBH;
-  
+
   if (_species[j].vegtype == 0){ // Evergreen trees
 		   	Fprn = _species[j].Fprn;
 		   	Fpra = _species[j].Fpra;
@@ -79,10 +79,8 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
     // calculate leaf decay, + update LAI if veg_dyn = 1 (see GrowLAI.cpp)
     // GrowLAI first, in case excessive lai allocation impacts root/ stem alloc
     GrowLAI(j, r, c, T, usablewater, dt, veg_dyn);
-    // Increase average height and basal area of species j in r,c cell
-    // Only in full dynamic mode because it impacts to energy balance calculation
-    if(veg_dyn == 1)
-    		GrowStem(j, r, c);
+    // Update stem biomass and geometry
+    GrowStem(j, r, c, veg_dyn);
     // Update root density of species j in r,c cell
     // In all cases, no impact on other flux calculation
 		GrowRoots(j, r, c, dt, veg_dyn);

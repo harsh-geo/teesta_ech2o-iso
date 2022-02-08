@@ -381,7 +381,7 @@ the number of information items that needs to be supplied for each
 vegetation type.
 
 Below the first line there will be a line per vegetation type containing
-40 items of information. The format and items of information are listed
+41 items of information. The format and items of information are listed
 in Box 3 and below.
 
 **Box 3.** Format of the vegetation parameters file.

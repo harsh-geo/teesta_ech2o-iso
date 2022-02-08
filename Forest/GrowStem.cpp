@@ -30,12 +30,12 @@
 
 #include "Forest.h"
 
-int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
+int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col, int veg_dyn){
 
 	REAL8 delD;
 
-	REAL8 numTrees = _dx * _dx * _species[spec]._fraction->matrix[row][col] *
-	  _species[spec]._StemDensity->matrix[row][col];
+	//REAL8 numTrees = _dx * _dx * _species[spec]._fraction->matrix[row][col] *
+	//  _species[spec]._StemDensity->matrix[row][col];
 	REAL8 H = _species[spec]._Height->matrix[row][col];
 	REAL8 D = 2 * powl(_species[spec]._BasalArea->matrix[row][col] / PI, 0.5);
 	REAL8 G = _species[spec]._Del_StemMass->matrix[row][col] / _species[spec]._StemDensity->matrix[row][col]; //average mass increment per individual tree (grams per tree)
@@ -69,10 +69,15 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 	delD = 4*G /( gamma*PI*phi*D*D*(2*(H/D)+Fhd) );
 	D+=delD;
 
-	// Update tree basal area and height
-	_species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
-			//powl(delD * 0.5, 2.0) * PI / 1000;
-	_species[spec]._Height->matrix[row][col] += Fhd * delD;
+	// Update *theoretical* stem Biomass (regardless if BasalArea/Height are updated)
+	_species[spec]._StemMass->matrix[row][col] +=	_species[spec]._Del_StemMass->matrix[row][col] ;
+	// Update tree basal area; only in fully dynamic mode, or else if
+	// veg_type !=0, otherwise it loops back: DBH is used for allocation calculation
+	if(veg_dyn == 1 || _species[spec].vegtype != 0)
+		_species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
+	// Update tree height: only in fully dynamic mode, as it impacts energy balance
+	if(veg_dyn == 1)
+		_species[spec]._Height->matrix[row][col] += Fhd * delD;
 
 
 	return EXIT_SUCCESS;
