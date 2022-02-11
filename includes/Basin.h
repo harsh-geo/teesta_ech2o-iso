@@ -278,7 +278,7 @@ class Basin {
   //Hydrologic processes
 
   void Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta, double &theta2,
-			double &theta3, double &pond, double &gw1, double &gw2, double &gw3, double dt, int r, int c);
+			double &theta3, double &pond, double &gw1, double &gw2, double &gw3, double dt, int r, int c, int step);
   void SoilWaterRedistribution(Control &ctrl, const double &F, double &theta1,
 			       double &theta2, double &theta3, double &pond,
              double &gw1, double &gw2, double &gw3, double &leak, double dt,

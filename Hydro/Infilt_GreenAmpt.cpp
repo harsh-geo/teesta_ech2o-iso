@@ -32,7 +32,7 @@
 
 void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 	double &theta2, double &theta3, double &pond, double &gw1, double &gw2, double &gw3,
-	double dt, int r, int c) //time step
+	double dt, int r, int c, int step) //time step
 	{
 
 		double fF, dfF = 0;
@@ -131,14 +131,19 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 				_FluxL2toL3->matrix[r][c] = exc2 - exc3 ;
 			}
 
-			_FluxRecharge->matrix[r][c] += \
-			std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1);
-			std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2);
-			std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3);
+			// Increment reacharge only if called from GWrouting.cpp,
+			// otherwise recharge is calculated in SoilWaterRedistribution.cpp
+			if(step == 1){
+				_FluxRecharge->matrix[r][c] += \
+				std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1);
+				std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2);
+				std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3);
 
-			gw1 = max<double>(0,(theta  - fc1) * d1);
-			gw2 = max<double>(0,(theta2 - fc2) * d2);
-			gw3 = max<double>(0,(theta3 - fc3) * d3);
+				gw1 = max<double>(0,(theta  - fc1) * d1);
+				gw2 = max<double>(0,(theta2 - fc2) * d2);
+				gw3 = max<double>(0,(theta3 - fc3) * d3);
+			}
+
 
 			return;
 
@@ -219,15 +224,18 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 			_FluxL2toL3->matrix[r][c] = exc2 - exc3 ;
 		}
 
-		_FluxRecharge->matrix[r][c] += \
-		std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1);
-		std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2);
-		std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3);
+		// Increment reacharge only if called from GWrouting.cpp,
+		// otherwise recharge is calculated in SoilWaterRedistribution.cpp
+		if(step == 1){
+			_FluxRecharge->matrix[r][c] += \
+			std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
+			std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
+			std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3);
 
-		gw1 = max<double>(0,(theta - fc1) * d1);
-		gw2 = max<double>(0,(theta2 - fc2) * d2);
-		gw3 = max<double>(0,(theta3 - fc3) * d3);
-
+			gw1 = max<double>(0,(theta - fc1) * d1);
+			gw2 = max<double>(0,(theta2 - fc2) * d2);
+			gw3 = max<double>(0,(theta3 - fc3) * d3);
+		}
 
 			//	if(theta > fc){
 			//		percolat += (theta - fc) * d1;

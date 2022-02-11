@@ -39,8 +39,6 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 				    double &gw1, double &gw2, double &gw3, double &leak,  double dt,
 				    int r, int c) {
 
-
-
 	double theta_r1 = _theta_rL1->matrix[r][c];
 	double theta_r2 = _theta_rL2->matrix[r][c];
 	double theta_r3 = _theta_rL3->matrix[r][c];
@@ -166,12 +164,11 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	// -- Added gravitational water
 	// (matrices are updated in SolveSurfaceFluxes.cpp)
 	_FluxRecharge->matrix[r][c] += \
-	std::max<double>(0,	max<double>(0,(theta1-thetafc1)*d1)-gw1);
-	std::max<double>(0,	max<double>(0,(theta2-thetafc2)*d2)-gw2);
+	std::max<double>(0,	max<double>(0,(theta1-thetafc1)*d1)-gw1)+
+	std::max<double>(0,	max<double>(0,(theta2-thetafc2)*d2)-gw2)+
 	std::max<double>(0,	max<double>(0,(theta3-thetafc3)*d3)-gw3);
 
 	gw1 = max<double>(0,(theta1 - thetafc1) * d1);
 	gw2 = max<double>(0,(theta2 - thetafc2) * d2);
 	gw3 = max<double>(0,(theta3 - thetafc3) * d3);
-
 }

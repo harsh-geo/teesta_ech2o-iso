@@ -85,7 +85,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   // Back up intermdiate water table depth
   *_WaterTableDepth_int = *_WaterTableDepth ;
   *_WaterTableDepth2_int = *_WaterTableDepth2 ;
-  
+
   //needed in the water routing routines
   _dailyOvlndOutput.cells.clear();
   _dailyGwtrOutput.cells.clear();
@@ -175,7 +175,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 
           Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding,
-            gw1, gw2, gw3, dt, r, c);
+            gw1, gw2, gw3, dt, r, c, 0);
 
           // Percolation if exceeding field capacity (L1 and L2),
           // goes to GW in L3 (and bedrock leakage if activated)

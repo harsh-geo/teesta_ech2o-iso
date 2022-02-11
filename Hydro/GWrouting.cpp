@@ -129,7 +129,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) &&
         !(d==5 && ctrl.sw_lat_exit==0))
       Infilt_GreenAmpt(ctrl, f, F, theta1, theta2, theta3, ponding,
-        gw1, gw2, gw3, dt, r, c);
+        gw1, gw2, gw3, dt, r, c, 1);
 
     // Tracking
     if(ctrl.sw_trck){
