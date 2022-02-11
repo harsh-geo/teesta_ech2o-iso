@@ -35,7 +35,7 @@ void Forest::SetStateVarsMaps(Basin &bas, Control &ctrl){
   UINT4 r,c;
   stringstream fn;
   REAL8 height ;
-	REAL8 D, gamma, phi;
+  REAL8 gamma, phi;
 
   //for PCRASTER maps
 
@@ -115,12 +115,12 @@ void Forest::SetStateVarsMaps(Basin &bas, Control &ctrl){
       // Initial stem biomass
       if(_species[j].vegtype !=1 ){
         height = _species[j]._Height->matrix[r][c] ;
-        D = 2 * powl(height / PI, 0.5);
         gamma = _species[j].WoodDensity;
         phi = _species[j].TreeShapePar;
         // From Bossel et al., 1986 (TreeDyn3) * stem density
         _species[j]._StemMass->matrix[r][c] = \
-                gamma * PI * 0.25 * phi * D * D * height * _species[j]._StemDensity->matrix[r][c];
+	  gamma *_species[j]._BasalArea->matrix[r][c] * phi *	\
+	  height * _species[j]._StemDensity->matrix[r][c];
       }
       // Initial leaf biomass
       _species[j]._LeafMass->matrix[r][c] = \

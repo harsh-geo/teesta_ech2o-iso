@@ -42,7 +42,7 @@ int Forest::SetStateVarsTabs(Basin &bas, Control &ctrl){
 	REAL8 roots = 0;
 	REAL8 stems = 0;
 	REAL8 leaves = 0;
-	REAL8 D, gamma, phi;
+	REAL8 gamma, phi;
 
 	grid *tableFrac = new grid(ctrl.path_BasinFolder + ctrl.fn_proptable, "table");
 	grid *tableStemDens = new grid(ctrl.path_BasinFolder + ctrl.fn_StemDenstable, "table");
@@ -109,12 +109,10 @@ int Forest::SetStateVarsTabs(Basin &bas, Control &ctrl){
 					_species[j-1]._RootMass->matrix[r][c] = roots;
 					// Initial stem biomass
 					if(_species[j-1].vegtype !=1 ){
-						D = 2 * powl(height / PI, 0.5);
 						gamma = _species[j-1].WoodDensity;
 						phi = _species[j-1].TreeShapePar;
 						// From Bossel et al., 1986 (TreeDyn3) * stem density
-						_species[j-1]._StemMass->matrix[r][c] = \
-										gamma * PI * 0.25 * phi * D * D * height * stemdens;
+						_species[j-1]._StemMass->matrix[r][c] = gamma * basal * phi * height * stemdens;
 					}
 					// Initial leaf biomass: 
 					_species[j-1]._LeafMass->matrix[r][c] = \

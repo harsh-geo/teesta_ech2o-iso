@@ -43,18 +43,18 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
   REAL8 DBH;
 
   if (_species[j].vegtype == 0){ // Evergreen trees
-		   	Fprn = _species[j].Fprn;
-		   	Fpra = _species[j].Fpra;
-		   	Sprn = _species[j].Sprn;
-		   	Spra = _species[j].Spra;
-
-		   	DBH = 2 * powl(_species[j]._BasalArea->matrix[r][c] / PI, 0.5);
-
-		   	pfs = ( (Fprn*Fpra) / (Sprn*Spra) ) * powl( DBH ,(Fprn - Sprn) );
-
-		   	nr = 0.5 / (1 + 2.5 * fa * ft * fw);
-		   	ns = (1 - nr) / (1 + pfs);
-		   	nf = 1 - nr - ns;
+    Fprn = _species[j].Fprn;
+    Fpra = _species[j].Fpra;
+    Sprn = _species[j].Sprn;
+    Spra = _species[j].Spra;
+    
+    DBH = 2 * powl(_species[j]._BasalArea->matrix[r][c] / PI, 0.5);
+    
+    pfs = ( (Fprn*Fpra) / (Sprn*Spra) ) * powl( DBH ,(Fprn - Sprn) );
+    
+    nr = 0.5 / (1 + 2.5 * fa * ft * fw);
+    ns = (1 - nr) / (1 + pfs);
+    nf = 1 - nr - ns;
   }
 
   // From Arora et al, Glob. Change Biol., 2005
@@ -66,6 +66,13 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
 
     ns = (eta_s + omega*(1-ft)) / (1+omega*(2-ft-fw));
     nr = (eta_r + omega*(1-fw)) / (1+omega*(2-ft-fw));
+    // Check it's not > 1
+    if(ns+nr > 1){
+      omega = (ns+nr);
+      ns /= omega ;
+      nr /= omega ;
+    }
+      
     nf = std::max<double>(0,1 - nr - ns);
 
   }
