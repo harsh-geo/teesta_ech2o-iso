@@ -126,7 +126,7 @@ int Report2Screen(){
     // cout << oBudget->leaf_mass/area << endl;
     // cout << oBudget->root_decay/area << endl;
     // cout << oBudget->leaf_fall/area << endl ;
-    cout << oBudget->MBErr_veg/area << endl ;
+    // cout << oBudget->MBErr_veg/area << endl ;
     ofVegSummary << oBudget->gpp << "\t";
     ofVegSummary << oBudget->npp << "\t";
     ofVegSummary << oBudget->root_alloc << "\t";

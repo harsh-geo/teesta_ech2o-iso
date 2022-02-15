@@ -135,8 +135,8 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 			// otherwise recharge is calculated in SoilWaterRedistribution.cpp
 			if(step == 1){
 				_FluxRecharge->matrix[r][c] += \
-				std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1);
-				std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2);
+				std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
+				std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
 				std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3);
 
 				gw1 = max<double>(0,(theta  - fc1) * d1);
