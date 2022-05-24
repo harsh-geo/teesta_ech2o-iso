@@ -393,7 +393,7 @@ public:
   }
 
   grid *getNetRad_tot() const {
-    return _netrad_veg;
+    return _netrad_tot;
   }
 
   grid *getLatheat_srf() const {
