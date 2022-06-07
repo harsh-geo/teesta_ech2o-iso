@@ -448,7 +448,7 @@ gs\_light\_coeff
     Parameter controlling stomatal sensitivity to light (in :math:`W m^{-2}`). Typical value around 300
 
 gs\_vpd\_coeff 
-    Parameter controlling stomatal sensitivity to vapor pressure deficit (in :math:`Pa^{-1}`). Typical value around 0.0019
+    Parameter controlling stomatal sensitivity to vapor pressure deficit (in :math:`Pa^{-1}`). Typical value around 0.0005
 
 gs_psi_low
     Soil moisture suction potential beyond which stomatal conductance is zero (in :math:`m` of head). Typical value around 153.

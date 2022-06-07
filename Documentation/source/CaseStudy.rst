@@ -349,7 +349,7 @@ Table 1.
    StemAllocCoef_a , 3.3
    StemAllocCoef_b , 6.00E-07
    gs_light_coeff (W m-2) , 300
-   gs_vpd_coeff (Pa-1) , 0.0019
+   gs_vpd_coeff (Pa-1) , 0.0005
    gs_psi_low (m) , 153
    gs_psi_high (m) , 3.36
    WiltingPnt , 0.05
