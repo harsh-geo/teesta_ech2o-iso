@@ -40,8 +40,8 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 
 	_snow->matrix[row][col] = h;
 
+	//if there is no snowpack and latent heat of melt is null
 	if (h < RNDOFFERR or meltheat > RNDOFFERR) // meltheat should be negative
-	  //if there is no snowpack and latent heat of melt is null
 	  //_Temp_s->matrix[row][col];//_Temp_s->matrix[row][col] = 0;
 	  //	else
 	  return 0.0;
@@ -56,6 +56,7 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 	_snow->matrix[row][col] -= dh;
 
 	// Flux tracking after snowmelt
+	_FluxSnowtoSrf->matrix[row][col] = dh;
 	if(ctrl.sw_trck)
 	  trck.MixingV_snow(atm, *this, ctrl, h, dh, row, col);
 
