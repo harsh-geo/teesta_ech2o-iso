@@ -124,6 +124,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     //For tracking
     _FluxCnptoSrf->reset(); // canopy/sky to surface
     _FluxCnptoSnow->reset(); // canopy/sky to snowpack
+    _FluxSnowtoSrf->reset(); // snowmelt flux
   }
 
 #pragma omp parallel default(none)					\

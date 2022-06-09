@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -40,14 +40,14 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 
 	_snow->matrix[row][col] = h;
 
+	//if there is no snowpack and latent heat of melt is null
 	if (h < RNDOFFERR or meltheat > RNDOFFERR) // meltheat should be negative
-	  //if there is no snowpack and latent heat of melt is null
 	  //_Temp_s->matrix[row][col];//_Temp_s->matrix[row][col] = 0;
 	  //	else
 	  return 0.0;
 
 	//transform latent heat of melt into snowmelt depth
-	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w)); 
+	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w));
 
 	//if (dh > h)//if this water energy equivalent is larger than the available snow pack
 	//	dh = h; //the water output equals the water in the remaining snowpack
@@ -56,8 +56,10 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 	_snow->matrix[row][col] -= dh;
 
 	// Flux tracking after snowmelt
-	if(ctrl.sw_trck)
+	if(ctrl.sw_trck){
+		_FluxSnowtoSrf->matrix[row][col] = dh;
 	  trck.MixingV_snow(atm, *this, ctrl, h, dh, row, col);
+	}
 
 	return dh;
 

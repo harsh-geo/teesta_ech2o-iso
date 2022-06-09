@@ -269,8 +269,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getd2Hcanopy_sum(), "dHcnp", oControl->current_ts_count);
     if (oControl->Rep_d2Hprecip)
       WriteMapSeries(oAtmosphere->getd2Hprecip(), "dHpcp", oControl->current_ts_count);
-    if (oControl->Rep_d2Hsnowpack)
+    if (oControl->Rep_d2Hsnowpack){
       WriteMapSeries(oTracking->getd2Hsnowpack(), "dHsnw", oControl->current_ts_count);
+      WriteMapSeries(oTracking->getd2Hsnowmelt(), "dHsnwm", oControl->current_ts_count);
+    }
     if (oControl->Rep_d2Hponding)
       WriteMapSeries(oTracking->getd2Hponding(), "dHpnd", oControl->current_ts_count);
     if (oControl->Rep_d2Hchannel)
@@ -312,8 +314,10 @@ if (oControl->Rep_TranspiL3acc)
      WriteMapSeries(oTracking->getd18Ocanopy_sum(), "dOcnp", oControl->current_ts_count);
     if (oControl->Rep_d18Oprecip)
       WriteMapSeries(oAtmosphere->getd18Oprecip(), "dOpcp", oControl->current_ts_count);
-    if (oControl->Rep_d18Osnowpack)
+    if (oControl->Rep_d18Osnowpack){
       WriteMapSeries(oTracking->getd18Osnowpack(), "dOsnw", oControl->current_ts_count);
+      WriteMapSeries(oTracking->getd18Osnowmelt(), "dOsnwm", oControl->current_ts_count);
+    }
     if (oControl->Rep_d18Oponding)
       WriteMapSeries(oTracking->getd18Oponding(), "dOpnd", oControl->current_ts_count);
     if (oControl->Rep_d18Ochannel)
@@ -356,8 +360,10 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getcClcanopy_sum(), "Clcnp", oControl->current_ts_count);
     if (oControl->Rep_cClprecip)
       WriteMapSeries(oAtmosphere->getcClprecip(), "Clpcp", oControl->current_ts_count);
-    if (oControl->Rep_cClsnowpack)
+    if (oControl->Rep_cClsnowpack){
       WriteMapSeries(oTracking->getcClsnowpack(), "Clsnw", oControl->current_ts_count);
+      WriteMapSeries(oTracking->getcClsnowmelt(), "Clsnwm", oControl->current_ts_count);
+    }
     if (oControl->Rep_cClponding)
       WriteMapSeries(oTracking->getcClponding(), "Clpnd", oControl->current_ts_count);
     if (oControl->Rep_cClchannel)
@@ -391,8 +397,10 @@ if (oControl->Rep_TranspiL3acc)
   if(oControl->sw_trck && oControl->sw_Age){
     if (oControl->Rep_Agecanopy_sum)
      WriteMapSeries(oTracking->getAgecanopy_sum(), "Agecnp", oControl->current_ts_count);
-    if (oControl->Rep_Agesnowpack)
+    if (oControl->Rep_Agesnowpack){
       WriteMapSeries(oTracking->getAgesnowpack(), "Agesnw", oControl->current_ts_count);
+      WriteMapSeries(oTracking->getAgesnowmelt(), "Agesnwm", oControl->current_ts_count);
+    }
     if (oControl->Rep_Ageponding)
       WriteMapSeries(oTracking->getAgeponding(), "Agepnd", oControl->current_ts_count);
     if (oControl->Rep_Agechannel)

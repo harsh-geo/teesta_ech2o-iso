@@ -187,6 +187,9 @@ class Tracking {
   grid *getd2Hsnowpack() const {
     return _d2Hsnowpack;
   }
+  grid *getd2Hsnowmelt() const {
+    return _d2Hsnowmelt;
+  }
   grid *getd2Hponding() const {
     return _d2Hponding;
   }
@@ -266,6 +269,9 @@ class Tracking {
   grid *getd18Osnowpack() const {
     return _d18Osnowpack;
   }
+  grid *getd18Osnowmelt() const {
+    return _d18Osnowmelt;
+  }
   grid *getd18Oponding() const {
     return _d18Oponding;
   }
@@ -344,6 +350,9 @@ class Tracking {
   grid *getcClsnowpack() const {
     return _cClsnowpack;
   }
+  grid *getcClsnowmelt() const {
+    return _cClsnowmelt;
+  }
   grid *getcClponding() const {
     return _cClponding;
   }
@@ -409,6 +418,9 @@ class Tracking {
   }
   grid *getAgesnowpack() const {
     return _Agesnowpack;
+  }
+  grid *getAgesnowmelt() const {
+    return _Agesnowmelt;
   }
   grid *getAgeponding() const {
     return _Ageponding;
