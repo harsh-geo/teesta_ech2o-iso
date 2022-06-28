@@ -81,6 +81,8 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getCanopyStorage(), "Cs", oControl->current_ts_count);
   if (oControl->Rep_SWE)
     WriteMapSeries(oBasin->getSnowWaterEquiv(), "SWE", oControl->current_ts_count);
+  if (oControl->Rep_Melt)
+    WriteMapSeries(oBasin->getFluxSnowtoSrf(), "Melt", oControl->current_ts_count);
   if (oControl->Rep_Infilt_Cap)
     WriteMapSeries(oBasin->getInfiltCap(), "If", oControl->current_ts_count);
   if (oControl->Rep_Streamflow)
@@ -784,6 +786,14 @@ int Report2Ts(){
       oReport->RenameFile(oControl->path_ResultsFolder + "SWE.tab");
     oReport->ReportTimeSeries(oBasin->getSnowWaterEquiv(),
 			      oControl->path_ResultsFolder + "SWE.tab",
+			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_Melt){
+
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "Snowmelt.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxSnowtoSrf(),
+			      oControl->path_ResultsFolder + "Snowmelt.tab",
 			      oControl->current_ts_count);
   }
   if (oControl->RepTs_Infilt_Cap){

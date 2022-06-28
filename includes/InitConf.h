@@ -168,6 +168,7 @@ struct Control{
   bool Rep_MinAir_Temperature;
   bool Rep_MaxAir_Temperature;
   bool Rep_SWE;
+  bool Rep_Melt;
   bool Rep_Infilt_Cap;
   bool Rep_Streamflow;
   bool Rep_Saturation_Area;
@@ -299,6 +300,7 @@ struct Control{
   bool RepTs_MinAir_Temperature;
   bool RepTs_MaxAir_Temperature;
   bool RepTs_SWE;
+  bool RepTs_Melt;
   bool RepTs_Infilt_Cap;
   bool RepTs_Streamflow;
   bool RepTs_Ponding_Storage;

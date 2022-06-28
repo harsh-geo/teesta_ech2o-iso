@@ -34,7 +34,7 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			    double &h, double &dh, int r, int c) //time step
 {
 
-	double h_eff; // Effective snowpack (before snowfall) used for mixing
+  double h_eff; // Effective snowpack (before snowfall) used for mixing
   double dh_eff; // Effective snowfall-to-snowpack used for mixing
   double snow_in = bsn.getFluxCnptoSnow()->matrix[r][c];
 
