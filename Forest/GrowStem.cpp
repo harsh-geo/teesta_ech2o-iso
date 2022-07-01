@@ -76,6 +76,7 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col, int veg_dyn){
 	if(veg_dyn == 1 || _species[spec].vegtype != 0)
 		_species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
 	// Update tree height: only in fully dynamic mode, as it impacts energy balance
+	// and root water uptake if toggle_fRWU = 1
 	if(veg_dyn == 1)
 		_species[spec]._Height->matrix[row][col] += Fhd * delD;
 

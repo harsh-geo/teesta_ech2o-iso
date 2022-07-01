@@ -252,8 +252,8 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	    ", Sold_partL3: " << f3*(theta3-theta_r3) << endl;
 	    }*/
     	// To avoid crash if theta1 = theta_r1 (can happen after soil evap)
-    	if(Sold<=0)
-    	  Sold = 1e-12;
+  if(Sold<=0 or denom < RNDOFFERR)
+    Sold = 1e-12;
 
 
 	// Maximum uptake

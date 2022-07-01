@@ -98,7 +98,11 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Porosity_profile = 0 " << endl;
     ofOut << "# Pedotransfer parameter profiles (residual moisture, air-entry pressure" << endl ;
     ofOut << "# and Brooks & Corey lambda), maps read for each layer if activated: " << endl ;
-    ofOut << "Pedotransfer_Parameters_profile = 0 " << endl << endl ;
+    ofOut << "Pedotransfer_Parameters_profile = 0 " << endl ;
+    ofOut << "# Plant-level water uptake mode: " << endl ;
+    ofOut << "# 0 = based root profile (kroot translated into layer fraction)" << endl ;
+    ofOut << "# 1 = using easing function based on water potential and depth" << endl ;
+    ofOut << "Uptake_Profile_opt = 0" << endl << endl ;
 
     ofOut << "# Vegetation dynamics (via allocation): 3 modes" << endl;
     ofOut << "# 0 -> desactivated, no dynamic allocation and constant LAI to initial value" <<endl;

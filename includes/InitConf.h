@@ -63,12 +63,16 @@ struct Control{
   bool sw_channel; //switch to turn on and off the channel option
   bool sw_channel_infilt; //switch to turn on and off the channel infiltration option
   bool sw_lat_exit; //switch to turn on and off the lateral outputs at the outlets
-  bool sw_dyn_RWU; // switch for indenpendently considering the layers'
+
+  // switch for indenpendently considering the layers'
   // in the root water uptake calculation, enabling compensation between layers
-  bool sw_zPTF; // switch for depth-dependent pedotransfer function
+  bool sw_dyn_RWU; 
+  // switch for depth-dependent pedotransfer function
+  bool sw_zPTF; 
 
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
+  int toggle_fRWU; // handle for fractional contribution of each layer to RWU: 0=root-profile-based, 1=potential/depth-based
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer
   int toggle_Poros; // handle for porosity profile: 0=constant, 1:exponential, 2:layer by layer
   int toggle_veg_dyn; //switch to turn on and off the dynamic vegetation module (allocation and lai calculation)

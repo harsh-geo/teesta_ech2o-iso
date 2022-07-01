@@ -29,6 +29,7 @@
  */
 
 #include"Basin.h"
+#include <vector>
 //#include <chrono>
 
 int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
@@ -61,27 +62,30 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 DelCanStor = 0; //Canopy Storage
 
   //soil parameters
-  REAL8 theta_r1, theta_r2, theta_r3;
-  REAL8 psi_ae ; //, psi_aeL2, psi_aeL3;
-  REAL8 bclambda ; //L1, bclambdaL2, bclambdaL3;
+  vector<REAL8> theta_r(3), psi_ae(3), bclambda(3);
+  //vector<REAL8> phi(3), fc(3);
 
   // Root fractions
   REAL8 froot1;
   REAL8 froot2;
   REAL8 froot3;
-  // "effective" root fraction using 95% rooting depth (rootdepth)
+  // RWU mode = 0 : "effective" root fraction using 95% rooting depth (rootdepth)
   // e.g. if rootdepth falls in L2 but f3>0, f3n = 0 and f1n and f2n are readjusted
   REAL8 rootdepth;
   REAL8 f1n ;
   REAL8 f2n ;
   REAL8 f3n ;
   REAL8 kr;
-  //soil layer depths
+  // RWU mode = 1 ; ease function variables
+  vector<REAL8> psi(3), cnd(3), hgt(3), easy(3) ;
+  REAL8 maxeasy, toteasy ;
+
+  // Subsurface layer depths
   REAL8 d;
   REAL8 d1;
   REAL8 d2;
   REAL8 d3;
-
+  
   //aerodynamic resistance parameters
   REAL8 za; //height of wind speed measurements
   REAL8 z0o; // roughness length
@@ -89,9 +93,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 wind; //wind speed
   REAL8 treeheight;
 
-  REAL8 theta;// = 0;
-  REAL8 theta2;// = 0;
-  REAL8 theta3;// = 0;
+  REAL8 thetaL1;// = 0;
+  REAL8 thetaL2;// = 0;
+  REAL8 thetaL3;// = 0;
   REAL8 theta_available=0; //water available to roots
 
   REAL8 dth1, dth2, dth3;
@@ -132,11 +136,11 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	   maxTp, minTp, snow, rain, sno_rain_thres, evap,		\
 	   transp, transpL1, transpL2, transpL3, \
 	   LE, H, netR, evap_f, transp_f, D, DelCanStor, \
-	   theta, theta2, theta3, theta_available, ra,			\
-	   psi_ae, bclambda,						\
+	   thetaL1, thetaL2, thetaL3, theta_available, ra,			\
+	   psi_ae, bclambda,	theta_r,					\
+	   psi, cnd, hgt, easy, toteasy, maxeasy, \
 	   rootdepth, froot1, froot2, froot3, f1n, f2n, f3n, kr,	\
 	   d, d1, d2, d3,						\
-	   theta_r1, theta_r2, theta_r3,				\
 	   pTrp1, pTrp2, pTrp3, veg_p, d2HevapT_f, d18OevapT_f, AgeevapT_f, \
 	   d2HevapI_f, d18OevapI_f, AgeevapI_f,				\
 	   d2Hcanopy_f, d18Ocanopy_f, cClcanopy_f, Agecanopy_f,		\
@@ -164,17 +168,21 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       treeheight = 0;
       evap_f = 0;
       transp_f = 0;
+      froot1 = froot2 = froot3 = rootdepth = 0;
 
       // for pedotransfer functions in each layer
-      theta_r1 = _theta_rL1->matrix[r][c];
-      theta_r2 = _theta_rL2->matrix[r][c];
-      theta_r3 = _theta_rL3->matrix[r][c];
-      psi_ae = _psi_aeL1->matrix[r][c];
-      //psi_aeL2 = _psi_aeL2->matrix[r][c];
-      //psi_aeL3 = _psi_aeL3->matrix[r][c];
-      bclambda = _BClambdaL1->matrix[r][c];
-      //bclambdaL2 = _BClambdaL2->matrix[r][c];
-      //bclambdaL3 = _BClambdaL3->matrix[r][c];
+      theta_r.clear();
+      theta_r.push_back(_theta_rL1->matrix[r][c]);
+      theta_r.push_back(_theta_rL2->matrix[r][c]);
+      theta_r.push_back(_theta_rL3->matrix[r][c]);
+      psi_ae.clear();
+      psi_ae.push_back(_psi_aeL1->matrix[r][c]);
+      psi_ae.push_back(_psi_aeL2->matrix[r][c]);
+      psi_ae.push_back(_psi_aeL3->matrix[r][c]);
+      bclambda.clear();
+      bclambda.push_back(_BClambdaL1->matrix[r][c]);
+      bclambda.push_back(_BClambdaL2->matrix[r][c]);
+      bclambda.push_back(_BClambdaL3->matrix[r][c]);
       // layer depths
       d = _soildepth->matrix[r][c] ;
       d1 = _depth_layer1->matrix[r][c];
@@ -226,7 +234,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	  D = atm.getPrecipitation()->matrix[r][c];
 
-        } else {
+  } else {
 
 	  wind = atm.getWindSpeed()->matrix[r][c];
 
@@ -239,51 +247,135 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  zdo = powl(treeheight, 0.98) * 0.707946; //powl( 10, 0.98*log10l(treeheight)-0.15); //treeheight > 1 ? 0.1 : treeheight * 0.7;
 
 	  //soil moisture at time t
-	  theta = _soilmoist1->matrix[r][c];
-	  theta2 = _soilmoist2->matrix[r][c];
-	  theta3 = _soilmoist3->matrix[r][c];
+	  thetaL1 = _soilmoist1->matrix[r][c];
+	  thetaL2 = _soilmoist2->matrix[r][c];
+	  thetaL3 = _soilmoist3->matrix[r][c];
 
-	  // root fraction in each layer for this vegetation type
-	  froot1 = fForest->getRootFrac1(s)->matrix[r][c];
-	  froot2 = fForest->getRootFrac2(s)->matrix[r][c];
-	  froot3 = 1 - froot1 - froot2;
-
-	  //theta_available = (theta-theta_r1) * froot1 +
-	  //  (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
-
-	  // root depth is the depth above which are 95% of roots
-	  rootdepth = fForest->getRootDepth95(s)->matrix[r][c];
-	  //rootdepth = _Zroot95->matrix[r][c];
-	  // Effective fractions:
-	  // e.g. if rootdepth falls in L2 but f3>0, f3 = 0 and f1 and froot2 are readjusted
-	  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
-	    f1n = froot1 ;
-	    f2n = froot2 ;
-	    f3n = froot3 ;
-	    if(rootdepth < d){ //rootdepth within d
-	      if(rootdepth > (d1+d2)) {
-		// L1, L2 and L3 with root water uptake
-		kr = fForest->getKRoot(s);
-		f1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
-		f2n = froot2 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
-		f3n = 1 - f1n - f2n;
-	      } else if(rootdepth > d1){
-		// if L1 and L2 with root water uptake
-		kr = fForest->getKRoot(s);
-		f1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth)) ; // / (froot1 + froot2);
-		f2n = 1 - f1n ;
-		f3n = 0;
-	      } else {
-		f1n = 1 ;
-		f2n = f3n = 0 ;
-	      }
-	    }
-	    froot1 = f1n ;
-	    froot2 = f2n ;
-	    froot3 = f3n ;
+/*	  // Can plants uptake up water from the saturated zone?
+	  dRWU.clear() ;
+	  if(ctrl.sw_RWUsat == 0){
+	  	// "Effective" (unsaturated) water depth in each layer
+      dRWU.push_back(d1*(phi[0]-std::max<double>(thetaL1, fc[0]))/(phi[0]-fc[0]));
+      dRWU.push_back(d2*(phi[1]-std::max<double>(thetaL2, fc[1]))/(phi[1]-fc[1]));
+      dRWU.push_back(d3*(phi[2]-std::max<double>(thetaL3, fc[2]))/(phi[2]-fc[2]));
+	  } else {
+	  	// Keep geometrical depth
+	  	dRWU.push_back(d1);
+	  	dRWU.push_back(d2);
+	  	dRWU.push_back(d3);
 	  }
+*/
+	  // "Baseline" fractional contribution of each layer to RWU
+	  if(ctrl.toggle_fRWU == 0){ 
+	  	//Based on structural root profile (exponential)
 
+		  // root fraction in each layer for this vegetation type
+		  froot1 = fForest->getRootFrac1(s)->matrix[r][c];
+		  froot2 = fForest->getRootFrac2(s)->matrix[r][c];
+		  froot3 = 1 - froot1 - froot2;
 
+		  //theta_available = (theta-theta_rL1) * froot1 +
+		  //  (thetaL2-theta_rL2) * froot2 + (thetaL3-theta__rL3) * froot3;
+
+		  // root depth is the depth above which are 95% of roots
+		  rootdepth = fForest->getRootDepth95(s)->matrix[r][c];
+		  //rootdepth = _Zroot95->matrix[r][c];
+		  // Effective fractions:
+		  // e.g. if rootdepth falls in L2 but f3>0, f3 = 0 and f1 and froot2 are readjusted
+		  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
+		    f1n = froot1 ;
+		    f2n = froot2 ;
+		    f3n = froot3 ;
+		    if(rootdepth < d){ //rootdepth within d
+		      if(rootdepth > (d1+d2)) {
+						// L1, L2 and L3 with root water uptake
+						kr = fForest->getKRoot(s);
+						f1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
+						f2n = froot2 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth));
+						f3n = 1 - f1n - f2n;
+		      } else if(rootdepth > d1){
+					// if L1 and L2 with root water uptake
+						kr = fForest->getKRoot(s);
+						f1n = froot1 * (1-expl(-kr*d))/(1-expl(-kr*rootdepth)) ; // / (froot1 + froot2);
+						f2n = 1 - f1n ;
+						f3n = 0;
+		      } else {
+						f1n = 1 ;
+						f2n = f3n = 0 ;
+		      }
+		    }
+		    froot1 = f1n ;
+		    froot2 = f2n ;
+		    froot3 = f3n ;
+		  }
+	  } else if (ctrl.toggle_fRWU == 1) {
+			// Based on a dimensionless “ease function” (e)
+			// for each soil layer (j) using water potential and
+			// depth below the soil surface (Miguez-Macho & Fan, WRR, 2012a-b)
+
+			psi.clear();
+			psi.push_back(psi_ae[0]/powl((thetaL1-theta_r[0])/(_porosityL1->matrix[r][c]-theta_r[0]),bclambda[0]));
+			psi.push_back(psi_ae[1]/powl((thetaL2-theta_r[1])/(_porosityL2->matrix[r][c]-theta_r[1]),bclambda[1]));
+			psi.push_back(psi_ae[2]/powl((thetaL3-theta_r[2])/(_porosityL3->matrix[r][c]-theta_r[2]),bclambda[2]));
+			// Ease function weighting water availability (numerator) against 
+			// depth from root to shoot (2/3 plant height + centered layer depth)
+			hgt.clear();
+			hgt.push_back(d1/2);//0.66*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+			hgt.push_back(d1+d2/2);//0.66*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]+d1+d2/2);
+			hgt.push_back(d-d3/2);//0.66*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]+d-d3/2);
+			cnd.clear();
+			// Water potential are here positive
+			cnd.push_back(std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[0]));
+			cnd.push_back(std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[1]));
+			cnd.push_back(std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[2]));
+			easy.clear();
+			easy.push_back(cnd[0]/hgt[0]);
+			easy.push_back(cnd[1]/hgt[1]);
+			easy.push_back(cnd[2]/hgt[2]);
+			toteasy = easy[0]*d1 + easy[1]*d2 + easy[2]*d3 ;
+			maxeasy = *max_element(easy.begin(), easy.end());
+			// Fractional contribution
+			if(toteasy > RNDOFFERR){
+				froot1 = easy[0]*d1/toteasy ; 
+				froot2 = easy[1]*d2/toteasy ; 
+				froot3 = easy[2]*d3/toteasy ;
+			} else {
+				froot1 = froot2 = froot3 = 0;
+			}
+			// Root depth is the whole profile, without assumptions of about RWU
+			rootdepth = d;
+			// DEBUG
+/*			if(froot1*froot2*froot3 > RNDOFFERR){
+				cout << " -------------------- " << endl ;
+				cout << r << " " << c << endl ;
+				cout << fForest->getWiltingPointPsi(s) << endl;
+				cout << thetaL1 << " " << thetaL2 << " " << thetaL3 << endl;
+				for(int i=0; i < hgt.size(); i++)
+					std::cout << psi.at(i) << ' ';
+				cout << endl;
+				for(int i=0; i < cnd.size(); i++)
+					std::cout << cnd.at(i) << ' ';
+				cout << endl;
+				for(int i=0; i < hgt.size(); i++)
+					std::cout << hgt.at(i) << ' ';
+				cout << endl;
+				for(int i=0; i < hgt.size(); i++)
+					std::cout << easy.at(i) << ' ';
+				cout << endl;
+				cout << froot1 << " " << froot2 << " " << froot3 << endl;
+			}*/
+
+			// Keep track of how long the root layer is inactive
+			/*if(easy[0] < RNDOFFERR)
+				fForest->setInactiveTimeRootL1(s, r, c, fForest->getInactiveTimeRootL1(s, r, c)+dt);
+			if(easy[1] < RNDOFFERR)
+				fForest->setInactiveTimeRootL2(s, r, c, fForest->getInactiveTimeRootL2(s, r, c)+dt);
+			if(easy[2] < RNDOFFERR)
+				fForest->setInactiveTimeRootL3(s, r, c, fForest->getInactiveTimeRootL3(s, r, c)+dt);*/
+
+	  }
+	  
+	  // aerodynamic resistance
 	  ra = CalcAerodynResist(wind, za, 0, 0, z0o, zdo, treeheight,
 				 fForest->getLAISpecies(s, r, c),
 				 getCanopyTemp(s)->matrix[r][c],
@@ -335,11 +427,11 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	  // TODO : Implement fractionation in canopy interception in SolveCanopyEnergyBalance
 	  fForest->SolveCanopyEnergyBalance(*this, atm, ctrl,
-					    theta_r1, theta_r2, theta_r3,
+					    theta_r[0], theta_r[1], theta_r[2],
 					    froot1, froot2, froot3,
 					    std::min<REAL8>(d, rootdepth),
-					    psi_ae, //psi_aeL2, psi_aeL3,
-					    bclambda, //bclambdaL2, bclambdaL3,
+					    psi_ae[0], //psi_ae[1], psi_ae[2],
+					    bclambda[0], //bclambda[1], bclambda[2],
 					    ra, DelCanStor, evap, transp, transpL2, transpL3,
 					    LE, H, netR,
 					    p, s, r, c);
@@ -400,9 +492,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    transp_f += transp * p;
 
 	    if (transp > 0){
-	      pTrp1 = transpL1 / transp ; // ((theta-theta_r1)*froot1) / theta_available;
-	      pTrp2 = transpL2 / transp ; // ((theta2-theta_r2)*froot2) / theta_available;
-	      pTrp3 = transpL3 / transp ; // ((theta3-theta_r3)*froot3) / theta_available;
+	      pTrp1 = transpL1 / transp ; // ((thetaL1-theta_r[0])*froot1) / theta_available;
+	      pTrp2 = transpL2 / transp ; // ((thetaL2-theta_r[1])*froot2) / theta_available;
+	      pTrp3 = transpL3 / transp ; // ((thetaL3-theta_r[2])*froot3) / theta_available;
 	    }
 
 	  } else {
@@ -410,27 +502,27 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    transp_f += transp * p;
 
 	    // Available water (no profile case)
-	    f1n = std::max<REAL8>(0.0,froot1*(theta-std::max<REAL8>(theta_r1,fForest->getWiltingPointVWC1(s)->matrix[r][c])));
-	    f2n = std::max<REAL8>(0.0,froot2*(theta2-std::max<REAL8>(theta_r2,fForest->getWiltingPointVWC2(s)->matrix[r][c])));
-	    f3n = std::max<REAL8>(0.0,froot3*(theta3-std::max<REAL8>(theta_r3,fForest->getWiltingPointVWC3(s)->matrix[r][c])));
-	    //f1n = (theta-theta_r1) * froot1 ;
-	    //f2n = (theta2-theta_r2) * froot2 ;
-	  //f3n = (theta3-theta_r3) * froot3 ;
+	    f1n = std::max<REAL8>(0.0,froot1*(thetaL1-std::max<REAL8>(theta_r[0],fForest->getWiltingPointVWC1(s)->matrix[r][c])));
+	    f2n = std::max<REAL8>(0.0,froot2*(thetaL2-std::max<REAL8>(theta_r[1],fForest->getWiltingPointVWC2(s)->matrix[r][c])));
+	    f3n = std::max<REAL8>(0.0,froot3*(thetaL3-std::max<REAL8>(theta_r[2],fForest->getWiltingPointVWC3(s)->matrix[r][c])));
+	    //f1n = (theta-theta_r[0]) * froot1 ;
+	    //f2n = (thetaL2-theta_r[1]) * froot2 ;
+	  //f3n = (thetaL3-theta_r[2]) * froot3 ;
 
 	    theta_available = f1n + f2n + f3n ;
-	    //theta_available = (theta-theta_r1) * froot1 + (theta2-theta_r2) * froot2 + (theta3-theta_r3) * froot3;
+	    //theta_available = (theta-theta_r[0]) * froot1 + (thetaL2-theta_r[1]) * froot2 + (thetaL3-theta_r[2]) * froot3;
 
 	    //cout << "theta_a : " << theta_available << ", theta : " << theta <<
-	    //  ", theta2 : " << theta2 << ", theta3 : " << theta3 << endl;
+	    //  ", thetaL2 : " << thetaL2 << ", thetaL3 : " << thetaL3 << endl;
 
 
 	    //pTrp1 = (theta-fForest->getWiltingPointVWC1(s)->matrix[r][c])*froot1 / theta_available;
-	    //pTrp2 = (theta2-fForest->getWiltingPointVWC2(s)->matrix[r][c])*froot2 / theta_available;
-	    //pTrp3 = (theta3-fForest->getWiltingPointVWC3(s)->matrix[r][c])*froot3 / theta_available;
+	    //pTrp2 = (thetaL2-fForest->getWiltingPointVWC2(s)->matrix[r][c])*froot2 / theta_available;
+	    //pTrp3 = (thetaL3-fForest->getWiltingPointVWC3(s)->matrix[r][c])*froot3 / theta_available;
 	    if(transp > 0 && theta_available > 0) {
-	      //pTrp1 = (theta  - theta_r1)*froot1 / theta_available;
-	      //pTrp2 = (theta2 - theta_r2)*froot2 / theta_available;
-	      //pTrp3 = (theta3 - theta_r3)*froot3 / theta_available;
+	      //pTrp1 = (theta  - theta_r[0])*froot1 / theta_available;
+	      //pTrp2 = (thetaL2 - theta_r[1])*froot2 / theta_available;
+	      //pTrp3 = (thetaL3 - theta_r[2])*froot3 / theta_available;
 	      pTrp1 = f1n / theta_available ;
 	      pTrp2 = f2n / theta_available ;
 	      pTrp3 = f3n / theta_available ;
@@ -446,9 +538,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  dth2 = transpL2 * p * dt / d2 ;
 	  dth3 = transpL3 * p * dt / d3 ;
 
-	  theta  -= dth1 ; //soil moisture at t=t+1
-	  theta2 -= dth2 ; //soil moisture at t=t+1
-	  theta3 -= dth3 ; //soil moisture at t=t+1
+	  thetaL1  -= dth1 ; //soil moisture at t=t+1
+	  thetaL2 -= dth2 ; //soil moisture at t=t+1
+	  thetaL3 -= dth3 ; //soil moisture at t=t+1
 
 	  // Separate layers contributions
 	  _FluxTranspiL1->matrix[r][c] += transpL1 * p * dt ; // dth1 * d1;
@@ -468,12 +560,12 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      // full to have fast (so at a minimum transpi takes fully from tightly-bound)
 	      if(dth1 > RNDOFFERR){
 		kMW_L1 = max<double>(0,(_soilmoist1->matrix[r][c] - theta_MW1) /
-				     (_soilmoist1->matrix[r][c] - theta_r1));
+				     (_soilmoist1->matrix[r][c] - theta_r[0]));
 		kTB_L1 = max<double>(0,1 - kMW_L1);
 	      }
 	      if(dth2 > RNDOFFERR) {
 		kMW_L2 = min<double>(0, (_soilmoist2->matrix[r][c] - theta_MW2) /
-				     (_soilmoist2->matrix[r][c] - theta_r2));
+				     (_soilmoist2->matrix[r][c] - theta_r[1]));
 		kTB_L2 = max<double>(0,1 - kMW_L2);
 	      }
 	      if(ctrl.sw_2H){
@@ -501,13 +593,13 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      if(ctrl.sw_Cl){
 		if(dth1 > RNDOFFERR)
 		  trck.setcClsoil1(r, c,
-				   trck.getcClsoil1()->matrix[r][c] * (1+ dth1/theta));
+				   trck.getcClsoil1()->matrix[r][c] * (1+ dth1/thetaL1));
 		if(dth2 > RNDOFFERR)
 		  trck.setcClsoil2(r, c,
-				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/theta2));
+				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/thetaL2));
 		if(dth3 > RNDOFFERR)
 		  trck.setcClsoil3(r, c,
-				   trck.getcClsoil3()->matrix[r][c] * (1+ dth3/theta3));
+				   trck.getcClsoil3()->matrix[r][c] * (1+ dth3/thetaL3));
 	      }
 	      //////////// ===========================================================
 	      if(ctrl.sw_Age){
@@ -548,13 +640,13 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      if(ctrl.sw_Cl){
 		if(dth1 > RNDOFFERR)
 		  trck.setcClsoil1(r, c,
-				   trck.getcClsoil1()->matrix[r][c] * (1+ dth1/theta));
+				   trck.getcClsoil1()->matrix[r][c] * (1+ dth1/thetaL1));
 		if(dth2 > RNDOFFERR)
 		  trck.setcClsoil2(r, c,
-				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/theta2));
+				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/thetaL2));
 		if(dth3 > RNDOFFERR)
 		  trck.setcClsoil3(r, c,
-				   trck.getcClsoil3()->matrix[r][c] * (1+ dth3/theta3));
+				   trck.getcClsoil3()->matrix[r][c] * (1+ dth3/thetaL3));
 	      }
 	      if(ctrl.sw_Age){
 		fForest->setAgeevapT(s, r, c,
@@ -567,9 +659,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    }
 	  }
 	  // Update soil moisture objects
-	  _soilmoist1->matrix[r][c] = theta;
-	  _soilmoist2->matrix[r][c] = theta2;
-	  _soilmoist3->matrix[r][c] = theta3;
+	  _soilmoist1->matrix[r][c] = thetaL1;
+	  _soilmoist2->matrix[r][c] = thetaL2;
+	  _soilmoist3->matrix[r][c] = thetaL3;
 
 	} // end if bare / veg
 
