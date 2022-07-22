@@ -251,8 +251,8 @@ Basin::~Basin(){
     delete _FluxCnptoSrf;
   if(_FluxCnptoSnow)
     delete _FluxCnptoSnow;
-  if(_FluxSnowtoSrf)
-    delete _FluxSnowtoSrf;
+  if(_FluxSnowmelt)
+    delete _FluxSnowmelt;
   if(_FluxThroughfall)
   delete _FluxThroughfall;
   if(_FluxInfilt)
@@ -310,8 +310,12 @@ Basin::~Basin(){
     delete _AccLeakage;
   if(_AccL3toL2)
     delete _AccL3toL2;
+  if(_AccEvaporationI)
+    delete _AccEvaporationI;
   if(_AccEvaporationS)
     delete _AccEvaporationS;
+  if(_AccEvaporationT)
+    delete _AccEvaporationT;
   if(_AccTranspiL1)
     delete _AccTranspiL1;
   if(_AccTranspiL2)

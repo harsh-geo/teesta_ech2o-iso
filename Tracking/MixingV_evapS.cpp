@@ -119,10 +119,10 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
     } else { // if no fractionation or very small E, or Age: only update E, weighted means
       if(ctrl.sw_2H)
 	d2H_evap = evapS > RNDOFFERR ? 
-	  (evapS_TB*_d2H_TB1->matrix[r][c] + evapS_MW*_d2H_MW1->matrix[r][c]) / evapS : -1000;
+	  (evapS_TB*_d2H_TB1->matrix[r][c] + evapS_MW*_d2H_MW1->matrix[r][c]) / evapS : sqrt(-1);
       if(ctrl.sw_18O)
 	d18O_evap = evapS > RNDOFFERR ? 
-	  (evapS_TB*_d18O_TB1->matrix[r][c] + evapS_MW*_d18O_MW1->matrix[r][c]) / evapS : -1000;
+	  (evapS_TB*_d18O_TB1->matrix[r][c] + evapS_MW*_d18O_MW1->matrix[r][c]) / evapS : sqrt(-1);
     }
 
     // Chloride : evapoconcentration
@@ -134,7 +134,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
     // Age: no fractionation, wighted sum of both domains
     if(ctrl.sw_Age)
       Age_evap = evapS > RNDOFFERR ? 
-	(evapS_TB*_Age_TB1->matrix[r][c] + evapS_MW*_Age_MW1->matrix[r][c]) / evapS : 0;
+	(evapS_TB*_Age_TB1->matrix[r][c] + evapS_MW*_Age_MW1->matrix[r][c]) / evapS : sqrt(-1);
 
     // --------------------------------------------------------------------------------
   } else { // L1-averaged values
@@ -153,9 +153,9 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
     } else { // If no fractionation (or negligible E), only update E
 
       if(ctrl.sw_2H)
-	d2H_evap = _d2Hsoil1->matrix[r][c]; //evapS > RNDOFFERR ? _d2Hsoil1->matrix[r][c] : -1000;
+	d2H_evap = evapS > RNDOFFERR ? _d2Hsoil1->matrix[r][c] : sqrt(-1);
       if(ctrl.sw_18O)
-	d18O_evap = _d18Osoil1->matrix[r][c]; //evapS > RNDOFFERR ? _d18Osoil1->matrix[r][c] : -1000;
+	d18O_evap = evapS > RNDOFFERR ? _d18Osoil1->matrix[r][c] : sqrt(-1);
     }
 
     // Chloride : evapoconcentration
@@ -163,7 +163,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
       _cClsoil1->matrix[r][c] = _cClsoil1->matrix[r][c] / (1 - evapS / V_old);
 	
     if(ctrl.sw_Age)
-      Age_evap = _Agesoil1->matrix[r][c]; //evapS > RNDOFFERR ? _Agesoil1->matrix[r][c] : 0;	      
+      Age_evap = evapS > RNDOFFERR ? _Agesoil1->matrix[r][c] : sqrt(-1);	      
     
   }
     
@@ -198,13 +198,13 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 					 _d18O_MW1->matrix[r][c]) ;
   }
 
-  if(ctrl.sw_Cl & ctrl.sw_TPD)
+  if(ctrl.sw_Cl and evapS > RNDOFFERR and ctrl.sw_TPD)
     _cCl_TB1->matrix[r][c] = InputMix(V_TBnew, _cCl_TB1->matrix[r][c],
 				      min<double>(theta_MW1*d1 - V_TBnew, V_MWnew),
 				      _cCl_MW1->matrix[r][c]) ;
 
   if(ctrl.sw_Age and evapS > RNDOFFERR){
-    _AgeevapS_sum->matrix[r][c] =  InputMix(etotS, _AgeevapS_sum->matrix[r][c], evapS, Age_evap);
+    _AgeevapS_sum->matrix[r][c] = InputMix(etotS, _AgeevapS_sum->matrix[r][c], evapS, Age_evap);
       
     if(ctrl.sw_TPD)
       _Age_TB1->matrix[r][c] = InputMix(V_TBnew, _Age_TB1->matrix[r][c],

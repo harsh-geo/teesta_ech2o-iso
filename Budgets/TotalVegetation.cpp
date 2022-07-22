@@ -32,23 +32,23 @@
 
 void Budget::TotalGPP(const grid* map, const Basin *b)
 {
-  gpp += AccountVegFluxes(map, b);
+  gpp += AccountFluxes(map, b);
 }
 void Budget::TotalNPP(const grid* map, const Basin *b)
 {
-  npp += AccountVegFluxes(map, b);
+  npp += AccountFluxes(map, b);
 }
 void Budget::TotalRootAlloc(const grid* map, const Basin *b)
 {
-  root_alloc += AccountVegFluxes(map, b);
+  root_alloc += AccountFluxes(map, b);
 }
 void Budget::TotalStemAlloc(const grid* map, const Basin *b)
 {
-  stem_alloc += AccountVegFluxes(map, b);
+  stem_alloc += AccountFluxes(map, b);
 }
 void Budget::TotalLeafAlloc(const grid* map, const Basin *b)
 {
-  leaf_alloc += AccountVegFluxes(map, b);
+  leaf_alloc += AccountFluxes(map, b);
 }
 void Budget::TotalRootMass(const grid* map, const Basin *b)
 {
@@ -64,9 +64,9 @@ void Budget::TotalLeafMass(const grid* map, const Basin *b)
 }
 void Budget::TotalRootDecay(const grid* map, const Basin *b)
 {
-  root_decay += AccountVegFluxes(map, b);
+  root_decay += AccountFluxes(map, b);
 }
 void Budget::TotalLeafFall(const grid* map, const Basin *b)
 {
-  leaf_fall += AccountVegFluxes(map, b);
+  leaf_fall += AccountFluxes(map, b);
 }

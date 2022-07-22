@@ -75,8 +75,9 @@ class Forest {
 
   int GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, REAL8 fw,
     REAL8 T, REAL8 usablewater, int veg_dyn);
-  int GrowStem(UINT4 spec, UINT4 row, UINT4 col, int veg_dyn);
-  int GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T, REAL8 waterusable, REAL8 dt, int veg_dyn);
+  int GrowStem(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn);
+  int GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, 
+    REAL8 T, REAL8 waterusable, int veg_dyn);
   int GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn);
 
   int GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, int veg_dyn);

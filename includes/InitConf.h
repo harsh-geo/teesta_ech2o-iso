@@ -32,6 +32,7 @@
 #define INITCONF_H_
 
 #include "ParsingFunctions.h"
+#include<vector>
 
 struct Control{
 
@@ -55,8 +56,12 @@ struct Control{
 
 
   /*Control switches*/
-  string MapType; //indicates if the maps to be read are ASCII (grass) or PCRASTER (csf)
-  string ForestStateVarsInputType; //indicates if the forest state variables are input as tables (tables) or maps (maps)
+  // Maps to be read are ASCII (grass) or PCRASTER (csf)
+  string MapType; 
+  // Forest state variables are input as tables ("tables") or maps ("maps")
+  string ForestStateVarsInputType; 
+  // Maps/arrays are output as individual pcraster maps ("pcraster") or in netcdf files ("netcdf")
+  string MapTsOutputType; 
 
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
@@ -161,6 +166,18 @@ struct Control{
   string fn_Heighttable;
   string fn_RootMasstable;
 
+  // Output maps (in netcdf mode)
+  string fn_outMaps_Climate ;
+  string fn_outMaps_HydroS ;
+  string fn_outMaps_HydroQ ;
+  string fn_outMaps_HydroQacc ;
+  string fn_outMaps_Energy ;
+  string fn_outMaps_Vegetation ;
+  string fn_outMaps_d2H ;
+  string fn_outMaps_d18O ;
+  string fn_outMaps_cCl ;
+  string fn_outMaps_Age ;
+
   /*report flags*/
   bool Rep_VegSummary;
   bool Rep_Long_Rad_Down;
@@ -237,7 +254,9 @@ struct Control{
   bool Rep_Rechargeacc;
   bool Rep_ReturnL2acc;
   bool Rep_Leakageacc;
+  bool Rep_EvaporationIacc;
   bool Rep_EvaporationSacc;
+  bool Rep_EvaporationTacc;
   bool Rep_TranspiL1acc;
   bool Rep_TranspiL2acc;
   bool Rep_TranspiL3acc;
@@ -471,8 +490,10 @@ struct Control{
   bool Rep_d2Hcanopy;
   bool Rep_d2Hcanopy_sum;
   bool Rep_d2Hsnowpack;
+  bool Rep_d2Hsnowmelt;
   bool Rep_d2Hponding;
   bool Rep_d2Hchannel;
+  bool Rep_d2Hinfilt;
   bool Rep_d2Hsoil1;
   bool Rep_d2Hsoil2;
   bool Rep_d2HsoilUp;
@@ -495,8 +516,10 @@ struct Control{
   bool Rep_d18Ocanopy;
   bool Rep_d18Ocanopy_sum;
   bool Rep_d18Osnowpack;
+  bool Rep_d18Osnowmelt;
   bool Rep_d18Oponding;
   bool Rep_d18Ochannel;
+  bool Rep_d18Oinfilt;
   bool Rep_d18Osoil1;
   bool Rep_d18Osoil2;
   bool Rep_d18OsoilUp;
@@ -519,8 +542,10 @@ struct Control{
   bool Rep_cClcanopy;
   bool Rep_cClcanopy_sum;
   bool Rep_cClsnowpack;
+  bool Rep_cClsnowmelt;
   bool Rep_cClponding;
   bool Rep_cClchannel;
+  bool Rep_cClinfilt;
   bool Rep_cClsoil1;
   bool Rep_cClsoil2;
   bool Rep_cClsoilUp;
@@ -536,8 +561,10 @@ struct Control{
   bool Rep_Agecanopy;
   bool Rep_Agecanopy_sum;
   bool Rep_Agesnowpack;
+  bool Rep_Agesnowmelt;
   bool Rep_Ageponding;
   bool Rep_Agechannel;
+  bool Rep_Ageinfilt;
   bool Rep_Agesoil1;
   bool Rep_Agesoil2;
   bool Rep_AgesoilUp;
@@ -553,7 +580,7 @@ struct Control{
   bool Rep_AgeevapT_sum;
   bool Rep_AgeGWtoChn;
   bool Rep_AgeSrftoChn;
-  bool Rep_AgeRecharge;
+  bool Rep_Agerecharge;
   bool Rep_Age_MW1;
   bool Rep_Age_MW2;
   bool Rep_Age_MWUp;
@@ -572,8 +599,10 @@ struct Control{
   bool RepTs_d2Hcanopy;
   bool RepTs_d2Hcanopy_sum;
   bool RepTs_d2Hsnowpack;
+  bool RepTs_d2Hsnowmelt;
   bool RepTs_d2Hponding;
   bool RepTs_d2Hchannel;
+  bool RepTs_d2Hinfilt;
   bool RepTs_d2Hsoil1;
   bool RepTs_d2Hsoil2;
   bool RepTs_d2HsoilUp;
@@ -596,8 +625,10 @@ struct Control{
   bool RepTs_d18Ocanopy;
   bool RepTs_d18Ocanopy_sum;
   bool RepTs_d18Osnowpack;
+  bool RepTs_d18Osnowmelt;
   bool RepTs_d18Oponding;
   bool RepTs_d18Ochannel;
+  bool RepTs_d18Oinfilt;
   bool RepTs_d18Osoil1;
   bool RepTs_d18Osoil2;
   bool RepTs_d18OsoilUp;
@@ -620,8 +651,10 @@ struct Control{
   bool RepTs_cClcanopy;
   bool RepTs_cClcanopy_sum;
   bool RepTs_cClsnowpack;
+  bool RepTs_cClsnowmelt;
   bool RepTs_cClponding;
   bool RepTs_cClchannel;
+  bool RepTs_cClinfilt;
   bool RepTs_cClsoil1;
   bool RepTs_cClsoil2;
   bool RepTs_cClsoilUp;
@@ -637,8 +670,10 @@ struct Control{
   bool RepTs_Agecanopy;
   bool RepTs_Agecanopy_sum;
   bool RepTs_Agesnowpack;
+  bool RepTs_Agesnowmelt;
   bool RepTs_Ageponding;
   bool RepTs_Agechannel;
+  bool RepTs_Ageinfilt;
   bool RepTs_Agesoil1;
   bool RepTs_Agesoil2;
   bool RepTs_AgesoilUp;
@@ -654,23 +689,30 @@ struct Control{
   bool RepTs_AgeevapT_sum;
   bool RepTs_AgeGWtoChn;
   bool RepTs_AgeSrftoChn;
-  bool RepTs_AgeRecharge;
+  bool RepTs_Agerecharge;
   bool RepTs_Age_MW1;
   bool RepTs_Age_MW2;
   bool RepTs_Age_MWUp;
   bool RepTs_Age_TB1;
   bool RepTs_Age_TB2;
   bool RepTs_Age_TBUp;
-    // --------------------------
+  // --------------------------
 
-
-  Control(){ 	current_ts_count = 1;
+  // For netcdf reporting: vector of reported variables names
+  // for grouping netcdf writing
+  vector<string> RepNC_Climate, RepNC_HydroS, RepNC_HydroQ ;
+  vector<string> RepNC_HydroQacc, RepNC_Energy, RepNC_Vegetation;
+  vector<string> RepNC_d2H, RepNC_d18O, RepNC_Age, RepNC_cCl;
+  
+  Control(){ 	
+    current_ts_count = 1;
     toggle_ra = 0;
   };
 
   int ReadConfigFile(string confilename = "config.ini");
 
-  int ReadConfigTrck(string confilename = "configTrck.ini");
+  int ReadConfigTrck(string confilename = "configTrck.ini",
+    string MapTsOutputType = "netcdf");
 
   void AdvanceTimeStep(){
     current_ts_count++;

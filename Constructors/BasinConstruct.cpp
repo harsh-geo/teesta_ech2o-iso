@@ -109,8 +109,8 @@ Basin::Basin(Control &ctrl)
       _porosityL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
       _porosityL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
       _porosityL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
-      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
-      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      //_theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      //_theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
     }
     if(ctrl.toggle_Poros==1){
       // Exponential profile
@@ -119,16 +119,16 @@ Basin::Basin(Control &ctrl)
       _porosityL1 = new grid(*_DEM);
       _porosityL2 = new grid(*_DEM);
       _porosityL3 = new grid(*_DEM);
-      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
-      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      //_theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      //_theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
     }
     if(ctrl.toggle_Poros==2){
       // Layer-specificied
       _porosityL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_poros0, ctrl.MapType);
       _porosityL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_porosL2, ctrl.MapType);
       _porosityL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_porosL3, ctrl.MapType);
-      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL2, ctrl.MapType);
-      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL3, ctrl.MapType);
+      //_theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL2, ctrl.MapType);
+      //_theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL3, ctrl.MapType);
     }
 
     // Pedotransfer (Brooks-Corey) functions parameters
@@ -140,11 +140,15 @@ Basin::Basin(Control &ctrl)
       _psi_aeL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_aeL3, ctrl.MapType);
       _BClambdaL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambdaL2, ctrl.MapType);
       _BClambdaL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambdaL3, ctrl.MapType);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL2, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_rL3, ctrl.MapType);
     } else{
       _psi_aeL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
       _psi_aeL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_psi_ae, ctrl.MapType);
       _BClambdaL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
       _BClambdaL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_BClambda, ctrl.MapType);
+      _theta_rL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
+      _theta_rL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_theta_r, ctrl.MapType);
     }
 
     _soildepth = new grid(ctrl.path_BasinFolder + ctrl.fn_soildepth, ctrl.MapType);
@@ -239,6 +243,7 @@ Basin::Basin(Control &ctrl)
     _Leakage = new grid(*_DEM); //bedrock leakage flux
 
     _FluxThroughfall = new grid(*_DEM); // total throughfall (liquid+snow)
+    _FluxSnowmelt = new grid(*_DEM); // snowpack to surface
     _FluxInfilt = new grid(*_DEM); // surface to L1 (summed over timestep)
     _FluxExfilt = new grid(*_DEM); // L1 to surface (return flow)
     _FluxPercolL2 = new grid(*_DEM); // L1 to L2 (summed over timestep)
@@ -267,6 +272,8 @@ Basin::Basin(Control &ctrl)
     _AccRecharge = new grid(*_DEM); // Recharge to GW
     _AccLeakage = new grid(*_DEM); //bedrock leakage flux
     _AccEvaporationS = new grid(*_DEM);
+    _AccEvaporationI = new grid(*_DEM);
+    _AccEvaporationT = new grid(*_DEM);
     _AccTranspiL1 = new grid(*_DEM);
     _AccTranspiL2 = new grid(*_DEM);
     _AccTranspiL3 = new grid(*_DEM);
@@ -301,7 +308,6 @@ Basin::Basin(Control &ctrl)
     _fracMW12 = NULL;
     _FluxCnptoSrf = NULL;
     _FluxCnptoSnow = NULL;
-    _FluxSnowtoSrf = NULL;
     _FluxSrftoL1 = NULL;
     _FluxL1toL2 = NULL;
     _FluxL2toL3 = NULL;
@@ -313,7 +319,6 @@ Basin::Basin(Control &ctrl)
     if(ctrl.sw_trck){
       _FluxCnptoSrf = new grid(*_DEM); // canopy/sky to surface
       _FluxCnptoSnow = new grid(*_DEM); // canopy/sky to snowpack
-      _FluxSnowtoSrf = new grid(*_DEM); // snowpack to surface
       _FluxSrftoL1 = new grid(*_DEM); // surface to first layer
       _FluxL1toL2 = new grid(*_DEM); // percolation L1 to L2
       _FluxL2toL3 = new grid(*_DEM); // percolation L2 to L3
@@ -638,8 +643,8 @@ if(_BClambdaL3)
 	delete _FluxCnptoSrf;
       if(_FluxCnptoSnow)
 	delete _FluxCnptoSnow;
-      if(_FluxSnowtoSrf)
-	delete _FluxSnowtoSrf;
+      if(_FluxSnowmelt)
+	delete _FluxSnowmelt;
       if(_FluxThroughfall)
   delete _FluxThroughfall;
       if(_FluxInfilt)
@@ -697,8 +702,12 @@ if(_BClambdaL3)
 	delete _AccLeakage;
       if(_AccL3toL2)
 	delete _AccL3toL2;
+      if(_AccEvaporationI)
+	delete _AccEvaporationI;
       if(_AccEvaporationS)
-	delete _AccEvaporationS;
+  delete _AccEvaporationS;
+      if(_AccEvaporationT)
+  delete _AccEvaporationT;
       if(_AccTranspiL1)
 	delete _AccTranspiL1;
       if(_AccTranspiL2)

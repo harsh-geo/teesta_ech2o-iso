@@ -82,12 +82,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     if(toggle_veg_dyn == 2)
       Config.readInto(fn_LAI_timeseries, "TimeSeries_LAI");
 
+    Config.readInto(MapTsOutputType, "MapTs_Output_Format");
+
     // Tracking
     sw_trck = Config.read<bool>("Tracking");
     // If there is water tracking, another config file will be read
     if(sw_trck){
       Config.readInto(fn_tracking, "TrackingConfig");
-      ReadConfigTrck(fn_tracking);
+      ReadConfigTrck(fn_tracking, MapTsOutputType);
       cout <<"+ Water tracking is activated: "<< fn_tracking << " read ok... " << "\n";
     }
 
@@ -123,7 +125,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_climzones, "ClimateZones");
     Config.readInto(fn_patches, "ForestPatches");
 
-    Config.readInto(fn_Ksat0, "Top-of-profile_Horiz_Hydraulic_Conductivity");
+    Config.readInto(fn_soildepth, "Soil_depth");
+    Config.readInto(fn_depth_layer1, "Depth_soil_layer_1");
+    Config.readInto(fn_depth_layer2, "Depth_soil_layer_2");
+    //Config.readInto(fn_root_fraction_lay1, "Fraction_roots_soil_layer_1");
+    //Config.readInto(fn_root_fraction_lay2, "Fraction_roots_soil_layer_2");
+    //Config.readInto(fn_Kroot, "Root_profile_coeff");
+
+    Config.readInto(fn_Ksat0, "Horiz_Hydraulic_Conductivity");
     if(toggle_Ksat==1)
       Config.readInto(fn_kKsat, "Horiz_Hydraulic_Conductivity_Profile_Coeff");
     if(toggle_Ksat==2){
@@ -133,15 +142,15 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_kvkh, "Vert_Horz_Anis_ratio");
     Config.readInto(fn_randrough, "Terrain_Random_Roughness");
     Config.readInto(fn_slope, "Slope");
-    Config.readInto(fn_poros0, "Top-of-profile_Porosity");
+    Config.readInto(fn_poros0, "Porosity");
     Config.readInto(fn_theta_r, "Residual_soil_moisture");
     if(toggle_Poros == 1)
       Config.readInto(fn_kporos, "Porosity_Profile_Coeff");
     if(toggle_Poros == 2){
       Config.readInto(fn_porosL2, "Porosity_Layer2");
       Config.readInto(fn_porosL3, "Porosity_Layer3");
-      Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
-      Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
+      //Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+      //Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
@@ -150,8 +159,10 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
         Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
         Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");
         Config.readInto(fn_BClambdaL3, "Brooks_Corey_lambda_Layer3");
+        Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+        Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
-    Config.readInto(fn_soildepth, "Soil_depth");
+
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
     Config.readInto(fn_paramWp, "Veget_water_use_param2");
     Config.readInto(fn_snowCf, "Snow_Melt_Coeff");
@@ -180,14 +191,10 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_soilthermcond, "Dry_Soil_Therm_Cond");
     Config.readInto(fn_dampdepth, "Damping_depth");
     Config.readInto(fn_tempdamp, "Temp_at_damp_depth");
+
+    // INitial state
     Config.readInto(fn_streamflow, "Streamflow");
     Config.readInto(fn_soilmoist, "Soil_moisture_1");
-
-    Config.readInto(fn_depth_layer1, "Depth_soil_layer_1");
-    Config.readInto(fn_depth_layer2, "Depth_soil_layer_2");
-    //Config.readInto(fn_root_fraction_lay1, "Fraction_roots_soil_layer_1");
-    //Config.readInto(fn_root_fraction_lay2, "Fraction_roots_soil_layer_2");
-    //Config.readInto(fn_Kroot, "Root_profile_coeff");
     Config.readInto(fn_soilmoist2, "Soil_moisture_2");
     Config.readInto(fn_soilmoist3, "Soil_moisture_3");
     Config.readInto(fn_bedrock_leak, "Soil_bedrock_leakance");
@@ -206,6 +213,17 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
       Config.readInto(fn_StemDenstable, "Species_StemDensity_Table");
     }
 
+    // Netcdf output map
+    if(!MapTsOutputType.compare("netcdf")){
+      Config.readInto(fn_outMaps_Climate, "outMaps_Climate");
+      Config.readInto(fn_outMaps_HydroS, "outMaps_Hydro_Storage");
+      Config.readInto(fn_outMaps_HydroQ, "outMaps_Hydro_Fluxes");
+      Config.readInto(fn_outMaps_HydroQacc, "outMaps_Cumulated_Hydro_Fluxes");
+      Config.readInto(fn_outMaps_Energy, "outMaps_Energy_Balance");
+      Config.readInto(fn_outMaps_Vegetation, "outMaps_Vegetation_State");
+    }
+
+    // Set t_step (could not do it before reading config file with dt !)
     current_t_step = current_ts_count * dt;
 
     Rep_VegSummary = Config.read<bool>("Report_Vegetation_Summary");
@@ -325,7 +343,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Rechargeacc = Config.read<bool>("Report_Groundwater_Recharge_acc");
     Rep_Leakageacc = Config.read<bool>("Report_Leakage_Out_of_System_acc");
     Rep_ReturnL2acc = Config.read<bool>("Report_Return_Flow_to_Layer2_acc");
+    Rep_EvaporationIacc = Config.read<bool>("Report_E_Interception_acc");
     Rep_EvaporationSacc = Config.read<bool>("Report_Soil_Evaporation_acc");
+    Rep_EvaporationTacc = Config.read<bool>("Report_Transpiration_acc");
     Rep_TranspiL1acc = Config.read<bool>("Report_Transpiration_Layer1_acc");
     Rep_TranspiL2acc = Config.read<bool>("Report_Transpiration_Layer2_acc");
     Rep_TranspiL3acc = Config.read<bool>("Report_Transpiration_Layer3_acc");

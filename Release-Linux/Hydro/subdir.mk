@@ -17,7 +17,7 @@ CPP_SRCS += \
 ../Hydro/CalculateGroundwater.cpp \
 ../Hydro/CalculateSatArea.cpp \
 ../Hydro/CanopyInterception.cpp \
-../Hydro/GWrouting.cpp \
+../Hydro/LateralRouting.cpp \
 ../Hydro/Infilt_GreenAmpt.cpp \
 ../Hydro/KinematicWave.cpp \
 ../Hydro/SnowOutputPhase.cpp \
@@ -41,7 +41,7 @@ OBJS += \
 ./Hydro/CalculateGroundwater.o \
 ./Hydro/CalculateSatArea.o \
 ./Hydro/CanopyInterception.o \
-./Hydro/GWrouting.o \
+./Hydro/LateralRouting.o \
 ./Hydro/Infilt_GreenAmpt.o \
 ./Hydro/KinematicWave.o \
 ./Hydro/SnowOutputPhase.o \
@@ -65,7 +65,7 @@ CPP_DEPS += \
 ./Hydro/CalculateSatArea.d \
 ./Hydro/CalculateGroundwater.d \
 ./Hydro/CanopyInterception.d \
-./Hydro/GWrouting.d \
+./Hydro/LateralRouting.d \
 ./Hydro/Infilt_GreenAmpt.d \
 ./Hydro/KinematicWave.d \
 ./Hydro/SnowOutputPhase.d \

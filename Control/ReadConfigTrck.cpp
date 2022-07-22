@@ -38,12 +38,12 @@
 #include "InitConf.h"
 using namespace std;
 
-int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
+int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
 {
 
   try{
     ConfigFile ConfigTrck(confilename);
-    
+
     sw_2H = ConfigTrck.read<bool>("water_2H");
     sw_18O = ConfigTrck.read<bool>("water_18O");
     sw_Cl = ConfigTrck.read<bool>("water_Cl");
@@ -93,13 +93,19 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       //ConfigTrck.readInto(fn_d2Hgroundwater, "init_d2H_groundwater");
       //ConfigTrck.readInto(fn_d2Hchannel, "init_d2H_channel");
 
+      // Netcdf output map
+      if(!MapTsOutputType.compare("netcdf"))
+        ConfigTrck.readInto(fn_outMaps_d2H, "outMaps_d2H");
+
       // Report maps
       Rep_d2Hprecip = ConfigTrck.read<bool>("Rep_d2Hprecip");
       Rep_d2Hcanopy = ConfigTrck.read<bool>("Rep_d2Hcanopy");
       Rep_d2Hcanopy_sum = ConfigTrck.read<bool>("Rep_d2Hcanopy_sum");
       Rep_d2Hsnowpack = ConfigTrck.read<bool>("Rep_d2Hsnowpack");
+      Rep_d2Hsnowmelt = ConfigTrck.read<bool>("Rep_d2Hsnowmelt");
       Rep_d2Hponding = ConfigTrck.read<bool>("Rep_d2Hponding");
       Rep_d2Hchannel = ConfigTrck.read<bool>("Rep_d2Hchannel");
+      Rep_d2Hinfilt = ConfigTrck.read<bool>("Rep_d2Hinfilt");
       Rep_d2Hsoil1 = ConfigTrck.read<bool>("Rep_d2Hsoil1");
       Rep_d2Hsoil2 = ConfigTrck.read<bool>("Rep_d2Hsoil2");
       Rep_d2HsoilUp = ConfigTrck.read<bool>("Rep_d2HsoilUp");
@@ -122,8 +128,10 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_d2Hcanopy = ConfigTrck.read<bool>("Ts_d2Hcanopy");
       RepTs_d2Hcanopy_sum = ConfigTrck.read<bool>("Ts_d2Hcanopy_sum");
       RepTs_d2Hsnowpack = ConfigTrck.read<bool>("Ts_d2Hsnowpack");
+      RepTs_d2Hsnowmelt = ConfigTrck.read<bool>("Ts_d2Hsnowmelt");
       RepTs_d2Hponding = ConfigTrck.read<bool>("Ts_d2Hponding");
       RepTs_d2Hchannel = ConfigTrck.read<bool>("Ts_d2Hchannel");
+      RepTs_d2Hinfilt = ConfigTrck.read<bool>("Ts_d2Hinfilt");
       RepTs_d2Hsoil1 = ConfigTrck.read<bool>("Ts_d2Hsoil1");
       RepTs_d2Hsoil2 = ConfigTrck.read<bool>("Ts_d2Hsoil2");
       RepTs_d2HsoilUp = ConfigTrck.read<bool>("Ts_d2HsoilUp");
@@ -155,13 +163,20 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       ConfigTrck.readInto(fn_d18Osoil3, "init_d18O_soil3");
       //ConfigTrck.readInto(fn_d18Ogroundwater, "init_d18O_groundwater");
       //ConfigTrck.readInto(fn_d18Ochannel, "init_d18O_channel");
+
+      // Netcdf output map
+      if(!MapTsOutputType.compare("netcdf"))
+        ConfigTrck.readInto(fn_outMaps_d18O, "outMaps_d18O");
+
       // Report maps
       Rep_d18Oprecip = ConfigTrck.read<bool>("Rep_d18Oprecip");
       Rep_d18Ocanopy = ConfigTrck.read<bool>("Rep_d18Ocanopy");
       Rep_d18Ocanopy_sum = ConfigTrck.read<bool>("Rep_d18Ocanopy_sum");
       Rep_d18Osnowpack = ConfigTrck.read<bool>("Rep_d18Osnowpack");
+      Rep_d18Osnowmelt = ConfigTrck.read<bool>("Rep_d18Osnowmelt");
       Rep_d18Oponding = ConfigTrck.read<bool>("Rep_d18Oponding");
       Rep_d18Ochannel = ConfigTrck.read<bool>("Rep_d18Ochannel");
+      Rep_d18Oinfilt = ConfigTrck.read<bool>("Rep_d18Oinfilt");
       Rep_d18Osoil1 = ConfigTrck.read<bool>("Rep_d18Osoil1");
       Rep_d18Osoil2 = ConfigTrck.read<bool>("Rep_d18Osoil2");
       Rep_d18OsoilUp = ConfigTrck.read<bool>("Rep_d18OsoilUp");
@@ -184,8 +199,10 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_d18Ocanopy = ConfigTrck.read<bool>("Ts_d18Ocanopy");
       RepTs_d18Ocanopy_sum = ConfigTrck.read<bool>("Ts_d18Ocanopy_sum");
       RepTs_d18Osnowpack = ConfigTrck.read<bool>("Ts_d18Osnowpack");
+      RepTs_d18Osnowmelt = ConfigTrck.read<bool>("Ts_d18Osnowmelt");
       RepTs_d18Oponding = ConfigTrck.read<bool>("Ts_d18Oponding");
       RepTs_d18Ochannel = ConfigTrck.read<bool>("Ts_d18Ochannel");
+      RepTs_d18Oinfilt = ConfigTrck.read<bool>("Ts_d18Oinfilt");
       RepTs_d18Osoil1 = ConfigTrck.read<bool>("Ts_d18Osoil1");
       RepTs_d18Osoil2 = ConfigTrck.read<bool>("Ts_d18Osoil2");
       RepTs_d18OsoilUp = ConfigTrck.read<bool>("Ts_d18OsoilUp");
@@ -219,13 +236,19 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       //ConfigTrck.readInto(fn_cClgroundwater, "init_cCl_groundwater");
       //ConfigTrck.readInto(fn_cClchannel, "init_cCl_channel");
 
+      // Netcdf output map
+      if(!MapTsOutputType.compare("netcdf"))
+        ConfigTrck.readInto(fn_outMaps_cCl, "outMaps_cCl");
+
       // Report maps
       Rep_cClprecip = ConfigTrck.read<bool>("Rep_cClprecip");
       Rep_cClcanopy = ConfigTrck.read<bool>("Rep_cClcanopy");
       Rep_cClcanopy_sum = ConfigTrck.read<bool>("Rep_cClcanopy_sum");
       Rep_cClsnowpack = ConfigTrck.read<bool>("Rep_cClsnowpack");
+      Rep_cClsnowmelt = ConfigTrck.read<bool>("Rep_cClsnowmelt");
       Rep_cClponding = ConfigTrck.read<bool>("Rep_cClponding");
       Rep_cClchannel = ConfigTrck.read<bool>("Rep_cClchannel");
+      Rep_cClinfilt = ConfigTrck.read<bool>("Rep_cClinfilt");
       Rep_cClsoil1 = ConfigTrck.read<bool>("Rep_cClsoil1");
       Rep_cClsoil2 = ConfigTrck.read<bool>("Rep_cClsoil2");
       Rep_cClsoilUp = ConfigTrck.read<bool>("Rep_cClsoilUp");
@@ -242,8 +265,10 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_cClcanopy = ConfigTrck.read<bool>("Ts_cClcanopy");
       RepTs_cClcanopy_sum = ConfigTrck.read<bool>("Ts_cClcanopy_sum");
       RepTs_cClsnowpack = ConfigTrck.read<bool>("Ts_cClsnowpack");
+      RepTs_cClsnowmelt = ConfigTrck.read<bool>("Ts_cClsnowmelt");
       RepTs_cClponding = ConfigTrck.read<bool>("Ts_cClponding");
       RepTs_cClchannel = ConfigTrck.read<bool>("Ts_cClchannel");
+      RepTs_cClinfilt = ConfigTrck.read<bool>("Ts_cClinfilt");
       RepTs_cClsoil1 = ConfigTrck.read<bool>("Ts_cClsoil1");
       RepTs_cClsoil2 = ConfigTrck.read<bool>("Ts_cClsoil2");
       RepTs_cClsoilUp = ConfigTrck.read<bool>("Ts_cClsoilUp");
@@ -271,12 +296,19 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       ConfigTrck.readInto(fn_Agesoil3, "init_Age_soil3");
       //ConfigTrck.readInto(fn_Agegroundwater, "init_Age_groundwater");
       //ConfigTrck.readInto(fn_Agechannel, "init_Age_channel");
+
+      // Netcdf output map
+      if(!MapTsOutputType.compare("netcdf"))
+        ConfigTrck.readInto(fn_outMaps_Age, "outMaps_Age");
+
       // Report maps
       Rep_Agecanopy = ConfigTrck.read<bool>("Rep_Agecanopy");
       Rep_Agecanopy_sum = ConfigTrck.read<bool>("Rep_Agecanopy_sum");
       Rep_Agesnowpack = ConfigTrck.read<bool>("Rep_Agesnowpack");
+      Rep_Agesnowmelt = ConfigTrck.read<bool>("Rep_Agesnowmelt");
       Rep_Ageponding = ConfigTrck.read<bool>("Rep_Ageponding");
       Rep_Agechannel = ConfigTrck.read<bool>("Rep_Agechannel");
+      Rep_Ageinfilt = ConfigTrck.read<bool>("Rep_Ageinfilt");
       Rep_Agesoil1 = ConfigTrck.read<bool>("Rep_Agesoil1");
       Rep_Agesoil2 = ConfigTrck.read<bool>("Rep_Agesoil2");
       Rep_AgesoilUp = ConfigTrck.read<bool>("Rep_AgesoilUp");
@@ -292,7 +324,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       Rep_AgeevapT_sum = ConfigTrck.read<bool>("Rep_AgeevapT_sum");
       Rep_AgeGWtoChn = ConfigTrck.read<bool>("Rep_AgeGWtoChn");
       Rep_AgeSrftoChn = ConfigTrck.read<bool>("Rep_AgeSrftoChn");
-      Rep_AgeRecharge = ConfigTrck.read<bool>("Rep_AgeRecharge");
+      Rep_Agerecharge = ConfigTrck.read<bool>("Rep_AgeRecharge");
       Rep_Age_MW1 = ConfigTrck.read<bool>("Rep_Agesoil1_MobileWater");
       Rep_Age_MW2 = ConfigTrck.read<bool>("Rep_Agesoil2_MobileWater");
       Rep_Age_MWUp = ConfigTrck.read<bool>("Rep_AgesoilUp_MobileWater");
@@ -305,8 +337,10 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_Agecanopy = ConfigTrck.read<bool>("Ts_Agecanopy");
       RepTs_Agecanopy_sum = ConfigTrck.read<bool>("Ts_Agecanopy_sum");
       RepTs_Agesnowpack = ConfigTrck.read<bool>("Ts_Agesnowpack");
+      RepTs_Agesnowmelt = ConfigTrck.read<bool>("Ts_Agesnowmelt");
       RepTs_Ageponding = ConfigTrck.read<bool>("Ts_Ageponding");
       RepTs_Agechannel = ConfigTrck.read<bool>("Ts_Agechannel");
+      RepTs_Ageinfilt = ConfigTrck.read<bool>("Ts_Ageinfilt");
       RepTs_Agesoil1 = ConfigTrck.read<bool>("Ts_Agesoil1");
       RepTs_Agesoil2 = ConfigTrck.read<bool>("Ts_Agesoil2");
       RepTs_AgesoilUp = ConfigTrck.read<bool>("Ts_AgesoilUp");
@@ -322,7 +356,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_AgeevapT_sum = ConfigTrck.read<bool>("Ts_AgeevapT_sum");
       RepTs_AgeGWtoChn = ConfigTrck.read<bool>("Ts_AgeGWtoChn");
       RepTs_AgeSrftoChn = ConfigTrck.read<bool>("Ts_AgeSrftoChn");
-      RepTs_AgeRecharge = ConfigTrck.read<bool>("Ts_AgeRecharge");
+      RepTs_Agerecharge = ConfigTrck.read<bool>("Ts_AgeRecharge");
       RepTs_Age_MW1 = ConfigTrck.read<bool>("Ts_Agesoil1_MobileWater");
       RepTs_Age_MW2 = ConfigTrck.read<bool>("Ts_Agesoil2_MobileWater");
       RepTs_Age_MWUp = ConfigTrck.read<bool>("Ts_AgesoilUp_MobileWater");

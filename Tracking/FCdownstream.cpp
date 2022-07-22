@@ -34,36 +34,40 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 			    // double &Qk1, double &dtdx, double &dx,
 					int r, int c, int rr, int cc)
 {
-  // Deuterium
-  if(ctrl.sw_2H){
-    _Fd2HLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _d2Hsoil3->matrix[r][c];
-    //_Fd2HLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _d2Hchannel->matrix[r][c];
-    _Fd2HLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * _d2Hchannel->matrix[r][c];
-    _Fd2HLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _d2Hponding->matrix[r][c];
+  // Lateral groundwater signature routing
+  if(bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
+    if(ctrl.sw_2H)
+      _Fd2HLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt *  _d2Hsoil3->matrix[r][c];
+    if(ctrl.sw_18O)
+      _Fd18OLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt * _d18Osoil3->matrix[r][c];
+    if(ctrl.sw_Cl)
+      _FcClLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt * _cClsoil3->matrix[r][c];
+    if(ctrl.sw_Age)
+      _FAgeLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt * _Agesoil3->matrix[r][c];
   }
 
-  // Oxygen 18
-  if(ctrl.sw_18O){
-    _Fd18OLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _d18Osoil3->matrix[r][c];
-    //_Fd18OLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _d18Ochannel->matrix[r][c];
-    _Fd18OLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * _d18Ochannel->matrix[r][c];
-    _Fd18OLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _d18Oponding->matrix[r][c];
+  // Lateral channel signature routing
+  if(bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
+    if(ctrl.sw_2H)
+      _Fd2HLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt *  _d2Hchannel->matrix[r][c];
+    if(ctrl.sw_18O)
+      _Fd18OLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt * _d18Ochannel->matrix[r][c];
+    if(ctrl.sw_Cl)
+      _FcClLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt * _cClchannel->matrix[r][c];
+    if(ctrl.sw_Age)
+      _FAgeLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt * _Agechannel->matrix[r][c];
   }
 
-  // Chloride
-  if(ctrl.sw_Cl){
-    _FcClLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _cClsoil3->matrix[r][c];
-    //_FcClLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _cClchannel->matrix[r][c];
-    _FcClLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * _cClchannel->matrix[r][c];
-    _FcClLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _cClponding->matrix[r][c];
-  }
-
-  // Water age
-  if(ctrl.sw_Age){
-    _FAgeLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _Agesoil3->matrix[r][c];
-    //_FAgeLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _Agechannel->matrix[r][c];
-    _FAgeLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * _Agechannel->matrix[r][c];
-    _FAgeLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _Ageponding->matrix[r][c];
+    // Lateral runoff signature routing
+  if(bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
+    if(ctrl.sw_2H)
+      _Fd2HLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt *  _d2Hponding->matrix[r][c];
+    if(ctrl.sw_18O)
+      _Fd18OLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt * _d18Oponding->matrix[r][c];
+    if(ctrl.sw_Cl)
+      _FcClLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt * _cClponding->matrix[r][c];
+    if(ctrl.sw_Age)
+      _FAgeLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt * _Ageponding->matrix[r][c];
   }
 
 }

@@ -36,7 +36,8 @@
 Tracking::Tracking(Control &ctrl, Basin &bsn)
 {
 
-  // reset the errno value
+  // reset errno just to make sure that any constructor error here are not
+  // "leftovers" from earlier constrcutors' failures
   errno = 0;
   
   // Construct NULL pointer in case the object is not fully constructed
@@ -46,6 +47,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d2Hsnowmelt = NULL;
   _d2Hponding = NULL;
   _d2Hchannel = NULL;
+  _d2Hinfilt = NULL ;
   _d2Hsoil1 = NULL;
   _d2Hsoil2 = NULL;
   _d2Hsoil_12 = NULL;
@@ -58,7 +60,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d2HevapT_sum = NULL;
   _d2HGWtoChn = NULL;
   _d2HSrftoChn = NULL;
-  _d2HRecharge = NULL;
+  _d2Hrecharge = NULL;
   _d2Hleakage = NULL;
   _Fd2HLattoSrf = NULL;
   _Fd2HLattoChn = NULL;
@@ -73,6 +75,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d18Osnowmelt = NULL;
   _d18Oponding = NULL;
   _d18Ochannel = NULL;
+  _d18Oinfilt = NULL ;
   _d18Osoil1 = NULL;
   _d18Osoil2 = NULL;
   _d18Osoil_12 = NULL;
@@ -85,7 +88,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d18OevapT_sum = NULL;
   _d18OGWtoChn = NULL;
   _d18OSrftoChn = NULL;
-  _d18ORecharge = NULL;
+  _d18Orecharge = NULL;
   _d18Oleakage = NULL;
   _Fd18OLattoSrf = NULL;
   _Fd18OLattoChn = NULL;
@@ -100,6 +103,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsnowmelt = NULL;
   _cClponding = NULL;
   _cClchannel = NULL;
+  _cClinfilt = NULL ;
   _cClsoil1 = NULL;
   _cClsoil2 = NULL;
   _cClsoil_12 = NULL;
@@ -109,7 +113,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClGWtop = NULL;
   _cClGWtoChn = NULL;
   _cClSrftoChn = NULL;
-  _cClRecharge = NULL;
+  _cClrecharge = NULL;
   _cClleakage = NULL;
   _FcClLattoSrf = NULL;
   _FcClLattoChn = NULL;
@@ -124,6 +128,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _Agesnowmelt = NULL;
   _Ageponding = NULL;
   _Agechannel = NULL;
+  _Ageinfilt = NULL ;
   _Agesoil1 = NULL;
   _Agesoil2 = NULL;
   _Agesoil_12 = NULL;
@@ -136,7 +141,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _AgeevapT_sum = NULL;
   _AgeGWtoChn = NULL;
   _AgeSrftoChn = NULL;
-  _AgeRecharge = NULL;
+  _Agerecharge = NULL;
   _Ageleakage = NULL;
   _FAgeLattoSrf = NULL;
   _FAgeLattoChn = NULL;
@@ -165,6 +170,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2Hsnowmelt = new grid(*bsn.getDEM());
       _d2Hponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
       _d2Hchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
+      _d2Hinfilt = new grid(*bsn.getDEM());
       _d2Hsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil1, ctrl.MapType);
       _d2Hsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil2, ctrl.MapType);
       _d2Hsoil_12 = new grid(*bsn.getDEM());
@@ -177,7 +183,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2HevapT_sum = new grid(*bsn.getDEM());
       _d2HGWtoChn = new grid(*bsn.getDEM());
       _d2HSrftoChn = new grid(*bsn.getDEM());
-      _d2HRecharge = new grid(*bsn.getDEM());
+      _d2Hrecharge = new grid(*bsn.getDEM());
       _d2Hleakage = new grid(*bsn.getDEM());
       _Fd2HLattoSrf = new grid(*bsn.getDEM());
       _Fd2HLattoChn = new grid(*bsn.getDEM());
@@ -198,6 +204,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     _d18Osnowmelt = new grid(*bsn.getDEM());
     _d18Oponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
     _d18Ochannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
+    _d18Oinfilt = new grid(*bsn.getDEM());
     _d18Osoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil1, ctrl.MapType);
     _d18Osoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil2, ctrl.MapType);
     _d18Osoil_12 = new grid(*bsn.getDEM());
@@ -210,7 +217,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     _d18OevapT_sum = new grid(*bsn.getDEM());
     _d18OGWtoChn = new grid(*bsn.getDEM());
     _d18OSrftoChn = new grid(*bsn.getDEM());
-    _d18ORecharge = new grid(*bsn.getDEM());
+    _d18Orecharge = new grid(*bsn.getDEM());
     _d18Oleakage = new grid(*bsn.getDEM());	    
     _Fd18OLattoSrf = new grid(*bsn.getDEM());
     _Fd18OLattoChn = new grid(*bsn.getDEM());
@@ -231,6 +238,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsnowmelt = new grid(*bsn.getDEM());
   _cClponding = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
   _cClchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
+  _cClinfilt = new grid(*bsn.getDEM());
   _cClsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil1, ctrl.MapType);
   _cClsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil2, ctrl.MapType);
   _cClsoil_12 = new grid(*bsn.getDEM());
@@ -240,7 +248,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClGWtop = new grid(*bsn.getDEM());
   _cClGWtoChn = new grid(*bsn.getDEM());
   _cClSrftoChn = new grid(*bsn.getDEM());
-  _cClRecharge = new grid(*bsn.getDEM());
+  _cClrecharge = new grid(*bsn.getDEM());
   _cClleakage = new grid(*bsn.getDEM());	    
   _FcClLattoSrf = new grid(*bsn.getDEM());
   _FcClLattoChn = new grid(*bsn.getDEM());
@@ -261,6 +269,7 @@ if(ctrl.sw_Age){
   _Agesnowmelt = new grid(*bsn.getDEM());
   _Ageponding = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
   _Agechannel = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
+  _Ageinfilt = new grid(*bsn.getDEM());
   _Agesoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil1, ctrl.MapType);
   _Agesoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil2, ctrl.MapType);
   _Agesoil_12 = new grid(*bsn.getDEM());
@@ -273,7 +282,7 @@ if(ctrl.sw_Age){
   _AgeevapT_sum = new grid(*bsn.getDEM());
   _AgeGWtoChn = new grid(*bsn.getDEM());
   _AgeSrftoChn = new grid(*bsn.getDEM());
-  _AgeRecharge = new grid(*bsn.getDEM());
+  _Agerecharge = new grid(*bsn.getDEM());
   _Ageleakage = new grid(*bsn.getDEM());
   _FAgeLattoSrf = new grid(*bsn.getDEM());
   _FAgeLattoChn = new grid(*bsn.getDEM());
@@ -339,6 +348,8 @@ if(_d2Hponding)
 	delete _d2Hponding;
 if(_d2Hchannel)
   delete _d2Hchannel;
+if(_d2Hinfilt)
+  delete _d2Hinfilt;
 if(_d2Hsoil1)
 	delete _d2Hsoil1;
 if(_d2Hsoil2)
@@ -363,8 +374,8 @@ if(_d2HGWtoChn)
 	delete _d2HGWtoChn;
 if(_d2HSrftoChn)
 	delete _d2HSrftoChn;
-if(_d2HRecharge)
-	delete _d2HRecharge;
+if(_d2Hrecharge)
+	delete _d2Hrecharge;
 if(_d2Hleakage)
 	delete _d2Hleakage;
 if(_Fd2HLattoGW)
@@ -382,6 +393,7 @@ if(_d2H_TB1)
 	delete _d2H_TB1;
 if(_d2H_TB2)
 	delete _d2H_TB2;
+
 if(_d18Ocanopy_sum)
 	delete _d18Ocanopy_sum;
 if(_d18Osnowpack)
@@ -392,6 +404,8 @@ if(_d18Oponding)
   delete _d18Oponding;
 if(_d18Ochannel)
 	delete _d18Ochannel;
+if(_d18Oinfilt)
+  delete _d18Oinfilt;
 if(_d18Osoil1)
 	delete _d18Osoil1;
 if(_d18Osoil2)
@@ -416,8 +430,8 @@ if(_d18OGWtoChn)
 	delete _d18OGWtoChn;
 if(_d18OSrftoChn)
 	delete _d18OSrftoChn;
-if(_d18ORecharge)
-	delete _d18ORecharge;
+if(_d18Orecharge)
+	delete _d18Orecharge;
 if(_d18Oleakage)
 	delete _d18Oleakage;
 if(_Fd18OLattoGW)
@@ -445,6 +459,8 @@ if(_cClponding)
   delete _cClponding;
 if(_cClchannel)
 	delete _cClchannel;
+if(_cClinfilt)
+  delete _cClinfilt;
 if(_cClsoil1)
 	delete _cClsoil1;
 if(_cClsoil2)
@@ -463,8 +479,8 @@ if(_cClGWtoChn)
 	delete _cClGWtoChn;
 if(_cClSrftoChn)
 	delete _cClSrftoChn;
-if(_cClRecharge)
-	delete _cClRecharge;
+if(_cClrecharge)
+	delete _cClrecharge;
 if(_cClleakage)
 	delete _cClleakage;
 if(_FcClLattoGW)
@@ -492,6 +508,8 @@ if(_Ageponding)
   delete _Ageponding;
 if(_Agechannel)
 	delete _Agechannel;
+if(_Ageinfilt)
+    delete _Ageinfilt;
 if(_Agesoil1)
 	delete _Agesoil1;
 if(_Agesoil2)
@@ -516,8 +534,8 @@ if(_AgeGWtoChn)
 	delete _AgeGWtoChn;
 if(_AgeSrftoChn)
 	delete _AgeSrftoChn;
-if(_AgeRecharge)
-	delete _AgeRecharge;
+if(_Agerecharge)
+	delete _Agerecharge;
 if(_Ageleakage)
 	delete _Ageleakage;
 if(_FAgeLattoGW)

@@ -56,7 +56,7 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 	_snow->matrix[row][col] -= dh;
 
 	// Flux tracking after snowmelt
-	_FluxSnowtoSrf->matrix[row][col] = dh;
+	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt;
 	if(ctrl.sw_trck)
 	  trck.MixingV_snow(atm, *this, ctrl, h, dh, row, col);
 

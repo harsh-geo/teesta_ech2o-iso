@@ -52,6 +52,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# " << endl << "# Units (inputs and outputs): " << endl;
     ofOut << "# - Deuterium ratios (2H):   permille" << endl;
     ofOut << "# - Oxygen 18 ratios (18O): permille" << endl;
+    ofOut << "# - Chloride concentration (cCl): mol.L-1" << endl;
     ofOut << "# - Water age:               days" << endl << endl;
     
     ofOut << "## Boolean switches" << endl;
@@ -133,8 +134,15 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "MobileWater_Transition_Head = TPD_transition_head.map # in meters of head" << endl << endl ;
 
     ofOut << "#   " << endl;
-    ofOut << "#Report map section " << endl;
+    ofOut << "# Report map section " << endl;
+    ofOut << "#   " << endl;
+    ofOut << "# Output file names, if netCDF is used" << endl;
+    ofOut << "outMaps_d2H = Maps_Deuterium.nc" << endl;
+    ofOut << "outMaps_d18O = Maps_Oxygen18.nc" << endl;
+    ofOut << "outMaps_cCl = Maps_Chloride.nc" << endl;
+    ofOut << "outMaps_Age = Maps_WaterAge.nc" << endl;
     ofOut << "#   " << endl << endl ;
+
     ofOut << "# If two-pore domain activated  " << endl ;
     ofOut << "Rep_Moisture_MobileWater_L1 = 0" << endl;
     ofOut << "Rep_Moisture_MobileWater_L2 = 0" << endl;
@@ -146,8 +154,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d2Hcanopy = 0" << endl;
     ofOut << "Rep_d2Hcanopy_sum = 0" << endl;
     ofOut << "Rep_d2Hsnowpack = 0" << endl;
+    ofOut << "Rep_d2Hsnowmelt = 0" << endl;
     ofOut << "Rep_d2Hponding = 0" << endl;
     ofOut << "Rep_d2Hchannel = 0" << endl;
+    ofOut << "Rep_d2Hinfilt = 0" << endl;
     ofOut << "Rep_d2Hsoil1 = 0" << endl;
     ofOut << "Rep_d2Hsoil2 = 0" << endl;
     ofOut << "Rep_d2HsoilUp = 0" << endl;
@@ -170,8 +180,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d18Ocanopy = 0" << endl;
     ofOut << "Rep_d18Ocanopy_sum = 0" << endl;
     ofOut << "Rep_d18Osnowpack = 0" << endl;
+    ofOut << "Rep_d18Osnowmelt = 0" << endl;
     ofOut << "Rep_d18Oponding = 0" << endl;
     ofOut << "Rep_d18Ochannel = 0" << endl;
+    ofOut << "Rep_d18Oinfilt = 0" << endl;
     ofOut << "Rep_d18Osoil1 = 0" << endl;
     ofOut << "Rep_d18Osoil2 = 0" << endl;
     ofOut << "Rep_d18OsoilUp = 0" << endl;
@@ -194,8 +206,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_cClcanopy = 0" << endl;
     ofOut << "Rep_cClcanopy_sum = 0" << endl;
     ofOut << "Rep_cClsnowpack = 0" << endl;
+    ofOut << "Rep_cClsnowmelt = 0" << endl;
     ofOut << "Rep_cClponding = 0" << endl;
     ofOut << "Rep_cClchannel = 0" << endl;
+    ofOut << "Rep_cClinfilt = 0" << endl;
     ofOut << "Rep_cClsoil1 = 0" << endl;
     ofOut << "Rep_cClsoil2 = 0" << endl;
     ofOut << "Rep_cClsoilUp = 0" << endl;
@@ -211,8 +225,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_Agecanopy = 0" << endl;
     ofOut << "Rep_Agecanopy_sum = 0" << endl;
     ofOut << "Rep_Agesnowpack = 0" << endl;
+    ofOut << "Rep_Agesnowmelt = 0" << endl;
     ofOut << "Rep_Ageponding = 0" << endl;
     ofOut << "Rep_Agechannel = 0" << endl;
+    ofOut << "Rep_Ageinfilt = 0" << endl;
     ofOut << "Rep_Agesoil1 = 0" << endl;
     ofOut << "Rep_Agesoil2 = 0" << endl;
     ofOut << "Rep_AgesoilUp = 0" << endl;
@@ -253,8 +269,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d2Hcanopy = 0" << endl;
     ofOut << "Ts_d2Hcanopy_sum = 0" << endl;
     ofOut << "Ts_d2Hsnowpack = 0" << endl;
+    ofOut << "Ts_d2Hsnowmelt = 0" << endl;
     ofOut << "Ts_d2Hponding = 0" << endl;
     ofOut << "Ts_d2Hchannel = 1" << endl;
+    ofOut << "Ts_d2Hinfilt = 0" << endl;
     ofOut << "Ts_d2Hsoil1 = 1" << endl;
     ofOut << "Ts_d2Hsoil2 = 1" << endl;
     ofOut << "Ts_d2HsoilUp = 0" << endl;
@@ -277,8 +295,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d18Ocanopy = 0" << endl;
     ofOut << "Ts_d18Ocanopy_sum = 0" << endl;
     ofOut << "Ts_d18Osnowpack = 0 " << endl;
+    ofOut << "Ts_d18Osnowmelt = 0 " << endl;
     ofOut << "Ts_d18Oponding = 0" << endl;
     ofOut << "Ts_d18Ochannel = 1" << endl;
+    ofOut << "Ts_d18Oinfilt = 0 " << endl;
     ofOut << "Ts_d18Osoil1 = 1" << endl;
     ofOut << "Ts_d18Osoil2 = 1" << endl;
     ofOut << "Ts_d18OsoilUp = 0" << endl;
@@ -301,8 +321,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_cClcanopy = 0" << endl;
     ofOut << "Ts_cClcanopy_sum = 0" << endl;
     ofOut << "Ts_cClsnowpack = 0 " << endl;
+    ofOut << "Ts_cClsnowmelt = 0 " << endl;
     ofOut << "Ts_cClponding = 0" << endl;
     ofOut << "Ts_cClchannel = 1" << endl;
+    ofOut << "Ts_cClinfilt = 0 " << endl;
     ofOut << "Ts_cClsoil1 = 1" << endl;
     ofOut << "Ts_cClsoil2 = 1" << endl;
     ofOut << "Ts_cClsoilUp = 0" << endl;
@@ -318,8 +340,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_Agecanopy = 0" << endl;
     ofOut << "Ts_Agecanopy_sum = 0" << endl;
     ofOut << "Ts_Agesnowpack = 1" << endl;
+    ofOut << "Ts_Agesnowmelt = 1" << endl;
     ofOut << "Ts_Ageponding = 0" << endl;
     ofOut << "Ts_Agechannel = 1" << endl;
+    ofOut << "Ts_Ageinfilt = 1" << endl;
     ofOut << "Ts_Agesoil1 = 1" << endl;
     ofOut << "Ts_Agesoil2 = 1" << endl;
     ofOut << "Ts_AgesoilUp = 0" << endl;

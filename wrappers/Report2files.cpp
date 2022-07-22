@@ -29,6 +29,11 @@
  */
 
 #include "Sativa.h"
+#include <iostream>
+#include <string>
+using namespace std;
+
+// === Reporting maps (pcraster way) ----------------------------------------------------
 
 int Report2Maps(){
 
@@ -82,7 +87,7 @@ int Report2Maps(){
   if (oControl->Rep_SWE)
     WriteMapSeries(oBasin->getSnowWaterEquiv(), "SWE", oControl->current_ts_count);
   if (oControl->Rep_Melt)
-    WriteMapSeries(oBasin->getFluxSnowtoSrf(), "Melt", oControl->current_ts_count);
+    WriteMapSeries(oBasin->getFluxSnowmelt(), "Melt", oControl->current_ts_count);
   if (oControl->Rep_Infilt_Cap)
     WriteMapSeries(oBasin->getInfiltCap(), "If", oControl->current_ts_count);
   if (oControl->Rep_Streamflow)
@@ -271,14 +276,16 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getd2Hcanopy_sum(), "dHcnp", oControl->current_ts_count);
     if (oControl->Rep_d2Hprecip)
       WriteMapSeries(oAtmosphere->getd2Hprecip(), "dHpcp", oControl->current_ts_count);
-    if (oControl->Rep_d2Hsnowpack){
+    if (oControl->Rep_d2Hsnowpack)
       WriteMapSeries(oTracking->getd2Hsnowpack(), "dHsnw", oControl->current_ts_count);
+    if (oControl->Rep_d2Hsnowmelt)
       WriteMapSeries(oTracking->getd2Hsnowmelt(), "dHsnwm", oControl->current_ts_count);
-    }
     if (oControl->Rep_d2Hponding)
       WriteMapSeries(oTracking->getd2Hponding(), "dHpnd", oControl->current_ts_count);
     if (oControl->Rep_d2Hchannel)
       WriteMapSeries(oTracking->getd2Hchannel(), "dHchn", oControl->current_ts_count);
+    if (oControl->Rep_d2Hinfilt)
+      WriteMapSeries(oTracking->getd2Hinfilt(), "dHinf", oControl->current_ts_count);
     if (oControl->Rep_d2Hsoil1)
       WriteMapSeries(oTracking->getd2Hsoil1(), "dHsL1", oControl->current_ts_count);
     if (oControl->Rep_d2Hsoil2)
@@ -316,14 +323,16 @@ if (oControl->Rep_TranspiL3acc)
      WriteMapSeries(oTracking->getd18Ocanopy_sum(), "dOcnp", oControl->current_ts_count);
     if (oControl->Rep_d18Oprecip)
       WriteMapSeries(oAtmosphere->getd18Oprecip(), "dOpcp", oControl->current_ts_count);
-    if (oControl->Rep_d18Osnowpack){
+    if (oControl->Rep_d18Osnowpack)
       WriteMapSeries(oTracking->getd18Osnowpack(), "dOsnw", oControl->current_ts_count);
+    if(oControl->Rep_d18Osnowmelt)
       WriteMapSeries(oTracking->getd18Osnowmelt(), "dOsnwm", oControl->current_ts_count);
-    }
     if (oControl->Rep_d18Oponding)
       WriteMapSeries(oTracking->getd18Oponding(), "dOpnd", oControl->current_ts_count);
     if (oControl->Rep_d18Ochannel)
       WriteMapSeries(oTracking->getd18Ochannel(), "dOchn", oControl->current_ts_count);
+    if (oControl->Rep_d18Oinfilt)
+      WriteMapSeries(oTracking->getd18Oinfilt(), "dOinf", oControl->current_ts_count);
     if (oControl->Rep_d18Osoil1)
       WriteMapSeries(oTracking->getd18Osoil1(), "dOsL1", oControl->current_ts_count);
     if (oControl->Rep_d18Osoil2)
@@ -362,14 +371,16 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getcClcanopy_sum(), "Clcnp", oControl->current_ts_count);
     if (oControl->Rep_cClprecip)
       WriteMapSeries(oAtmosphere->getcClprecip(), "Clpcp", oControl->current_ts_count);
-    if (oControl->Rep_cClsnowpack){
+    if (oControl->Rep_cClsnowpack)
       WriteMapSeries(oTracking->getcClsnowpack(), "Clsnw", oControl->current_ts_count);
+    if (oControl->Rep_cClsnowmelt)
       WriteMapSeries(oTracking->getcClsnowmelt(), "Clsnwm", oControl->current_ts_count);
-    }
     if (oControl->Rep_cClponding)
       WriteMapSeries(oTracking->getcClponding(), "Clpnd", oControl->current_ts_count);
     if (oControl->Rep_cClchannel)
       WriteMapSeries(oTracking->getcClchannel(), "Clchn", oControl->current_ts_count);
+    if (oControl->Rep_cClinfilt)
+      WriteMapSeries(oTracking->getcClinfilt(), "Clinf", oControl->current_ts_count);
     if (oControl->Rep_cClsoil1)
       WriteMapSeries(oTracking->getcClsoil1(), "ClsL1", oControl->current_ts_count);
     if (oControl->Rep_cClsoil2)
@@ -399,14 +410,16 @@ if (oControl->Rep_TranspiL3acc)
   if(oControl->sw_trck && oControl->sw_Age){
     if (oControl->Rep_Agecanopy_sum)
      WriteMapSeries(oTracking->getAgecanopy_sum(), "Agecnp", oControl->current_ts_count);
-    if (oControl->Rep_Agesnowpack){
+    if (oControl->Rep_Agesnowpack)
       WriteMapSeries(oTracking->getAgesnowpack(), "Agesnw", oControl->current_ts_count);
+    if (oControl->Rep_Agesnowmelt)
       WriteMapSeries(oTracking->getAgesnowmelt(), "Agesnwm", oControl->current_ts_count);
-    }
     if (oControl->Rep_Ageponding)
       WriteMapSeries(oTracking->getAgeponding(), "Agepnd", oControl->current_ts_count);
     if (oControl->Rep_Agechannel)
       WriteMapSeries(oTracking->getAgechannel(), "Agechn", oControl->current_ts_count);
+    if (oControl->Rep_Ageinfilt)
+      WriteMapSeries(oTracking->getAgeinfilt(), "Ageinf", oControl->current_ts_count);
     if (oControl->Rep_Agesoil1)
       WriteMapSeries(oTracking->getAgesoil1(), "AgesL1", oControl->current_ts_count);
     if (oControl->Rep_Agesoil2)
@@ -431,8 +444,8 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getAgeGWtoChn(), "AgeGWQ", oControl->current_ts_count);
     if (oControl->Rep_AgeSrftoChn)
       WriteMapSeries(oTracking->getAgeSrftoChn(), "AgeSrfQ", oControl->current_ts_count);
-    if (oControl->Rep_AgeRecharge)
-      WriteMapSeries(oTracking->getAgeRecharge(), "AgeR", oControl->current_ts_count);
+    if (oControl->Rep_Agerecharge)
+      WriteMapSeries(oTracking->getAgerecharge(), "AgeR", oControl->current_ts_count);
 
     if(oControl->sw_TPD){
       if (oControl->Rep_Age_MW1)
@@ -668,17 +681,10 @@ if (oControl->Rep_TranspiL3acc)
 
   return EXIT_SUCCESS;
 }
-////////////////////////////////////////Time series output section/////////////////////////////////////////
+
+// === Reporting time series (pcraster way) ----------------------------------------------------
 
 int Report2Ts(){
-
-  if(oControl->RepTs_OutletDischarge){
-    if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "OutletDisch.tab");
-    oReport->ReportVectCells(oBasin->getDailyOvlndOutput(),
-			     oControl->path_ResultsFolder + "OutletDisch.tab",
-			     oControl->current_ts_count);
-  }
 
   if (oControl->RepTs_Long_Rad_Down){
     if(oControl->GetTimeStep() <= oControl->report_times)
@@ -771,10 +777,17 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
+  if(oControl->RepTs_OutletDischarge){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "OutletDisch.tab");
+    oReport->ReportVectCells(oBasin->getDailyOvlndOutput(),
+           oControl->path_ResultsFolder + "OutletDisch.tab",
+           oControl->current_ts_count);
+  }
 
   if (oControl->RepTs_Canopy_Water_Stor_sum){
     if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "CanopyWaterSotr.tab");
+      oReport->RenameFile(oControl->path_ResultsFolder + "CanopyWaterStor.tab");
     oReport->ReportTimeSeries(oBasin->getCanopyStorage(),
 			      oControl->path_ResultsFolder + "CanopyWaterStor.tab",
 			      oControl->current_ts_count);
@@ -792,7 +805,7 @@ int Report2Ts(){
 
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Snowmelt.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxSnowtoSrf(),
+    oReport->ReportTimeSeries(oBasin->getFluxSnowmelt(),
 			      oControl->path_ResultsFolder + "Snowmelt.tab",
 			      oControl->current_ts_count);
   }
@@ -1306,6 +1319,13 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d2H_snowpack.tab",
 				oControl->current_ts_count);
     }
+    if (oControl->RepTs_d2Hsnowmelt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_snowmelt.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hsnowmelt(),
+        oControl->path_ResultsFolder + "d2H_snowmelt.tab",
+        oControl->current_ts_count);
+    }
 
     if (oControl->RepTs_d2Hponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1319,6 +1339,14 @@ int Report2Ts(){
   oReport->RenameFile(oControl->path_ResultsFolder + "d2H_channel.tab");
       oReport->ReportTimeSeries(oTracking->getd2Hchannel(),
         oControl->path_ResultsFolder + "d2H_channel.tab",
+        oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d2Hinfilt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d2H_infilt.tab");
+      oReport->ReportTimeSeries(oTracking->getd2Hinfilt(),
+        oControl->path_ResultsFolder + "d2H_infilt.tab",
         oControl->current_ts_count);
     }
 
@@ -1452,7 +1480,13 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_snowpack.tab",
 				oControl->current_ts_count);
     }
-
+    if (oControl->RepTs_d18Osnowmelt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_snowmelt.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Osnowmelt(),
+        oControl->path_ResultsFolder + "d18O_snowmelt.tab",
+        oControl->current_ts_count);
+    }
     if (oControl->RepTs_d18Oponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_ponding.tab");
@@ -1465,6 +1499,14 @@ int Report2Ts(){
   oReport->RenameFile(oControl->path_ResultsFolder + "d18O_channel.tab");
       oReport->ReportTimeSeries(oTracking->getd18Ochannel(),
         oControl->path_ResultsFolder + "d18O_channel.tab",
+        oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_d18Oinfilt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "d18O_infilt.tab");
+      oReport->ReportTimeSeries(oTracking->getd18Oinfilt(),
+        oControl->path_ResultsFolder + "d18O_infilt.tab",
         oControl->current_ts_count);
     }
 
@@ -1598,7 +1640,13 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "cCl_snowpack.tab",
 				oControl->current_ts_count);
     }
-
+    if (oControl->RepTs_cClsnowmelt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_snowmelt.tab");
+      oReport->ReportTimeSeries(oTracking->getcClsnowmelt(),
+        oControl->path_ResultsFolder + "cCl_snowmelt.tab",
+        oControl->current_ts_count);
+    }
     if (oControl->RepTs_cClponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_ponding.tab");
@@ -1612,6 +1660,14 @@ int Report2Ts(){
   oReport->RenameFile(oControl->path_ResultsFolder + "cCl_channel.tab");
       oReport->ReportTimeSeries(oTracking->getcClchannel(),
         oControl->path_ResultsFolder + "cCl_channel.tab",
+        oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_cClinfilt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "cCl_infilt.tab");
+      oReport->ReportTimeSeries(oTracking->getcClinfilt(),
+        oControl->path_ResultsFolder + "cCl_infilt.tab",
         oControl->current_ts_count);
     }
 
@@ -1718,7 +1774,13 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "Age_snowpack.tab",
 				oControl->current_ts_count);
     }
-
+    if (oControl->RepTs_Agesnowmelt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "Age_snowmelt.tab");
+      oReport->ReportTimeSeries(oTracking->getAgesnowmelt(),
+        oControl->path_ResultsFolder + "Age_snowmelt.tab",
+        oControl->current_ts_count);
+    }
     if (oControl->RepTs_Ageponding){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "Age_ponding.tab");
@@ -1732,6 +1794,14 @@ int Report2Ts(){
   oReport->RenameFile(oControl->path_ResultsFolder + "Age_channel.tab");
       oReport->ReportTimeSeries(oTracking->getAgechannel(),
         oControl->path_ResultsFolder + "Age_channel.tab",
+        oControl->current_ts_count);
+    }
+
+    if (oControl->RepTs_Ageinfilt){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+  oReport->RenameFile(oControl->path_ResultsFolder + "Age_infilt.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeinfilt(),
+        oControl->path_ResultsFolder + "Age_infilt.tab",
         oControl->current_ts_count);
     }
 
@@ -1824,7 +1894,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "Age_SrftoChn.tab",
 				oControl->current_ts_count);
     }
-    if (oControl->RepTs_AgeRecharge){
+    if (oControl->RepTs_Agerecharge){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "Age_Recharge.tab");
       oReport->ReportTimeSeries(oTracking->getAgeSrftoChn(),

@@ -81,6 +81,7 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "MapTypes = csf" << endl;
     ofOut << "Species_State_Variable_Input_Method = tables # maps or tables" << endl << endl;
+    ofOut << "MapTs_Output_Format = netcdf # pcraster or netcdf" << endl << endl;
 
     ofOut << "#== Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
@@ -132,7 +133,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Clim_input_tstep = 86400 # seconds (daily)" << endl;
     ofOut << "Report_interval = 86400 # seconds (daily)" << endl ;
     ofOut << "ReportMap_interval = 86400 # seconds (daily)" << endl ;
-    ofOut << "ReportMap_starttime = 86400 # seconds (from first time step)" << endl << endl;
+    ofOut << "ReportMap_starttime = 86400 # seconds (from first time step)" << endl ;
 
     ofOut << "#" << endl;
     ofOut << "# Climate input information" << endl;
@@ -158,8 +159,13 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Site geometry : Digital Elevation Model and slope:" << endl;
     ofOut << "DEM = DEM.map" << endl;
     ofOut << "Slope = slope.map " << endl ;
-    ofOut << "#" << endl << "# Local drainage direction" << endl << "#" << endl;
+    ofOut << "#" << endl << "# Local drainage direction" << endl ;
     ofOut << "local_drain_direc = ldd.map" << endl;
+    ofOut << "#   " << endl;
+    ofOut << "# Subsurface domain depth " << endl ;
+    ofOut << "Soil_depth = soildepth.map " << endl;
+    ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
+    ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;
 
     ofOut << "#   " << endl;
     ofOut << "# Hydrologic Initial Conditions  " << endl;
@@ -177,7 +183,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "channel_gw_transfer_param = chanparam.map" << endl;
     ofOut << "mannings_n = chanmanningn.map" << endl << endl ;
     ofOut << "# Subsurface parameters  " << endl;
-    ofOut << "Top-of-profile_Horiz_Hydraulic_Conductivity = Khsat.map " << endl;
+    ofOut << "Horiz_Hydraulic_Conductivity = Khsat.map " << endl;
     ofOut << "# if Ksat profile = 1" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Profile_Coeff = kKhsat.map " << endl;
     ofOut << "# if Ksat profile = 2" << endl;
@@ -185,7 +191,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Horiz_Hydraulic_Conductivity_Layer3 = Khsat.L3.map" << endl << endl;
 
     ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl << endl ;
-    ofOut << "Top-of-profile_Porosity = poros.map " << endl;
+    ofOut << "Porosity = poros.map " << endl;
     ofOut << "# if poros profile = 1" << endl;
     ofOut << "Porosity_Profile_Coeff = kporos.map" << endl;
     ofOut << "# if poros profile = 2" << endl;
@@ -205,15 +211,13 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Residual_soil_moisture_Layer2 = theta_r.map" << endl;
     ofOut << "Residual_soil_moisture_Layer3 = theta_r.map" << endl << endl ;
 
-    ofOut << "Soil_depth = soildepth.map " << endl;
-    ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
-    ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;
     ofOut << "Veget_water_use_param1 = Wc.map " << endl;
     ofOut << "Veget_water_use_param2 = Wp.map " << endl;
     //ofOut << "Fraction_roots_soil_layer_1 = rootfrac1.map " << endl;
     //ofOut << "Fraction_roots_soil_layer_2 = rootfrac2.map " << endl;
     //ofOut << "Root_profile_coeff = Kroot.map " << endl;
     ofOut << "Soil_bedrock_leakance = leakance.map " << endl << endl;
+
     ofOut << "Albedo = albedo.map" << endl;
     ofOut << "Surface_emissivity = emissivity.map" << endl;
     ofOut << "Dry_Soil_Heat_Capacity = soilheatcap.map" << endl;
@@ -237,10 +241,23 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Species_Height_table = SpeciesHeight.tab " << endl;
     ofOut << "Species_RootMass_table = SpecsRootDensity.tab " << endl << endl;
 
-    ofOut << "#   " << endl;
-    ofOut << "#Report map section " << endl;
-    ofOut << "#   " << endl << endl ;
+    ofOut << "# Report catchment-scale vegetation state " << endl;
     ofOut << "Report_Vegetation_Summary = 0 " << endl << endl ;
+
+    ofOut << "#   " << endl;
+    ofOut << "# Report map section " << endl;
+    ofOut << "#   " << endl << endl ;
+
+    ofOut << "# Output file names, if netCDF is used" << endl;
+    ofOut << "outMaps_Climate = Maps_Climate.nc" << endl;
+    ofOut << "outMaps_Hydro_Storage = Maps_HydroStorage.nc" << endl;
+    ofOut << "outMaps_Hydro_Fluxes = Maps_HydroFluxes.nc" << endl;
+    ofOut << "outMaps_Cumulated_Hydro_Fluxes = Maps_HydroFluxesCumulated.nc" << endl;
+    ofOut << "outMaps_Energy_Balance = Maps_Energy.nc" << endl;
+    ofOut << "outMaps_Vegetation_State = Maps_Vegetation.nc" << endl;
+    ofOut << "#   " << endl << endl ;
+
+    ofOut << "# - Climate" << endl ;
     ofOut << "Report_Long_Rad_Down = 0 " << endl;
     ofOut << "Report_Short_Rad_Down = 0 " << endl;
     ofOut << "Report_Precip = 0 " << endl;
@@ -250,10 +267,10 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_MinAir_Temperature = 0 " << endl;
     ofOut << "Report_MaxAir_Temperature = 0 " << endl << endl;
 
+    ofOut << "# - Hydro Storage" << endl ;
+    ofOut << "Report_Canopy_Water_Stor_sum = 0 " << endl ;
+    ofOut << "Report_Canopy_Water_Stor = 0 " << endl;
     ofOut << "Report_SWE = 0 " << endl;
-    ofOut << "Report_Snowmelt = 0 " << endl;
-    ofOut << "Report_Infilt_Cap = 0 " << endl;
-    ofOut << "Report_Streamflow = 0 " << endl;
     ofOut << "Report_Saturation_Area = 0 " << endl;
     ofOut << "Report_Ponding = 0 " << endl;
     ofOut << "Report_Channel_Storage = 0 " << endl;
@@ -264,16 +281,71 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Soil_Water_Content_L3 = 0 " << endl;
     ofOut << "Report_WaterTableDepth = 0 " << endl;
     ofOut << "Report_WaterTableDepth_perched = 0 " << endl;
-    ofOut << "# Maps of time-constant variables (only reported once) --" << endl;
-    ofOut << "Report_RootZone_in_L1 = 0 " << endl;
-    ofOut << "Report_RootZone_in_L2 = 0 " << endl;
-    ofOut << "Report_RootZone_in_L3 = 0 " << endl;
-    ofOut << "Report_Field_Capacity_L1 = 0 " << endl;
-    ofOut << "Report_Field_Capacity_L2 = 0 " << endl;
-    ofOut << "Report_Field_Capacity_L3 = 0 " << endl;
-    ofOut << "# -------------------------------------------------------" << endl ;
     ofOut << "Report_Soil_Sat_Deficit = 0 " << endl;
     ofOut << "Report_Ground_Water = 0 " << endl;
+    ofOut << "# Maps of time-constant variables" << endl;
+    ofOut << "Report_Field_Capacity_L1 = 0 " << endl;
+    ofOut << "Report_Field_Capacity_L2 = 0 " << endl;
+    ofOut << "Report_Field_Capacity_L3 = 0 " << endl << endl ;
+
+    ofOut << "# - Hydro Fluxes" << endl;
+    ofOut << "Report_Streamflow = 0 " << endl;
+    ofOut << "Report_Total_ET = 0 " << endl;
+    ofOut << "Report_Transpiration_sum = 0 " << endl;
+    ofOut << "Report_Transpiration_Layer1 = 0 " << endl;
+    ofOut << "Report_Transpiration_Layer2 = 0 " << endl;
+    ofOut << "Report_Transpiration_Layer3 = 0 " << endl;
+    ofOut << "Report_Einterception_sum = 0 " << endl;
+    ofOut << "Report_Esoil_sum = 0 " << endl;
+    ofOut << "Report_species_ET = 0 " << endl;
+    ofOut << "Report_Transpiration = 0 " << endl;
+    ofOut << "Report_Einterception = 0 " << endl;
+    ofOut << "Report_Esoil = 0 " << endl << endl;
+    ofOut << "Report_Throughfall = 0" << endl ;
+    ofOut << "Report_Snowmelt = 0 " << endl;
+    ofOut << "Report_Infiltration = 0" << endl ;
+    ofOut << "Report_Infilt_Cap = 0 " << endl;
+    ofOut << "Report_Percolation_to_Layer2 = 0" << endl ;
+    ofOut << "Report_Percolation_to_Layer3 = 0" << endl ;
+    ofOut << "Report_Groundwater_Recharge = 0" << endl ;
+    ofOut << "Report_Leakage_Out_of_System = 0" << endl ;
+    ofOut << "Report_GW_to_Channel = 0 " << endl;
+    ofOut << "Report_Surface_to_Channel = 0 " << endl;
+    ofOut << "Report_Return_Flow_Surface = 0" << endl ;
+    ofOut << "Report_Return_Flow_to_Layer1 = 0" << endl ;
+    ofOut << "Report_Return_Flow_to_Layer2 = 0" << endl ;
+    ofOut << "Report_Overland_Inflow = 0" << endl ;
+    ofOut << "Report_Stream_Inflow = 0" << endl;
+    ofOut << "Report_Groundwater_Inflow = 0 " << endl ;
+    ofOut << "Report_Overland_Outflow = 0" << endl ;
+    ofOut << "Report_Stream_Outflow = 0" << endl;
+    ofOut << "Report_Groundwater_Outflow = 0" << endl << endl ;
+
+    ofOut << "# - Hydro Fluxes (cumulated)" << endl;
+    ofOut << "Report_Transpiration_acc = 0" << endl ;
+    ofOut << "Report_Transpiration_Layer1_acc = 0" << endl ;
+    ofOut << "Report_Transpiration_Layer2_acc = 0" << endl ;
+    ofOut << "Report_Transpiration_Layer3_acc = 0" << endl ;
+    ofOut << "Report_E_Interception_acc = 0" << endl ;
+    ofOut << "Report_Soil_Evaporation_acc = 0" << endl ;
+    ofOut << "Report_Leakage_Out_of_System_acc = 0" << endl ;
+    ofOut << "Report_GW_to_Channel_acc = 0 " << endl;
+    ofOut << "Report_Surface_to_Channel_acc = 0 " << endl;
+    ofOut << "Report_Infiltration_acc = 0" << endl ;
+    ofOut << "Report_Percolation_to_Layer2_acc = 0" << endl ;
+    ofOut << "Report_Percolation_to_Layer3_acc = 0" << endl ;
+    ofOut << "Report_Groundwater_Recharge_acc = 0" << endl ;
+    ofOut << "Report_Return_Flow_Surface_acc = 0" << endl ;
+    ofOut << "Report_Return_Flow_to_Layer1_acc = 0" << endl ;
+    ofOut << "Report_Return_Flow_to_Layer2_acc = 0" << endl ;
+    ofOut << "Report_Overland_Inflow_acc = 0" << endl ;
+    ofOut << "Report_Stream_Inflow_acc = 0" << endl ;
+    ofOut << "Report_Groundwater_Inflow_acc = 0" << endl ;
+    ofOut << "Report_Overland_Outflow_acc = 0" << endl ;
+    ofOut << "Report_Stream_Outflow_acc = 0" << endl ;
+    ofOut << "Report_Groundwater_Outflow_acc = 0" << endl << endl;
+
+    ofOut << "# - Energy balance" << endl ;
     ofOut << "Report_Surface_Net_Rad = 0 " << endl;
     ofOut << "Report_Vegetation_Net_Rad = 0 " << endl;
     ofOut << "Report_Total_Net_Rad = 0 " << endl;
@@ -286,16 +358,14 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Grnd_Heat = 0 " << endl;
     ofOut << "Report_Snow_Heat = 0 " << endl;
     ofOut << "Report_Soil_Temperature = 0 " << endl;
-    ofOut << "Report_Skin_Temperature = 0 " << endl << endl;
+    ofOut << "Report_Skin_Temperature = 0 " << endl ;
+    ofOut << "Report_Canopy_Temp = 0 " << endl;
+    ofOut << "Report_Canopy_NetR = 0 " << endl;
+    ofOut << "Report_Canopy_LE_E = 0 " << endl;
+    ofOut << "Report_Canopy_LE_T = 0 " << endl;
+    ofOut << "Report_Canopy_Sens_Heat = 0 " << endl << endl;
 
-    ofOut << "Report_Total_ET = 0 " << endl;
-    ofOut << "Report_Transpiration_sum = 0 " << endl;
-    ofOut << "Report_Transpiration_Layer1 = 0 " << endl;
-    ofOut << "Report_Transpiration_Layer2 = 0 " << endl;
-    ofOut << "Report_Transpiration_Layer3 = 0 " << endl;
-    ofOut << "Report_Einterception_sum = 0 " << endl;
-    ofOut << "Report_Esoil_sum = 0 " << endl;
-    ofOut << "Report_Canopy_Water_Stor_sum = 0 " << endl ;
+    ofOut << "# - Vegetation state" << endl;
     ofOut << "Report_GPP_sum = 0 " << endl;
     ofOut << "Report_NPP_sum = 0 " << endl;
     ofOut << "Report_Root_Allocation_sum = 0 " << endl ;
@@ -305,8 +375,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Stem_Biomass_sum = 0 " << endl ;
     ofOut << "Report_Leaf_Biomass_sum = 0 " << endl ;
     ofOut << "Report_Root_Decay_sum = 0 " << endl ;
-    ofOut << "Report_Leaf_Fall_sum = 0 " << endl  << endl;
-
+    ofOut << "Report_Leaf_Fall_sum = 0 " << endl  ;
     ofOut << "Report_Veget_frac = 0 " << endl;
     ofOut << "Report_Stem_Density = 0 " << endl;
     ofOut << "Report_RootFracL1_species = 0 " << endl;
@@ -319,63 +388,17 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Basal_Area = 0 " << endl;
     ofOut << "Report_Tree_Height = 0 " << endl;
     ofOut << "Report_Root_Mass = 0 " << endl;
-    ofOut << "Report_Canopy_Temp = 0 " << endl;
-    ofOut << "Report_Canopy_NetR = 0 " << endl;
-    ofOut << "Report_Canopy_LE_E = 0 " << endl;
-    ofOut << "Report_Canopy_LE_T = 0 " << endl;
-    ofOut << "Report_Canopy_Sens_Heat = 0 " << endl;
-    ofOut << "Report_Canopy_Water_Stor = 0 " << endl;
-    ofOut << "Report_species_ET = 0 " << endl;
-    ofOut << "Report_Transpiration = 0 " << endl;
-    ofOut << "Report_Einterception = 0 " << endl;
-    ofOut << "Report_Esoil = 0 " << endl << endl;
-
-    ofOut << "# Internal fluxes" << endl;
-    ofOut << "Report_GW_to_Channel = 0 " << endl;
-    ofOut << "Report_Surface_to_Channel = 0 " << endl;
-    ofOut << "Report_Throughfall = 0" << endl ;
-    ofOut << "Report_Infiltration = 0" << endl ;
-    ofOut << "Report_Return_Flow_Surface = 0" << endl ;
-    ofOut << "Report_Percolation_to_Layer2 = 0" << endl ;
-    ofOut << "Report_Return_Flow_to_Layer1 = 0" << endl ;
-    ofOut << "Report_Percolation_to_Layer3 = 0" << endl ;
-    ofOut << "Report_Groundwater_Recharge = 0" << endl ;
-    ofOut << "Report_Leakage_Out_of_System = 0" << endl ;
-    ofOut << "Report_Return_Flow_to_Layer2 = 0" << endl ;
-
-    ofOut << "Report_Overland_Inflow = 0" << endl ;
-    ofOut << "Report_Stream_Inflow = 0" << endl;
-    ofOut << "Report_Groundwater_Inflow = 0 " << endl ;
-    ofOut << "Report_Overland_Outflow = 0" << endl ;
-    ofOut << "Report_Stream_Outflow = 0" << endl;
-    ofOut << "Report_Groundwater_Outflow = 0" << endl ;
-
-    ofOut << "# (cumulated fluxes)" << endl;
-    ofOut << "Report_Infiltration_acc = 0" << endl ;
-    ofOut << "Report_Return_Flow_Surface_acc = 0" << endl ;
-    ofOut << "Report_Percolation_to_Layer2_acc = 0" << endl ;
-    ofOut << "Report_Return_Flow_to_Layer1_acc = 0" << endl ;
-    ofOut << "Report_Percolation_to_Layer3_acc = 0" << endl ;
-    ofOut << "Report_Groundwater_Recharge_acc = 0" << endl ;
-    ofOut << "Report_Leakage_Out_of_System_acc = 0" << endl ;
-    ofOut << "Report_Return_Flow_to_Layer2_acc = 0" << endl ;
-    ofOut << "Report_Soil_Evaporation_acc = 0" << endl ;
-    ofOut << "Report_Transpiration_Layer1_acc = 0" << endl ;
-    ofOut << "Report_Transpiration_Layer2_acc = 0" << endl ;
-    ofOut << "Report_Transpiration_Layer3_acc = 0" << endl ;
-    ofOut << "Report_Overland_Inflow_acc = 0" << endl ;
-    ofOut << "Report_Stream_Inflow_acc = 0" << endl ;
-    ofOut << "Report_Groundwater_Inflow_acc = 0" << endl ;
-    ofOut << "Report_Overland_Outflow_acc = 0" << endl ;
-    ofOut << "Report_Stream_Outflow_acc = 0" << endl ;
-    ofOut << "Report_Groundwater_Outflow_acc = 0" << endl << endl;
-    ofOut << "Report_GW_to_Channel_acc = 0 " << endl;
-    ofOut << "Report_Surface_to_Channel_acc = 0 " << endl;
+    ofOut << "# Maps of time-constant variables" << endl;
+    ofOut << "Report_RootZone_in_L1 = 0 " << endl;
+    ofOut << "Report_RootZone_in_L2 = 0 " << endl;
+    ofOut << "Report_RootZone_in_L3 = 0 " << endl << endl;
 
     ofOut << "# ---------   " << endl;
     ofOut << "# Report time series section " << endl;
     ofOut << "#   " << endl << endl;
-    ofOut << "TS_mask = Tsmask.map # map of where time series are located" << endl << "#" << endl;
+    ofOut << "# Map of where time series are located" << endl ;
+    ofOut << "TS_mask = Tsmask.map " << endl << "#" << endl;
+
     ofOut << "Ts_OutletDischarge = 1 " << endl;
     ofOut << "Ts_Long_Rad_Down = 0 " << endl;
     ofOut << "Ts_Short_Rad_Down = 0 " << endl;

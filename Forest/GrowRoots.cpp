@@ -34,14 +34,14 @@ int Forest::GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
 
 	// Root decay cannot result in more than 95% loss of root mass in one go
 	_species[spec]._RootDecay->matrix[row][col] = min<REAL8>(
-		_species[spec]._RootMass->matrix[row][col]*_species[spec].RootTurnover*dt,
-		0.95*_species[spec]._RootMass->matrix[row][col] +
+		_species[spec]._RootMass->matrix[row][col]*_species[spec].RootTurnover,
+		0.95*_species[spec]._RootMass->matrix[row][col] / dt +
 		_species[spec]._Del_RootMass->matrix[row][col]);
 
 	// Update 
 	_species[spec]._RootMass->matrix[row][col] += \
-		_species[spec]._Del_RootMass->matrix[row][col] - \
-		_species[spec]._RootDecay->matrix[row][col] ;
+		(_species[spec]._Del_RootMass->matrix[row][col] - \
+		_species[spec]._RootDecay->matrix[row][col]) * dt ;
 
 	return EXIT_SUCCESS;
 

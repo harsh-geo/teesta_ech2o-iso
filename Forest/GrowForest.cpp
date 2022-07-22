@@ -149,7 +149,7 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
           fw = Calculate_fw(_species[j]._CanopyConductance->matrix[r][c],
             gsmax, Wr, Wc, Wp);
 
-          _species[j]._GPP->matrix[r][c] = sqrtl(alpha * par * wue * E) * fa* ft; // * fw;
+          _species[j]._GPP->matrix[r][c] = sqrtl(alpha * par * wue * E) * fa* ft / dt ; // * fw;
           _species[j]._NPP->matrix[r][c] = _species[j]._GPP->matrix[r][c] * _species[j].GPP2NPP;
 
           if (_species[j].vegtype == 2){

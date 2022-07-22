@@ -42,6 +42,7 @@
 
 int grid::PCRMap2grid(std::string fname)
 {
+
 	UINT4 cells = 0; REAL8 data;
 	MAP *pcrMap = Mopen(fname.c_str(), M_READ);
 

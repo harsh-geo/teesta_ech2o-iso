@@ -8,6 +8,7 @@ CPP_SRCS += \
 ../Hydro/CalcCatchArea.cpp \
 ../Hydro/CalcFracMobileWater.cpp \
 ../Hydro/CalcInitialStreamStorage.cpp \
+../Hydro/CalcInitialVegetationState.cpp \
 ../Hydro/CalcSoilResist.cpp \
 ../Hydro/CalcPropLayers.cpp \
 ../Hydro/CalcRootDistrib.cpp \
@@ -16,7 +17,7 @@ CPP_SRCS += \
 ../Hydro/CalculateGroundwater.cpp \
 ../Hydro/CalculateSatArea.cpp \
 ../Hydro/CanopyInterception.cpp \
-../Hydro/GWrouting.cpp \
+../Hydro/LateralRouting.cpp \
 ../Hydro/Infilt_GreenAmpt.cpp \
 ../Hydro/KinematicWave.cpp \
 ../Hydro/SnowOutputPhase.cpp \
@@ -31,6 +32,7 @@ OBJS += \
 ./Hydro/CalcCatchArea.o \
 ./Hydro/CalcFracMobileWater.o \
 ./Hydro/CalcInitialStreamStorage.o \
+./Hydro/CalcInitialVegetationState.o \
 ./Hydro/CalcPropLayers.o \
 ./Hydro/CalcRootDistrib.o \
 ./Hydro/CalcSoilResist.o \
@@ -39,7 +41,7 @@ OBJS += \
 ./Hydro/CalculateGroundwater.o \
 ./Hydro/CalculateSatArea.o \
 ./Hydro/CanopyInterception.o \
-./Hydro/GWrouting.o \
+./Hydro/LateralRouting.o \
 ./Hydro/Infilt_GreenAmpt.o \
 ./Hydro/KinematicWave.o \
 ./Hydro/SnowOutputPhase.o \
@@ -54,6 +56,7 @@ CPP_DEPS += \
 ./Hydro/CalcCatchArea.d \
 ./Hydro/CalcFracMobileWater.d \
 ./Hydro/CalcInitialStreamStorage.d \
+./Hydro/CalcInitialVegetationState.d \
 ./Hydro/CalcSoilResist.d \
 ./Hydro/CalcRootDistrib.d \
 ./Hydro/CalcPropLayers.d \
@@ -62,7 +65,7 @@ CPP_DEPS += \
 ./Hydro/CalculateSatArea.d \
 ./Hydro/CalculateGroundwater.d \
 ./Hydro/CanopyInterception.d \
-./Hydro/GWrouting.d \
+./Hydro/LateralRouting.d \
 ./Hydro/Infilt_GreenAmpt.d \
 ./Hydro/KinematicWave.d \
 ./Hydro/SnowOutputPhase.d \

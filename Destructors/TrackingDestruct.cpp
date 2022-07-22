@@ -42,6 +42,8 @@ Tracking::~Tracking(){
     delete _d2Hponding;
   if(_d2Hchannel)
     delete _d2Hchannel;
+  if(_d2Hinfilt)
+    delete _d2Hinfilt;
   if(_d2Hsoil1)
     delete _d2Hsoil1;
   if(_d2Hsoil2)
@@ -66,8 +68,8 @@ Tracking::~Tracking(){
     delete _d2HGWtoChn;
   if(_d2HSrftoChn)
     delete _d2HSrftoChn;
-  if(_d2HRecharge)
-    delete _d2HRecharge;
+  if(_d2Hrecharge)
+    delete _d2Hrecharge;
   if(_d2Hleakage)
     delete _d2Hleakage;
   if(_Fd2HLattoGW)
@@ -95,6 +97,8 @@ Tracking::~Tracking(){
     delete _d18Oponding;
   if(_d18Ochannel)
     delete _d18Ochannel;
+  if(_d18Oinfilt)
+    delete _d18Oinfilt;
   if(_d18Osoil1)
     delete _d18Osoil1;
   if(_d18Osoil2)
@@ -119,8 +123,8 @@ Tracking::~Tracking(){
     delete _d18OGWtoChn;
   if(_d18OSrftoChn)
     delete _d18OSrftoChn;
-  if(_d18ORecharge)
-    delete _d18ORecharge;
+  if(_d18Orecharge)
+    delete _d18Orecharge;
   if(_d18Oleakage)
     delete _d18Oleakage;
   if(_Fd18OLattoGW)
@@ -148,6 +152,8 @@ Tracking::~Tracking(){
     delete _cClponding;
   if(_cClchannel)
     delete _cClchannel;
+  if(_cClinfilt)
+    delete _cClinfilt;
   if(_cClsoil1)
     delete _cClsoil1;
   if(_cClsoil2)
@@ -166,8 +172,8 @@ Tracking::~Tracking(){
   delete _cClGWtoChn;
   if(_cClSrftoChn)
     delete _cClSrftoChn;
-  if(_cClRecharge)
-    delete _cClRecharge;
+  if(_cClrecharge)
+    delete _cClrecharge;
   if(_cClleakage)
     delete _cClleakage;
   if(_FcClLattoGW)
@@ -196,6 +202,8 @@ Tracking::~Tracking(){
     delete _Ageponding;
   if(_Agechannel)
     delete _Agechannel;
+  if(_Ageinfilt)
+    delete _Ageinfilt;
   if(_Agesoil1)
     delete _Agesoil1;
   if(_Agesoil2)
@@ -220,8 +228,8 @@ Tracking::~Tracking(){
     delete _AgeGWtoChn;
   if(_AgeSrftoChn)
     delete _AgeSrftoChn;
-  if(_AgeRecharge)
-    delete _AgeRecharge;
+  if(_Agerecharge)
+    delete _Agerecharge;
   if(_Ageleakage)
     delete _Ageleakage;
   if(_FAgeLattoGW)

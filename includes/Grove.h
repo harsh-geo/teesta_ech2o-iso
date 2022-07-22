@@ -111,8 +111,8 @@ struct Grove {
   grid *_grassLAI_d;//Leaf area index of dry grass
   grid *_AGE; //stand age in years
   grid *_CanopyConductance;//canopy conductance in m s-1
-  grid *_GPP; //gross primary production in gCm-2
-  grid *_NPP; //net primary production in gCm-2
+  grid *_GPP; //gross primary production in gC m-2 s-1
+  grid *_NPP; //net primary production in gC m-2 s-1
   grid *_BasalArea; //Average stem cross-sectional area (m2)
   grid *_Height; //tree height (m)
   grid *_RootMass; // biomass density of roots gC m-2

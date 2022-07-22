@@ -30,8 +30,8 @@
 
 #include "Forest.h"
 
-int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T,
-										REAL8 WatUsable, REAL8 dt, int veg_dyn){
+int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, 
+	REAL8 T, REAL8 WatUsable, int veg_dyn){
 
 	REAL8 SLA = _species[spec].SLA;
 	REAL8 tp_ltf = 0; //leaf turnover factor due to temperature stress
@@ -49,13 +49,13 @@ int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T,
 
 	lai_decay = (_species[spec].LeafTurnover + tp_ltf + wt_ltf) * dt * \
 				_species[spec]._LAI->matrix[row][col] ;
-	lai_alloc = _species[spec]._Del_LeafMass->matrix[row][col] * SLA ;
+	lai_alloc = _species[spec]._Del_LeafMass->matrix[row][col] * dt * SLA ;
 
 	// Leaf fall cannot result in more than 95% loss of LAI in one go
 	if(lai_decay - lai_alloc > 0.95*_species[spec]._LAI->matrix[row][col])
 			lai_decay = 0.95*_species[spec]._LAI->matrix[row][col] + lai_alloc ;
 
-	_species[spec]._LeafFall->matrix[row][col] = lai_decay / SLA ;
+	_species[spec]._LeafFall->matrix[row][col] = lai_decay / (SLA*dt) ;
 
 	// Update locally
 	lai_new = _species[spec]._LAI->matrix[row][col] + lai_alloc - lai_decay ;
@@ -64,9 +64,9 @@ int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T,
 	if(lai_new > _species[spec].LAImax) {
 		lai_excess = lai_new - _species[spec].LAImax ;
 		lai_new = _species[spec].LAImax ;
-		_species[spec]._Del_LeafMass->matrix[row][col] -= lai_excess / SLA ;
-		_species[spec]._Del_StemMass->matrix[row][col] += lai_excess / (2*SLA);
-		_species[spec]._Del_RootMass->matrix[row][col] += lai_excess / (2*SLA);
+		_species[spec]._Del_LeafMass->matrix[row][col] -= lai_excess / (SLA*dt) ;
+		_species[spec]._Del_StemMass->matrix[row][col] += lai_excess / (2*SLA*dt);
+		_species[spec]._Del_RootMass->matrix[row][col] += lai_excess / (2*SLA*dt);
 	}
 
 	_species[spec]._LeafMass->matrix[row][col] = lai_new / SLA ;

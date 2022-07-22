@@ -76,7 +76,7 @@ int SolveTimeStep(){
   */
   //oBasin->DailySurfaceRouting(*oAtmosphere, *oControl);
   //if(oControl->toggle_soil_water_profile < 2)
-  oBasin->DailyGWRouting(*oAtmosphere, *oControl, *oTracking);
+  oBasin->LateralRouting(*oAtmosphere, *oControl, *oTracking);
 
   /* DEBUG
   elapsed_time = chrono::system_clock::now() - t0;

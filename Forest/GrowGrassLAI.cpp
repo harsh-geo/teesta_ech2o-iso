@@ -33,7 +33,7 @@
 int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
 
 	REAL8 SLA_g = _species[spec].SLA;
-	REAL8 GreenLaiAlloc = _species[spec]._Del_LeafMass->matrix[row][col] * SLA_g;
+	REAL8 GreenLaiAlloc = _species[spec]._Del_LeafMass->matrix[row][col] * dt * SLA_g;
 
 	REAL8 DryLeafTurnoverRate = _species[spec].Fprn;
 	REAL8 DryLeafTurnoverRateAdjustmentParam = _species[spec].Fpra;
@@ -42,7 +42,7 @@ int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn
 
 	// Dry leaf decay = leaf fall ; use SLA_g?
 	_species[spec]._LeafFall->matrix[row][col] = DryLeafTurnoverRate * \
-				DryDecayAdjustment * dt * _species[spec]._grassLAI_d->matrix[row][col] / SLA_g ;
+				DryDecayAdjustment * _species[spec]._grassLAI_d->matrix[row][col] / SLA_g ;
 
 	// Update vegetation status only in fully dynamics mode
 	if(veg_dyn == 1){
@@ -55,7 +55,7 @@ int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn
 				_species[spec]._Del_LeafMass->matrix[row][col] * SLA_g - GreenLaiDecay;
 
 	  _species[spec]._grassLAI_d->matrix[row][col] +=
-				GreenLaiDecay - _species[spec]._LeafFall->matrix[row][col];
+				GreenLaiDecay - _species[spec]._LeafFall->matrix[row][col] * dt;
 
 		_species[spec]._LAI->matrix[row][col] =
 				_species[spec]._grassLAI_g->matrix[row][col] +

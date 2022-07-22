@@ -40,6 +40,7 @@
 float report_time = 0; //resets to zero when Report_interval time interval passes
 float reportMap_time = 0; //resets to zero when ReportMap_interval time interval passes
 float map_era = 0; //flag when maps starts to be reported
+int nc_init = 1 ; // to indicate NetCDF initialization
 float advance_climate = 0; // resets to zero when Clim_input_tstep passess
 
 time_t start, theend;
@@ -60,75 +61,89 @@ int main(int argc, char* argv[]) {
 
       if (oControl->current_t_step >= oControl->starttime) {
 
-	SolveTimeStep();
+  // Ecohydrological computing for each time step
+       SolveTimeStep();
 
-	CalculateBudgets();
+  // Domain-wide budgets + mass balance error(s)
+       CalculateBudgets();
 
-	Report2Screen();
+  // Report to splash screen
+       Report2Screen();
 
 	// Report time series
-	report_time += oControl->dt;
-	if (report_time >= oControl->report_times) { //if report time overdue
-	  Report2Ts(); //report results
-	  report_time = 0; //reset the counter
-	}
-	
-	// Report maps (only from a certain time step, e.g. to avoid spinup map reporting)
-	if (oControl->current_t_step >= oControl->reportMap_start) {
+    // (only from a certain time step, e.g. to avoid spinup reporting)
+       report_time += oControl->dt;
+       //if report time overdue
+       if (report_time >= oControl->report_times) { 
+       	  Report2Ts(); //report results
+      report_time = 0; //reset the counter
+    }
+
+	// Report maps 
+
+  // (only from a certain time step, e.g. to avoid spinup map reporting)
+    if (oControl->current_t_step >= oControl->reportMap_start) {
 	  if(map_era == 0){ // starts the first map report
-	    Report2Maps(); //report results
+      if(oControl->MapTsOutputType == "netcdf")
+        Report2Arrays(nc_init); //report results arrays in in nc
+      if(oControl->MapTsOutputType == "pcraster")      
+	      Report2Maps(); //report results
 	    map_era = 1;
 	  } else { // next map reports at reportMap_times intervals
-	    reportMap_time += oControl->dt;
+     reportMap_time += oControl->dt;
 	    if (reportMap_time >= oControl->reportMap_times) { //if report time overdue
-	      Report2Maps(); //report results
+       if(oControl->MapTsOutputType == "netcdf")
+          Report2Arrays(nc_init); //report results in nc
+        if(oControl->MapTsOutputType == "pcraster") 
+          Report2Maps(); //report results
 	      reportMap_time = 0; //reset the counter
 	    }
 	  }
+    nc_init = 0 ;
 	}
-	
+
 	cout << "\nEnd time step " << oControl->current_ts_count;
 	cout << "\nSimulation time " << oControl->current_t_step
-	     << " seconds (" << oControl->current_t_step / 86400
-	     << " days)\n\n";
+  << " seconds (" << oControl->current_t_step / 86400
+  << " days)\n\n";
       } // end of if for skipping time steps
 
       oControl->AdvanceTimeStep();
 
       advance_climate += oControl->dt;
       if (advance_climate >= oControl->BC_dt) {
-	oAtmosphere->AdvanceClimateMaps(*oControl);
+       oAtmosphere->AdvanceClimateMaps(*oControl);
 
-	if(oControl->toggle_veg_dyn==2)
-	  oBasin->AdvanceLAIMaps();
+       if(oControl->toggle_veg_dyn==2)
+         oBasin->AdvanceLAIMaps();
 
-	advance_climate = 0;
-      }
+       advance_climate = 0;
+     }
 
-    }
+   }
 
-  } catch (...) {
-    cerr
-      << "Something bad happened that I cannot really handle until I have a better exception management"
-      << endl;
-    CrunchWorld();
-    return 0;
-  }
-
+ } catch (...) {
+  cerr
+  << "Something bad happened that I cannot really handle until I have a better exception management"
+  << endl;
   CrunchWorld();
-  time(&theend);
-  int tot_sec = difftime(theend, start);
-
-  int dd = tot_sec / 86400;
-  tot_sec = tot_sec % 86400;
-  int hh = tot_sec / 3600;
-  tot_sec = tot_sec % 3600;
-  int mm = tot_sec / 60;
-  tot_sec = tot_sec % 60;
-  int ss = tot_sec;
-  printf("\nTotal run time elapsed:  %i (days) %02i:%02i:%02i (hh:mm:ss)\n", dd,
-	 hh, mm, ss);
-
   return 0;
+}
+
+CrunchWorld();
+time(&theend);
+int tot_sec = difftime(theend, start);
+
+int dd = tot_sec / 86400;
+tot_sec = tot_sec % 86400;
+int hh = tot_sec / 3600;
+tot_sec = tot_sec % 3600;
+int mm = tot_sec / 60;
+tot_sec = tot_sec % 60;
+int ss = tot_sec;
+printf("\nTotal run time elapsed:  %i (days) %02i:%02i:%02i (hh:mm:ss)\n", dd,
+  hh, mm, ss);
+
+return 0;
 
 }

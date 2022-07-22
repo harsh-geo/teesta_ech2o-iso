@@ -85,9 +85,9 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
 
     // calculate leaf decay, + update LAI if veg_dyn = 1 (see GrowLAI.cpp)
     // GrowLAI first, in case excessive lai allocation impacts root/ stem alloc
-    GrowLAI(j, r, c, T, usablewater, dt, veg_dyn);
+    GrowLAI(j, r, c, dt, T, usablewater, veg_dyn);
     // Update stem biomass and geometry
-    GrowStem(j, r, c, veg_dyn);
+    GrowStem(j, r, c, dt, veg_dyn);
     // Update root density of species j in r,c cell
     // In all cases, no impact on other flux calculation
 		GrowRoots(j, r, c, dt, veg_dyn);

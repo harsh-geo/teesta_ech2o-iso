@@ -58,6 +58,8 @@ class Tracking {
   grid *_d2Hponding, *_d18Oponding, *_cClponding, *_Ageponding;
   // Ponding
   grid *_d2Hchannel, *_d18Ochannel, *_cClchannel, *_Agechannel;
+  // Infiltration
+  grid *_d2Hinfilt, *_d18Oinfilt, *_cClinfilt, *_Ageinfilt;
   // Vadose layer 1
   grid *_d2Hsoil1, *_d18Osoil1, *_cClsoil1, *_Agesoil1;
   // Vadose layer 2
@@ -92,10 +94,10 @@ class Tracking {
   grid *_Fd2HLattoGW, *_Fd18OLattoGW, *_FcClLattoGW, *_FAgeLattoGW;
   grid *_d2Hleakage, *_d18Oleakage, *_cClleakage, *_Ageleakage;
   // Internal age contributions
-  grid *_d2HGWtoChn, *_d2HSrftoChn, *_d2HRecharge;
-  grid *_d18OGWtoChn, *_d18OSrftoChn, *_d18ORecharge;
-  grid *_cClGWtoChn, *_cClSrftoChn, *_cClRecharge;
-  grid *_AgeGWtoChn, *_AgeSrftoChn, *_AgeRecharge;
+  grid *_d2HGWtoChn, *_d2HSrftoChn, *_d2Hrecharge;
+  grid *_d18OGWtoChn, *_d18OSrftoChn, *_d18Orecharge;
+  grid *_cClGWtoChn, *_cClSrftoChn, *_cClrecharge;
+  grid *_AgeGWtoChn, *_AgeSrftoChn, *_Agerecharge;
 
   //vectors containing signature of water output for each cell with no drainage (ldd value of 5).
   // The vectCell structure contains the row and col
@@ -196,6 +198,9 @@ class Tracking {
   grid *getd2Hchannel() const {
     return _d2Hchannel;
   }
+  grid *getd2Hinfilt() const {
+    return _d2Hinfilt;
+  }
   grid *getd2Hsoil1() const {
     return _d2Hsoil1;
   }
@@ -235,8 +240,8 @@ class Tracking {
   grid *getd2HSrftoChn() const {
     return _d2HSrftoChn;
   }
-  grid *getd2HRecharge() const {
-    return _d2HRecharge;
+  grid *getd2Hrecharge() const {
+    return _d2Hrecharge;
   }
   const vectCells *getd2HOvlndOutput() const {
     return &_d2HOvlndOutput;
@@ -278,6 +283,9 @@ class Tracking {
   grid *getd18Ochannel() const {
     return _d18Ochannel;
   }
+  grid *getd18Oinfilt() const {
+    return _d18Oinfilt;
+  }
   grid *getd18Osoil1() const {
     return _d18Osoil1;
   }
@@ -317,8 +325,8 @@ class Tracking {
   grid *getd18OSrftoChn() const {
     return _d18OSrftoChn;
   }
-  grid *getd18ORecharge() const {
-    return _d18ORecharge;
+  grid *getd18Orecharge() const {
+    return _d18Orecharge;
   }
   const vectCells *getd18OOvlndOutput() const {
     return &_d18OOvlndOutput;
@@ -359,6 +367,9 @@ class Tracking {
   grid *getcClchannel() const {
     return _cClchannel;
   }
+  grid *getcClinfilt() const {
+    return _cClinfilt;
+  }
   grid *getcClsoil1() const {
     return _cClsoil1;
   }
@@ -389,8 +400,8 @@ class Tracking {
   grid *getcClSrftoChn() const {
     return _cClSrftoChn;
   }
-  grid *getcClRecharge() const {
-    return _cClRecharge;
+  grid *getcClrecharge() const {
+    return _cClrecharge;
   }
   const vectCells *getcClOvlndOutput() const {
     return &_cClOvlndOutput;
@@ -427,6 +438,9 @@ class Tracking {
   }
   grid *getAgechannel() const {
     return _Agechannel;
+  }
+  grid *getAgeinfilt() const {
+    return _Ageinfilt;
   }
   grid *getAgesoil1() const {
     return _Agesoil1;
@@ -467,8 +481,8 @@ class Tracking {
   grid *getAgeSrftoChn() const {
     return _AgeSrftoChn;
   }
-  grid *getAgeRecharge() const {
-    return _AgeRecharge;
+  grid *getAgerecharge() const {
+    return _Agerecharge;
   }
 
   // Age domain

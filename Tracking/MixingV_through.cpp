@@ -43,23 +43,27 @@ void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
   
   // Deuterium
   if(ctrl.sw_2H)
-    _d2Hponding->matrix[r][c] = InputMix(pond_old, _d2Hponding->matrix[r][c],
-					rain*p*dt,atm.getd2Hprecip()->matrix[r][c]);
+    _d2Hponding->matrix[r][c] = pond_old > RNDOFFERR ? 
+      InputMix(pond_old, _d2Hponding->matrix[r][c],
+        rain*p*dt,atm.getd2Hprecip()->matrix[r][c]) : atm.getd2Hprecip()->matrix[r][c] ;
   
   // Oxygen 18
   if(ctrl.sw_18O)
-    _d18Oponding->matrix[r][c] = InputMix(pond_old, _d18Oponding->matrix[r][c],
-					  rain*p*dt,atm.getd18Oprecip()->matrix[r][c]);
+    _d18Oponding->matrix[r][c] = pond_old > RNDOFFERR ? 
+      InputMix(pond_old, _d18Oponding->matrix[r][c],
+					  rain*p*dt,atm.getd18Oprecip()->matrix[r][c]) : atm.getd18Oprecip()->matrix[r][c];
 
   // Chloride
   if(ctrl.sw_Cl)
-    _cClponding->matrix[r][c] = InputMix(pond_old, _cClponding->matrix[r][c],
-					  rain*p*dt,atm.getcClprecip()->matrix[r][c]);
+    _cClponding->matrix[r][c] = pond_old > RNDOFFERR ? 
+      InputMix(pond_old, _cClponding->matrix[r][c],
+					  rain*p*dt,atm.getcClprecip()->matrix[r][c]) : atm.getcClprecip()->matrix[r][c];
 
   // Water age
   if(ctrl.sw_Age)
-    _Ageponding->matrix[r][c] = InputMix(pond_old, _Ageponding->matrix[r][c],
-					 rain*p*dt,0.0);
+    _Ageponding->matrix[r][c] = pond_old > RNDOFFERR ? 
+      InputMix(pond_old, _Ageponding->matrix[r][c],
+					 rain*p*dt,0.0) : 0.0 ;
 
 }
 
