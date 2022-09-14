@@ -114,7 +114,7 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getWaterTableDepth2(), "WTDp_", oControl->current_ts_count);
   if (oControl->Rep_Soil_Sat_Deficit)
     WriteMapSeries(oBasin->getSaturationDeficit(), "SatDef", oControl->current_ts_count);
-  if (oControl->Rep_GWater)
+  if (oControl->Rep_Groundwater)
     WriteMapSeries(oBasin->getGrndWater(), "GW", oControl->current_ts_count);
   if (oControl->Rep_Net_Rad_srf)
     WriteMapSeries(oBasin->getNetRad_srf(), "NRs", oControl->current_ts_count);
@@ -909,7 +909,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SoilSatDef.tab",
 			      oControl->current_ts_count);
   }
-  if (oControl->RepTs_GroundWater) {
+  if (oControl->RepTs_Groundwater) {
     if (oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "GroundWater.tab");
     oReport->ReportTimeSeries(oBasin->getGrndWater(),

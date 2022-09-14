@@ -57,14 +57,12 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
       toggle_ek = ConfigTrck.read<bool>("Fractionation_kinetic_diffusion");
     }
 
-    if(sw_TPD)
-      ConfigTrck.readInto(fn_psi_MW, "MobileWater_Transition_Head");
-    //psiMW = ConfigTrck.read<float>("MobileWater_Transition_Head");
-		
     toggle_mix = ConfigTrck.read<int>("Mixing_mode");
 
-
     if(sw_TPD){
+      ConfigTrck.readInto(fn_psi_MW, "MobileWater_Transition_Head");
+      //psiMW = ConfigTrck.read<float>("MobileWater_Transition_Head");
+
       Rep_Moist_MW1 = ConfigTrck.read<bool>("Rep_Moisture_MobileWater_L1");
       Rep_Moist_MW2 = ConfigTrck.read<bool>("Rep_Moisture_MobileWater_L2");
       Rep_Frac_MW1 = ConfigTrck.read<bool>("Rep_Frac_MobileWater_L1");
@@ -78,6 +76,10 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
       RepTs_Frac_MW12 = ConfigTrck.read<bool>("Ts_Frac_MobileWater_Up");
       //
     }
+
+    // Netcdf output time series
+    if(!MapTsOutputType.compare("netcdf"))
+      ConfigTrck.readInto(fn_outTs_trck, "outTimeSeries_tracking");
 
     if(sw_2H){
       
@@ -299,7 +301,7 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
 
       // Netcdf output map
       if(!MapTsOutputType.compare("netcdf"))
-        ConfigTrck.readInto(fn_outMaps_Age, "outMaps_Age");
+        ConfigTrck.readInto(fn_outMaps_age, "outMaps_Age");
 
       // Report maps
       Rep_Agecanopy = ConfigTrck.read<bool>("Rep_Agecanopy");

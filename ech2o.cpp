@@ -40,7 +40,8 @@
 float report_time = 0; //resets to zero when Report_interval time interval passes
 float reportMap_time = 0; //resets to zero when ReportMap_interval time interval passes
 float map_era = 0; //flag when maps starts to be reported
-int nc_init = 1 ; // to indicate NetCDF initialization
+int ncTs_init = 1 ; // to indicate NetCDF initialization
+int ncMaps_init = 1 ; // to indicate NetCDF initialization
 float advance_climate = 0; // resets to zero when Clim_input_tstep passess
 
 time_t start, theend;
@@ -74,8 +75,14 @@ int main(int argc, char* argv[]) {
     // (only from a certain time step, e.g. to avoid spinup reporting)
        report_time += oControl->dt;
        //if report time overdue
-       if (report_time >= oControl->report_times) { 
-       	  Report2Ts(); //report results
+      if (report_time >= oControl->report_times) { 
+       	  //Report2Ts(); //report results*/
+      if(oControl->MapTsOutputType == "netcdf"){
+        Report2ncTs(ncTs_init); //report results arrays in in nc
+        ncTs_init = 0 ;
+      }
+      if(oControl->MapTsOutputType == "pcraster")
+        Report2Ts(); //report results
       report_time = 0; //reset the counter
     }
 
@@ -85,7 +92,7 @@ int main(int argc, char* argv[]) {
     if (oControl->current_t_step >= oControl->reportMap_start) {
 	  if(map_era == 0){ // starts the first map report
       if(oControl->MapTsOutputType == "netcdf")
-        Report2Arrays(nc_init); //report results arrays in in nc
+        Report2ncMaps(ncMaps_init); //report results arrays in in nc
       if(oControl->MapTsOutputType == "pcraster")      
 	      Report2Maps(); //report results
 	    map_era = 1;
@@ -93,13 +100,13 @@ int main(int argc, char* argv[]) {
      reportMap_time += oControl->dt;
 	    if (reportMap_time >= oControl->reportMap_times) { //if report time overdue
        if(oControl->MapTsOutputType == "netcdf")
-          Report2Arrays(nc_init); //report results in nc
+          Report2ncMaps(ncMaps_init); //report results in nc
         if(oControl->MapTsOutputType == "pcraster") 
           Report2Maps(); //report results
 	      reportMap_time = 0; //reset the counter
 	    }
 	  }
-    nc_init = 0 ;
+    ncMaps_init = 0 ;
 	}
 
 	cout << "\nEnd time step " << oControl->current_ts_count;

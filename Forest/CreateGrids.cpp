@@ -70,6 +70,10 @@ int Grove::CreateGrids(grid *base){
   		_theta_wp2 = new grid (*base);
   		_theta_wp3 = new grid (*base);
 
+  		// Temporary grid for veg-dependent netcdf 
+  		// output writing
+  		_outNC = new grid(*base);
+
 	}catch(const exception& e){
 
 		cerr << "Failed allocate memory for Grove grid object \n" << e.what() << endl;

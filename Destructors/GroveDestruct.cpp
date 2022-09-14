@@ -135,4 +135,8 @@ Grove::~Grove(){
 	if(_AgeevapS)
 		delete _AgeevapS;
 
+	// NetCDF writing
+	if(_outNC)
+		delete _outNC ;
+
 }

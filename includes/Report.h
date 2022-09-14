@@ -33,6 +33,7 @@
 
 #include "SortGrid.h"
 #include "InitConf.h"
+#include "Grid.h"
 #include <netcdf>
 using namespace netCDF;
 
@@ -58,8 +59,10 @@ struct Report{
 	int ReportVectCells(const vectCells *input, string filename, float timestep);
   // Multidimensional arrays (using netcdf)
   int ReportMapsNCinit(string filepath, string filename, string group);
-  int ReportTimeSeriesNCinit(const grid *input, string filename, float timestep);
+  int ReportTsNCinit(string filepath, string filename, string group);
   //void ReportArrayUpdate(const grid *input, string varname, const REAL8 (*varout)[ny][nx]);
+  grid* Report2ncVar(string varname, REAL8 &conv_factor);
+  vector<grid*> Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 N_V);
 
 };
 #endif /* REPORT_H_ */

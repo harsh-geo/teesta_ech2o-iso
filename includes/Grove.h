@@ -161,6 +161,9 @@ struct Grove {
   grid *_d18OevapS; // d18O of evaporated soil water (below each canopy type)
   grid *_AgeevapS; // Age of evaporated soil water (below each canopy type)
 
+  // NetCDf report stuff
+  grid *_outNC ;
+
   Grove();
   ~Grove();
 

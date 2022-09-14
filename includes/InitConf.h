@@ -167,16 +167,16 @@ struct Control{
   string fn_RootMasstable;
 
   // Output maps (in netcdf mode)
-  string fn_outMaps_Climate ;
-  string fn_outMaps_HydroS ;
-  string fn_outMaps_HydroQ ;
-  string fn_outMaps_HydroQacc ;
-  string fn_outMaps_Energy ;
-  string fn_outMaps_Vegetation ;
+  string fn_outMaps_clim ;
+  string fn_outMaps_hydroS ;
+  string fn_outMaps_hydroQ ;
+  string fn_outMaps_hydroQacc ;
+  string fn_outMaps_energy ;
+  string fn_outMaps_vegetation ;
   string fn_outMaps_d2H ;
   string fn_outMaps_d18O ;
   string fn_outMaps_cCl ;
-  string fn_outMaps_Age ;
+  string fn_outMaps_age ;
 
   /*report flags*/
   bool Rep_VegSummary;
@@ -209,7 +209,7 @@ struct Control{
   bool Rep_Field_Capacity_L2;
   bool Rep_Field_Capacity_L3;
   bool Rep_Soil_Sat_Deficit;
-  bool Rep_GWater;
+  bool Rep_Groundwater;
   bool Rep_Net_Rad_srf;
   bool Rep_Net_Rad_veg;
   bool Rep_Net_Rad_tot;
@@ -313,6 +313,10 @@ struct Control{
   /*time series reporting input files*/
   string fn_rep_mask;
 
+  // Output files (in netcdf mode)
+  string fn_outTs_base ;
+  string fn_outTs_trck ;
+  
   bool RepTs_OutletDischarge; //only reported at the outlets
   bool RepTs_Long_Rad_Down;
   bool RepTs_Short_Rad_Down;
@@ -339,7 +343,7 @@ struct Control{
   bool RepTs_Field_Capacity_L2;
   bool RepTs_Field_Capacity_L3;
   bool RepTs_Soil_Sat_Deficit;
-  bool RepTs_GroundWater;
+  bool RepTs_Groundwater;
   bool RepTs_Net_Rad_srf;
   bool RepTs_Net_Rad_veg;
   bool RepTs_Net_Rad_tot;
@@ -700,10 +704,21 @@ struct Control{
 
   // For netcdf reporting: vector of reported variables names
   // for grouping netcdf writing
-  vector<string> RepNC_Climate, RepNC_HydroS, RepNC_HydroQ ;
-  vector<string> RepNC_HydroQacc, RepNC_Energy, RepNC_Vegetation;
-  vector<string> RepNC_d2H, RepNC_d18O, RepNC_Age, RepNC_cCl;
-  
+  // times series
+  vector<string> RepNCts_base, RepNCts_trck ;
+  // maps
+  vector<string> RepNCmaps_clim, RepNCmaps_hydroS, RepNCmaps_hydroQ ;
+  vector<string> RepNCmaps_hydroQacc, RepNCmaps_energy, RepNCmaps_vegetation;
+  vector<string> RepNCmaps_d2H, RepNCmaps_d18O, RepNCmaps_age, RepNCmaps_cCl;
+  // Same for vegetation dependence
+  vector<int> RepVEGts_base, RepVEGts_trck ;
+  vector<int> RepVEGmaps_hydroS, RepVEGmaps_hydroQ ;
+  vector<int> RepVEGmaps_energy, RepVEGmaps_vegetation;
+  vector<int> RepVEGmaps_d2H, RepVEGmaps_d18O, RepVEGmaps_age, RepVEGmaps_cCl;
+  // Same for vegetation dependence
+  vector<int> RepCSTts_base, RepCSTts_trck ;
+  vector<int> RepCSTmaps_hydroS, RepCSTmaps_vegetation;
+ 
   Control(){ 	
     current_ts_count = 1;
     toggle_ra = 0;

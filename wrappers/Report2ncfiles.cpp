@@ -41,15 +41,20 @@ constexpr int NC_ERR=2;
 
 // === Reporting multi-dimensional arrays (using netcdf) ----------------------------------------------------
 
-int Report2Arrays(int nc_init){
+int Report2ncMaps(int nc_init){
 
-  vector<string> groups ;
-  string filename ;  
-  vector<string> outvars ;
   UINT4 r, c;
   UINT4 N_X = oBasin->getNumCols();
   UINT4 N_Y = oBasin->getNumRows();
-  grid *tmp;
+  UINT4 N_V = oControl->NumSpecs ;
+
+  // Local stuff
+  string filename ;  
+  vector<string> groups ;
+  vector<string> outvars ;
+  vector<int> outveg, outcst ;
+  grid *tmp = {};
+  vector<grid*> tmp_veg ;
   // unit conversion factor (from object to netcdf)
   REAL8 conv_factor ; 
 
@@ -57,26 +62,26 @@ int Report2Arrays(int nc_init){
   // + fill up the groups' record of variables to be stored
   if(nc_init == 1){
 
-    cout << endl << "Initializing netcdf outputs..." << endl ;
+    cout << endl << "Initializing netcdf output maps..." << endl ;
 
     // Climate variables (for diagnostic)
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_Climate, "Climate");
+      oControl->fn_outMaps_clim, "Climate");
     // Water stores
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_HydroS, "HydroS");
+      oControl->fn_outMaps_hydroS, "HydroS");
     // Water fluxes
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_HydroQ, "HydroQ");
+      oControl->fn_outMaps_hydroQ, "HydroQ");
     // Water fluxes cumulated
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_HydroQacc, "HydroQacc");
+      oControl->fn_outMaps_hydroQacc, "HydroQacc");
     // Energy exchanges and variables
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_Energy, "Energy");
+      oControl->fn_outMaps_energy, "Energy");
     // Vegetation fluxes and variables
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_Vegetation, "Vegetation");
+      oControl->fn_outMaps_vegetation, "Vegetation");
     // Deuterium in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_2H)
       oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
@@ -92,36 +97,32 @@ int Report2Arrays(int nc_init){
     // Water age in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_Age)
       oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-        oControl->fn_outMaps_Age, "Age");
+        oControl->fn_outMaps_age, "Age");
   }
   
   groups.clear() ;
 
   // Fill the temporary groups variables for writing later
-  if(!(oControl->RepNC_Climate.empty()))
+  if(!(oControl->RepNCmaps_clim.empty()))
     groups.push_back("Climate");
-  if(!(oControl->RepNC_HydroS.empty()))
+  if(!(oControl->RepNCmaps_hydroS.empty()))
     groups.push_back("HydroS");
-  if(!(oControl->RepNC_HydroQ.empty()))
+  if(!(oControl->RepNCmaps_hydroQ.empty()))
     groups.push_back("HydroQ");
-  if(!(oControl->RepNC_HydroQacc.empty()))
+  if(!(oControl->RepNCmaps_hydroQacc.empty()))
     groups.push_back("HydroQacc");
-  if(!(oControl->RepNC_Energy.empty()))
+  if(!(oControl->RepNCmaps_energy.empty()))
     groups.push_back("Energy");
-  if(!(oControl->RepNC_Vegetation.empty()))
+  if(!(oControl->RepNCmaps_vegetation.empty()))
     groups.push_back("Vegetation");
-  if(!(oControl->RepNC_d2H.empty()))
+  if(!(oControl->RepNCmaps_d2H.empty()))
     groups.push_back("d2H") ;
-  if(!(oControl->RepNC_d18O.empty()))
+  if(!(oControl->RepNCmaps_d18O.empty()))
     groups.push_back("d18O");
-  if(!(oControl->RepNC_cCl.empty()))
+  if(!(oControl->RepNCmaps_cCl.empty()))
     groups.push_back("cCl");
-  if(!(oControl->RepNC_Age.empty()))
+  if(!(oControl->RepNCmaps_age.empty()))
     groups.push_back("Age");
-
-  // Update with timestamp (in seconds since beginning of simulation)
-  vector<size_t> begt_p, cntt_p;
-  cntt_p.push_back(1);
 
   //Get using the current_ts_count for the start index of new record 
   vector<size_t> beg_p, cnt_p; 
@@ -131,96 +132,130 @@ int Report2Arrays(int nc_init){
   cnt_p.push_back(1);
   cnt_p.push_back(N_Y);
   cnt_p.push_back(N_X);
+  // Maps with vegetation dimension.
+  vector<size_t> begV_p,cntV_p;
+  begV_p.push_back(oControl->current_ts_count-1);
+  begV_p.push_back(0);
+  begV_p.push_back(0);
+  begV_p.push_back(0);
+  cntV_p.push_back(1);
+  cntV_p.push_back(N_V);
+  cntV_p.push_back(N_Y);
+  cntV_p.push_back(N_X);
+  // "Static" maps (root fraction, field capacity...)
+  vector<size_t> begC_p,cntC_p;
+  begC_p.push_back(0);
+  begC_p.push_back(0);
+  cntC_p.push_back(N_Y);
+  cntC_p.push_back(N_X);
+  // "Static" maps with vegetation dimension (root fraction)
+  vector<size_t> begVC_p,cntVC_p;
+  begVC_p.push_back(0);
+  begVC_p.push_back(0);
+  begVC_p.push_back(0);
+  cntVC_p.push_back(N_V);
+  cntVC_p.push_back(N_Y);
+  cntVC_p.push_back(N_X);
+
 
   // Loops on groups to get all nc variable, associate with objects and write
   for (unsigned grp = 0; grp < groups.size(); grp++){
 
-    if(groups[grp] == "Climate" && !(oControl->RepNC_Climate.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_Climate ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_Climate.size(); i++){
-        outvars.push_back(oControl->RepNC_Climate[i]);
+    outvars.clear();
+    outveg.clear();
+    outcst.clear();
+
+    if(groups[grp] == "Climate" && !(oControl->RepNCmaps_clim.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_clim ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_clim.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_clim[i]);
+        outveg.push_back(0);
+        outcst.push_back(0);
       }
     }
 
-    if(groups[grp] == "HydroS" && !(oControl->RepNC_HydroS.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_HydroS ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_HydroS.size(); i++){
-        outvars.push_back(oControl->RepNC_HydroS[i]);
+    if(groups[grp] == "HydroS" && !(oControl->RepNCmaps_hydroS.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_hydroS ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_hydroS.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_hydroS[i]);
+        outveg.push_back(oControl->RepVEGmaps_hydroS[i]);
+        outcst.push_back(oControl->RepCSTmaps_hydroS[i]);
       }
     }
 
-    if(groups[grp] == "HydroQ" && !(oControl->RepNC_HydroQ.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_HydroQ ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_HydroQ.size(); i++){
-        outvars.push_back(oControl->RepNC_HydroQ[i]);
+    if(groups[grp] == "HydroQ" && !(oControl->RepNCmaps_hydroQ.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_hydroQ ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_hydroQ.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_hydroQ[i]);
+        outveg.push_back(oControl->RepVEGmaps_hydroQ[i]);
+        outcst.push_back(0); // always dynamic
       }
     }
 
-    if(groups[grp] == "HydroQacc" && !(oControl->RepNC_HydroQacc.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_HydroQacc ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_HydroQacc.size(); i++){
-        outvars.push_back(oControl->RepNC_HydroQacc[i]);
+    if(groups[grp] == "HydroQacc" && !(oControl->RepNCmaps_hydroQacc.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_hydroQacc ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_hydroQacc.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_hydroQacc[i]);
+        outveg.push_back(0); // always dynamic
+        outcst.push_back(0); // always dynamic
       }
     }
 
-    if(groups[grp] == "Energy" && !(oControl->RepNC_Energy.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_Energy ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_Energy.size(); i++){
-        outvars.push_back(oControl->RepNC_Energy[i]);
+    if(groups[grp] == "Energy" && !(oControl->RepNCmaps_energy.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_energy ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_energy.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_energy[i]);
+        outveg.push_back(oControl->RepVEGmaps_energy[i]);
+        outcst.push_back(0); // always dynamic
       }
     }
 
-    if(groups[grp] == "Vegetation" && !(oControl->RepNC_Vegetation.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_Vegetation ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_Vegetation.size(); i++){
-        outvars.push_back(oControl->RepNC_Vegetation[i]);
+    if(groups[grp] == "Vegetation" && !(oControl->RepNCmaps_vegetation.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_vegetation ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_vegetation.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_vegetation[i]);
+        outveg.push_back(oControl->RepVEGmaps_vegetation[i]);
+        outcst.push_back(oControl->RepCSTmaps_vegetation[i]);
       }
     }
 
-    if(groups[grp] == "d2H" && !(oControl->RepNC_d2H.empty())){
+    if(groups[grp] == "d2H" && !(oControl->RepNCmaps_d2H.empty())){
       filename = oControl->path_ResultsFolder + oControl->fn_outMaps_d2H ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_d2H.size(); i++){
-        outvars.push_back(oControl->RepNC_d2H[i]);
+      for (unsigned int i=0; i<oControl->RepNCmaps_d2H.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_d2H[i]);
+        outveg.push_back(oControl->RepVEGmaps_d2H[i]);
+        outcst.push_back(0); // always dynamic 
       }
     }
 
-    if(groups[grp] == "d18O" && !(oControl->RepNC_d18O.empty())){
+    if(groups[grp] == "d18O" && !(oControl->RepNCmaps_d18O.empty())){
       filename = oControl->path_ResultsFolder + oControl->fn_outMaps_d18O ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_d18O.size(); i++){
-        outvars.push_back(oControl->RepNC_d18O[i]);
+      for (unsigned int i=0; i<oControl->RepNCmaps_d18O.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_d18O[i]);
+        outveg.push_back(oControl->RepVEGmaps_d18O[i]);
+        outcst.push_back(0); // always dynamic
       }
     }
 
-    if(groups[grp] == "cCl" && !(oControl->RepNC_cCl.empty())){
+    if(groups[grp] == "cCl" && !(oControl->RepNCmaps_cCl.empty())){
       filename = oControl->path_ResultsFolder + oControl->fn_outMaps_cCl ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_cCl.size(); i++){
-        outvars.push_back(oControl->RepNC_cCl[i]);
+      for (unsigned int i=0; i<oControl->RepNCmaps_cCl.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_cCl[i]);
+        outveg.push_back(oControl->RepVEGmaps_cCl[i]);
+        outcst.push_back(0); // always dynamic
       }
     }
 
-    if(groups[grp] == "Age" && !(oControl->RepNC_Age.empty())){
-      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_Age ;
-      outvars.clear();
-      for (unsigned int i=0; i<oControl->RepNC_Age.size(); i++){
-        outvars.push_back(oControl->RepNC_Age[i]);
+    if(groups[grp] == "Age" && !(oControl->RepNCmaps_age.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outMaps_age ;
+      for (unsigned int i=0; i<oControl->RepNCmaps_age.size(); i++){
+        outvars.push_back(oControl->RepNCmaps_age[i]);
+        outveg.push_back(oControl->RepVEGmaps_age[i]);
+        outcst.push_back(0); // always dynamic
       }
     }
 
-    // cout << groups[grp] << endl ;
-    // cout << filename << endl ;
-
-/*    for (unsigned int i=0; i<outvars.size(); i++)
-      cout << outvars[i] << " "; 
-    cout << endl ;*/
+    // -- Open netcdf file and 
 
     try
 
@@ -233,6 +268,7 @@ int Report2Arrays(int nc_init){
         return NC_ERR;
       }
 
+      /* BUGGY for now, leaving the time dimension without real timestamps values
       // -- Record (time) dimension/variable: get and update for each group file
       NcVar timeVar = fileOut.getVar("time");
       NcDim timeDim = fileOut.getDim("time");
@@ -241,758 +277,95 @@ int Report2Arrays(int nc_init){
         return NC_ERR;
       }
       // Update with timestamp (in seconds since beginning of simulation)
-      // cout << timeDim.getSize() << endl ;
+      cout << timeDim.getSize() << endl ;
       //begt_p.clear();
-      begt_p.push_back(timeDim.getSize()); // indexing the record location (starts at 0)
-      timeVar.putVar(begt_p, cntt_p, &oControl->current_t_step);
+      vector<size_t> begt_p, cntt_p;
+      cntt_p.push_back(1);
+      begt_p.push_back(timeDim.getSize()) ; 
+      if(timeDim.getSize() > 1){
+        timeVar.putVar(begt_p, cntt_p, &oControl->current_t_step);  
+        cout << "adding..." << oControl->current_t_step << endl;
+      }
+      else
+        begt_p.push_back(timeDim.getSize()); // indexing the record location (starts at 0)
+      cout << begt_p[0] << endl ;
+      */      
 
       // Get the variable to be updated
       NcVar curVar ;
       string varname ;
-      stringstream name ;
 
       // Loop on variables of each group
       for (unsigned var = 0; var < outvars.size(); var++){
-
+    
         // Prepare the variable name, fetch it from the file
         varname = outvars[var];
+        // DEBUG cout << outvars[var] << "-1..." << endl ;  
         curVar = fileOut.getVar(varname);
         if(curVar.isNull()){
           cout << "ERROR*** variable "<< varname << " doesn't exist!" << endl;
           return NC_ERR;
         }
 
+        // Matrix to be written
+        REAL8 varout[N_Y][N_X] ;
+        REAL8 varout_veg[N_V][N_Y][N_X] ;
+        // fill up with nan by default
+        std::fill(*varout, *varout + N_X*N_Y, sqrt(-1));
+        if(outveg[var] == 1){
+          for(unsigned v = 0; v < N_V; v++)
+            std::fill(*varout_veg[v], *varout_veg[v] + N_X*N_Y, sqrt(-1));
+        }
         conv_factor = 1 ;
 
-        // -------------------------------------------------
-        // Find the corresponding value matrix
+        // First, check that it's not a c"static" variable already output
+        if(outcst[var] == 0 or (outcst[var] == 1 and nc_init == 1)) {
 
-        // --- Climatic inputs
-        if(varname == "Ldown")
-          tmp = oAtmosphere->getIncomingLongWave() ;
-        if(varname == "Sdown")
-          tmp = oAtmosphere->getIncomingShortWave() ;
-        if(varname == "Precip")
-          tmp = oAtmosphere->getPrecipitation();
-        if(varname == "RelHum")
-          tmp = oAtmosphere->getRelativeHumidty();
-        if(varname == "WindSpeed")
-          tmp = oAtmosphere->getWindSpeed();
-        if(varname == "AirTemp_avg")
-          tmp = oAtmosphere->getTemperature();
-        if(varname == "AirTemp_min")
-          tmp = oAtmosphere->getMinTemperature();
-        if(varname == "AirTemp_max")
-          tmp = oAtmosphere->getMaxTemperature();
+          // DEBUG cout << outvars[var] << "-2..." << endl;        
 
-        // --- Hydro storage
-        if(varname == "CanopyStorage")
-          tmp = oBasin->getCanopyStorage() ;
-        // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) {         
-          name << "CanopyStorage_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopyWaterStor(s)  ;
-          name.str("");
-        }
-        if(varname == "SnowWaterEquiv")
-          tmp = oBasin->getSnowWaterEquiv() ;
-        if(varname == "IsSaturated")
-          tmp = oBasin->getSatArea() ;
-        if(varname == "Ponding")
-          tmp = oBasin->getPondingWater() ;
-        if(varname == "Stream")
-          tmp = oBasin->getChannelWater() ;
-        if(varname == "WaterContent_avg")
-          tmp = oBasin->getSoilMoist_av() ;
-        if(varname == "WaterContent_L1L2")
-          tmp = oBasin->getSoilMoist_12() ;
-        if(varname == "WaterContent_L1")
-          tmp = oBasin->getSoilMoist1() ;
-        if(varname == "WaterContent_L2")
-          tmp = oBasin->getSoilMoist2() ;
-        if(varname == "WaterContent_L3")
-          tmp = oBasin->getSoilMoist3() ;
-        if(varname == "WaterTableDepth")
-          tmp = oBasin->getWaterTableDepth() ;
-        if(varname == "WaterTableDepth_perched")
-          tmp = oBasin->getWaterTableDepth2() ;
-        if(varname == "SaturationDeficit")
-          tmp = oBasin->getSaturationDeficit() ;
-        if(varname == "Groundwater")
-          tmp = oBasin->getGrndWater() ;
-        if (varname == "FieldCapacity_L1")
-          tmp = oBasin->getFieldCapacityL1() ;
-        if (varname == "FieldCapacity_L2")
-          tmp = oBasin->getFieldCapacityL2() ;
-        if (varname == "FieldCapacity_L3")
-          tmp = oBasin->getFieldCapacityL3() ;
-        if(varname == "WaterContent_MobileWater_L1")
-          tmp = oBasin->getMoistureMW1() ;
-        if(varname == "WaterContent_MobileWater_L2")
-          tmp = oBasin->getMoistureMW2() ;
+          // Find the corresponding value matrix
+          if(outveg[var] == 1)
+            tmp_veg = oReport->Report2ncVarVeg(varname, conv_factor, N_V) ;
+          else 
+            tmp = oReport->Report2ncVar(varname, conv_factor) ;
+      
+          // cout << "get matrix OK..." << endl ;
 
-        // Hydro fluxes out
-        if(varname == "Streamflow"){
-          tmp = oBasin->getStreamflow();
-          conv_factor = 1 ; // to keep m3.s-1 (all other flux are bump up to *.d-1)
-        }
-        if(varname == "ET_total"){
-          tmp = oBasin->getEvaporation() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "ET_transpiration"){
-          tmp = oBasin->getTranspiration_all() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "ET_transpi_L1"){
-          tmp = oBasin->getFluxTranspiL1() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "ET_transpi_L2"){
-          tmp = oBasin->getFluxTranspiL2() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "ET_transpi_L3"){
-          tmp = oBasin->getFluxTranspiL3() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "ET_interception"){
-          tmp = oBasin->getEvaporationI_all() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "ET_soil"){
-          tmp = oBasin->getEvaporationS_all() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Leakage"){
-          tmp = oBasin->getFluxLeakage() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "ET_total_species" << s ;
-          if(varname == name.str()) {     
-            tmp = oBasin->getETspecies(s) ;
-            conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-          }
-          name.str("");
-
-          name << "ET_transpiration_species" << s ;
-          if(varname == name.str()){
-            tmp = oBasin->getTranspiration(s) ;
-            conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-          }
-          name.str("");
-
-          name << "ET_interception_species" << s ;
-          if(varname == name.str()){
-            tmp = oBasin->getEinterception(s) ;
-            conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-          }
-          name.str("");
-
-          name << "ET_soil_species" << s ;
-          if(varname == name.str()){
-            tmp = oBasin->getEsoil(s) ;
-            conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-          }
-          name.str("");
-        }
-
-    // Internal vertical fluxes
-        if(varname == "Throughfall"){
-          tmp = oBasin->getFluxThroughfall() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Snowmelt"){
-          tmp = oBasin->getFluxSnowmelt();
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Infiltration"){
-          tmp = oBasin->getFluxInfilt() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Infiltration_Capacity"){
-          tmp = oBasin->getInfiltCap();
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Percol_to_L2"){
-          tmp = oBasin->getFluxPercolL2() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Percol_to_L3"){
-          tmp = oBasin->getFluxPercolL3() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Recharge"){
-          tmp = oBasin->getFluxRecharge() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "GW_to_Stream"){
-          tmp = oBasin->getFluxGWtoChn() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Runoff_to_Stream"){
-          tmp = oBasin->getFluxSrftoChn() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Exfiltration"){
-          tmp = oBasin->getFluxExfilt() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Return_to_L1"){
-          tmp = oBasin->getFluxL2toL1() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Return_to_L2"){
-          tmp = oBasin->getFluxL3toL2() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-
-    // Internal lateral fluxes
-        if(varname == "Runon_from_upstream"){
-          tmp = oBasin->getFluxLattoSrf() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Stream_from_upstream"){
-          tmp = oBasin->getFluxLattoChn() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "GWflow_from_upstream"){
-          tmp = oBasin->getFluxLattoGW() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Runoff_to_downstream"){
-          tmp = oBasin->getFluxSrftoLat() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "Stream_to_downstream"){
-          tmp = oBasin->getFluxChntoLat() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-        if(varname == "GWflow_to_downstream"){
-          tmp = oBasin->getFluxGWtoLat() ;
-          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-        }
-
-    // Cumulative values
-        if(varname == "ET_transpiration_acc")
-          tmp = oBasin->getAccEvaporationT() ;
-        if(varname == "ET_transpi_L1_acc")
-          tmp = oBasin->getAccTranspiL1() ;
-        if(varname == "ET_transpi_L2_acc")
-          tmp = oBasin->getAccTranspiL2() ;
-        if(varname == "ET_transpi_L3_acc")
-          tmp = oBasin->getAccTranspiL3() ;
-        if(varname == "ET_interception_acc")
-          tmp = oBasin->getAccEvaporationI() ;
-        if(varname == "ET_soil_acc")
-          tmp = oBasin->getAccEvaporationS() ;
-        if(varname == "Leakage_acc")
-          tmp = oBasin->getAccLeakage() ;
-        if(varname == "Infiltration_acc")
-          tmp = oBasin->getAccInfilt() ;
-        if(varname == "Percol_to_L2_acc")
-          tmp = oBasin->getAccPercolL2() ;
-        if(varname == "Percol_to_L3_acc")
-          tmp = oBasin->getAccPercolL3() ;
-        if(varname == "Recharge_acc")
-          tmp = oBasin->getAccRecharge() ;
-        if(varname == "GW_to_Stream_acc")
-          tmp = oBasin->getAccGWtoChn() ;
-        if(varname == "Runoff_to_Stream_acc")
-          tmp = oBasin->getAccSrftoChn() ;
-        if(varname == "Exfiltration_acc")
-          tmp = oBasin->getAccExfilt() ;
-        if(varname == "Return_to_L1_acc")
-          tmp = oBasin->getAccL2toL1() ;
-        if(varname == "Return_to_L2_acc")
-          tmp = oBasin->getAccL3toL2() ;
-        if(varname == "Runon_from_upstream_acc")
-          tmp = oBasin->getAccLattoSrf() ;
-        if(varname == "Stream_from_upstream_acc")
-          tmp = oBasin->getAccLattoChn() ;
-        if(varname == "GWflow_from_upstream_acc")
-          tmp = oBasin->getAccLattoGW() ;
-        if(varname == "Runoff_to_downstream_acc")
-          tmp = oBasin->getAccSrftoLat() ;
-        if(varname == "Stream_to_downstream_acc")
-          tmp = oBasin->getAccChntoLat() ;
-        if(varname == "GWflow_to_downstream_acc")
-          tmp = oBasin->getAccGWtoLat() ;
-
-    // Energy flux / state
-        if(varname == "NetRad_srf")
-          tmp = oBasin->getNetRad_srf();
-        if(varname == "NetRad_veg")
-          tmp = oBasin->getNetRad_veg();
-        if(varname == "NetRad_tot")
-          tmp = oBasin->getNetRad_tot();
-        if(varname == "LatentHeat_srf")
-          tmp = oBasin->getLatheat_srf();
-        if(varname == "LatentHeat_veg")
-          tmp = oBasin->getLatheat_veg() ;
-        if(varname == "LatentHeat_tot")
-          tmp = oBasin->getLatheat_tot() ;
-        if(varname == "SensibleHeat_srf")
-          tmp = oBasin->getSensHeat_srf() ;
-        if(varname == "SensibleHeat_veg")
-          tmp = oBasin->getSensHeat_veg() ;
-        if(varname == "SensibleHeat_tot")
-          tmp = oBasin->getSensHeat_tot() ;
-        if(varname == "GroundHeat")
-          tmp = oBasin->getGrndHeat();
-        if(varname == "SnowHeat")
-          tmp = oBasin->getSnwHeat() ;
-        if(varname == "SoilTemp")
-          tmp = oBasin->getSoilTemp() ;
-        if(varname == "SkinTemp")
-          tmp = oBasin->getSkinTemp() ;
-            // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "CanopyTemp_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopyTemp(s)  ;
-          name.str("");
-
-          name << "NetRad_veg_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopyNetRad(s)  ;
-          name.str("");
-
-          name << "LatentHeat_veg_Eintercp_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopyLatHeatE(s)  ;
-          name.str("");
-
-          name << "LatentHeat_veg_Etranspi_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopyLatHeatT(s)  ;
-          name.str("");
-
-          name << "SensibleHeat_veg_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopySensHeat(s)  ;
-          name.str("");
-        }
-
-    // Vegetation fluxes / state
-        if(varname == "GPP"){
-          tmp = oBasin->getGPP_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-        if(varname == "NPP"){
-          tmp = oBasin->getNPP_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-        if(varname == "RootAlloc"){
-          tmp = oBasin->getRootAlloc_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-        if(varname == "StemAlloc"){
-          tmp = oBasin->getStemAlloc_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-        if(varname == "LeafAlloc"){
-          tmp = oBasin->getLeafAlloc_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-        if(varname == "RootMass")
-          tmp = oBasin->getRootMass_all() ;
-        if(varname == "StemMass")
-          tmp = oBasin->getStemMass_all() ;
-        if(varname == "LeafMass")
-          tmp = oBasin->getLeafMass_all() ;
-        if(varname == "RootDecay"){
-          tmp = oBasin->getRootDecay_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-        if(varname == "LeafFall"){
-          tmp = oBasin->getLeafFall_all() ;
-          conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-        }
-    // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "p_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getVegetFrac(s) ;
-          name.str("");
-
-          name << "StemDensity_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getStemDensity(s) ;
-          name.str("");
-
-          name << "LAI_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getLAI(s) ;
-          name.str("");
-
-          name << "StandAge_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getStandAge(s) ;
-          name.str("");
-
-          name << "CanopyConductance_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getCanopyCond(s) ;
-          name.str("");
-
-          name << "GPP_species" << s ;
-          if(varname == name.str()){
-            tmp = oBasin->getGPP(s) ;
-            conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-          }
-          name.str("");
-
-          name << "NPP_species" << s ;
-          if(varname == name.str()){
-            tmp = oBasin->getNPP(s) ;
-            conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
-          }
-          name.str("");
-
-          name << "BasalArea_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getBasalArea(s) ;
-          name.str("");
-
-          name << "CanopyHeight_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getTreeHeight(s) ;
-          name.str("");
-
-          name << "RootMass_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getRootMass(s)  ;
-          name.str("");
-
-          name << "Root_fL1_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getRootFrac1(s) ;
-          name.str("");
-
-          name << "Root_fL2_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getRootFrac2(s) ;
-          name.str("");
-        }
-        if(varname == "RootZone_kL1")
-          tmp = oBasin->getProotzoneL1() ;
-        if(varname == "RootZone_kL2")
-          tmp = oBasin->getProotzoneL2() ;
-        if(varname == "RootZone_kL3")
-          tmp = oBasin->getProotzoneL3() ;
-
-        // --- Deuterium
-        if(varname == "d2H_Precip")
-          tmp = oAtmosphere->getd2Hprecip() ;
-        if(varname == "d2H_IntrcpWater")
-          tmp = oTracking->getd2Hcanopy_sum() ;
-        if(varname == "d2H_Snowpack")
-          tmp = oTracking->getd2Hsnowpack() ;
-        if(varname == "d2H_Snowmelt")
-          tmp = oTracking->getd2Hsnowmelt();
-        if(varname == "d2H_Ponding")
-          tmp = oTracking->getd2Hponding() ;
-        if(varname == "d2H_Stream")
-          tmp = oTracking->getd2Hchannel() ;
-        if(varname == "d2H_Infiltration")
-          tmp = oTracking->getd2Hinfilt();
-        if(varname == "d2H_Subsurface_L1L2")
-          tmp = oTracking->getd2Hsoil_12() ;
-        if(varname == "d2H_Subsurface_L1")
-          tmp = oTracking->getd2Hsoil1() ;
-        if(varname == "d2H_Subsurface_L2")
-          tmp = oTracking->getd2Hsoil2() ;
-        if(varname == "d2H_Subsurface_L3")
-          tmp = oTracking->getd2Hsoil3() ;
-        if(varname == "d2H_Subsurface_avg")
-          tmp = oTracking->getd2Hsoil_Av() ;
-        if(varname == "d2H_Groundwater")
-          tmp = oTracking->getd2HGWall() ;
-        if(varname == "d2H_WaterTable")
-          tmp = oTracking->getd2HGWtop() ;
-        if(varname == "d2H_ET_soil")
-          tmp = oTracking->getd2HevapS_sum() ;
-        if(varname == "d2H_ET_interception")
-          tmp = oTracking->getd2HevapI_sum();
-        if(varname == "d2H_ET_tranpiration")
-          tmp = oTracking->getd2HevapT_sum();
-/*        if(varname == "d2H_GW_to_Stream")
-          tmp = oTracking->getd2HGWtoChn() ;
-        if(varname == "d2H_Runoff_to_Stream")
-          tmp = oTracking->getd2HSrftoChn() ;*/
-        if(varname == "d2H_Recharge")
-          tmp = oTracking->getd2Hrecharge() ;
-        if(varname == "d2H_MobileWater_L1")
-          tmp = oTracking->getd2H_MW1() ;
-        if(varname == "d2H_MobileWater_L2")
-          tmp = oTracking->getd2H_MW2() ;
-        if(varname == "d2H_TightlyBound_L1")
-          tmp = oTracking->getd2H_TB1() ;
-        if(varname == "d2H_TightlyBound_L2")
-          tmp = oTracking->getd2H_TB2() ;
-    // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "d2H_ET_interception_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd2HevapI(s);
-          name.str("");
-
-          name << "d2H_ET_transpi_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd2HevapT(s);
-          name.str("");
-
-          name << "d2H_ET_soil_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd2HevapS(s);
-          name.str("");
-
-          name << "d2H_IntrcpWater_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd2Hcanopy(s)  ;
-          name.str("");
-
-        }
-
-        // -- Oxygen 18
-        if(varname == "d18O_Precip")
-          tmp = oAtmosphere->getd18Oprecip() ;
-        if(varname == "d18O_IntrcpWater")
-          tmp = oTracking->getd18Ocanopy_sum() ;
-        if(varname == "d18O_Snowpack")
-          tmp = oTracking->getd18Osnowpack() ;
-        if(varname == "d18O_Snowmelt")
-          tmp = oTracking->getd18Osnowmelt();
-        if(varname == "d18O_Ponding")
-          tmp = oTracking->getd18Oponding() ;
-        if(varname == "d18O_Stream")
-          tmp = oTracking->getd18Ochannel() ;
-        if(varname == "d18O_Infiltration")
-          tmp = oTracking->getd18Oinfilt();
-        if(varname == "d18O_Subsurface_L1L2")
-          tmp = oTracking->getd18Osoil_12() ;
-        if(varname == "d18O_Subsurface_L1")
-          tmp = oTracking->getd18Osoil1() ;
-        if(varname == "d18O_Subsurface_L2")
-          tmp = oTracking->getd18Osoil2() ;
-        if(varname == "d18O_Subsurface_L3")
-          tmp = oTracking->getd18Osoil3() ;
-        if(varname == "d18O_Subsurface_avg")
-          tmp = oTracking->getd18Osoil_Av() ;
-        if(varname == "d18O_Groundwater")
-          tmp = oTracking->getd18OGWall() ;
-        if(varname == "d18O_WaterTable")
-          tmp = oTracking->getd18OGWtop() ;
-        if(varname == "d18O_ET_soil")
-          tmp = oTracking->getd18OevapS_sum() ;
-        if(varname == "d18O_ET_interception")
-          tmp = oTracking->getd18OevapI_sum();
-        if(varname == "d18O_ET_tranpiration")
-          tmp = oTracking->getd18OevapT_sum();
-/*        if(varname == "d18O_GW_to_Stream")
-          tmp = oTracking->getd18OGWtoChn() ;
-        if(varname == "d18O_Runoff_to_Stream")
-          tmp = oTracking->getd18OSrftoChn() ;*/
-        if(varname == "d18O_Recharge")
-          tmp = oTracking->getd18Orecharge() ;
-        if(varname == "d18O_MobileWater_L1")
-          tmp = oTracking->getd18O_MW1() ;
-        if(varname == "d18O_MobileWater_L2")
-          tmp = oTracking->getd18O_MW2() ;
-        if(varname == "d18O_TightlyBound_L1")
-          tmp = oTracking->getd18O_TB1() ;
-        if(varname == "d18O_TightlyBound_L2")
-          tmp = oTracking->getd18O_TB2() ;
-    // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "d18O_ET_interception_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd18OevapI(s);
-          name.str("");
-
-          name << "d18O_ET_transpi_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd18OevapT(s);
-          name.str("");
-
-          name << "d18O_ET_soil_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd18OevapS(s);
-          name.str("");
-
-          name << "d18O_IntrcpWater_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getd18Ocanopy(s)  ;
-          name.str("");
-
-        }
-
-// -- Cloride
-        if(varname == "cCl_Precip")
-          tmp = oAtmosphere->getcClprecip() ;
-        if(varname == "cCl_IntrcpWater")
-          tmp = oTracking->getcClcanopy_sum() ;
-        if(varname == "cCl_Snowpack")
-          tmp = oTracking->getcClsnowpack() ;
-        if(varname == "cCl_Snowmelt")
-          tmp = oTracking->getcClsnowmelt();
-        if(varname == "cCl_Ponding")
-          tmp = oTracking->getcClponding() ;
-        if(varname == "cCl_Stream")
-          tmp = oTracking->getcClchannel() ;
-        if(varname == "cCl_Infiltration")
-          tmp = oTracking->getcClinfilt();
-        if(varname == "cCl_Subsurface_L1L2")
-          tmp = oTracking->getcClsoil_12() ;
-        if(varname == "cCl_Subsurface_L1")
-          tmp = oTracking->getcClsoil1() ;
-        if(varname == "cCl_Subsurface_L2")
-          tmp = oTracking->getcClsoil2() ;
-        if(varname == "cCl_Subsurface_L3")
-          tmp = oTracking->getcClsoil3() ;
-        if(varname == "cCl_Subsurface_avg")
-          tmp = oTracking->getcClsoil_Av() ;
-        if(varname == "cCl_Groundwater")
-          tmp = oTracking->getcClGWall() ;
-        if(varname == "cCl_WaterTable")
-          tmp = oTracking->getcClGWtop() ;
-/*        if(varname == "cCl_GW_to_Stream")
-          tmp = oTracking->getcClGWtoChn() ;
-        if(varname == "cCl_Runoff_to_Stream")
-          tmp = oTracking->getcClSrftoChn() ;*/
-        if(varname == "cCl_Recharge")
-          tmp = oTracking->getcClrecharge() ;
-        if(varname == "cCl_MobileWater_L1")
-          tmp = oTracking->getcCl_MW1() ;
-        if(varname == "cCl_MobileWater_L2")
-          tmp = oTracking->getcCl_MW2() ;
-        if(varname == "cCl_TightlyBound_L1")
-          tmp = oTracking->getcCl_TB1() ;
-        if(varname == "cCl_TightlyBound_L2")
-          tmp = oTracking->getcCl_TB2() ;
-    // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "cCl_IntrcpWater_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getcClcanopy(s)  ;
-          name.str("");
-
-        }
-
-      // --- Ages
-        if(varname == "Age_IntrcpWater")
-          tmp = oTracking->getAgecanopy_sum() ;
-        if(varname == "Age_Snowpack")
-          tmp = oTracking->getAgesnowpack() ;
-        if(varname == "Age_Snowmelt")
-          tmp = oTracking->getAgesnowmelt();
-        if(varname == "Age_Ponding")
-          tmp = oTracking->getAgeponding() ;
-        if(varname == "Age_Stream")
-          tmp = oTracking->getAgechannel() ;
-        if(varname == "Age_Infiltration")
-          tmp = oTracking->getAgeinfilt();
-        if(varname == "Age_Subsurface_L1L2")
-          tmp = oTracking->getAgesoil_12() ;
-        if(varname == "Age_Subsurface_L1")
-          tmp = oTracking->getAgesoil1() ;
-        if(varname == "Age_Subsurface_L2")
-          tmp = oTracking->getAgesoil2() ;
-        if(varname == "Age_Subsurface_L3")
-          tmp = oTracking->getAgesoil3() ;
-        if(varname == "Age_Subsurface_avg")
-          tmp = oTracking->getAgesoil_Av() ;
-        if(varname == "Age_Groundwater")
-          tmp = oTracking->getAgeGWall() ;
-        if(varname == "Age_WaterTable")
-          tmp = oTracking->getAgeGWtop() ;
-        if(varname == "Age_ET_soil")
-          tmp = oTracking->getAgeevapS_sum() ;
-        if(varname == "Age_ET_interception")
-          tmp = oTracking->getAgeevapI_sum();
-        if(varname == "Age_ET_tranpiration")
-          tmp = oTracking->getAgeevapT_sum();
-        if(varname == "Age_GW_to_Stream")
-          tmp = oTracking->getAgeGWtoChn() ;
-        if(varname == "Age_Runoff_to_Stream")
-          tmp = oTracking->getAgeSrftoChn() ;
-        if(varname == "Age_Recharge")
-          tmp = oTracking->getAgerecharge() ;
-        if(varname == "Age_MobileWater_L1")
-          tmp = oTracking->getAge_MW1() ;
-        if(varname == "Age_MobileWater_L2")
-          tmp = oTracking->getAge_MW2() ;
-        if(varname == "Age_MobileWater_L1L2")
-          tmp = oTracking->getAge_MW12() ;
-        if(varname == "Age_TightlyBound_L1")
-          tmp = oTracking->getAge_TB1() ;
-        if(varname == "Age_TightlyBound_L2")
-          tmp = oTracking->getAge_TB2() ;
-        if(varname == "Age_TightlyBound_L1L2")
-          tmp = oTracking->getAge_TB12() ;
-
-    // Species by species
-        for (int s = 0; s < oControl->NumSpecs; s++) { 
-
-          name << "Age_ET_interception_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getAgeevapI(s);
-          name.str("");
-
-          name << "Age_ET_transpi_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getAgeevapT(s);
-          name.str("");
-
-          name << "Age_ET_soil_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getAgeevapS(s);
-          name.str("");
-
-          name << "Age_IntrcpWater_species" << s ;
-          if(varname == name.str())
-            tmp = oBasin->getAgecanopy(s)  ;
-          name.str("");
-
-        }
-
-      // -------------------------------------------------
-
-    // Matrix to be written
-        REAL8 varout[N_Y][N_X] ;
-    // fill up with nan by default
-        std::fill(*varout, *varout + N_X*N_Y, sqrt(-1));
-    // fill up in domain cells only
-        // + reverting latitude indices and unit conversion factor
-        for (unsigned int j = 0; j < oBasin->getSortedGrid().cells.size(); j++) {
-          r = oBasin->getSortedGrid().cells[j].row;
-          c = oBasin->getSortedGrid().cells[j].col;
+          // Reformat: fill up in domain cells only
+          // + reverting latitude indices and unit conversion factor
+          for (unsigned int j = 0; j < oBasin->getSortedGrid().cells.size(); j++) {
+            r = oBasin->getSortedGrid().cells[j].row;
+            c = oBasin->getSortedGrid().cells[j].col;
           // For Precip signatures, check there is Precip 
-          if(varname =="d2H_Precip" or varname=="d18O_Precip" or
-            varname=="cCl_Precip"){
-            if(oAtmosphere->getPrecipitation()->matrix[r][c]<RNDOFFERR)
-              varout[N_Y-r-1][c] = sqrt(-1) ;
-            else
-              varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;  
+            if(varname =="d2H_Precip" or varname=="d18O_Precip" or
+              varname=="cCl_Precip"){
+              if(oAtmosphere->getPrecipitation()->matrix[r][c]<RNDOFFERR)
+                varout[N_Y-r-1][c] = sqrt(-1) ;
+              else
+                varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;  
+            } else if (outveg[var] == 1) {// vegetation-dependent
+              for (UINT4 s = 0; s < N_V; s++)
+                varout_veg[s][N_Y-r-1][c] = tmp_veg[s]->matrix[r][c]*conv_factor ;
+            } else // most cases
+              varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;
+          }   
+          //cout << "reformat OK..." << endl ;
 
-          } else // most cases 
-            varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;
-        }   
+          // Finally update/write variable
+          // DEBUG cout << outveg[var] << " " << outcst[var] << endl ;
+          if(outveg[var] == 1 and outcst[var] == 0)
+            curVar.putVar(begV_p,cntV_p,varout_veg);
+          if(outveg[var] == 1 and outcst[var] == 1)
+            curVar.putVar(begVC_p,cntVC_p,varout_veg);
+          if(outveg[var] == 0 and outcst[var] == 0)
+            curVar.putVar(beg_p,cnt_p,varout);
+          if(outveg[var] == 0 and outcst[var] == 1)
+            curVar.putVar(begC_p,cntC_p,varout);
 
-    // Finally update variable  
-        curVar.putVar(beg_p,cnt_p,varout);
+          //cout << "written OK..." << endl ;
 
-    } // End loop on variables
+        }
+      } // End loop on variables
 
     // close of nc takes place in destructor
     //return 0;
@@ -1009,4 +382,814 @@ int Report2Arrays(int nc_init){
 }
 
 
+// === Reporting time series (using netcdf) ----------------------------------------------------
 
+int Report2ncTs(int nc_init){
+
+  UINT4 r, c;
+  UINT4 N_V = oControl->NumSpecs ;
+  // Time series cells (VectCells object)
+  UINT4 N_C = oReport->mask.cells.size();
+  
+  // Local stuff
+  string filename ;  
+  vector<string> groups ;
+  vector<string> outvars ;
+  vector<int> outveg, outcst ;
+  grid *tmp = {};
+  vector<grid*> tmp_veg ;
+  // unit conversion factor (from object to netcdf)
+  REAL8 conv_factor ; 
+
+  // Initialize netcdf files for each (flagged) output group
+  // + fill up the groups' record of variables to be stored
+  if(nc_init == 1){
+
+    cout << endl << "Initializing netcdf output time series..." << endl ;
+
+    // Non-tracking variables
+    oReport->ReportTsNCinit(oControl->path_ResultsFolder, 
+      oControl->fn_outTs_base, "base");
+    // Tracking-related
+    if(oControl->sw_trck)
+      oReport->ReportTsNCinit(oControl->path_ResultsFolder, 
+        oControl->fn_outTs_trck, "trck");
+  }
+  
+  groups.clear() ;
+
+  // Fill the temporary groups variables for writing later
+  if(!(oControl->RepNCts_base.empty()))
+    groups.push_back("base");
+  if(!(oControl->RepNCts_trck.empty()))
+    groups.push_back("trck");
+
+  // Update with timestamp (in seconds since beginning of simulation)
+  //vector<size_t> begt_p, cntt_p;
+  //cntt_p.push_back(1);
+
+  //Get using the current_ts_count for the start index of new record 
+  vector<size_t> beg_p, cnt_p; 
+  beg_p.push_back(oControl->current_ts_count-1);
+  beg_p.push_back(0);
+  cnt_p.push_back(1);
+  cnt_p.push_back(N_C);
+  // Time series with vegetation dimension.
+  vector<size_t> begV_p,cntV_p;
+  begV_p.push_back(oControl->current_ts_count-1);
+  begV_p.push_back(0);
+  begV_p.push_back(0);
+  cntV_p.push_back(1);
+  cntV_p.push_back(N_V);
+  cntV_p.push_back(N_C);
+  // "Static" series
+  vector<size_t> begC_p,cntC_p;
+  begC_p.push_back(0);
+  cntC_p.push_back(N_C);
+  // "Static" series with vegetation dimension.
+  vector<size_t> begVC_p,cntVC_p;
+  begVC_p.push_back(0);
+  begVC_p.push_back(0);
+  cntVC_p.push_back(N_V);
+  cntVC_p.push_back(N_C);
+
+  // Loops on groups to get all nc variable, associate with objects and write
+  for (unsigned grp = 0; grp < groups.size(); grp++){
+
+    outvars.clear();
+    outveg.clear() ;
+    outcst.clear() ;
+
+    if(groups[grp] == "base" && !(oControl->RepNCts_base.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outTs_base ;
+
+      for (unsigned int i=0; i<oControl->RepNCts_base.size(); i++){
+        outvars.push_back(oControl->RepNCts_base[i]);
+        outveg.push_back(oControl->RepVEGts_base[i]);
+        outcst.push_back(oControl->RepCSTts_base[i]);
+/*        cout <<  oControl->RepNCts_base[i] << " " ;
+        cout << oControl->RepVEGts_base[i] << " " ;
+        cout << oControl->RepCSTts_base[i] << endl ;*/
+      }
+    }
+
+    if(groups[grp] == "trck" && !(oControl->RepNCts_trck.empty())){
+      filename = oControl->path_ResultsFolder + oControl->fn_outTs_trck ;
+      outvars.clear();
+      for (unsigned int i=0; i<oControl->RepNCts_trck.size(); i++){
+        outvars.push_back(oControl->RepNCts_trck[i]);
+        outveg.push_back(oControl->RepVEGts_trck[i]);
+        outcst.push_back(oControl->RepCSTts_trck[i]);
+        /*cout <<  oControl->RepNCts_trck[i] << " " ;
+        cout << oControl->RepVEGts_trck[i] << " " ;
+        cout << oControl->RepCSTts_trck[i] << endl ;*/
+      }
+    }
+
+  // Open netcdf file and write
+    try
+
+    {
+      //open the Age nc file
+      NcFile fileOut(filename, NcFile::write);
+      if(fileOut.isNull()){
+        cout << "ERROR*** file " << filename << " doesn't exist!" << endl;
+        return NC_ERR;
+      }
+
+    /* BUGGY for now, leaving the time dimension without real timestamps values
+    // -- Record (time) dimension/variable: get and update for each group file
+    NcVar timeVar = fileOut.getVar("time");
+    NcDim timeDim = fileOut.getDim("time");
+    if(timeVar.isNull()){
+      cout << "ERROR*** variable time doesn't exist!" << endl;
+      return NC_ERR;
+    }
+    // Update with timestamp (in seconds since beginning of simulation)
+    cout << timeDim.getSize() << endl ;
+    begt_p.clear();
+    begt_p.push_back(timeDim.getSize()); // indexing the record location (starts at 0)
+    timeVar.putVar(begt_p, cntt_p, &oControl->current_t_step);
+    */
+
+    // Get the variable to be updated
+      NcVar curVar ;
+      string varname ;
+
+      // Loop on variables of each group
+      for (unsigned var = 0; var < outvars.size(); var++){
+
+        // Prepare the variable name, fetch it from the file
+        varname = outvars[var];
+        curVar = fileOut.getVar(varname);
+        if(curVar.isNull()){
+          cout << "ERROR*** variable "<< varname << " doesn't exist!" << endl;
+          return NC_ERR;
+        }
+
+        conv_factor = 1 ;
+        // Matrix to be written
+        REAL8 varout[N_C] ;
+        REAL8 varout_veg[N_V][N_C] ;
+        
+        // Check that it's not a c"static" variable already output
+        if(outcst[var] == 0 or (outcst[var] == 1 and nc_init == 1)) {
+
+          // Find the corresponding value matrix
+          if(outveg[var] == 1)
+            tmp_veg = oReport->Report2ncVarVeg(varname, conv_factor, N_V) ;
+          else 
+            tmp = oReport->Report2ncVar(varname, conv_factor) ;
+
+          // Reformat: fill up in domain cells only
+          // + reverting latitude indices and unit conversion factor
+          for (unsigned int j = 0; j < N_C; j++) {
+            r = oReport->mask.cells[j].row;
+            c = oReport->mask.cells[j].col;
+            // For Precip signatures, check there is Precip 
+            if(varname =="d2H_Precip" or varname=="d18O_Precip" or
+              varname=="cCl_Precip"){
+              if(oAtmosphere->getPrecipitation()->matrix[r][c]<RNDOFFERR)
+                varout[j] = sqrt(-1) ;
+              else
+                varout[j] = tmp->matrix[r][c]*conv_factor;  
+            } else if (outveg[var] == 1) {// vegetation-dependent
+              for (UINT4 s = 0; s < N_V; s++)
+                varout_veg[s][j] = tmp_veg[s]->matrix[r][c]*conv_factor ;
+            } else// most cases 
+              varout[j] = tmp->matrix[r][c]*conv_factor;
+          }   
+          // Finally update/write variable
+          if(outveg[var] == 1 and outcst[var] == 0)
+            curVar.putVar(begV_p,cntV_p,varout_veg);
+          if(outveg[var] == 1 and outcst[var] == 1)
+            curVar.putVar(begVC_p,cntVC_p,varout_veg);
+          if(outveg[var] == 0 and outcst[var] == 0)
+            curVar.putVar(beg_p,cnt_p,varout);
+          if(outveg[var] == 0 and outcst[var] == 1)
+            curVar.putVar(begC_p,cntC_p,varout);
+          
+        }
+      } // End loop on variables
+
+    // close of nc takes place in destructor
+    //return 0;
+    } // End try
+    catch(NcException& e)
+    {
+      e.what();
+      cout<<"NetCDF warning! (you've probably done something wrong...)"<<endl;    
+      return NC_ERR;
+    }  
+  }
+
+  return EXIT_SUCCESS;
+}
+
+// === Finding the corresponding value matrix for netcdf outputs ---------------
+
+grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
+
+  grid *tmp ;
+
+      // --- Climatic inputs
+  if(varname == "Ldown")
+    return oAtmosphere->getIncomingLongWave() ;
+  if(varname == "Sdown")
+    return  oAtmosphere->getIncomingShortWave() ;
+  if(varname == "Precip")
+    return  oAtmosphere->getPrecipitation();
+  if(varname == "RelHum")
+    return  oAtmosphere->getRelativeHumidty();
+  if(varname == "WindSpeed")
+    return  oAtmosphere->getWindSpeed();
+  if(varname == "AirTemp_avg")
+    return  oAtmosphere->getTemperature();
+  if(varname == "AirTemp_min")
+    return  oAtmosphere->getMinTemperature();
+  if(varname == "AirTemp_max")
+    return  oAtmosphere->getMaxTemperature();
+
+      // --- Hydro storage
+  if(varname == "CanopyStorage")
+    return  oBasin->getCanopyStorage() ;
+  if(varname == "SnowWaterEquiv")
+    return  oBasin->getSnowWaterEquiv() ;
+  if(varname == "IsSaturated")
+    return  oBasin->getSatArea() ;
+  if(varname == "Ponding")
+    return  oBasin->getPondingWater() ;
+  if(varname == "Stream")
+    return  oBasin->getChannelWater() ;
+  if(varname == "WaterContent_avg")
+    return  oBasin->getSoilMoist_av() ;
+  if(varname == "WaterContent_L1L2")
+    return  oBasin->getSoilMoist_12() ;
+  if(varname == "WaterContent_L1")
+    return  oBasin->getSoilMoist1() ;
+  if(varname == "WaterContent_L2")
+    return  oBasin->getSoilMoist2() ;
+  if(varname == "WaterContent_L3")
+    return  oBasin->getSoilMoist3() ;
+  if(varname == "WaterTableDepth")
+    return  oBasin->getWaterTableDepth() ;
+  if(varname == "WaterTableDepth_perched")
+    return  oBasin->getWaterTableDepth2() ;
+  if(varname == "SaturationDeficit")
+    return  oBasin->getSaturationDeficit() ;
+  if(varname == "Groundwater")
+    return  oBasin->getGrndWater() ;
+  if (varname == "FieldCapacity_L1")
+    return  oBasin->getFieldCapacityL1() ;
+  if (varname == "FieldCapacity_L2")
+    return  oBasin->getFieldCapacityL2() ;
+  if (varname == "FieldCapacity_L3")
+    return  oBasin->getFieldCapacityL3() ;
+  if(varname == "WaterContent_MobileWater_L1")
+    return  oBasin->getMoistureMW1() ;
+  if(varname == "WaterContent_MobileWater_L2")
+    return  oBasin->getMoistureMW2() ;
+
+      // Hydro fluxes out
+  if(varname == "Streamflow"){
+    conv_factor = 1 ; // to keep m3.s-1 (all other flux are bump up to *.d-1)
+    return  oBasin->getStreamflow();
+  }
+  if(varname == "ET_total"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getEvaporation() ;
+  }
+  if(varname == "ET_transpiration"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getTranspiration_all() ;
+  }
+  if(varname == "ET_transpi_L1"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxTranspiL1() ;
+  }
+  if(varname == "ET_transpi_L2"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxTranspiL2() ;
+  }
+  if(varname == "ET_transpi_L3"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxTranspiL3() ;
+  }
+  if(varname == "ET_interception"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getEvaporationI_all() ;
+  }
+  if(varname == "ET_soil"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getEvaporationS_all() ;
+  }
+  if(varname == "Leakage"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxLeakage() ;
+  }
+
+// Internal vertical fluxes
+  if(varname == "Throughfall"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxThroughfall() ;
+  }
+  if(varname == "Snowmelt"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxSnowmelt();     
+  }
+  if(varname == "Infiltration"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxInfilt() ;
+  }
+  if(varname == "Infiltration_Capacity"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getInfiltCap();
+  }
+  if(varname == "Percol_to_L2"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxPercolL2() ;
+  }
+  if(varname == "Percol_to_L3"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxPercolL3() ;
+  }
+  if(varname == "Recharge"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxRecharge() ;
+  }
+  if(varname == "GW_to_Stream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxGWtoChn() ;
+  }
+  if(varname == "Runoff_to_Stream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxSrftoChn() ;
+  }
+  if(varname == "Exfiltration"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxExfilt() ;
+  }
+  if(varname == "Return_to_L1"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxL2toL1() ;
+  }
+  if(varname == "Return_to_L2"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxL3toL2() ;
+  }
+
+// Internal lateral fluxes
+  if(varname == "Runon_from_upstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxLattoSrf() ;
+  }
+  if(varname == "Stream_from_upstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxLattoChn() ;
+  }
+  if(varname == "GWflow_from_upstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxLattoGW() ;
+  }
+  if(varname == "Runoff_to_downstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxSrftoLat() ;
+  }
+  if(varname == "Stream_to_downstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxChntoLat() ;
+  }
+  if(varname == "GWflow_to_downstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxGWtoLat() ;
+  }
+
+// Cumulative values
+  if(varname == "ET_transpiration_acc")
+    return  oBasin->getAccEvaporationT() ;
+  if(varname == "ET_transpi_L1_acc")
+    return  oBasin->getAccTranspiL1() ;
+  if(varname == "ET_transpi_L2_acc")
+    return  oBasin->getAccTranspiL2() ;
+  if(varname == "ET_transpi_L3_acc")
+    return  oBasin->getAccTranspiL3() ;
+  if(varname == "ET_interception_acc")
+    return  oBasin->getAccEvaporationI() ;
+  if(varname == "ET_soil_acc")
+    return  oBasin->getAccEvaporationS() ;
+  if(varname == "Leakage_acc")
+    return  oBasin->getAccLeakage() ;
+  if(varname == "Infiltration_acc")
+    return  oBasin->getAccInfilt() ;
+  if(varname == "Percol_to_L2_acc")
+    return  oBasin->getAccPercolL2() ;
+  if(varname == "Percol_to_L3_acc")
+    return  oBasin->getAccPercolL3() ;
+  if(varname == "Recharge_acc")
+    return  oBasin->getAccRecharge() ;
+  if(varname == "GW_to_Stream_acc")
+    return  oBasin->getAccGWtoChn() ;
+  if(varname == "Runoff_to_Stream_acc")
+    return  oBasin->getAccSrftoChn() ;
+  if(varname == "Exfiltration_acc")
+    return  oBasin->getAccExfilt() ;
+  if(varname == "Return_to_L1_acc")
+    return  oBasin->getAccL2toL1() ;
+  if(varname == "Return_to_L2_acc")
+    return  oBasin->getAccL3toL2() ;
+  if(varname == "Runon_from_upstream_acc")
+    return  oBasin->getAccLattoSrf() ;
+  if(varname == "Stream_from_upstream_acc")
+    return  oBasin->getAccLattoChn() ;
+  if(varname == "GWflow_from_upstream_acc")
+    return  oBasin->getAccLattoGW() ;
+  if(varname == "Runoff_to_downstream_acc")
+    return  oBasin->getAccSrftoLat() ;
+  if(varname == "Stream_to_downstream_acc")
+    return  oBasin->getAccChntoLat() ;
+  if(varname == "GWflow_to_downstream_acc")
+    return  oBasin->getAccGWtoLat() ;
+
+// Energy flux / state
+  if(varname == "NetRad_srf")
+    return  oBasin->getNetRad_srf();
+  if(varname == "NetRad_veg")
+    return  oBasin->getNetRad_veg();
+  if(varname == "NetRad_tot")
+    return  oBasin->getNetRad_tot();
+  if(varname == "LatentHeat_srf")
+    return  oBasin->getLatheat_srf();
+  if(varname == "LatentHeat_veg")
+    return  oBasin->getLatheat_veg() ;
+  if(varname == "LatentHeat_tot")
+    return  oBasin->getLatheat_tot() ;
+  if(varname == "SensibleHeat_srf")
+    return  oBasin->getSensHeat_srf() ;
+  if(varname == "SensibleHeat_veg")
+    return  oBasin->getSensHeat_veg() ;
+  if(varname == "SensibleHeat_tot")
+    return  oBasin->getSensHeat_tot() ;
+  if(varname == "GroundHeat")
+    return  oBasin->getGrndHeat();
+  if(varname == "SnowHeat")
+    return  oBasin->getSnwHeat() ;
+  if(varname == "SoilTemp")
+    return  oBasin->getSoilTemp() ;
+  if(varname == "SkinTemp")
+    return  oBasin->getSkinTemp() ;
+  
+// Vegetation fluxes / state
+  if(varname == "GPP"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getGPP_all() ;
+  }
+  if(varname == "NPP"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getNPP_all() ;
+  }
+  if(varname == "RootAlloc"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getRootAlloc_all() ;
+  }
+  if(varname == "StemAlloc"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getStemAlloc_all() ;
+  }
+  if(varname == "LeafAlloc"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getLeafAlloc_all() ;
+  }
+  if(varname == "RootMass")
+    return  oBasin->getRootMass_all() ;
+  if(varname == "StemMass")
+    return  oBasin->getStemMass_all() ;
+  if(varname == "LeafMass")
+    return  oBasin->getLeafMass_all() ;
+  if(varname == "RootDecay"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getRootDecay_all() ;
+  }
+  if(varname == "LeafFall"){
+    conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+    return  oBasin->getLeafFall_all() ;
+  }
+
+  if(varname == "RootZone_kL1")
+    return oBasin->getProotzoneL1() ;
+  if(varname == "RootZone_kL2")
+    return oBasin->getProotzoneL2() ;
+  if(varname == "RootZone_kL3")
+    return oBasin->getProotzoneL3() ;
+
+  // --- Deuterium
+  if(varname == "d2H_Precip")
+    return  oAtmosphere->getd2Hprecip() ;
+  if(varname == "d2H_IntrcpWater")
+    return  oTracking->getd2Hcanopy_sum() ;
+  if(varname == "d2H_Snowpack")
+    return  oTracking->getd2Hsnowpack() ;
+  if(varname == "d2H_Snowmelt")
+    return  oTracking->getd2Hsnowmelt();
+  if(varname == "d2H_Ponding")
+    return  oTracking->getd2Hponding() ;
+  if(varname == "d2H_Stream")
+    return  oTracking->getd2Hchannel() ;
+  if(varname == "d2H_Infiltration")
+    return  oTracking->getd2Hinfilt();
+  if(varname == "d2H_Subsurface_L1L2")
+    return  oTracking->getd2Hsoil_12() ;
+  if(varname == "d2H_Subsurface_L1")
+    return  oTracking->getd2Hsoil1() ;
+  if(varname == "d2H_Subsurface_L2")
+    return  oTracking->getd2Hsoil2() ;
+  if(varname == "d2H_Subsurface_L3")
+    return  oTracking->getd2Hsoil3() ;
+  if(varname == "d2H_Subsurface_avg")
+    return  oTracking->getd2Hsoil_Av() ;
+  if(varname == "d2H_Groundwater")
+    return  oTracking->getd2HGWall() ;
+  if(varname == "d2H_WaterTable")
+    return  oTracking->getd2HGWtop() ;
+  if(varname == "d2H_ET_soil")
+    return  oTracking->getd2HevapS_sum() ;
+  if(varname == "d2H_ET_interception")
+    return  oTracking->getd2HevapI_sum();
+  if(varname == "d2H_ET_tranpiration")
+    return  oTracking->getd2HevapT_sum();
+  //if(varname == "d2H_GW_to_Stream")
+  //  return  oTracking->getd2HGWtoChn() ;
+  //if(varname == "d2H_Runoff_to_Stream")
+  //  return  oTracking->getd2HSrftoChn() ;
+  if(varname == "d2H_Recharge")
+    return  oTracking->getd2Hrecharge() ;
+  if(varname == "d2H_MobileWater_L1")
+    return  oTracking->getd2H_MW1() ;
+  if(varname == "d2H_MobileWater_L2")
+    return  oTracking->getd2H_MW2() ;
+  if(varname == "d2H_TightlyBound_L1")
+    return  oTracking->getd2H_TB1() ;
+  if(varname == "d2H_TightlyBound_L2")
+    return  oTracking->getd2H_TB2() ;
+
+  // -- Oxygen 18
+  if(varname == "d18O_Precip")
+    return  oAtmosphere->getd18Oprecip() ;
+  if(varname == "d18O_IntrcpWater")
+    return  oTracking->getd18Ocanopy_sum() ;
+  if(varname == "d18O_Snowpack")
+    return  oTracking->getd18Osnowpack() ;
+  if(varname == "d18O_Snowmelt")
+    return  oTracking->getd18Osnowmelt();
+  if(varname == "d18O_Ponding")
+    return  oTracking->getd18Oponding() ;
+  if(varname == "d18O_Stream")
+    return  oTracking->getd18Ochannel() ;
+  if(varname == "d18O_Infiltration")
+    return  oTracking->getd18Oinfilt();
+  if(varname == "d18O_Subsurface_L1L2")
+    return  oTracking->getd18Osoil_12() ;
+  if(varname == "d18O_Subsurface_L1")
+    return  oTracking->getd18Osoil1() ;
+  if(varname == "d18O_Subsurface_L2")
+    return  oTracking->getd18Osoil2() ;
+  if(varname == "d18O_Subsurface_L3")
+    return  oTracking->getd18Osoil3() ;
+  if(varname == "d18O_Subsurface_avg")
+    return  oTracking->getd18Osoil_Av() ;
+  if(varname == "d18O_Groundwater")
+    return  oTracking->getd18OGWall() ;
+  if(varname == "d18O_WaterTable")
+    return  oTracking->getd18OGWtop() ;
+  if(varname == "d18O_ET_soil")
+    return  oTracking->getd18OevapS_sum() ;
+  if(varname == "d18O_ET_interception")
+    return  oTracking->getd18OevapI_sum();
+  if(varname == "d18O_ET_tranpiration")
+    return  oTracking->getd18OevapT_sum();
+  //if(varname == "d18O_GW_to_Stream")
+  //  return  oTracking->getd18OGWtoChn() ;
+  //if(varname == "d18O_Runoff_to_Stream")
+  //  return  oTracking->getd18OSrftoChn() ;
+  if(varname == "d18O_Recharge")
+    return  oTracking->getd18Orecharge() ;
+  if(varname == "d18O_MobileWater_L1")
+    return  oTracking->getd18O_MW1() ;
+  if(varname == "d18O_MobileWater_L2")
+    return  oTracking->getd18O_MW2() ;
+  if(varname == "d18O_TightlyBound_L1")
+    return  oTracking->getd18O_TB1() ;
+  if(varname == "d18O_TightlyBound_L2")
+    return  oTracking->getd18O_TB2() ;
+
+// -- Cloride
+  if(varname == "cCl_Precip")
+    return  oAtmosphere->getcClprecip() ;
+  if(varname == "cCl_IntrcpWater")
+    return  oTracking->getcClcanopy_sum() ;
+  if(varname == "cCl_Snowpack")
+    return  oTracking->getcClsnowpack() ;
+  if(varname == "cCl_Snowmelt")
+    return  oTracking->getcClsnowmelt();
+  if(varname == "cCl_Ponding")
+    return  oTracking->getcClponding() ;
+  if(varname == "cCl_Stream")
+    return  oTracking->getcClchannel() ;
+  if(varname == "cCl_Infiltration")
+    return  oTracking->getcClinfilt();
+  if(varname == "cCl_Subsurface_L1L2")
+    return  oTracking->getcClsoil_12() ;
+  if(varname == "cCl_Subsurface_L1")
+    return  oTracking->getcClsoil1() ;
+  if(varname == "cCl_Subsurface_L2")
+    return  oTracking->getcClsoil2() ;
+  if(varname == "cCl_Subsurface_L3")
+    return  oTracking->getcClsoil3() ;
+  if(varname == "cCl_Subsurface_avg")
+    return  oTracking->getcClsoil_Av() ;
+  if(varname == "cCl_Groundwater")
+    return  oTracking->getcClGWall() ;
+  if(varname == "cCl_WaterTable")
+    return  oTracking->getcClGWtop() ;
+  //if(varname == "cCl_GW_to_Stream")
+  //  return  oTracking->getcClGWtoChn() ;
+  //if(varname == "cCl_Runoff_to_Stream")
+  //  return  oTracking->getcClSrftoChn() ;
+  if(varname == "cCl_Recharge")
+    return  oTracking->getcClrecharge() ;
+  if(varname == "cCl_MobileWater_L1")
+    return  oTracking->getcCl_MW1() ;
+  if(varname == "cCl_MobileWater_L2")
+    return  oTracking->getcCl_MW2() ;
+  if(varname == "cCl_TightlyBound_L1")
+    return  oTracking->getcCl_TB1() ;
+  if(varname == "cCl_TightlyBound_L2")
+    return  oTracking->getcCl_TB2() ;
+
+// --- Ages
+  if(varname == "Age_IntrcpWater")
+    return  oTracking->getAgecanopy_sum() ;
+  if(varname == "Age_Snowpack")
+    return  oTracking->getAgesnowpack() ;
+  if(varname == "Age_Snowmelt")
+    return  oTracking->getAgesnowmelt();
+  if(varname == "Age_Ponding")
+    return  oTracking->getAgeponding() ;
+  if(varname == "Age_Stream")
+    return  oTracking->getAgechannel() ;
+  if(varname == "Age_Infiltration")
+    return  oTracking->getAgeinfilt();
+  if(varname == "Age_Subsurface_L1L2")
+    return  oTracking->getAgesoil_12() ;
+  if(varname == "Age_Subsurface_L1")
+    return  oTracking->getAgesoil1() ;
+  if(varname == "Age_Subsurface_L2")
+    return  oTracking->getAgesoil2() ;
+  if(varname == "Age_Subsurface_L3")
+    return  oTracking->getAgesoil3() ;
+  if(varname == "Age_Subsurface_avg")
+    return  oTracking->getAgesoil_Av() ;
+  if(varname == "Age_Groundwater")
+    return  oTracking->getAgeGWall() ;
+  if(varname == "Age_WaterTable")
+    return  oTracking->getAgeGWtop() ;
+  if(varname == "Age_ET_soil")
+    return  oTracking->getAgeevapS_sum() ;
+  if(varname == "Age_ET_interception")
+    return  oTracking->getAgeevapI_sum();
+  if(varname == "Age_ET_tranpiration")
+    return  oTracking->getAgeevapT_sum();
+  if(varname == "Age_GW_to_Stream")
+    return  oTracking->getAgeGWtoChn() ;
+  if(varname == "Age_Runoff_to_Stream")
+    return  oTracking->getAgeSrftoChn() ;
+  if(varname == "Age_Recharge")
+    return  oTracking->getAgerecharge() ;
+  if(varname == "Age_MobileWater_L1")
+    return  oTracking->getAge_MW1() ;
+  if(varname == "Age_MobileWater_L2")
+    return  oTracking->getAge_MW2() ;
+  if(varname == "Age_MobileWater_L1L2")
+    return  oTracking->getAge_MW12() ;
+  if(varname == "Age_TightlyBound_L1")
+    return  oTracking->getAge_TB1() ;
+  if(varname == "Age_TightlyBound_L2")
+    return  oTracking->getAge_TB2() ;
+  if(varname == "Age_TightlyBound_L1L2")
+    return  oTracking->getAge_TB12() ;
+
+
+  return tmp ;
+}
+
+// === Finding the corresponding value matrix for netcdf outputs ---------------
+
+vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 N_V){
+
+// -------------------------------------------------
+
+  vector<grid*> tmp_veg ;
+
+  for (UINT4 s = 0; s < N_V; s++) {
+
+      // --- Hydro storage
+    if(varname == "CanopyStorage_species")
+      tmp_veg.push_back(oBasin->getCanopyWaterStor(s));
+
+      // Hydro fluxes out
+    if(varname == "ET_total_species"){
+          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+          tmp_veg.push_back(oBasin->getETspecies(s));
+        } 
+        if(varname == "ET_transpiration_species"){
+          conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+          tmp_veg.push_back(oBasin->getTranspiration(s)) ;
+        }
+        if(varname == "ET_interception_species"){
+        conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+        tmp_veg.push_back(oBasin->getEinterception(s)) ;
+      }
+      if(varname == "ET_soil_species"){
+        conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+        tmp_veg.push_back(oBasin->getEsoil(s)) ;
+      }
+
+  // Energy flux / state
+      if(varname == "CanopyTemp_species")
+        tmp_veg.push_back(oBasin->getCanopyTemp(s)) ;
+      if(varname == "NetRad_veg_species")
+        tmp_veg.push_back(oBasin->getCanopyNetRad(s)) ;
+      if(varname == "LatentHeat_veg_Eintercp_species")
+        tmp_veg.push_back(oBasin->getCanopyLatHeatE(s)) ;
+      if(varname == "LatentHeat_veg_Etranspi_species")
+        tmp_veg.push_back(oBasin->getCanopyLatHeatT(s)) ;
+      if(varname == "SensibleHeat_veg_species")
+        tmp_veg.push_back(oBasin->getCanopySensHeat(s)) ;
+
+  // Vegetation fluxes / state
+      if(varname == "p_species")
+        tmp_veg.push_back(oBasin->getVegetFrac(s)) ;
+      if(varname == "StemDensity_species")
+        tmp_veg.push_back(oBasin->getStemDensity(s)) ;
+      if(varname == "LAI_species")
+        tmp_veg.push_back(oBasin->getLAI(s)) ;
+      if(varname == "StandAge_species")
+        tmp_veg.push_back(oBasin->getStandAge(s)) ;
+      if(varname == "CanopyConductance_species")
+        tmp_veg.push_back(oBasin->getCanopyCond(s)) ;
+      if(varname == "GPP_species"){
+        conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+        tmp_veg.push_back(oBasin->getGPP(s)) ;
+      }
+      if(varname == "NPP_species"){
+        conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
+        tmp_veg.push_back(oBasin->getNPP(s)) ;
+      }
+      if(varname == "BasalArea_species")
+        tmp_veg.push_back(oBasin->getBasalArea(s)) ;
+      if(varname == "CanopyHeight_species")
+        tmp_veg.push_back(oBasin->getTreeHeight(s)) ;
+      if(varname == "RootMass_species" )
+        tmp_veg.push_back(oBasin->getRootMass(s))  ;
+      if(varname == "Root_fL1_species")
+        tmp_veg.push_back(oBasin->getRootFrac1(s)) ;
+      if(varname == "Root_fL2_species")
+        tmp_veg.push_back(oBasin->getRootFrac2(s)) ;
+
+      // --- Deuterium
+      if(varname == "d2H_ET_interception_species" )
+        tmp_veg.push_back(oBasin->getd2HevapI(s));
+      if(varname == "d2H_ET_transpi_species")
+        tmp_veg.push_back(oBasin->getd2HevapT(s));
+      if(varname == "d2H_ET_soil_species")
+        tmp_veg.push_back(oBasin->getd2HevapS(s));
+      if(varname == "d2H_IntrcpWater_species")
+        tmp_veg.push_back(oBasin->getd2Hcanopy(s));
+
+      // -- Oxygen 18
+      if(varname == "d18O_ET_interception_species" )
+        tmp_veg.push_back(oBasin->getd18OevapI(s));
+      if(varname == "d18O_ET_transpi_species")
+        tmp_veg.push_back(oBasin->getd18OevapT(s));
+      if(varname == "d18O_ET_soil_species")
+        tmp_veg.push_back(oBasin->getd18OevapS(s));
+      if(varname == "d18O_IntrcpWater_species")
+        tmp_veg.push_back(oBasin->getd18Ocanopy(s));
+      
+      // -- Chloride
+      if(varname == "cCl_IntrcpWater_species")
+        tmp_veg.push_back(oBasin->getcClcanopy(s));
+
+      // -- Age
+      if(varname == "Age_ET_interception_species" )
+        tmp_veg.push_back(oBasin->getAgeevapI(s));
+      if(varname == "Age_ET_transpi_species")
+        tmp_veg.push_back(oBasin->getAgeevapT(s));
+      if(varname == "Age_ET_soil_species")
+        tmp_veg.push_back(oBasin->getAgeevapS(s));
+      if(varname == "Age_IntrcpWater_species")
+        tmp_veg.push_back(oBasin->getAgecanopy(s));  
+    }
+
+    return tmp_veg;
+
+  }

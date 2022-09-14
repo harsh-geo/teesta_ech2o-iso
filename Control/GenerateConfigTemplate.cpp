@@ -255,6 +255,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "outMaps_Cumulated_Hydro_Fluxes = Maps_HydroFluxesCumulated.nc" << endl;
     ofOut << "outMaps_Energy_Balance = Maps_Energy.nc" << endl;
     ofOut << "outMaps_Vegetation_State = Maps_Vegetation.nc" << endl;
+    ofOut << "outTimeSeries_base = TimeSeries.nc" << endl ;
     ofOut << "#   " << endl << endl ;
 
     ofOut << "# - Climate" << endl ;

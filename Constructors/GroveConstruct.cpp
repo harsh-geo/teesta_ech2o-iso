@@ -84,4 +84,7 @@ Grove::Grove(){
 	_d18OevapS = NULL;
 	_AgeevapS = NULL;
 
+	// NetCDF writing
+	_outNC = NULL ;
+
 }

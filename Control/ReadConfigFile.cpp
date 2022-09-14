@@ -215,12 +215,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     // Netcdf output map
     if(!MapTsOutputType.compare("netcdf")){
-      Config.readInto(fn_outMaps_Climate, "outMaps_Climate");
-      Config.readInto(fn_outMaps_HydroS, "outMaps_Hydro_Storage");
-      Config.readInto(fn_outMaps_HydroQ, "outMaps_Hydro_Fluxes");
-      Config.readInto(fn_outMaps_HydroQacc, "outMaps_Cumulated_Hydro_Fluxes");
-      Config.readInto(fn_outMaps_Energy, "outMaps_Energy_Balance");
-      Config.readInto(fn_outMaps_Vegetation, "outMaps_Vegetation_State");
+      Config.readInto(fn_outMaps_clim, "outMaps_Climate");
+      Config.readInto(fn_outMaps_hydroS, "outMaps_Hydro_Storage");
+      Config.readInto(fn_outMaps_hydroQ, "outMaps_Hydro_Fluxes");
+      Config.readInto(fn_outMaps_hydroQacc, "outMaps_Cumulated_Hydro_Fluxes");
+      Config.readInto(fn_outMaps_energy, "outMaps_Energy_Balance");
+      Config.readInto(fn_outMaps_vegetation, "outMaps_Vegetation_State");
+
+      Config.readInto(fn_outTs_base, "outTimeSeries_base");
     }
 
     // Set t_step (could not do it before reading config file with dt !)
@@ -258,7 +260,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Field_Capacity_L3 = Config.read<bool>("Report_Field_Capacity_L3");
     //
     Rep_Soil_Sat_Deficit = Config.read<bool>("Report_Soil_Sat_Deficit");
-    Rep_GWater = Config.read<bool>("Report_Ground_Water");
+    Rep_Groundwater = Config.read<bool>("Report_Ground_Water");
     Rep_Total_ET = Config.read<bool>("Report_Total_ET");
     Rep_Net_Rad_srf = Config.read<bool>("Report_Surface_Net_Rad");
     Rep_Net_Rad_veg = Config.read<bool>("Report_Vegetation_Net_Rad");
@@ -386,7 +388,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Field_Capacity_L2 = Config.read<bool>("Ts_Field_Capacity_L2");
     RepTs_Field_Capacity_L3 = Config.read<bool>("Ts_Field_Capacity_L3");
     RepTs_Soil_Sat_Deficit = Config.read<bool>("Ts_Soil_Sat_Deficit");
-    RepTs_GroundWater = Config.read<bool>("Ts_Ground_Water");
+    RepTs_Groundwater = Config.read<bool>("Ts_Ground_Water");
 
     RepTs_Net_Rad_srf = Config.read<bool>("Ts_Surface_Net_Rad");
     RepTs_Net_Rad_veg = Config.read<bool>("Ts_Vegetation_Net_Rad");
