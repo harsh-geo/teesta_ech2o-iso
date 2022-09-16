@@ -185,7 +185,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
           // Tracking
           if(ctrl.sw_trck)
-            trck.MixingV_down(*this, ctrl, d1, d2, d3, r, c, 0);
+            trck.MixingV_down(*this, ctrl, d1, d2, d3, fSchan, r, c, 0);
 
           // Update global objects
           if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&

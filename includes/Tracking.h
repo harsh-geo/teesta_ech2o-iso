@@ -124,7 +124,7 @@ class Tracking {
   ~Tracking();
 
   void MixingV_down(Basin &bsn, Control &ctrl,
-		    double &d1, double &d2, double &d3, //double &fc,
+		    double &d1, double &d2, double &d3, REAL8 fSchan, //double &fc,
 		    int r, int c, int step);
 
   void MixingV_latup(Basin &bsn, Control &ctrl,

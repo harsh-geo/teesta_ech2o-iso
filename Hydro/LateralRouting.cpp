@@ -134,7 +134,7 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     // Tracking
     if(ctrl.sw_trck){
       // Mixing across the profile, accounting for snowmelt and lateral input
-      trck.MixingV_down(*this, ctrl, d1, d2, d3, r, c, 1);
+      trck.MixingV_down(*this, ctrl, d1, d2, d3, 0.0, r, c, 1);
 
       // Back up soil moisture before vertical redistrib
       _soilmoist1->matrix[r][c] = theta1; //soil moisture at t=t+1

@@ -32,8 +32,9 @@
 
 void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 			    double &d1, double &d2, double &d3, // double &fc,
+			    REAL8 fSchan,
 			    int r, int c,
-			    int step) // 0 for SolveSurface, 1 for GWrouting
+			    int step) // 0 for SolveSurface, 1 for LateralRouting
 {
 
   double theta1_old = bsn.getSoilMoist1()->matrix[r][c];
@@ -83,7 +84,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
     if (step == 0 and ctrl.sw_channel_infilt and
      ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
-      d2Hsurf = _d2Hchannel->matrix[r][c];
+      d2Hsurf = fSchan*_d2Hchannel->matrix[r][c] + (1-fSchan)*_d2Hponding->matrix[r][c];
     else
       d2Hsurf = _d2Hponding->matrix[r][c];
   }
@@ -98,7 +99,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     }
     if (step == 0 and ctrl.sw_channel_infilt and
      ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
-      d18Osurf = _d18Ochannel->matrix[r][c];
+      d18Osurf = fSchan*_d18Ochannel->matrix[r][c] + (1-fSchan)*_d18Oponding->matrix[r][c];
     else
       d18Osurf = _d18Oponding->matrix[r][c];
   }
@@ -113,7 +114,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     }
     if (step == 0 and ctrl.sw_channel_infilt and
      ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
-      cClsurf = _cClchannel->matrix[r][c];
+      cClsurf = fSchan*_cClchannel->matrix[r][c] + (1-fSchan)*_cClponding->matrix[r][c];
     else
       cClsurf = _cClponding->matrix[r][c];
   }
@@ -128,7 +129,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     }
     if (step == 0 and ctrl.sw_channel_infilt and
      ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
-      Agesurf = _Agechannel->matrix[r][c];
+      Agesurf = fSchan*_Agechannel->matrix[r][c] + (1-fSchan)*_Ageponding->matrix[r][c];
     else
       Agesurf = _Ageponding->matrix[r][c];
   }
