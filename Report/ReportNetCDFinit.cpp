@@ -1419,7 +1419,7 @@ try
     cout << oControl->RepVEGmaps_hydroS[var] << endl ;
   }*/
 
-    cout << "outVEG = "<< outVEG << endl ;
+    //cout << "outVEG = "<< outVEG << endl ;
 
     if(outVEG == 0){ // No vegetation dimension
 
@@ -1659,7 +1659,7 @@ outcst.clear();
 // corresponding name vector (oControl->RepNC_*) 
 // and local unit vector (RepUnits_*)
 
-// cout << group << endl; 
+//cout << group << endl; 
 
 // All non-tracking variables (except tracers)
 if(group == "base"){
@@ -2881,10 +2881,10 @@ if(group == "base" and !(oControl->RepNCts_base.empty())) {
     outveg.push_back(oControl->RepVEGts_base[i]) ;
     outcst.push_back(oControl->RepCSTts_base[i]) ;
 
-    cout <<  oControl->RepNCts_base[i] << " " ;
+/*    cout <<  oControl->RepNCts_base[i] << " " ;
     cout << RepUnits_base[i] << " " ;
     cout << oControl->RepVEGts_base[i] << " " ;
-    cout << oControl->RepCSTts_base[i] << endl ;
+    cout << oControl->RepCSTts_base[i] << endl ;*/
   }
 }
 if(group == "trck" and !(oControl->RepNCts_trck.empty())) {
@@ -2894,10 +2894,10 @@ if(group == "trck" and !(oControl->RepNCts_trck.empty())) {
     outveg.push_back(oControl->RepVEGts_trck[i]) ;
     outcst.push_back(oControl->RepCSTts_trck[i]) ;
 
-    cout <<  oControl->RepNCts_trck[i] << " " ;
+    /*cout <<  oControl->RepNCts_trck[i] << " " ;
     cout << RepUnits_trck[i] << " " ;
     cout << oControl->RepVEGts_trck[i] << " " ;
-    cout << oControl->RepCSTts_trck[i] << endl ;
+    cout << oControl->RepCSTts_trck[i] << endl ;*/
   }
 }
 
@@ -2944,7 +2944,7 @@ try
 
   if (!outvars.empty()){
 
-    cout << "outVEG = "<< outVEG << endl ;
+    //cout << "outVEG = "<< outVEG << endl ;
 
     if(outVEG == 0){ // No vegetation dimension
 

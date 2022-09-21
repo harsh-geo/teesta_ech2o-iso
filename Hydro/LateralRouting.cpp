@@ -126,7 +126,8 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
     //if reinfiltration switch is on +
     // is not a channel cell or the channel switch is off
-    if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) &&
+    //if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) &&
+    if (ctrl.sw_reinfilt &&
         !(d==5 && ctrl.sw_lat_exit==0))
       Infilt_GreenAmpt(ctrl, f, F, theta1, theta2, theta3, ponding,
         gw1, gw2, gw3, dt, r, c, 1);
@@ -374,14 +375,18 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
     // Accumulated fluxes
     _AccInfilt->matrix[r][c] += _FluxInfilt->matrix[r][c] * dt;
-    _AccExfilt->matrix[r][c] += _FluxExfilt->matrix[r][c] * dt;
     _AccPercolL2->matrix[r][c] += _FluxPercolL2->matrix[r][c] * dt;
-    _AccL2toL1->matrix[r][c] += _FluxL2toL1->matrix[r][c] * dt;
     _AccPercolL3->matrix[r][c] += _FluxPercolL3->matrix[r][c] * dt;
-    _AccL3toL2->matrix[r][c] += _FluxL3toL2->matrix[r][c] * dt ;
-    _AccLeakage->matrix[r][c] += _Leakage->matrix[r][c] * dt ;
-    _AccEvaporationS->matrix[r][c] += _EvaporationS_all->matrix[r][c] *dt;
     _AccRecharge->matrix[r][c] += _FluxRecharge->matrix[r][c] * dt ;
+    _AccLeakage->matrix[r][c] += _Leakage->matrix[r][c] * dt ;
+
+    _AccExfilt->matrix[r][c] += _FluxExfilt->matrix[r][c] * dt;
+    _AccL2toL1->matrix[r][c] += _FluxL2toL1->matrix[r][c] * dt;
+    _AccL3toL2->matrix[r][c] += _FluxL3toL2->matrix[r][c] * dt ;
+
+    _AccEvaporationI->matrix[r][c] += _EvaporationI_all->matrix[r][c] *dt;
+    _AccEvaporationS->matrix[r][c] += _EvaporationS_all->matrix[r][c] *dt;
+    _AccEvaporationT->matrix[r][c] += _Transpiration_all->matrix[r][c] *dt;
   }
 
   // Save previous GW and surface state

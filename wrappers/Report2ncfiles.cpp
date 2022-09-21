@@ -62,11 +62,22 @@ int Report2ncMaps(int nc_init){
   // + fill up the groups' record of variables to be stored
   if(nc_init == 1){
 
+  //try{
     cout << endl << "Initializing netcdf output maps..." << endl ;
 
+cout << "test" << endl ;
+      cout << oControl->path_ResultsFolder << endl;
+      cout << oControl->fn_outMaps_clim << endl;
+      cout << "test2" << endl ;
+
     // Climate variables (for diagnostic)
-    oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-      oControl->fn_outMaps_clim, "Climate");
+
+    //if(oControl->fn_outMaps_clim.length() > 0)
+      oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+        oControl->fn_outMaps_clim, "Climate");
+    //else
+    // throw string("No output file name for climate maps...");
+
     // Water stores
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
       oControl->fn_outMaps_hydroS, "HydroS");
@@ -97,9 +108,14 @@ int Report2ncMaps(int nc_init){
     // Water age in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_Age)
       oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-        oControl->fn_outMaps_age, "Age");
+        oControl->fn_outMaps_age, "Age");  
+
+/*   }catch(const std::exception &e){
+    cout << e.what() << endl;
+    throw;    
+  }*/
   }
-  
+
   groups.clear() ;
 
   // Fill the temporary groups variables for writing later

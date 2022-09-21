@@ -81,7 +81,8 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "MapTypes = csf" << endl;
     ofOut << "Species_State_Variable_Input_Method = tables # maps or tables" << endl << endl;
-    ofOut << "MapTs_Output_Format = netcdf # pcraster or netcdf" << endl << endl;
+    ofOut << "Map_Output_Format = netcdf # pcraster or netcdf" << endl ;
+    ofOut << "Ts_Output_Format = pcraster # pcraster or netcdf" << endl << endl;
 
     ofOut << "#== Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;

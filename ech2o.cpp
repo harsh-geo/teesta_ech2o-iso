@@ -77,11 +77,11 @@ int main(int argc, char* argv[]) {
        //if report time overdue
       if (report_time >= oControl->report_times) { 
        	  //Report2Ts(); //report results*/
-      if(oControl->MapTsOutputType == "netcdf"){
+      if(oControl->TsOutputType == "netcdf"){
         Report2ncTs(ncTs_init); //report results arrays in in nc
         ncTs_init = 0 ;
       }
-      if(oControl->MapTsOutputType == "pcraster")
+      if(oControl->TsOutputType == "pcraster")
         Report2Ts(); //report results
       report_time = 0; //reset the counter
     }
@@ -91,17 +91,17 @@ int main(int argc, char* argv[]) {
   // (only from a certain time step, e.g. to avoid spinup map reporting)
     if (oControl->current_t_step >= oControl->reportMap_start) {
 	  if(map_era == 0){ // starts the first map report
-      if(oControl->MapTsOutputType == "netcdf")
+      if(oControl->MapOutputType == "netcdf")
         Report2ncMaps(ncMaps_init); //report results arrays in in nc
-      if(oControl->MapTsOutputType == "pcraster")      
+      if(oControl->MapOutputType == "pcraster")      
 	      Report2Maps(); //report results
 	    map_era = 1;
 	  } else { // next map reports at reportMap_times intervals
      reportMap_time += oControl->dt;
 	    if (reportMap_time >= oControl->reportMap_times) { //if report time overdue
-       if(oControl->MapTsOutputType == "netcdf")
+       if(oControl->MapOutputType == "netcdf")
           Report2ncMaps(ncMaps_init); //report results in nc
-        if(oControl->MapTsOutputType == "pcraster") 
+        if(oControl->MapOutputType == "pcraster") 
           Report2Maps(); //report results
 	      reportMap_time = 0; //reset the counter
 	    }

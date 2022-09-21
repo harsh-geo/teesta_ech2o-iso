@@ -60,8 +60,10 @@ struct Control{
   string MapType; 
   // Forest state variables are input as tables ("tables") or maps ("maps")
   string ForestStateVarsInputType; 
-  // Maps/arrays are output as individual pcraster maps ("pcraster") or in netcdf files ("netcdf")
-  string MapTsOutputType; 
+  // Maps/arrays are output as individual pcraster ("pcraster") or netcdf files ("netcdf")
+  string MapOutputType ;
+  // Same with time series, also netcdf may be less interesting
+  string TsOutputType ; 
 
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
@@ -727,7 +729,7 @@ struct Control{
   int ReadConfigFile(string confilename = "config.ini");
 
   int ReadConfigTrck(string confilename = "configTrck.ini",
-    string MapTsOutputType = "netcdf");
+    string MapOutputType = "netcdf", string TsOutputType = "pcraster");
 
   void AdvanceTimeStep(){
     current_ts_count++;

@@ -38,7 +38,8 @@
 #include "InitConf.h"
 using namespace std;
 
-int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
+int Control::ReadConfigTrck(string confilename, 
+  string MapOutputType, string TsOutputType)
 {
 
   try{
@@ -78,7 +79,7 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
     }
 
     // Netcdf output time series
-    if(!MapTsOutputType.compare("netcdf"))
+    if(!TsOutputType.compare("netcdf"))
       ConfigTrck.readInto(fn_outTs_trck, "outTimeSeries_tracking");
 
     if(sw_2H){
@@ -96,7 +97,7 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
       //ConfigTrck.readInto(fn_d2Hchannel, "init_d2H_channel");
 
       // Netcdf output map
-      if(!MapTsOutputType.compare("netcdf"))
+      if(!MapOutputType.compare("netcdf"))
         ConfigTrck.readInto(fn_outMaps_d2H, "outMaps_d2H");
 
       // Report maps
@@ -167,7 +168,7 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
       //ConfigTrck.readInto(fn_d18Ochannel, "init_d18O_channel");
 
       // Netcdf output map
-      if(!MapTsOutputType.compare("netcdf"))
+      if(!MapOutputType.compare("netcdf"))
         ConfigTrck.readInto(fn_outMaps_d18O, "outMaps_d18O");
 
       // Report maps
@@ -239,7 +240,7 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
       //ConfigTrck.readInto(fn_cClchannel, "init_cCl_channel");
 
       // Netcdf output map
-      if(!MapTsOutputType.compare("netcdf"))
+      if(!MapOutputType.compare("netcdf"))
         ConfigTrck.readInto(fn_outMaps_cCl, "outMaps_cCl");
 
       // Report maps
@@ -300,7 +301,7 @@ int Control::ReadConfigTrck(string confilename, string MapTsOutputType)
       //ConfigTrck.readInto(fn_Agechannel, "init_Age_channel");
 
       // Netcdf output map
-      if(!MapTsOutputType.compare("netcdf"))
+      if(!MapOutputType.compare("netcdf"))
         ConfigTrck.readInto(fn_outMaps_age, "outMaps_Age");
 
       // Report maps

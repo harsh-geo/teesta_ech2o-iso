@@ -236,8 +236,12 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getAccLeakage(), "LeakA", oControl->current_ts_count);
   if (oControl->Rep_ReturnL2acc)
     WriteMapSeries(oBasin->getAccL3toL2(), "RL2A", oControl->current_ts_count);
+  if (oControl->Rep_EvaporationIacc)
+    WriteMapSeries(oBasin->getAccEvaporationI(), "EiA", oControl->current_ts_count);
   if (oControl->Rep_EvaporationSacc)
     WriteMapSeries(oBasin->getAccEvaporationS(), "EsA", oControl->current_ts_count);
+  if (oControl->Rep_EvaporationTacc)
+    WriteMapSeries(oBasin->getAccEvaporationT(), "TrpA", oControl->current_ts_count);
   if (oControl->Rep_TranspiL1acc)
     WriteMapSeries(oBasin->getAccTranspiL1(), "TrpL1A", oControl->current_ts_count);
   if (oControl->Rep_TranspiL2acc)
