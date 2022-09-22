@@ -73,7 +73,10 @@ int Forest::SetSpeciesParameters(Control &ctrl){
     _species[i].gs_vpd_coeff = _tableParams->matrix[i][13];
     _species[i].gs_lwp_low = _tableParams->matrix[i][14];
     _species[i].gs_lwp_high = _tableParams->matrix[i][15];
-    _species[i].WiltingPoint = _tableParams->matrix[i][16];
+    // wilting point = lwp_low (lwp of stomatal closure)
+    // TO BE CORRECTED IN SPECIESPARAMS.TAB
+    _species[i].WiltingPoint = _tableParams->matrix[i][14];
+    //_species[i].WiltingPoint = _tableParams->matrix[i][16];
     _species[i].SLA = _tableParams->matrix[i][17];
     _species[i].SRA = _tableParams->matrix[i][18];
     _species[i].Crown2Stem = _tableParams->matrix[i][19];

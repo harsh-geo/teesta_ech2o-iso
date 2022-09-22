@@ -62,21 +62,16 @@ int Report2ncMaps(int nc_init){
   // + fill up the groups' record of variables to be stored
   if(nc_init == 1){
 
-  //try{
-    cout << endl << "Initializing netcdf output maps..." << endl ;
+    try{
+      cout << endl << "Initializing netcdf output maps..." << endl ;
 
-cout << "test" << endl ;
-      cout << oControl->path_ResultsFolder << endl;
-      cout << oControl->fn_outMaps_clim << endl;
-      cout << "test2" << endl ;
+      // Climate variables (for diagnostic)
 
-    // Climate variables (for diagnostic)
-
-    //if(oControl->fn_outMaps_clim.length() > 0)
-      oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-        oControl->fn_outMaps_clim, "Climate");
-    //else
-    // throw string("No output file name for climate maps...");
+      if(oControl->fn_outMaps_clim.length() > 0)
+	oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+				  oControl->fn_outMaps_clim, "Climate");
+      else
+	throw string("No output file name for climate maps...");
 
     // Water stores
     oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
@@ -110,10 +105,10 @@ cout << "test" << endl ;
       oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
         oControl->fn_outMaps_age, "Age");  
 
-/*   }catch(const std::exception &e){
+   }catch(const std::exception &e){
     cout << e.what() << endl;
     throw;    
-  }*/
+  }
   }
 
   groups.clear() ;
@@ -431,7 +426,7 @@ int Report2ncTs(int nc_init){
       oReport->ReportTsNCinit(oControl->path_ResultsFolder, 
         oControl->fn_outTs_trck, "trck");
   }
-  
+
   groups.clear() ;
 
   // Fill the temporary groups variables for writing later
@@ -572,9 +567,11 @@ int Report2ncTs(int nc_init){
             } else if (outveg[var] == 1) {// vegetation-dependent
               for (UINT4 s = 0; s < N_V; s++)
                 varout_veg[s][j] = tmp_veg[s]->matrix[r][c]*conv_factor ;
+	      
             } else// most cases 
               varout[j] = tmp->matrix[r][c]*conv_factor;
-          }   
+          }
+
           // Finally update/write variable
           if(outveg[var] == 1 and outcst[var] == 0)
             curVar.putVar(begV_p,cntV_p,varout_veg);
@@ -586,6 +583,7 @@ int Report2ncTs(int nc_init){
             curVar.putVar(begC_p,cntC_p,varout);
           
         }
+
       } // End loop on variables
 
     // close of nc takes place in destructor
@@ -930,7 +928,7 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oTracking->getd2HevapS_sum() ;
   if(varname == "d2H_ET_interception")
     return  oTracking->getd2HevapI_sum();
-  if(varname == "d2H_ET_tranpiration")
+  if(varname == "d2H_ET_transpiration")
     return  oTracking->getd2HevapT_sum();
   //if(varname == "d2H_GW_to_Stream")
   //  return  oTracking->getd2HGWtoChn() ;
@@ -980,7 +978,7 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oTracking->getd18OevapS_sum() ;
   if(varname == "d18O_ET_interception")
     return  oTracking->getd18OevapI_sum();
-  if(varname == "d18O_ET_tranpiration")
+  if(varname == "d18O_ET_transpiration")
     return  oTracking->getd18OevapT_sum();
   //if(varname == "d18O_GW_to_Stream")
   //  return  oTracking->getd18OGWtoChn() ;
@@ -1072,7 +1070,7 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oTracking->getAgeevapS_sum() ;
   if(varname == "Age_ET_interception")
     return  oTracking->getAgeevapI_sum();
-  if(varname == "Age_ET_tranpiration")
+  if(varname == "Age_ET_transpiration")
     return  oTracking->getAgeevapT_sum();
   if(varname == "Age_GW_to_Stream")
     return  oTracking->getAgeGWtoChn() ;
@@ -1174,7 +1172,7 @@ vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 
       // --- Deuterium
       if(varname == "d2H_ET_interception_species" )
         tmp_veg.push_back(oBasin->getd2HevapI(s));
-      if(varname == "d2H_ET_transpi_species")
+      if(varname == "d2H_ET_transpiration_species")
         tmp_veg.push_back(oBasin->getd2HevapT(s));
       if(varname == "d2H_ET_soil_species")
         tmp_veg.push_back(oBasin->getd2HevapS(s));
@@ -1184,7 +1182,7 @@ vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 
       // -- Oxygen 18
       if(varname == "d18O_ET_interception_species" )
         tmp_veg.push_back(oBasin->getd18OevapI(s));
-      if(varname == "d18O_ET_transpi_species")
+      if(varname == "d18O_ET_transpiration_species")
         tmp_veg.push_back(oBasin->getd18OevapT(s));
       if(varname == "d18O_ET_soil_species")
         tmp_veg.push_back(oBasin->getd18OevapS(s));
@@ -1198,7 +1196,7 @@ vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 
       // -- Age
       if(varname == "Age_ET_interception_species" )
         tmp_veg.push_back(oBasin->getAgeevapI(s));
-      if(varname == "Age_ET_transpi_species")
+      if(varname == "Age_ET_transpiration_species")
         tmp_veg.push_back(oBasin->getAgeevapT(s));
       if(varname == "Age_ET_soil_species")
         tmp_veg.push_back(oBasin->getAgeevapS(s));

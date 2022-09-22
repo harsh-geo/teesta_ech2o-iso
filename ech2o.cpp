@@ -87,7 +87,6 @@ int main(int argc, char* argv[]) {
     }
 
 	// Report maps 
-
   // (only from a certain time step, e.g. to avoid spinup map reporting)
     if (oControl->current_t_step >= oControl->reportMap_start) {
 	  if(map_era == 0){ // starts the first map report
