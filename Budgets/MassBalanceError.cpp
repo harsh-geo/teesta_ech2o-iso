@@ -39,7 +39,7 @@ void Budget::MassBalanceError(const Control *ctrl)
   inputs = precipitation + initsnowpack + initponding + initchannel +
     initL1 + initL2 + initL3 ; //+ initGW;
   outputs = evaporationS + evaporationI + transpiration +
-    ovlndflow + gwtrflow + leakage;
+    ovlndflow + gw1trflow + gw2trflow +gw3trflow +leakage;
   ds = canopy + snowpack + ponding + channel +
     soilL1 + soilL2 + soilL3 ; //+ grndwater;
 
@@ -47,6 +47,8 @@ void Budget::MassBalanceError(const Control *ctrl)
     MBErr = 100/inputs*(inputs-outputs - ds);
   else
     MBErr = 0;
+
+  //cout << endl << MBErr << " " << inputs << endl;
 
   // Vegetation state and Fluxes
   if(ctrl->Rep_VegSummary){
@@ -82,6 +84,8 @@ void Budget::MassBalanceError(const Control *ctrl)
     else
       MBErr_d2H = 0;
 
+    //cout << MBErr_d2H << " " << inputs << endl;
+
   }
 
   // Oxygen 18 balance
@@ -100,6 +104,8 @@ void Budget::MassBalanceError(const Control *ctrl)
       MBErr_d18O = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_d18O = 0;
+
+    //cout << MBErr_d18O << " " << inputs << endl;
   }
 
   // Chloride balance
@@ -117,6 +123,8 @@ void Budget::MassBalanceError(const Control *ctrl)
       MBErr_cCl = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_cCl = 0;
+
+    //cout << MBErr_cCl << " " << inputs << endl;
   }
 
   // Age mass balance
@@ -145,6 +153,8 @@ void Budget::MassBalanceError(const Control *ctrl)
       MBErr_Age = 100/inputs*(inputs - outputs - ds);
     else
       MBErr_Age = 0;
+
+    //cout << MBErr_Age << " " << inputs << endl;
   }
 
 }

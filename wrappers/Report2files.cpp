@@ -180,8 +180,12 @@ int Report2Maps(){
       WriteMapSeries(oBasin->getLeafFall_all(), "Dleaf", oControl->current_ts_count);
 
   // Internal vertical fluxes
-  if (oControl->Rep_GWtoChn)
-    WriteMapSeries(oBasin->getFluxGWtoChn(), "GWChn", oControl->current_ts_count);
+  if (oControl->Rep_GW1toChn)
+    WriteMapSeries(oBasin->getFluxGW1toChn(), "GW1Chn", oControl->current_ts_count);
+  if (oControl->Rep_GW2toChn)
+    WriteMapSeries(oBasin->getFluxGW2toChn(), "GW2Chn", oControl->current_ts_count);
+  if (oControl->Rep_GW3toChn)
+    WriteMapSeries(oBasin->getFluxGW3toChn(), "GW3Chn", oControl->current_ts_count);
   if (oControl->Rep_SrftoChn)
     WriteMapSeries(oBasin->getFluxSrftoChn(), "SrfChn", oControl->current_ts_count);
   if (oControl->Rep_Throughfall)
@@ -207,17 +211,29 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getFluxLattoSrf(), "LSrfi", oControl->current_ts_count);
   if (oControl->Rep_LattoChn)
     WriteMapSeries(oBasin->getFluxLattoChn(), "LChni", oControl->current_ts_count);
-  if (oControl->Rep_LattoGW)
-    WriteMapSeries(oBasin->getFluxLattoGW(), "LGWi", oControl->current_ts_count);
+  if (oControl->Rep_LattoGW1)
+    WriteMapSeries(oBasin->getFluxLattoGW1(), "LGW1i", oControl->current_ts_count);
+  if (oControl->Rep_LattoGW2)
+    WriteMapSeries(oBasin->getFluxLattoGW2(), "LGW2i", oControl->current_ts_count);
+  if (oControl->Rep_LattoGW3)
+    WriteMapSeries(oBasin->getFluxLattoGW3(), "LGW3i", oControl->current_ts_count);
   if (oControl->Rep_ChntoLat)
     WriteMapSeries(oBasin->getFluxChntoLat(), "LChno", oControl->current_ts_count);
   if (oControl->Rep_SrftoLat)
     WriteMapSeries(oBasin->getFluxSrftoLat(), "LSrfo", oControl->current_ts_count);
-  if (oControl->Rep_GWtoLat)
-    WriteMapSeries(oBasin->getFluxGWtoLat(), "LGWo", oControl->current_ts_count);
+  if (oControl->Rep_GW1toLat)
+    WriteMapSeries(oBasin->getFluxGW1toLat(), "LGW1o", oControl->current_ts_count);
+  if (oControl->Rep_GW2toLat)
+    WriteMapSeries(oBasin->getFluxGW2toLat(), "LGW2o", oControl->current_ts_count);
+  if (oControl->Rep_GW3toLat)
+    WriteMapSeries(oBasin->getFluxGW3toLat(), "LGW3o", oControl->current_ts_count);
   // Cumulative values
-  if (oControl->Rep_GWtoChnacc)
-    WriteMapSeries(oBasin->getAccGWtoChn(), "GWChnA", oControl->current_ts_count);
+  if (oControl->Rep_GW1toChnacc)
+    WriteMapSeries(oBasin->getAccGW1toChn(), "GW1ChnA", oControl->current_ts_count);
+    if (oControl->Rep_GW2toChnacc)
+      WriteMapSeries(oBasin->getAccGW2toChn(), "GW2ChnA", oControl->current_ts_count);
+      if (oControl->Rep_GW3toChnacc)
+        WriteMapSeries(oBasin->getAccGW3toChn(), "GW3ChnA", oControl->current_ts_count);
   if (oControl->Rep_SrftoChnacc)
     WriteMapSeries(oBasin->getAccSrftoChn(), "SrfChnA", oControl->current_ts_count);
   if (oControl->Rep_Infiltacc)
@@ -252,12 +268,20 @@ if (oControl->Rep_TranspiL3acc)
     WriteMapSeries(oBasin->getAccLattoSrf(), "LSrfiA", oControl->current_ts_count);
   if (oControl->Rep_LattoChnacc)
     WriteMapSeries(oBasin->getAccLattoChn(), "LChniA", oControl->current_ts_count);
-  if (oControl->Rep_LattoGWacc)
-    WriteMapSeries(oBasin->getAccLattoGW(), "LGWiA", oControl->current_ts_count);
+  if (oControl->Rep_LattoGW1acc)
+    WriteMapSeries(oBasin->getAccLattoGW1(), "LGW1iA", oControl->current_ts_count);
+  if (oControl->Rep_LattoGW2acc)
+    WriteMapSeries(oBasin->getAccLattoGW2(), "LGW2iA", oControl->current_ts_count);
+  if (oControl->Rep_LattoGW3acc)
+    WriteMapSeries(oBasin->getAccLattoGW3(), "LGW3iA", oControl->current_ts_count);
   if (oControl->Rep_SrftoLatacc)
     WriteMapSeries(oBasin->getAccSrftoLat(), "LSrfoA", oControl->current_ts_count);
-  if (oControl->Rep_GWtoLatacc)
-    WriteMapSeries(oBasin->getAccGWtoLat(), "LGWoA", oControl->current_ts_count);
+  if (oControl->Rep_GW1toLatacc)
+    WriteMapSeries(oBasin->getAccGW1toLat(), "LGW1oA", oControl->current_ts_count);
+  if (oControl->Rep_GW2toLatacc)
+    WriteMapSeries(oBasin->getAccGW2toLat(), "LGW2oA", oControl->current_ts_count);
+  if (oControl->Rep_GW3toLatacc)
+    WriteMapSeries(oBasin->getAccGW3toLat(), "LGW3oA", oControl->current_ts_count);
   if (oControl->Rep_ChntoLatacc)
     WriteMapSeries(oBasin->getAccChntoLat(), "LChnoA", oControl->current_ts_count);
 
@@ -444,8 +468,12 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oTracking->getAgeevapI_sum(), "AgeeI", oControl->current_ts_count);
     if (oControl->Rep_AgeevapT_sum)
       WriteMapSeries(oTracking->getAgeevapT_sum(), "AgeeT", oControl->current_ts_count);
-    if (oControl->Rep_AgeGWtoChn)
-      WriteMapSeries(oTracking->getAgeGWtoChn(), "AgeGWQ", oControl->current_ts_count);
+    if (oControl->Rep_AgeGW1toChn)
+      WriteMapSeries(oTracking->getAgeGW1toChn(), "AgeGW1Q", oControl->current_ts_count);
+    if (oControl->Rep_AgeGW2toChn)
+      WriteMapSeries(oTracking->getAgeGW2toChn(), "AgeGW2Q", oControl->current_ts_count);
+    if (oControl->Rep_AgeGW3toChn)
+      WriteMapSeries(oTracking->getAgeGW3toChn(), "AgeGW3Q", oControl->current_ts_count);
     if (oControl->Rep_AgeSrftoChn)
       WriteMapSeries(oTracking->getAgeSrftoChn(), "AgeSrfQ", oControl->current_ts_count);
     if (oControl->Rep_Agerecharge)
@@ -784,7 +812,7 @@ int Report2Ts(){
   if(oControl->RepTs_OutletDischarge){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "OutletDisch.tab");
-    oReport->ReportVectCells(oBasin->getDailyOvlndOutput(),
+    oReport->ReportVectCells(oBasin->getOvlndOutput(),
            oControl->path_ResultsFolder + "OutletDisch.tab",
            oControl->current_ts_count);
   }
@@ -1138,12 +1166,26 @@ int Report2Ts(){
   }
 
   // Some vertical - lateral fluxes
-  if (oControl->RepTs_GWtoChn){
+  if (oControl->RepTs_GW1toChn){
     if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "GWtoChn.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxGWtoChn(),
-			      oControl->path_ResultsFolder + "GWtoChn.tab",
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW1toChn.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxGW1toChn(),
+			      oControl->path_ResultsFolder + "GW1toChn.tab",
 			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_GW2toChn){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW2toChn.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxGW1toChn(),
+            oControl->path_ResultsFolder + "GW2toChn.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_GW3toChn){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW3toChn.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxGW3toChn(),
+            oControl->path_ResultsFolder + "GW3toChn.tab",
+            oControl->current_ts_count);
   }
   if (oControl->RepTs_SrftoChn){
     if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1229,11 +1271,25 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SrfLatI.tab",
 			      oControl->current_ts_count);
   }
-  if (oControl->RepTs_LattoGW){
+  if (oControl->RepTs_LattoGW1){
     if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "GWLatI.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxLattoGW(),
-			      oControl->path_ResultsFolder + "GWLatI.tab",
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW1LatI.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxLattoGW1(),
+			      oControl->path_ResultsFolder + "GW1LatI.tab",
+			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_LattoGW2){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW2LatI.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxLattoGW2(),
+			      oControl->path_ResultsFolder + "GW2LatI.tab",
+			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_LattoGW3){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW3LatI.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxLattoGW3(),
+			      oControl->path_ResultsFolder + "GW3LatI.tab",
 			      oControl->current_ts_count);
   }
   if (oControl->RepTs_ChntoLat){
@@ -1250,12 +1306,26 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SrfLatO.tab",
 			      oControl->current_ts_count);
   }
-  if (oControl->RepTs_GWtoLat){
+  if (oControl->RepTs_GW1toLat){
     if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "GWLatO.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxGWtoLat(),
-			      oControl->path_ResultsFolder + "GWLatO.tab",
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW1LatO.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxGW1toLat(),
+			      oControl->path_ResultsFolder + "GW1LatO.tab",
 			      oControl->current_ts_count);
+  }
+  if (oControl->RepTs_GW2toLat){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW2LatO.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxGW2toLat(),
+            oControl->path_ResultsFolder + "GW2LatO.tab",
+            oControl->current_ts_count);
+  }
+  if (oControl->RepTs_GW3toLat){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "GW3LatO.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxGW3toLat(),
+            oControl->path_ResultsFolder + "GW3LatO.tab",
+            oControl->current_ts_count);
   }
 
   // Tracking
@@ -1884,11 +1954,25 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "Age_evapT.tab",
 				oControl->current_ts_count);
     }
-    if (oControl->RepTs_AgeGWtoChn){
+    if (oControl->RepTs_AgeGW1toChn){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "Age_GwtoChn.tab");
-      oReport->ReportTimeSeries(oTracking->getAgeGWtoChn(),
-				oControl->path_ResultsFolder + "Age_GWtoChn.tab",
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_Gw1toChn.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeGW1toChn(),
+				oControl->path_ResultsFolder + "Age_GW1toChn.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeGW2toChn){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_Gw2toChn.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeGW2toChn(),
+				oControl->path_ResultsFolder + "Age_GW2toChn.tab",
+				oControl->current_ts_count);
+    }
+    if (oControl->RepTs_AgeGW3toChn){
+      if(oControl->GetTimeStep() <= oControl->report_times)
+	oReport->RenameFile(oControl->path_ResultsFolder + "Age_Gw3toChn.tab");
+      oReport->ReportTimeSeries(oTracking->getAgeGW3toChn(),
+				oControl->path_ResultsFolder + "Age_GW3toChn.tab",
 				oControl->current_ts_count);
     }
     if (oControl->RepTs_AgeSrftoChn){

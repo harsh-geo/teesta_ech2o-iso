@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -34,16 +34,16 @@
 #include "Sativa.h"
 
 void GenerateConfigTrckTemplate(const char *fn){
-  
+
   ofstream ofOut;
-      
+
   try {
 
     ofOut.open(fn);
     if(!ofOut)
       throw std::ios::failure("Error opening file ");
-    
-    
+
+
     ofOut << "# == EcH2O-iso tracking configuration file v1.0 ==" << endl;
     ofOut << "# ----------------                ----------------" << endl;
     ofOut << "# further details can be found at " << endl;
@@ -54,7 +54,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# - Oxygen 18 ratios (18O): permille" << endl;
     ofOut << "# - Chloride concentration (cCl): mol.L-1" << endl;
     ofOut << "# - Water age:               days" << endl << endl;
-    
+
     ofOut << "## Boolean switches" << endl;
     ofOut << "water_2H = 1 # Deuterium tracking" << endl;
     ofOut << "water_18O = 0 # Oxygen-18 tracking" << endl;
@@ -75,7 +75,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# Surface relative humidity - taking into account air space between pores" << endl;
     ofOut << "# 0--> soilRH=1, 1--> soilRH follows Lee and Pielke 1992 (consistent with the evaporation routine)"<< endl;
     ofOut << "# 2--> soilRH follows Sorderberg et al. (2012)" << endl;
-    ofOut << "Fractionation_surface_relhum = 1" << endl; 
+    ofOut << "Fractionation_surface_relhum = 1" << endl;
     ofOut << "# Turbulent factor in kinetic fractionation (n)" << endl;
     ofOut << "# 0--> n=1, 1--> n depends on soil water content, following Mathieu and Bariac (1996)" << endl;
     ofOut << "Fractionation_turbulent_factor = 1" << endl;
@@ -97,7 +97,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# times there only (precipitation / lateral inputs have both age zero)" << endl;
     ofOut << "# (if the file doesn't exist, the whole simulation domain -the DEM- is used by default)" << endl;
     ofOut << "Age_Domain = AgeDomain.map" << endl;
-    ofOut << "#" << endl ; 
+    ofOut << "#" << endl ;
     ofOut << "# Initial states: " << endl;
     ofOut << "# map files to be contained in folder pointed by Maps_Folder (see main config file)" << endl;
     ofOut << "#" << endl;
@@ -150,7 +150,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_Frac_MobileWater_L1 = 0" << endl;
     ofOut << "Rep_Frac_MobileWater_L2 = 0" << endl;
     ofOut << "Rep_Frac_MobileWater_Up = 0" << endl << endl ;
-    
+
     ofOut << "Rep_d2Hprecip = 0" << endl;
     ofOut << "Rep_d2Hcanopy = 0" << endl;
     ofOut << "Rep_d2Hcanopy_sum = 0" << endl;
@@ -243,7 +243,9 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_AgeevapI_sum = 0" << endl;
     ofOut << "Rep_AgeevapT = 0" << endl;
     ofOut << "Rep_AgeevapT_sum = 0" << endl ;
-    ofOut << "Rep_AgeGWtoChn = 0" << endl ;
+    ofOut << "Rep_AgeGWseepageL1toChn = 0" << endl ;
+    ofOut << "Rep_AgeGWseepageL2toChn = 0" << endl ;
+    ofOut << "Rep_AgeGWseepageL3toChn = 0" << endl ;
     ofOut << "Rep_AgeSrftoChn = 0" << endl ;
     ofOut << "Rep_AgeRecharge = 0" << endl ;
     ofOut << "Rep_Agesoil1_MobileWater = 0" << endl ;
@@ -317,7 +319,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d18Osoil2_MobileWater = 0" << endl ;
     ofOut << "Ts_d18Osoil1_TightlyBound = 0" << endl ;
     ofOut << "Ts_d18Osoil2_TightlyBound = 0" << endl << endl;
-    
+
     ofOut << "Ts_cClprecip = 0" << endl;
     ofOut << "Ts_cClcanopy = 0" << endl;
     ofOut << "Ts_cClcanopy_sum = 0" << endl;
@@ -358,7 +360,9 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_AgeevapI_sum = 0" << endl;
     ofOut << "Ts_AgeevapT = 0" << endl;
     ofOut << "Ts_AgeevapT_sum = 1" << endl ;
-    ofOut << "Ts_AgeGWtoChn = 0" << endl ;
+    ofOut << "Ts_AgeGWseepageL1toChn = 0" << endl ;
+    ofOut << "Ts_AgeGWseepageL2toChn = 0" << endl ;
+    ofOut << "Ts_AgeGWseepageL3toChn = 0" << endl ;
     ofOut << "Ts_AgeSrftoChn = 0" << endl ;
     ofOut << "Ts_AgeRecharge = 0" << endl ;
     ofOut << "Ts_Agesoil1_MobileWater = 0" << endl ;
@@ -377,4 +381,3 @@ catch(const std::exception &e){
 	exit(EXIT_FAILURE);
 }
 }
-

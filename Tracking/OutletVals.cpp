@@ -36,19 +36,27 @@ void Tracking::OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c)
   if (mode == 0){ // Initialization
     if(ctrl.sw_2H){
       _d2HOvlndOutput.cells.clear();
-      _d2HGwtrOutput.cells.clear();
+      _d2HGw1trOutput.cells.clear();
+      _d2HGw2trOutput.cells.clear();
+      _d2HGw3trOutput.cells.clear();
     }
     if(ctrl.sw_18O){
       _d18OOvlndOutput.cells.clear();
-      _d18OGwtrOutput.cells.clear();
+      _d18OGw1trOutput.cells.clear();
+      _d18OGw2trOutput.cells.clear();
+      _d18OGw3trOutput.cells.clear();
     }
     if(ctrl.sw_Cl){
       _cClOvlndOutput.cells.clear();
-      _cClGwtrOutput.cells.clear();
+      _cClGw1trOutput.cells.clear();
+      _cClGw2trOutput.cells.clear();
+      _cClGw3trOutput.cells.clear();
     }
     if(ctrl.sw_Age){
       _AgeOvlndOutput.cells.clear();
-      _AgeGwtrOutput.cells.clear();
+      _AgeGw1trOutput.cells.clear();
+      _AgeGw2trOutput.cells.clear();
+      _AgeGw3trOutput.cells.clear();
     }
   }
 
@@ -57,7 +65,9 @@ void Tracking::OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c)
     // Deuterium
     if(ctrl.sw_2H){
       //_d2HGwtrOutput.cells.push_back(cell(r, c, _d2Hgroundwater->matrix[r][c]));
-      _d2HGwtrOutput.cells.push_back(cell(r, c, _d2Hsoil3->matrix[r][c]));
+      _d2HGw1trOutput.cells.push_back(cell(r, c, _d2Hsoil1->matrix[r][c]));
+      _d2HGw2trOutput.cells.push_back(cell(r, c, _d2Hsoil2->matrix[r][c]));
+      _d2HGw3trOutput.cells.push_back(cell(r, c, _d2Hsoil3->matrix[r][c]));
       if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
         _d2HOvlndOutput.cells.push_back(cell(r, c, _d2Hchannel->matrix[r][c]));
       else
@@ -66,7 +76,9 @@ void Tracking::OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c)
     // Oxygen 18
     if(ctrl.sw_18O){
       //_d18OGwtrOutput.cells.push_back(cell(r, c, _d18Ogroundwater->matrix[r][c]));
-      _d18OGwtrOutput.cells.push_back(cell(r, c, _d18Osoil3->matrix[r][c]));
+      _d18OGw1trOutput.cells.push_back(cell(r, c, _d18Osoil1->matrix[r][c]));
+      _d18OGw2trOutput.cells.push_back(cell(r, c, _d18Osoil2->matrix[r][c]));
+      _d18OGw3trOutput.cells.push_back(cell(r, c, _d18Osoil3->matrix[r][c]));
       if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
         _d18OOvlndOutput.cells.push_back(cell(r, c, _d18Ochannel->matrix[r][c]));
       else
@@ -75,16 +87,20 @@ void Tracking::OutletVals(Basin &bsn, Control &ctrl, int mode, int r, int c)
     // Chloride
     if(ctrl.sw_Cl){
       //_cClGwtrOutput.cells.push_back(cell(r, c, _cClgroundwater->matrix[r][c]));
-      _cClGwtrOutput.cells.push_back(cell(r, c, _cClsoil3->matrix[r][c]));
+      _cClGw1trOutput.cells.push_back(cell(r, c, _cClsoil1->matrix[r][c]));
+      _cClGw2trOutput.cells.push_back(cell(r, c, _cClsoil2->matrix[r][c]));
+      _cClGw3trOutput.cells.push_back(cell(r, c, _cClsoil3->matrix[r][c]));
       if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
         _cClOvlndOutput.cells.push_back(cell(r, c, _cClchannel->matrix[r][c]));
-      else 
+      else
         _cClOvlndOutput.cells.push_back(cell(r, c, _cClponding->matrix[r][c]));
     }
     // Age
     if(ctrl.sw_Age){
       //_AgeGwtrOutput.cells.push_back(cell(r, c, _Agegroundwater->matrix[r][c]));
-      _AgeGwtrOutput.cells.push_back(cell(r, c, _Agesoil3->matrix[r][c]));
+      _AgeGw1trOutput.cells.push_back(cell(r, c, _Agesoil1->matrix[r][c]));
+      _AgeGw2trOutput.cells.push_back(cell(r, c, _Agesoil2->matrix[r][c]));
+      _AgeGw3trOutput.cells.push_back(cell(r, c, _Agesoil3->matrix[r][c]));
       if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
 	_AgeOvlndOutput.cells.push_back(cell(r, c, _Agechannel->matrix[r][c]));
       else

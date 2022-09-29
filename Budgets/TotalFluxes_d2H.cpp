@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -64,10 +64,13 @@ void Budget::TotalOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* t
   //ovlndflow_d2H = AccountTrckFluxes(timeseries1, timeseries2);
 }
 
-void Budget::TotalGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+void Budget::TotalGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2,
+    const vectCells* timeseries3, const vectCells* timeseries4,
+    const vectCells* timeseries5, const vectCells* timeseries6)
 {
-  gwtrflow_d2H += AccountTrckFluxes(timeseries1, timeseries2);
-  //gwtrflow_d2H = AccountTrckFluxes(timeseries1, timeseries2);
+  gwtrflow_d2H += AccountTrckFluxes(timeseries1, timeseries2) +
+      AccountTrckFluxes(timeseries3, timeseries4) +
+      AccountTrckFluxes(timeseries5, timeseries6) ;
 }
 
 // Instantaneous tracer reporting, for Basin*Summary.txt
@@ -125,9 +128,17 @@ void Budget::InstSrftoChn_d2H(const grid *map1, const grid *map2, const Basin *b
   d2Hsrftochn = AccountTrckFluxes2(map1, map2, b);
 }
 
-void Budget::InstGWtoChn_d2H(const grid *map1, const grid *map2, const Basin *b)
+void Budget::InstGW1toChn_d2H(const grid *map1, const grid *map2, const Basin *b)
 {
-  d2Hgwtochn = AccountTrckFluxes2(map1, map2, b);
+  d2Hgw1tochn = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstGW2toChn_d2H(const grid *map1, const grid *map2, const Basin *b)
+{
+  d2Hgw2tochn = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstGW3toChn_d2H(const grid *map1, const grid *map2, const Basin *b)
+{
+  d2Hgw3tochn = AccountTrckFluxes2(map1, map2, b);
 }
 
 void Budget::InstOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
@@ -135,9 +146,17 @@ void Budget::InstOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* ti
   d2HOvlndOut = AccountTrckFluxes2(timeseries1, timeseries2);
 }
 
-void Budget::InstGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+void Budget::InstGrndFlow1_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
 {
-  d2HGWOut = AccountTrckFluxes2(timeseries1, timeseries2);
+  d2HGW1Out = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+void Budget::InstGrndFlow2_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  d2HGW2Out = AccountTrckFluxes2(timeseries1, timeseries2);
+}
+void Budget::InstGrndFlow3_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+{
+  d2HGW3Out = AccountTrckFluxes2(timeseries1, timeseries2);
 }
 
 void Budget::InstOut_d2H(const grid* evapS, const grid* CevapS,
@@ -145,9 +164,12 @@ void Budget::InstOut_d2H(const grid* evapS, const grid* CevapS,
        const grid* evapT, const grid* CevapT,
        const grid* leakage, const grid* Cleakage,
        const vectCells *OvlndOut, const vectCells *COvlndOut,
-       const vectCells *GWOut, const vectCells *CGWOut,
+       const vectCells *GW1Out, const vectCells *CGW1Out,
+       const vectCells *GW2Out, const vectCells *CGW2Out,
+       const vectCells *GW3Out, const vectCells *CGW3Out,
        const Basin *b)
 {
   d2HOut = AccountTrckOut(evapS, CevapS,evapI, CevapI, evapT, CevapT,
-        leakage, Cleakage, OvlndOut, COvlndOut, GWOut, CGWOut, b);
+        leakage, Cleakage, OvlndOut, COvlndOut,
+        GW1Out, CGW1Out, GW2Out, CGW2Out, GW3Out, CGW3Out, b);
 }

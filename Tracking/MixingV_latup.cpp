@@ -47,21 +47,27 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   double L1toSrf = bsn.getFluxExfilt()->matrix[r][c] * ctrl.dt;
   double L2toL1 = bsn.getFluxL2toL1()->matrix[r][c] * ctrl.dt;
   double L3toL2 = bsn.getFluxL3toL2()->matrix[r][c] * ctrl.dt;
-  double GWtoChn = bsn.getFluxGWtoChn()->matrix[r][c] * ctrl.dt;
+  double GW1toChn = bsn.getFluxGW1toChn()->matrix[r][c] * ctrl.dt;
+	double GW2toChn = bsn.getFluxGW2toChn()->matrix[r][c] * ctrl.dt;
+	double GW3toChn = bsn.getFluxGW3toChn()->matrix[r][c] * ctrl.dt;
   double SrftoChn = bsn.getFluxSrftoChn()->matrix[r][c] * ctrl.dt;
   // Lateral out
-  double GWtoLat = bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt;
+	double GW1toLat = bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt;
+	double GW2toLat = bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt;
+  double GW3toLat = bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt;
   double ChntoLat = Qk1*dtdx/dx;
   double SrftoLat = bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt;
   // Lateral in
-  double LattoGW = bsn.getFluxLattoGW()->matrix[r][c] * ctrl.dt;
+	double LattoGW1 = bsn.getFluxLattoGW1()->matrix[r][c] * ctrl.dt;
+	double LattoGW2 = bsn.getFluxLattoGW2()->matrix[r][c] * ctrl.dt;
+  double LattoGW3 = bsn.getFluxLattoGW3()->matrix[r][c] * ctrl.dt;
   double LattoChn = bsn.getFluxLattoChn()->matrix[r][c] * ctrl.dt;
   //double LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c];
 
   // For GW and surface (pond+channel), equivalent lateral inputs values
   //double FinSrf = L1toSrf + GWtoChn + LattoChn;
   //double FinSrf2 = L1toSrf + SnowtoSrf + LattoSrf;
-  double FinChn = SrftoChn + GWtoChn + LattoChn;
+  double FinChn = SrftoChn + GW1toChn + GW2toChn + GW3toChn + LattoChn;
   double d2Hin = 0;
   double d18Oin = 0;
   double cClin = 0;
@@ -98,29 +104,29 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 
   // Layer 3 --------------------------------------------------------------------
 
-  if(LattoGW > RNDOFFERR){
+  if(LattoGW3 > RNDOFFERR){
     if(ctrl.sw_2H){
-      d2Hin = _Fd2HLattoGW->matrix[r][c] / LattoGW ;
+      d2Hin = _Fd2HLattoGW3->matrix[r][c] / LattoGW3 ;
       _d2Hsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d2Hsoil3->matrix[r][c],
-					 LattoGW, d2Hin, L3toL2+GWtoLat, mixmod);
+					 LattoGW3, d2Hin, L3toL2+GW3toLat+GW3toChn, mixmod);
       //_d2Hgroundwater->matrix[r][c] = _d2Hsoil3->matrix[r][c];
     }
     if(ctrl.sw_18O){
-      d18Oin = _Fd18OLattoGW->matrix[r][c] / LattoGW ;
+      d18Oin = _Fd18OLattoGW3->matrix[r][c] / LattoGW3 ;
       _d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
-					  LattoGW, d18Oin, L3toL2+GWtoLat, mixmod);
+					  LattoGW3, d18Oin, L3toL2+GW3toLat+GW3toChn, mixmod);
       //_d18Ogroundwater->matrix[r][c] = _d18Osoil3->matrix[r][c];
     }
     if(ctrl.sw_Cl){
-      cClin = _FcClLattoGW->matrix[r][c] / LattoGW ;
+      cClin = _FcClLattoGW3->matrix[r][c] / LattoGW3 ;
       _cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
-					  LattoGW, cClin, L3toL2+GWtoLat, mixmod);
+					  LattoGW3, cClin, L3toL2+GW3toLat+GW3toChn, mixmod);
       //_cClgroundwater->matrix[r][c] = _cClsoil3->matrix[r][c];
     }
     if(ctrl.sw_Age){
-      Agein = _FAgeLattoGW->matrix[r][c] / LattoGW ;
+      Agein = _FAgeLattoGW3->matrix[r][c] / LattoGW3 ;
       _Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
-					 LattoGW, Agein, L3toL2+GWtoLat, mixmod);
+					 LattoGW3, Agein, L3toL2+GW3toLat+GW3toChn, mixmod);
       //_Agegroundwater->matrix[r][c] = _Agesoil3->matrix[r][c];
     }
   }
@@ -128,24 +134,21 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   // Layer 2 ------------------------------------------------------------------------
 
   // If two-pore domain activated
-  if(ctrl.sw_TPD && L3toL2 > RNDOFFERR){
+  if(ctrl.sw_TPD && (L3toL2 > RNDOFFERR or LattoGW2 > RNDOFFERR)){
+
     // Tightly-bound
     if(ctrl.sw_2H)
       _d2H_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					_d2H_TB2->matrix[r][c],
-					L3toTB2, _d2Hsoil3->matrix[r][c]);
+					_d2H_TB2->matrix[r][c],	L3toTB2, _d2Hsoil3->matrix[r][c]);
     if(ctrl.sw_18O)
       _d18O_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					 _d18O_TB2->matrix[r][c],
-					 L3toTB2, _d18Osoil3->matrix[r][c]);
+					 _d18O_TB2->matrix[r][c], L3toTB2, _d18Osoil3->matrix[r][c]);
     if(ctrl.sw_Cl)
       _cCl_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					 _cCl_TB2->matrix[r][c],
-					 L3toTB2, _cClsoil3->matrix[r][c]);
+					 _cCl_TB2->matrix[r][c], L3toTB2, _cClsoil3->matrix[r][c]);
     if(ctrl.sw_Age)
       _Age_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					_Age_TB2->matrix[r][c],
-					L3toTB2, _Agesoil3->matrix[r][c]);
+					_Age_TB2->matrix[r][c],	L3toTB2, _Agesoil3->matrix[r][c]);
 
     // Mobile water
     if(ctrl.sw_2H)
@@ -168,26 +171,37 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _Age_MW2->matrix[r][c],
 		 L3toMW2, _Agesoil3->matrix[r][c], L2toL1, mixmod) : _Agesoil3->matrix[r][c] ;
 
-  } else if (L3toL2 > RNDOFFERR) { // Soil-averaged values
-    if(ctrl.sw_2H)
-      _d2Hsoil2->matrix[r][c] = InOutMix(theta2_old*d2, _d2Hsoil2->matrix[r][c],
-					 L3toL2, _d2Hsoil3->matrix[r][c], L2toL1, mixmod);
-    if(ctrl.sw_18O)
-      _d18Osoil2->matrix[r][c] = InOutMix(theta2_old*d2, _d18Osoil2->matrix[r][c],
-					  L3toL2, _d18Osoil3->matrix[r][c], L2toL1, mixmod);
-    if(ctrl.sw_Cl)
-      _cClsoil2->matrix[r][c] = InOutMix(theta2_old*d2, _cClsoil2->matrix[r][c],
-					  L3toL2, _cClsoil3->matrix[r][c], L2toL1, mixmod);
+  } else if (L3toL2 > RNDOFFERR or LattoGW2 > RNDOFFERR) {
 
-    if(ctrl.sw_Age)
-      _Agesoil2->matrix[r][c] = InOutMix(theta2_old*d2, _Agesoil2->matrix[r][c],
-					 L3toL2, _Agesoil3->matrix[r][c], L2toL1, mixmod);
+		// One-pore option
+
+		if(ctrl.sw_2H){
+			d2Hin = (_Fd2HLattoGW2->matrix[r][c]+L3toL2*_d2Hsoil3->matrix[r][c]) / (LattoGW2+L3toL2) ;
+			_d2Hsoil2->matrix[r][c] = InOutMix(theta2_old*d2, _d2Hsoil2->matrix[r][c],
+					 LattoGW2+L3toL2, d2Hin, L2toL1+GW2toLat+GW2toChn, mixmod);
+		}
+		if(ctrl.sw_18O){
+			d18Oin = (_Fd18OLattoGW2->matrix[r][c]+L3toL2*_d18Osoil3->matrix[r][c]) / (LattoGW2+L3toL2) ;
+			_d18Osoil2->matrix[r][c] = InOutMix(theta2_old*d2, _d18Osoil2->matrix[r][c],
+					 LattoGW2+L3toL2, d18Oin, L2toL1+GW2toLat+GW2toChn, mixmod);
+		}
+		if(ctrl.sw_Cl){
+			cClin = (_FcClLattoGW2->matrix[r][c]+L3toL2*_cClsoil3->matrix[r][c]) / (LattoGW2+L3toL2) ;
+			_cClsoil2->matrix[r][c] = InOutMix(theta2_old*d2, _cClsoil2->matrix[r][c],
+					 LattoGW2+L3toL2, cClin, L2toL1+GW2toLat+GW2toChn, mixmod);
+		}
+		if(ctrl.sw_Age){
+			Agein = (_FAgeLattoGW2->matrix[r][c]+L3toL2*_Agesoil3->matrix[r][c]) / (LattoGW2+L3toL2) ;
+			_Agesoil2->matrix[r][c] = InOutMix(theta2_old*d2, _Agesoil2->matrix[r][c],
+					 LattoGW2+L3toL2, Agein, L2toL1+GW2toLat+GW2toChn, mixmod);
+		}
+
   }
 
   // Layer 1 ------------------------------------------------------------------------
 
   // If two-pore domain activated: return flow only from MW2
-  if(ctrl.sw_TPD && L2toL1 > RNDOFFERR){
+  if(ctrl.sw_TPD && (L2toL1 > RNDOFFERR or LattoGW1 > RNDOFFERR)){
     // Tightly-bound
     if(ctrl.sw_2H){
       d_old = _d2H_TB1->matrix[r][c];
@@ -256,19 +270,30 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _Age_MW1->matrix[r][c],
 		 MW2toMW1, _Age_MW2->matrix[r][c], L1toSrf, mixmod) : _Age_MW2->matrix[r][c] ;
 
-  } else if (L2toL1 > RNDOFFERR) { // Soil-averaged values
-    if(ctrl.sw_2H)
-      _d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
-					 L2toL1, _d2Hsoil2->matrix[r][c], L1toSrf, mixmod);
-    if(ctrl.sw_18O)
-      _d18Osoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d18Osoil1->matrix[r][c],
-					  L2toL1, _d18Osoil2->matrix[r][c], L1toSrf, mixmod);
-    if(ctrl.sw_Cl)
-      _cClsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _cClsoil1->matrix[r][c],
-					 L2toL1, _cClsoil2->matrix[r][c], L1toSrf, mixmod);
-    if(ctrl.sw_Age)
-      _Agesoil1->matrix[r][c] = InOutMix(theta1_old*d1, _Agesoil1->matrix[r][c],
-					 L2toL1, _Agesoil2->matrix[r][c], L1toSrf, mixmod);
+  } else if (L2toL1 > RNDOFFERR or LattoGW1 > RNDOFFERR) {
+
+		// One-pore option
+		
+		if(ctrl.sw_2H){
+			d2Hin = (_Fd2HLattoGW1->matrix[r][c]+L2toL1*_d2Hsoil2->matrix[r][c]) / (LattoGW1+L2toL1) ;
+			_d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
+					 LattoGW1+L2toL1, d2Hin, L1toSrf+GW1toLat+GW1toChn, mixmod);
+		}
+		if(ctrl.sw_18O){
+			d18Oin = (_Fd18OLattoGW1->matrix[r][c]+L2toL1*_d18Osoil2->matrix[r][c]) / (LattoGW1+L2toL1) ;
+			_d18Osoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d18Osoil1->matrix[r][c],
+					 LattoGW1+L2toL1, d18Oin, L1toSrf+GW1toLat+GW1toChn, mixmod);
+		}
+		if(ctrl.sw_Cl){
+			cClin = (_FcClLattoGW1->matrix[r][c]+L2toL1*_cClsoil2->matrix[r][c]) / (LattoGW1+L2toL1) ;
+			_cClsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _cClsoil1->matrix[r][c],
+					 LattoGW1+L2toL1, cClin, L1toSrf+GW1toLat+GW1toChn, mixmod);
+		}
+		if(ctrl.sw_Age){
+			Agein = (_FAgeLattoGW1->matrix[r][c]+L2toL1*_Agesoil2->matrix[r][c]) / (LattoGW1+L2toL1) ;
+			_Agesoil1->matrix[r][c] = InOutMix(theta1_old*d1, _Agesoil1->matrix[r][c],
+					 LattoGW1+L2toL1, Agein, L1toSrf+GW1toLat+GW1toChn, mixmod);
+		}
   }
 
   // Surface --------------------------------------------------------------------------------
@@ -392,50 +417,61 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
     // Outputs : lateral outflow
     if(ctrl.sw_2H){
 
-      d2Hin = (SrftoChn * _d2Hponding->matrix[r][c] + GWtoChn * _d2Hsoil3->matrix[r][c] +
+      d2Hin = (SrftoChn * _d2Hponding->matrix[r][c] + GW1toChn * _d2Hsoil1->matrix[r][c] +
+				GW2toChn * _d2Hsoil2->matrix[r][c] + GW3toChn * _d2Hsoil3->matrix[r][c] +
             _Fd2HLattoChn->matrix[r][c]) / FinChn ;
 
       _d2Hchannel->matrix[r][c] = Schan_old > RNDOFFERR ?
           InOutMix(Schan_old, _d2Hchannel->matrix[r][c], FinChn, d2Hin,
               ChntoLat, mixmod): d2Hin;
-      _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
-     _d2HSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _d2Hponding->matrix[r][c] : sqrt(-1);
+      _d2HGW1toChn->matrix[r][c] = GW1toChn > RNDOFFERR ? _d2Hsoil1->matrix[r][c] : sqrt(-1);
+			_d2HGW2toChn->matrix[r][c] = GW2toChn > RNDOFFERR ? _d2Hsoil2->matrix[r][c] : sqrt(-1);
+			_d2HGW3toChn->matrix[r][c] = GW3toChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
+     	_d2HSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _d2Hponding->matrix[r][c] : sqrt(-1);
     }
 
     if(ctrl.sw_18O){
 
-      d18Oin = (SrftoChn * _d18Oponding->matrix[r][c] + GWtoChn * _d18Osoil3->matrix[r][c] +
+      d18Oin = (SrftoChn * _d18Oponding->matrix[r][c] + GW1toChn * _cClsoil1->matrix[r][c] +
+				GW2toChn * _cClsoil2->matrix[r][c] + GW3toChn * _d18Osoil3->matrix[r][c] +
             _Fd18OLattoChn->matrix[r][c]) / FinChn ;
 
       _d18Ochannel->matrix[r][c] = Schan_old > RNDOFFERR ?
           InOutMix(Schan_old, _d18Ochannel->matrix[r][c], FinChn, d18Oin,
               ChntoLat, mixmod): d18Oin;
-      _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
-      _d18OSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _d18Oponding->matrix[r][c] : sqrt(-1);
-
+			_d18OGW1toChn->matrix[r][c] = GW1toChn > RNDOFFERR ? _d18Osoil1->matrix[r][c] : sqrt(-1);
+			_d18OGW2toChn->matrix[r][c] = GW2toChn > RNDOFFERR ? _d18Osoil2->matrix[r][c] : sqrt(-1);
+			_d18OGW3toChn->matrix[r][c] = GW3toChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
+			_d18OSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _d18Oponding->matrix[r][c] : sqrt(-1);
     }
 
     if(ctrl.sw_Cl){
 
-      cClin = (SrftoChn * _cClponding->matrix[r][c] + GWtoChn * _cClsoil3->matrix[r][c] +
+      cClin = (SrftoChn * _cClponding->matrix[r][c] + GW1toChn * _cClsoil1->matrix[r][c] +
+				GW2toChn * _cClsoil2->matrix[r][c] + GW3toChn * _cClsoil3->matrix[r][c] +
             _FcClLattoChn->matrix[r][c]) / FinChn ;
 
       _cClchannel->matrix[r][c] = Schan_old > RNDOFFERR ?
           InOutMix(Schan_old, _cClchannel->matrix[r][c], FinChn, cClin,
               ChntoLat, mixmod): cClin;
-      _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : sqrt(-1);
+			_cClGW1toChn->matrix[r][c] = GW1toChn > RNDOFFERR ? _cClsoil1->matrix[r][c] : sqrt(-1);
+			_cClGW2toChn->matrix[r][c] = GW2toChn > RNDOFFERR ? _cClsoil2->matrix[r][c] : sqrt(-1);
+			_cClGW3toChn->matrix[r][c] = GW3toChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : sqrt(-1);
      	_cClSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _cClponding->matrix[r][c] : sqrt(-1);
     }
 
     if(ctrl.sw_Age) {
 
-      Agein = (SrftoChn * _Ageponding->matrix[r][c] + GWtoChn * _Agesoil3->matrix[r][c] +
+      Agein = (SrftoChn * _Ageponding->matrix[r][c] + GW1toChn * _Agesoil1->matrix[r][c] +
+				GW2toChn * _Agesoil2->matrix[r][c] + GW3toChn * _Agesoil3->matrix[r][c] +
           _FAgeLattoChn->matrix[r][c]) / FinChn ;
 
       _Agechannel->matrix[r][c] = Schan_old > RNDOFFERR ?
             InOutMix(Schan_old, _Agechannel->matrix[r][c], FinChn, Agein,
                 ChntoLat, mixmod): Agein;
-      _AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : sqrt(-1);
+			_AgeGW1toChn->matrix[r][c] = GW1toChn > RNDOFFERR ? _Agesoil1->matrix[r][c] : sqrt(-1);
+			_AgeGW2toChn->matrix[r][c] = GW2toChn > RNDOFFERR ? _Agesoil2->matrix[r][c] : sqrt(-1);
+			_AgeGW3toChn->matrix[r][c] = GW3toChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : sqrt(-1);
       _AgeSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _Ageponding->matrix[r][c] : sqrt(-1);
     }
 

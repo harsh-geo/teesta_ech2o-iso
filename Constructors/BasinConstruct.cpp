@@ -80,26 +80,35 @@ Basin::Basin(Control &ctrl)
     _Ksat0 = NULL;
     _kKsat = NULL;
     if(ctrl.toggle_Ksat==0){
-      // Constant Ksat over profiles
+      // Constant Ksat over profiles, so is anisotropy
       _KsatL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
       _KsatL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
       _KsatL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
+      _KvKsL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkh, ctrl.MapType);
+      _KvKsL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkh, ctrl.MapType);
+      _KvKsL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkh, ctrl.MapType);
     }
     if(ctrl.toggle_Ksat==1){
-      // Exponential profile
+      // Exponential profile, anisotropy can be layer by layer
       _Ksat0 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
       _kKsat = new grid(ctrl.path_BasinFolder + ctrl.fn_kKsat, ctrl.MapType);
       _KsatL1 = new grid(*_DEM);
       _KsatL2 = new grid(*_DEM);
       _KsatL3 = new grid(*_DEM);
+      _KvKsL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkh, ctrl.MapType);
+      _KvKsL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkhL2, ctrl.MapType);
+      _KvKsL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkhL3, ctrl.MapType);
     }
     if(ctrl.toggle_Ksat==2){
-      // Layer-specificied
+      // Layer-specificied, Kh and anisotropy
       _KsatL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Ksat0, ctrl.MapType);
       _KsatL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_KsatL2, ctrl.MapType);
       _KsatL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_KsatL3, ctrl.MapType);
+      _KvKsL1 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkh, ctrl.MapType);
+      _KvKsL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkhL2, ctrl.MapType);
+      _KvKsL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkhL3, ctrl.MapType);
     }
-    _KvKs = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkh, ctrl.MapType);
+    
     // Porosity and residual soil moisture (i.e. available content)
     _porosity0 = NULL;
     _kporos = NULL;
@@ -172,7 +181,9 @@ Basin::Basin(Control &ctrl)
     _Temp_d = new grid(ctrl.path_BasinFolder + ctrl.fn_tempdamp, ctrl.MapType);
 
     _channelwidth = new grid(ctrl.path_BasinFolder + ctrl.fn_chwidth, ctrl.MapType);
-    _chGWparam = new grid(ctrl.path_BasinFolder + ctrl.fn_chgwparam, ctrl.MapType);
+    _chGW1param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw1param, ctrl.MapType);
+    _chGW2param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw2param, ctrl.MapType);
+    _chGW3param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw3param, ctrl.MapType);
     _Manningn = new grid(ctrl.path_BasinFolder + ctrl.fn_chmanningn, ctrl.MapType);
 
     /*state variables initialized with user map*/
@@ -232,7 +243,9 @@ Basin::Basin(Control &ctrl)
     //_ponding_old = new grid(*_DEM); //surface storage at teh beginning of the time step
     _GrndWater = new grid(*_DEM); //groundwater storage at the end of the time step
     _GrndWater2 = new grid(*_DEM); //groundwater storage in continuous aquifers (GrndWater2<=GrndWater)
-    _GWupstreamBC = new grid(*_DEM); //gw flux upstream boundary conditin (ms-1)
+    _GW1upstreamBC = new grid(*_DEM); //L1's gw flux upstream boundary conditin (ms-1)
+    _GW2upstreamBC = new grid(*_DEM); //L2's gw flux upstream boundary conditin (ms-1)
+    _GW3upstreamBC = new grid(*_DEM); //L3's gw flux upstream boundary conditin (ms-1)
     _Disch_upstreamBC = new grid(*_DEM);
 
     // Outgoing flxues (m.s-1)
@@ -256,11 +269,17 @@ Basin::Basin(Control &ctrl)
     _FluxTranspiL3 = new grid(*_DEM);
     _FluxLattoChn = new grid(*_DEM); // channel inflow
     _FluxLattoSrf = new grid(*_DEM); // surface run-on (excluding streamflow)
-    _FluxLattoGW = new grid(*_DEM); // groundwater lateral outflow
+    _FluxLattoGW1 = new grid(*_DEM); // groundwater lateral outflow in L1
+    _FluxLattoGW2 = new grid(*_DEM); // groundwater lateral outflow in L2
+    _FluxLattoGW3 = new grid(*_DEM); // groundwater lateral outflow in L3
     _FluxChntoLat = new grid(*_DEM); // surface run-off (only streamflow)
     _FluxSrftoLat = new grid(*_DEM); // surface run-off (excluding streamflow)
-    _FluxGWtoLat = new grid(*_DEM); // groundwater lateral inflow
-    _FluxGWtoChn = new grid(*_DEM); // intra-cell groundwater to channel
+    _FluxGW1toLat = new grid(*_DEM); // groundwater lateral inflow in L1
+    _FluxGW2toLat = new grid(*_DEM); // groundwater lateral inflow in L2
+    _FluxGW3toLat = new grid(*_DEM); // groundwater lateral inflow in L3
+    _FluxGW1toChn = new grid(*_DEM); // groundwater seepage to channel in L1
+    _FluxGW2toChn = new grid(*_DEM); // groundwater seepage to channel in L1
+    _FluxGW3toChn = new grid(*_DEM); // groundwater seepage to channel in L1
     _FluxSrftoChn = new grid(*_DEM); // intra-cell ponding to channel
 
     // Accumulated fluxes
@@ -280,11 +299,17 @@ Basin::Basin(Control &ctrl)
     _AccL3toL2 = new grid(*_DEM); // return from L3 to L2
     _AccLattoChn = new grid(*_DEM);
     _AccLattoSrf = new grid(*_DEM);
-    _AccLattoGW = new grid(*_DEM);
+    _AccLattoGW1 = new grid(*_DEM);
+    _AccLattoGW2 = new grid(*_DEM);
+    _AccLattoGW3 = new grid(*_DEM);
     _AccChntoLat = new grid(*_DEM);
     _AccSrftoLat = new grid(*_DEM);
-    _AccGWtoLat = new grid(*_DEM);
-    _AccGWtoChn = new grid(*_DEM); // groundwater to channel (accumlated)
+    _AccGW1toLat = new grid(*_DEM);
+    _AccGW2toLat = new grid(*_DEM);
+    _AccGW3toLat = new grid(*_DEM);
+    _AccGW1toChn = new grid(*_DEM); // groundwater to channel (accumlated)
+    _AccGW2toChn = new grid(*_DEM); // groundwater to channel (accumlated)
+    _AccGW3toChn = new grid(*_DEM); // groundwater to channel (accumlated)
     _AccSrftoChn = new grid(*_DEM); // ponding to channel (accumulated)
 
     // pixel-summed vegetation state and fluxes
@@ -482,8 +507,12 @@ Basin::Basin(Control &ctrl)
 	delete _KsatL2;
       if(_KsatL3)
 	delete _KsatL3;
-      if(_KvKs)
-	delete _KvKs;
+      if(_KvKsL1)
+	delete _KvKsL1;
+      if(_KvKsL2)
+	delete _KvKsL2;
+      if(_KvKsL3)
+	delete _KvKsL3;
       if(_random_roughness)
 	delete _random_roughness;
       if(_slope)
@@ -586,12 +615,20 @@ if(_BClambdaL3)
         delete _GrndWater2;
       if(_GrndWater)
 	delete _GrndWater;
-      if(_GWupstreamBC)
-	delete _GWupstreamBC;
+      if(_GW1upstreamBC)
+	delete _GW1upstreamBC;
+      if(_GW2upstreamBC)
+	delete _GW2upstreamBC;
+      if(_GW3upstreamBC)
+	delete _GW3upstreamBC;
       if(_channelwidth)
 	delete _channelwidth;
-      if(_chGWparam)
-	delete _chGWparam;
+      if(_chGW1param)
+	delete _chGW1param;
+      if(_chGW2param)
+	delete _chGW2param;
+      if(_chGW3param)
+	delete _chGW3param;
       if(_Manningn)
 	delete _Manningn;
       if(_soilmoist_av)
@@ -671,18 +708,30 @@ if(_BClambdaL3)
 	delete _FluxTranspiL3;
       if(_FluxLattoSrf)
 	delete _FluxLattoSrf;
-      if(_FluxLattoGW)
-	delete _FluxLattoGW;
+      if(_FluxLattoGW1)
+	delete _FluxLattoGW1;
+      if(_FluxLattoGW2)
+	delete _FluxLattoGW2;
+      if(_FluxLattoGW3)
+	delete _FluxLattoGW3;
       if(_FluxLattoChn)
 	delete _FluxLattoChn;
       if(_FluxChntoLat)
 	delete _FluxChntoLat;
       if(_FluxSrftoLat)
 	delete _FluxSrftoLat;
-      if(_FluxGWtoLat)
-	delete _FluxGWtoLat;
-      if(_FluxGWtoChn)
-	delete _FluxGWtoChn;
+      if(_FluxGW1toLat)
+	delete _FluxGW1toLat;
+      if(_FluxGW2toLat)
+	delete _FluxGW2toLat;
+      if(_FluxGW3toLat)
+	delete _FluxGW3toLat;
+      if(_FluxGW1toChn)
+	delete _FluxGW1toChn;
+      if(_FluxGW2toChn)
+	delete _FluxGW2toChn;
+      if(_FluxGW3toChn)
+	delete _FluxGW3toChn;
       if(_FluxSrftoChn)
 	delete _FluxSrftoChn;
 
@@ -714,8 +763,12 @@ if(_BClambdaL3)
 	delete _AccTranspiL2;
       if(_AccTranspiL3)
 	delete _AccTranspiL3;
-      if(_AccLattoGW)
-	delete _AccLattoGW;
+      if(_AccLattoGW1)
+	delete _AccLattoGW1;
+      if(_AccLattoGW2)
+	delete _AccLattoGW2;
+      if(_AccLattoGW3)
+	delete _AccLattoGW3;
       if(_AccLattoSrf)
 	delete _AccLattoSrf;
       if(_AccLattoChn)
@@ -724,10 +777,18 @@ if(_BClambdaL3)
 	delete _AccChntoLat;
       if(_AccSrftoLat)
 	delete _AccSrftoLat;
-      if(_AccGWtoLat)
-	delete _AccGWtoLat;
-      if(_AccGWtoChn)
-	delete _AccGWtoChn;
+      if(_AccGW1toLat)
+	delete _AccGW1toLat;
+      if(_AccGW2toLat)
+	delete _AccGW2toLat;
+      if(_AccGW3toLat)
+	delete _AccGW3toLat;
+      if(_AccGW1toChn)
+	delete _AccGW1toChn;
+      if(_AccGW2toChn)
+	delete _AccGW2toChn;
+      if(_AccGW3toChn)
+	delete _AccGW3toChn;
       if(_AccSrftoChn)
 	delete _AccSrftoChn;
 

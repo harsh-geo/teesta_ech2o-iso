@@ -72,14 +72,18 @@ struct Budget {
   double transpiration; //m3
   double leakage; //m3
   double ovlndflow; //m3
-  double gwtrflow; //m3
+  double gw1trflow; //m3
+  double gw2trflow; //m3
+  double gw3trflow; //m3
 
   // internal fluxes
   double throughfall ; // m3
   double snowmelt ; // m3
   double infiltration; //m3
   double recharge; //m3
-  double gwtochn; //m3
+  double gw1tochn; //m3
+  double gw2tochn; //m3
+  double gw3tochn; //m3
   double srftochn; //m3
 
   //saturation extent
@@ -92,7 +96,7 @@ struct Budget {
 
   double AccountStorages(const grid *map, const Basin *b);
   double AccountStorages(const grid *map1, const grid *map2, const Basin *b);
-  
+
   double AccountRelArea(const grid *map, const Basin *b);
 
   void TotalPrecipitation(const grid* map, const Atmosphere *b);
@@ -105,11 +109,15 @@ struct Budget {
   void TotalTranspiration(const grid* map, const Basin *b);
   void TotalRecharge(const grid* map, const Basin*b);
   void TotalBedrockLeakage(const grid* map, const Basin*b);
-  void TotalGWtoChn(const grid* map, const Basin*b);
+  void TotalGW1toChn(const grid* map, const Basin*b);
+  void TotalGW2toChn(const grid* map, const Basin*b);
+  void TotalGW3toChn(const grid* map, const Basin*b);
   void TotalSrftoChn(const grid* map, const Basin*b);
   void TotalOvlndFlow(const vectCells *timeseries, const Basin *b);
-  void TotalGrndFlow(const vectCells *timeseries, const Basin*b);
-  
+  void TotalGrndFlow1(const vectCells *timeseries, const Basin*b);
+  void TotalGrndFlow2(const vectCells *timeseries, const Basin*b);
+  void TotalGrndFlow3(const vectCells *timeseries, const Basin*b);
+
   void TotalStorage(	const grid *Canopy,
 			const grid *Snow,
 			const grid *Ponding,
@@ -123,7 +131,7 @@ struct Budget {
 			const grid *ProotL1, const grid *ProotL2, const grid *ProotL3,
 			const Basin *b);
   void TotalSaturationArea(const grid* map, const Basin*b);
-  
+
   void MassBalanceError(const Control *ctrl);
 
   // (Living) vegetation stores and fluxes ------------------------------------
@@ -186,11 +194,15 @@ struct Budget {
 			const grid* evapT, const grid* CevapT,
 			const grid* leakage, const grid* Cleakage,
 			const vectCells *OvlndOut, const vectCells *COvlndOut,
-			const vectCells *GWOut, const vectCells *CGWOut,
+      const vectCells *GW1Out, const vectCells *CGW1Out,
+      const vectCells *GW2Out, const vectCells *CGW2Out,
+      const vectCells *GW3Out, const vectCells *CG3Out,
 			const Basin *b);
   double AccountTrckOut(const grid* leakage, const grid* Cleakage,
 			const vectCells *OvlndOut, const vectCells *COvlndOut,
-			const vectCells *GWOut, const vectCells *CGWOut,
+      const vectCells *GW1Out, const vectCells *CGW1Out,
+      const vectCells *GW2Out, const vectCells *CGW2Out,
+      const vectCells *GW3Out, const vectCells *CG3Out,
 			const Basin *b);
 
   void TotalPrecipitation_d2H(const grid* map1, const grid* map2, const Atmosphere *b);
@@ -199,7 +211,9 @@ struct Budget {
   void TotalTranspiration_d2H(const grid* map1, const grid* map2, const Basin *b);
   void TotalBedrockLeakage_d2H(const grid* map1, const grid* map2, const Basin*b);
   void TotalOvlndFlow_d2H(const vectCells *timeseries1, const vectCells *timeseries2);
-  void TotalGrndFlow_d2H(const vectCells *timeseries1, const vectCells *timeseries2);
+  void TotalGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2,
+      const vectCells* timeseries3, const vectCells* timeseries4,
+      const vectCells* timeseries5, const vectCells* timeseries6);
   void TotalStorage_d2H( const grid *Canopy, const grid *Canopy_d2H,
 			const grid *Snow, const grid *Snow_d2H,
 			const grid *Ponding, const grid *Ponding_d2H,
@@ -228,15 +242,21 @@ struct Budget {
   void InstRecharge_d2H(const grid* map1, const grid* map2, const Basin*b);
   void InstBedrockLeakage_d2H(const grid* map1, const grid* map2, const Basin*b);
   void InstSrftoChn_d2H(const grid* map1, const grid* map2, const Basin*b);
-  void InstGWtoChn_d2H(const grid* map1, const grid* map2, const Basin*b);
-  void InstOvlndFlow_d2H(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstGrndFlow_d2H(const vectCells *timeseries1, const vectCells *timeseries2);
+  void InstGW1toChn_d2H(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW2toChn_d2H(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW3toChn_d2H(const grid *map1, const grid *map2, const Basin *b);
+  void InstOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow1_d2H(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow2_d2H(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow3_d2H(const vectCells* timeseries1, const vectCells* timeseries2);
   void InstOut_d2H(const grid* evapS, const grid* CevapS,
          const grid* evapI, const grid* CevapI,
          const grid* evapT, const grid* CevapT,
          const grid* leakage, const grid* Cleakage,
          const vectCells *OvlndOut, const vectCells *COvlndOut,
-         const vectCells *GWOut, const vectCells *CGWOut,
+         const vectCells *GW1Out, const vectCells *CGW1Out,
+         const vectCells *GW2Out, const vectCells *CGW2Out,
+         const vectCells *GW3Out, const vectCells *CGW3Out,
          const Basin *b);
 
   void TotalPrecipitation_d18O(const grid* map1, const grid* map2, const Atmosphere *b);
@@ -245,7 +265,9 @@ struct Budget {
   void TotalTranspiration_d18O(const grid* map1, const grid* map2, const Basin *b);
   void TotalBedrockLeakage_d18O(const grid* map1, const grid* map2, const Basin*b);
   void TotalOvlndFlow_d18O(const vectCells *timeseries1, const vectCells *timeseries2);
-  void TotalGrndFlow_d18O(const vectCells *timeseries1, const vectCells *timeseries2);
+  void TotalGrndFlow_d18O(const vectCells* timeseries1, const vectCells* timeseries2,
+      const vectCells* timeseries3, const vectCells* timeseries4,
+      const vectCells* timeseries5, const vectCells* timeseries6);
   void TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
 			  const grid *Snow, const grid *Snow_d18O,
 			  const grid *Ponding, const grid *Ponding_d18O,
@@ -274,21 +296,29 @@ struct Budget {
   void InstRecharge_d18O(const grid* map1, const grid* map2, const Basin*b);
   void InstBedrockLeakage_d18O(const grid* map1, const grid* map2, const Basin*b);
   void InstSrftoChn_d18O(const grid* map1, const grid* map2, const Basin*b);
-  void InstGWtoChn_d18O(const grid* map1, const grid* map2, const Basin*b);
-  void InstOvlndFlow_d18O(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstGrndFlow_d18O(const vectCells *timeseries1, const vectCells *timeseries2);
+  void InstGW1toChn_d18O(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW2toChn_d18O(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW3toChn_d18O(const grid *map1, const grid *map2, const Basin *b);
+  void InstOvlndFlow_d18O(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow1_d18O(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow2_d18O(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow3_d18O(const vectCells* timeseries1, const vectCells* timeseries2);
   void InstOut_d18O(const grid* evapS, const grid* CevapS,
          const grid* evapI, const grid* CevapI,
          const grid* evapT, const grid* CevapT,
          const grid* leakage, const grid* Cleakage,
          const vectCells *OvlndOut, const vectCells *COvlndOut,
-         const vectCells *GWOut, const vectCells *CGWOut,
+         const vectCells *GW1Out, const vectCells *CGW1Out,
+         const vectCells *GW2Out, const vectCells *CGW2Out,
+         const vectCells *GW3Out, const vectCells *CGW3Out,
          const Basin *b);
 
   void TotalPrecipitation_cCl(const grid* map1, const grid* map2, const Atmosphere *b);
   void TotalBedrockLeakage_cCl(const grid* map1, const grid* map2, const Basin*b);
   void TotalOvlndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
-  void TotalGrndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
+  void TotalGrndFlow_cCl(const vectCells* timeseries1, const vectCells* timeseries2,
+      const vectCells* timeseries3, const vectCells* timeseries4,
+      const vectCells* timeseries5, const vectCells* timeseries6);
   void TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
 			  const grid *Snow, const grid *Snow_cCl,
 			  const grid *Ponding, const grid *Ponding_cCl,
@@ -310,13 +340,19 @@ struct Budget {
   void InstRecharge_cCl(const grid* map1, const grid* map2, const Basin*b);
   void InstBedrockLeakage_cCl(const grid* map1, const grid* map2, const Basin*b);
   void InstSrftoChn_cCl(const grid* map1, const grid* map2, const Basin*b);
-  void InstGWtoChn_cCl(const grid* map1, const grid* map2, const Basin*b);
-  void InstOvlndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstGrndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
+  void InstGW1toChn_cCl(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW2toChn_cCl(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW3toChn_cCl(const grid *map1, const grid *map2, const Basin *b);
+  void InstOvlndFlow_cCl(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow1_cCl(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow2_cCl(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow3_cCl(const vectCells* timeseries1, const vectCells* timeseries2);
   void InstOut_cCl(const grid* leakage, const grid* Cleakage,
-       const vectCells *OvlndOut, const vectCells *COvlndOut,
-       const vectCells *GWOut, const vectCells *CGWOut,
-       const Basin *b);
+         const vectCells *OvlndOut, const vectCells *COvlndOut,
+         const vectCells *GW1Out, const vectCells *CGW1Out,
+         const vectCells *GW2Out, const vectCells *CGW2Out,
+         const vectCells *GW3Out, const vectCells *CGW3Out,
+         const Basin *b);
 
   void TotalPrecipitation_Age();//const grid* map, const Atmosphere *b);//, const Control *ctrl);
   void TotalEvaporationS_Age(const grid* map1, const grid* map2, const Basin *b);
@@ -324,7 +360,9 @@ struct Budget {
   void TotalTranspiration_Age(const grid* map1, const grid* map2, const Basin *b);
   void TotalBedrockLeakage_Age(const grid* map1, const grid* map2, const Basin*b);
   void TotalOvlndFlow_Age(const vectCells *timeseries1, const vectCells *timeseries2);
-  void TotalGrndFlow_Age(const vectCells *timeseries1, const vectCells *timeseries2);
+  void TotalGrndFlow_Age(const vectCells* timeseries1, const vectCells* timeseries2,
+      const vectCells* timeseries3, const vectCells* timeseries4,
+      const vectCells* timeseries5, const vectCells* timeseries6);
   void TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
 			 const grid *Snow, const grid *Snow_Age,
 			 const grid *Ponding, const grid *Ponding_Age,
@@ -351,17 +389,23 @@ struct Budget {
   void InstRecharge_Age(const grid* map1, const grid* map2, const Basin*b);
   void InstBedrockLeakage_Age(const grid* map1, const grid* map2, const Basin*b);
   void InstSrftoChn_Age(const grid* map1, const grid* map2, const Basin*b);
-  void InstGWtoChn_Age(const grid* map1, const grid* map2, const Basin*b);
-  void InstOvlndFlow_Age(const vectCells *timeseries1, const vectCells *timeseries2);
-  void InstGrndFlow_Age(const vectCells *timeseries1, const vectCells *timeseries2);
+  void InstGW1toChn_Age(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW2toChn_Age(const grid *map1, const grid *map2, const Basin *b);
+  void InstGW3toChn_Age(const grid *map1, const grid *map2, const Basin *b);
+  void InstOvlndFlow_Age(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow1_Age(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow2_Age(const vectCells* timeseries1, const vectCells* timeseries2);
+  void InstGrndFlow3_Age(const vectCells* timeseries1, const vectCells* timeseries2);
   void InstOut_Age(const grid* evapS, const grid* CevapS,
          const grid* evapI, const grid* CevapI,
          const grid* evapT, const grid* CevapT,
          const grid* leakage, const grid* Cleakage,
          const vectCells *OvlndOut, const vectCells *COvlndOut,
-         const vectCells *GWOut, const vectCells *CGWOut,
+         const vectCells *GW1Out, const vectCells *CGW1Out,
+         const vectCells *GW2Out, const vectCells *CGW2Out,
+         const vectCells *GW3Out, const vectCells *CGW3Out,
          const Basin *b);
-  
+
   // initial storage
   double initcanopy_d2H, initcanopy_d18O, initcanopy_cCl, initcanopy_Age; //m3.'tracer-unit'
   double initsnowpack_d2H, initsnowpack_d18O, initsnowpack_cCl, initsnowpack_Age; //m3.'tracer-unit'
@@ -392,42 +436,42 @@ struct Budget {
 
   // Values specificially for Basind2HSummary.txt
   double d2Hprecip, d2Hsnowmelt, d2Hinfilt ;
-  double d2Hgwtochn, d2Hsrftochn, d2Hrecharge;
+  double d2Hgw1tochn, d2Hgw2tochn, d2Hgw3tochn, d2Hsrftochn, d2Hrecharge;
   double d2Hcanopy, d2Hsnowpack, d2Hponding, d2Hchannel;
   double d2HsoilL1, d2HsoilL2, d2HsoilL3, d2Hgrndwater;
   double d2HTot, d2Hvadose, d2Hrootzone;
   // "instantaneous" output ages
   double d2HET, d2HevapS, d2HevapI, d2HevapT;
-  double d2Hleakage, d2HOvlndOut, d2HGWOut, d2HOut;
+  double d2Hleakage, d2HOvlndOut, d2HGW1Out, d2HGW2Out, d2HGW3Out, d2HOut;
 
   // Values specificially for Basind18OSummary.txt
-  double d18Oprecip, d18Osnowmelt, d18Oinfilt ; 
-  double d18Ogwtochn, d18Osrftochn, d18Orecharge;
+  double d18Oprecip, d18Osnowmelt, d18Oinfilt ;
+  double d18Ogw1tochn, d18Ogw2tochn, d18Ogw3tochn, d18Osrftochn, d18Orecharge;
   double d18Ocanopy, d18Osnowpack, d18Oponding, d18Ochannel;
   double d18OsoilL1, d18OsoilL2, d18OsoilL3, d18Ogrndwater;
   double d18OTot, d18Ovadose, d18Orootzone;
   // "instantaneous" output ages
   double d18OET, d18OevapS, d18OevapI, d18OevapT;
-  double d18Oleakage, d18OOvlndOut, d18OGWOut, d18OOut;
+  double d18Oleakage, d18OOvlndOut, d18OGW1Out, d18OGW2Out, d18OGW3Out, d18OOut;
 
   // Values specificially for BasincClSummary.txt
   double cClprecip, cClsnowmelt, cClinfilt ;
-  double cClgwtochn, cClsrftochn, cClrecharge;
+  double cClgw1tochn, cClgw2tochn, cClgw3tochn, cClsrftochn, cClrecharge;
   double cClcanopy, cClsnowpack, cClponding, cClchannel;
   double cClsoilL1, cClsoilL2, cClsoilL3, cClgrndwater;
   double cClTot, cClvadose, cClrootzone;
   // "instantaneous" output ages
-  double cClleakage, cClOvlndOut, cClGWOut, cClOut;
+  double cClleakage, cClOvlndOut, cClGW1Out, cClGW2Out, cClGW3Out, cClOut;
 
   // Values specificially for BasinAgeSummary.txt
-  double Agesnowmelt, Ageinfilt ; 
-  double Agegwtochn, Agesrftochn, Agerecharge;
+  double Agesnowmelt, Ageinfilt ;
+  double Agegw1tochn, Agegw2tochn, Agegw3tochn, Agesrftochn, Agerecharge;
   double Agecanopy, Agesnowpack, Ageponding, Agechannel;
   double AgesoilL1, AgesoilL2, AgesoilL3, Agegrndwater;
   double AgeTot, Agevadose, Agerootzone;
   // "instantaneous" output ages
   double AgeET, AgeevapS, AgeevapI, AgeevapT;
-  double Ageleakage, AgeOvlndOut, AgeGWOut, AgeOut;
+  double Ageleakage, AgeOvlndOut, AgeGW1Out, AgeGW2Out, AgeGW3Out, AgeOut;
 
 
   void TrckBalanceError(const Control *ctrl);
@@ -460,12 +504,16 @@ struct Budget {
     transpiration = 0;
     leakage = 0;
     ovlndflow = 0;
-    gwtrflow = 0;
+    gw1trflow = 0;
+    gw2trflow = 0;
+    gw3trflow = 0;
 
     infiltration = 0;
     recharge = 0;
     srftochn = 0;
-    gwtochn = 0;
+    gw1tochn = 0;
+    gw2tochn = 0;
+    gw3tochn = 0;
     satarea = 0;
 
     //calculate initial storages
@@ -540,8 +588,12 @@ struct Budget {
       d2HevapT = 0;
       d2Hleakage = 0;
       d2HOvlndOut = 0;
-      d2HGWOut = 0;
-      d2Hgwtochn = 0;
+      d2HGW1Out = 0;
+      d2HGW2Out = 0;
+      d2HGW3Out = 0;
+      d2Hgw1tochn = 0;
+      d2Hgw2tochn = 0;
+      d2Hgw3tochn = 0;
       d2Hsrftochn = 0;
       d2Hrecharge = 0;
       d2HOut = 0;
@@ -593,8 +645,12 @@ struct Budget {
       d18OevapT = 0;
       d18Oleakage = 0;
       d18OOvlndOut = 0;
-      d18OGWOut = 0;
-      d18Ogwtochn = 0;
+      d18OGW1Out = 0;
+      d18OGW2Out = 0;
+      d18OGW3Out = 0;
+      d18Ogw1tochn = 0;
+      d18Ogw2tochn = 0;
+      d18Ogw3tochn = 0;
       d18Osrftochn = 0;
       d18Orecharge = 0;
       d18OOut = 0;
@@ -637,8 +693,12 @@ struct Budget {
       cClrootzone = 0;
       cClleakage = 0;
       cClOvlndOut = 0;
-      cClGWOut = 0;
-      cClgwtochn = 0;
+      cClGW1Out = 0;
+      cClGW2Out = 0;
+      cClGW3Out = 0;
+      cClgw1tochn = 0;
+      cClgw2tochn = 0;
+      cClgw3tochn = 0;
       cClsrftochn = 0;
       cClrecharge = 0;
       cClOut = 0;
@@ -687,8 +747,12 @@ struct Budget {
       AgeevapT = 0;
       Ageleakage = 0;
       AgeOvlndOut = 0;
-      AgeGWOut = 0;
-      Agegwtochn = 0;
+      AgeGW1Out = 0;
+      AgeGW2Out = 0;
+      AgeGW3Out = 0;
+      Agegw1tochn = 0;
+      Agegw2tochn = 0;
+      Agegw3tochn = 0;
       Agesrftochn = 0;
       Agerecharge = 0;
       AgeOut = 0;

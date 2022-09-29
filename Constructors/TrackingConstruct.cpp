@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -39,7 +39,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   // reset errno just to make sure that any constructor error here are not
   // "leftovers" from earlier constrcutors' failures
   errno = 0;
-  
+
   // Construct NULL pointer in case the object is not fully constructed
   // (avoids memory leak)
   _d2Hcanopy_sum = NULL;
@@ -58,13 +58,17 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d2HevapS_sum = NULL;
   _d2HevapI_sum = NULL;
   _d2HevapT_sum = NULL;
-  _d2HGWtoChn = NULL;
+  _d2HGW1toChn = NULL;
+  _d2HGW2toChn = NULL;
+  _d2HGW3toChn = NULL;
   _d2HSrftoChn = NULL;
   _d2Hrecharge = NULL;
   _d2Hleakage = NULL;
   _Fd2HLattoSrf = NULL;
   _Fd2HLattoChn = NULL;
-  _Fd2HLattoGW = NULL;
+  _Fd2HLattoGW1 = NULL;
+  _Fd2HLattoGW2 = NULL;
+  _Fd2HLattoGW3 = NULL;
   _d2H_MW1 = NULL;
   _d2H_MW2 = NULL;
   _d2H_TB1 = NULL;
@@ -86,13 +90,17 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d18OevapS_sum = NULL;
   _d18OevapI_sum = NULL;
   _d18OevapT_sum = NULL;
-  _d18OGWtoChn = NULL;
+  _d18OGW1toChn = NULL;
+  _d18OGW2toChn = NULL;
+  _d18OGW3toChn = NULL;
   _d18OSrftoChn = NULL;
   _d18Orecharge = NULL;
   _d18Oleakage = NULL;
   _Fd18OLattoSrf = NULL;
   _Fd18OLattoChn = NULL;
-  _Fd18OLattoGW = NULL;
+  _Fd18OLattoGW1 = NULL;
+  _Fd18OLattoGW2 = NULL;
+  _Fd18OLattoGW3 = NULL;
   _d18O_MW1 = NULL;
   _d18O_MW2 = NULL;
   _d18O_TB1 = NULL;
@@ -111,13 +119,17 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsoilAv = NULL;
   _cClGWall = NULL;
   _cClGWtop = NULL;
-  _cClGWtoChn = NULL;
+  _cClGW1toChn = NULL;
+  _cClGW2toChn = NULL;
+  _cClGW3toChn = NULL;
   _cClSrftoChn = NULL;
   _cClrecharge = NULL;
   _cClleakage = NULL;
   _FcClLattoSrf = NULL;
   _FcClLattoChn = NULL;
-  _FcClLattoGW = NULL;
+  _FcClLattoGW1 = NULL;
+  _FcClLattoGW2 = NULL;
+  _FcClLattoGW3 = NULL;
   _cCl_MW1 = NULL;
   _cCl_MW2 = NULL;
   _cCl_TB1 = NULL;
@@ -139,13 +151,17 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _AgeevapS_sum = NULL;
   _AgeevapI_sum = NULL;
   _AgeevapT_sum = NULL;
-  _AgeGWtoChn = NULL;
+  _AgeGW1toChn = NULL;
+  _AgeGW2toChn = NULL;
+  _AgeGW3toChn = NULL;
   _AgeSrftoChn = NULL;
   _Agerecharge = NULL;
   _Ageleakage = NULL;
   _FAgeLattoSrf = NULL;
   _FAgeLattoChn = NULL;
-  _FAgeLattoGW = NULL;
+  _FAgeLattoGW1 = NULL;
+  _FAgeLattoGW2 = NULL;
+  _FAgeLattoGW3 = NULL;
   _Age_MW1 = NULL;
   _Age_MW2 = NULL;
   _Age_MW12 = NULL;
@@ -154,7 +170,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _Age_TB12 = NULL;
 
   _AgeDomain = NULL ;
-  
+
   if(!ctrl.sw_trck){
     ctrl.sw_2H = 0;
     ctrl.sw_18O = 0;
@@ -181,13 +197,17 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2HevapS_sum = new grid(*bsn.getDEM());
       _d2HevapI_sum = new grid(*bsn.getDEM());
       _d2HevapT_sum = new grid(*bsn.getDEM());
-      _d2HGWtoChn = new grid(*bsn.getDEM());
+      _d2HGW1toChn = new grid(*bsn.getDEM());
+      _d2HGW2toChn = new grid(*bsn.getDEM());
+      _d2HGW3toChn = new grid(*bsn.getDEM());
       _d2HSrftoChn = new grid(*bsn.getDEM());
       _d2Hrecharge = new grid(*bsn.getDEM());
       _d2Hleakage = new grid(*bsn.getDEM());
       _Fd2HLattoSrf = new grid(*bsn.getDEM());
       _Fd2HLattoChn = new grid(*bsn.getDEM());
-      _Fd2HLattoGW = new grid(*bsn.getDEM());
+      _Fd2HLattoGW1 = new grid(*bsn.getDEM());
+      _Fd2HLattoGW2 = new grid(*bsn.getDEM());
+      _Fd2HLattoGW3 = new grid(*bsn.getDEM());
 
       if(ctrl.sw_TPD){
        _d2H_MW1 = new grid(*bsn.getDEM());
@@ -215,19 +235,23 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     _d18OevapS_sum = new grid(*bsn.getDEM());
     _d18OevapI_sum = new grid(*bsn.getDEM());
     _d18OevapT_sum = new grid(*bsn.getDEM());
-    _d18OGWtoChn = new grid(*bsn.getDEM());
+    _d18OGW1toChn = new grid(*bsn.getDEM());
+    _d18OGW2toChn = new grid(*bsn.getDEM());
+    _d18OGW3toChn = new grid(*bsn.getDEM());
     _d18OSrftoChn = new grid(*bsn.getDEM());
     _d18Orecharge = new grid(*bsn.getDEM());
-    _d18Oleakage = new grid(*bsn.getDEM());	    
+    _d18Oleakage = new grid(*bsn.getDEM());
     _Fd18OLattoSrf = new grid(*bsn.getDEM());
     _Fd18OLattoChn = new grid(*bsn.getDEM());
-    _Fd18OLattoGW = new grid(*bsn.getDEM());
+    _Fd18OLattoGW1 = new grid(*bsn.getDEM());
+    _Fd18OLattoGW2 = new grid(*bsn.getDEM());
+    _Fd18OLattoGW3 = new grid(*bsn.getDEM());
 
     if(ctrl.sw_TPD){
-     _d18O_MW1 = new grid(*bsn.getDEM());	    
-     _d18O_MW2 = new grid(*bsn.getDEM());	    
-     _d18O_TB1 = new grid(*bsn.getDEM());	    
-     _d18O_TB2 = new grid(*bsn.getDEM());	    
+     _d18O_MW1 = new grid(*bsn.getDEM());
+     _d18O_MW2 = new grid(*bsn.getDEM());
+     _d18O_TB1 = new grid(*bsn.getDEM());
+     _d18O_TB2 = new grid(*bsn.getDEM());
    }
  }
 
@@ -246,19 +270,23 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsoilAv = new grid(*bsn.getDEM());
   _cClGWall = new grid(*bsn.getDEM());
   _cClGWtop = new grid(*bsn.getDEM());
-  _cClGWtoChn = new grid(*bsn.getDEM());
+  _cClGW1toChn = new grid(*bsn.getDEM());
+  _cClGW2toChn = new grid(*bsn.getDEM());
+  _cClGW3toChn = new grid(*bsn.getDEM());
   _cClSrftoChn = new grid(*bsn.getDEM());
   _cClrecharge = new grid(*bsn.getDEM());
-  _cClleakage = new grid(*bsn.getDEM());	    
+  _cClleakage = new grid(*bsn.getDEM());
   _FcClLattoSrf = new grid(*bsn.getDEM());
   _FcClLattoChn = new grid(*bsn.getDEM());
-  _FcClLattoGW = new grid(*bsn.getDEM());
+  _FcClLattoGW1 = new grid(*bsn.getDEM());
+  _FcClLattoGW2 = new grid(*bsn.getDEM());
+  _FcClLattoGW3 = new grid(*bsn.getDEM());
 
   if(ctrl.sw_TPD){
-   _cCl_MW1 = new grid(*bsn.getDEM());	    
-   _cCl_MW2 = new grid(*bsn.getDEM());	    
-   _cCl_TB1 = new grid(*bsn.getDEM());	    
-   _cCl_TB2 = new grid(*bsn.getDEM());	    
+   _cCl_MW1 = new grid(*bsn.getDEM());
+   _cCl_MW2 = new grid(*bsn.getDEM());
+   _cCl_TB1 = new grid(*bsn.getDEM());
+   _cCl_TB2 = new grid(*bsn.getDEM());
  }
 }
 
@@ -280,13 +308,17 @@ if(ctrl.sw_Age){
   _AgeevapS_sum = new grid(*bsn.getDEM());
   _AgeevapI_sum = new grid(*bsn.getDEM());
   _AgeevapT_sum = new grid(*bsn.getDEM());
-  _AgeGWtoChn = new grid(*bsn.getDEM());
+  _AgeGW1toChn = new grid(*bsn.getDEM());
+  _AgeGW2toChn = new grid(*bsn.getDEM());
+  _AgeGW3toChn = new grid(*bsn.getDEM());
   _AgeSrftoChn = new grid(*bsn.getDEM());
   _Agerecharge = new grid(*bsn.getDEM());
   _Ageleakage = new grid(*bsn.getDEM());
   _FAgeLattoSrf = new grid(*bsn.getDEM());
   _FAgeLattoChn = new grid(*bsn.getDEM());
-  _FAgeLattoGW = new grid(*bsn.getDEM());
+  _FAgeLattoGW1 = new grid(*bsn.getDEM());
+  _FAgeLattoGW2 = new grid(*bsn.getDEM());
+  _FAgeLattoGW3 = new grid(*bsn.getDEM());
 
       // Age domain
   std::ifstream file((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str());
@@ -318,7 +350,7 @@ try{
 	cout << "Error creating tracking maps: " << endl;
 	throw string("  ");
       }*/
-  
+
       // If Two-pore domain, initialize the maps based on inputs maps
   if(ctrl.sw_TPD){
    CalcInitTPD(bsn, ctrl);
@@ -327,7 +359,7 @@ try{
 	  throw string("  ");
 	  }*/
  }
- 
+
 } catch (string e){
   cout << "Check the  " << e << " maps, error " << strerror(errno) << endl;
   throw;
@@ -370,16 +402,24 @@ if(_d2HevapI_sum)
 	delete _d2HevapI_sum;
 if(_d2HevapT_sum)
 	delete _d2HevapT_sum;
-if(_d2HGWtoChn)
-	delete _d2HGWtoChn;
+if(_d2HGW1toChn)
+	delete _d2HGW1toChn;
+if(_d2HGW2toChn)
+	delete _d2HGW2toChn;
+if(_d2HGW3toChn)
+	delete _d2HGW3toChn;
 if(_d2HSrftoChn)
 	delete _d2HSrftoChn;
 if(_d2Hrecharge)
 	delete _d2Hrecharge;
 if(_d2Hleakage)
 	delete _d2Hleakage;
-if(_Fd2HLattoGW)
-	delete _Fd2HLattoGW;
+if(_Fd2HLattoGW1)
+	delete _Fd2HLattoGW1;
+if(_Fd2HLattoGW2)
+	delete _Fd2HLattoGW2;
+if(_Fd2HLattoGW3)
+	delete _Fd2HLattoGW3;
 if(_Fd2HLattoSrf)
 	delete _Fd2HLattoSrf;
 if(_Fd2HLattoChn)
@@ -426,16 +466,24 @@ if(_d18OevapI_sum)
 	delete _d18OevapI_sum;
 if(_d18OevapT_sum)
 	delete _d18OevapT_sum;
-if(_d18OGWtoChn)
-	delete _d18OGWtoChn;
-if(_d18OSrftoChn)
-	delete _d18OSrftoChn;
-if(_d18Orecharge)
-	delete _d18Orecharge;
-if(_d18Oleakage)
-	delete _d18Oleakage;
-if(_Fd18OLattoGW)
-	delete _Fd18OLattoGW;
+  if(_d18OGW1toChn)
+  	delete _d18OGW1toChn;
+  if(_d18OGW2toChn)
+  	delete _d18OGW2toChn;
+  if(_d18OGW3toChn)
+  	delete _d18OGW3toChn;
+  if(_d18OSrftoChn)
+  	delete _d18OSrftoChn;
+  if(_d18Orecharge)
+  	delete _d18Orecharge;
+  if(_d18Oleakage)
+  	delete _d18Oleakage;
+  if(_Fd18OLattoGW1)
+  	delete _Fd18OLattoGW1;
+  if(_Fd18OLattoGW2)
+  	delete _Fd18OLattoGW2;
+  if(_Fd18OLattoGW3)
+  	delete _Fd18OLattoGW3;
 if(_Fd18OLattoSrf)
 	delete _Fd18OLattoSrf;
 if(_Fd18OLattoChn)
@@ -475,16 +523,24 @@ if(_cClGWall)
 	delete _cClGWall;
 if(_cClGWtop)
   delete _cClGWtop;
-if(_cClGWtoChn)
-	delete _cClGWtoChn;
-if(_cClSrftoChn)
-	delete _cClSrftoChn;
-if(_cClrecharge)
-	delete _cClrecharge;
-if(_cClleakage)
-	delete _cClleakage;
-if(_FcClLattoGW)
-	delete _FcClLattoGW;
+  if(_cClGW1toChn)
+  	delete _cClGW1toChn;
+  if(_cClGW2toChn)
+  	delete _cClGW2toChn;
+  if(_cClGW3toChn)
+  	delete _cClGW3toChn;
+  if(_cClSrftoChn)
+  	delete _cClSrftoChn;
+  if(_cClrecharge)
+  	delete _cClrecharge;
+  if(_cClleakage)
+  	delete _cClleakage;
+  if(_FcClLattoGW1)
+  	delete _FcClLattoGW1;
+  if(_FcClLattoGW2)
+  	delete _FcClLattoGW2;
+  if(_FcClLattoGW3)
+  	delete _FcClLattoGW3;
 if(_FcClLattoSrf)
 	delete _FcClLattoSrf;
 if(_FcClLattoChn)
@@ -530,16 +586,24 @@ if(_AgeevapI_sum)
 	delete _AgeevapI_sum;
 if(_AgeevapT_sum)
 	delete _AgeevapT_sum;
-if(_AgeGWtoChn)
-	delete _AgeGWtoChn;
-if(_AgeSrftoChn)
-	delete _AgeSrftoChn;
-if(_Agerecharge)
-	delete _Agerecharge;
-if(_Ageleakage)
-	delete _Ageleakage;
-if(_FAgeLattoGW)
-	delete _FAgeLattoGW;
+  if(_AgeGW1toChn)
+  	delete _AgeGW1toChn;
+  if(_AgeGW2toChn)
+  	delete _AgeGW2toChn;
+  if(_AgeGW3toChn)
+  	delete _AgeGW3toChn;
+  if(_AgeSrftoChn)
+  	delete _AgeSrftoChn;
+  if(_Agerecharge)
+  	delete _Agerecharge;
+  if(_Ageleakage)
+  	delete _Ageleakage;
+  if(_FAgeLattoGW1)
+  	delete _FAgeLattoGW1;
+  if(_FAgeLattoGW2)
+  	delete _FAgeLattoGW2;
+  if(_FAgeLattoGW3)
+  	delete _FAgeLattoGW3;
 if(_FAgeLattoSrf)
 	delete _FAgeLattoSrf;
 if(_FAgeLattoChn)
@@ -562,5 +626,3 @@ if(_Age_TB12)
 throw;
 }
 }
-
-

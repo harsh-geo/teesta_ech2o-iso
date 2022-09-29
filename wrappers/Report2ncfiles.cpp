@@ -49,14 +49,14 @@ int Report2ncMaps(int nc_init){
   UINT4 N_V = oControl->NumSpecs ;
 
   // Local stuff
-  string filename ;  
+  string filename ;
   vector<string> groups ;
   vector<string> outvars ;
   vector<int> outveg, outcst ;
   grid *tmp = {};
   vector<grid*> tmp_veg ;
   // unit conversion factor (from object to netcdf)
-  REAL8 conv_factor ; 
+  REAL8 conv_factor ;
 
   // Initialize netcdf files for each (flagged) output group
   // + fill up the groups' record of variables to be stored
@@ -68,46 +68,46 @@ int Report2ncMaps(int nc_init){
       // Climate variables (for diagnostic)
 
       if(oControl->fn_outMaps_clim.length() > 0)
-	oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+	oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
 				  oControl->fn_outMaps_clim, "Climate");
       else
 	throw string("No output file name for climate maps...");
 
     // Water stores
-    oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+    oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
       oControl->fn_outMaps_hydroS, "HydroS");
     // Water fluxes
-    oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+    oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
       oControl->fn_outMaps_hydroQ, "HydroQ");
     // Water fluxes cumulated
-    oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+    oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
       oControl->fn_outMaps_hydroQacc, "HydroQacc");
     // Energy exchanges and variables
-    oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+    oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
       oControl->fn_outMaps_energy, "Energy");
     // Vegetation fluxes and variables
-    oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+    oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
       oControl->fn_outMaps_vegetation, "Vegetation");
     // Deuterium in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_2H)
-      oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+      oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
         oControl->fn_outMaps_d2H, "d2H");
     // Oxygen 18 in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_18O)
-      oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+      oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
         oControl->fn_outMaps_d18O, "d18O");
     // Chloride in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_Cl)
-      oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
+      oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
         oControl->fn_outMaps_cCl, "cCl");
     // Water age in water fluxes/stores
     if(oControl->sw_trck && oControl->sw_Age)
-      oReport->ReportMapsNCinit(oControl->path_ResultsFolder, 
-        oControl->fn_outMaps_age, "Age");  
+      oReport->ReportMapsNCinit(oControl->path_ResultsFolder,
+        oControl->fn_outMaps_age, "Age");
 
    }catch(const std::exception &e){
     cout << e.what() << endl;
-    throw;    
+    throw;
   }
   }
 
@@ -135,9 +135,11 @@ int Report2ncMaps(int nc_init){
   if(!(oControl->RepNCmaps_age.empty()))
     groups.push_back("Age");
 
-  //Get using the current_ts_count for the start index of new record 
-  vector<size_t> beg_p, cnt_p; 
+  //Get using the current_ts_count for the start index of new record
+  vector<size_t> beg_p, cnt_p;
   beg_p.push_back(oControl->current_ts_count-1);
+  //cout << (oControl->current_t_step-oControl->reportMap_start)/oControl->reportMap_times << endl;
+  //beg_p.push_back((oControl->current_t_step-oControl->reportMap_start)/oControl->reportMap_times);
   beg_p.push_back(0);
   beg_p.push_back(0);
   cnt_p.push_back(1);
@@ -146,6 +148,7 @@ int Report2ncMaps(int nc_init){
   // Maps with vegetation dimension.
   vector<size_t> begV_p,cntV_p;
   begV_p.push_back(oControl->current_ts_count-1);
+  //beg_p.push_back((oControl->current_t_step-oControl->reportMap_start)/oControl->reportMap_times);
   begV_p.push_back(0);
   begV_p.push_back(0);
   begV_p.push_back(0);
@@ -235,7 +238,7 @@ int Report2ncMaps(int nc_init){
       for (unsigned int i=0; i<oControl->RepNCmaps_d2H.size(); i++){
         outvars.push_back(oControl->RepNCmaps_d2H[i]);
         outveg.push_back(oControl->RepVEGmaps_d2H[i]);
-        outcst.push_back(0); // always dynamic 
+        outcst.push_back(0); // always dynamic
       }
     }
 
@@ -266,7 +269,7 @@ int Report2ncMaps(int nc_init){
       }
     }
 
-    // -- Open netcdf file and 
+    // -- Open netcdf file and
 
     try
 
@@ -292,15 +295,15 @@ int Report2ncMaps(int nc_init){
       //begt_p.clear();
       vector<size_t> begt_p, cntt_p;
       cntt_p.push_back(1);
-      begt_p.push_back(timeDim.getSize()) ; 
+      begt_p.push_back(timeDim.getSize()) ;
       if(timeDim.getSize() > 1){
-        timeVar.putVar(begt_p, cntt_p, &oControl->current_t_step);  
+        timeVar.putVar(begt_p, cntt_p, &oControl->current_t_step);
         cout << "adding..." << oControl->current_t_step << endl;
       }
       else
         begt_p.push_back(timeDim.getSize()); // indexing the record location (starts at 0)
       cout << begt_p[0] << endl ;
-      */      
+      */
 
       // Get the variable to be updated
       NcVar curVar ;
@@ -308,10 +311,10 @@ int Report2ncMaps(int nc_init){
 
       // Loop on variables of each group
       for (unsigned var = 0; var < outvars.size(); var++){
-    
+
         // Prepare the variable name, fetch it from the file
         varname = outvars[var];
-        // DEBUG cout << outvars[var] << "-1..." << endl ;  
+        // DEBUG cout << outvars[var] << "-1..." << endl ;
         curVar = fileOut.getVar(varname);
         if(curVar.isNull()){
           cout << "ERROR*** variable "<< varname << " doesn't exist!" << endl;
@@ -332,14 +335,14 @@ int Report2ncMaps(int nc_init){
         // First, check that it's not a c"static" variable already output
         if(outcst[var] == 0 or (outcst[var] == 1 and nc_init == 1)) {
 
-          // DEBUG cout << outvars[var] << "-2..." << endl;        
+          // DEBUG cout << outvars[var] << "-2..." << endl;
 
           // Find the corresponding value matrix
           if(outveg[var] == 1)
             tmp_veg = oReport->Report2ncVarVeg(varname, conv_factor, N_V) ;
-          else 
+          else
             tmp = oReport->Report2ncVar(varname, conv_factor) ;
-      
+
           // cout << "get matrix OK..." << endl ;
 
           // Reformat: fill up in domain cells only
@@ -347,19 +350,19 @@ int Report2ncMaps(int nc_init){
           for (unsigned int j = 0; j < oBasin->getSortedGrid().cells.size(); j++) {
             r = oBasin->getSortedGrid().cells[j].row;
             c = oBasin->getSortedGrid().cells[j].col;
-          // For Precip signatures, check there is Precip 
+          // For Precip signatures, check there is Precip
             if(varname =="d2H_Precip" or varname=="d18O_Precip" or
               varname=="cCl_Precip"){
               if(oAtmosphere->getPrecipitation()->matrix[r][c]<RNDOFFERR)
                 varout[N_Y-r-1][c] = sqrt(-1) ;
               else
-                varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;  
+                varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;
             } else if (outveg[var] == 1) {// vegetation-dependent
               for (UINT4 s = 0; s < N_V; s++)
                 varout_veg[s][N_Y-r-1][c] = tmp_veg[s]->matrix[r][c]*conv_factor ;
             } else // most cases
               varout[N_Y-r-1][c] = tmp->matrix[r][c]*conv_factor;
-          }   
+          }
           //cout << "reformat OK..." << endl ;
 
           // Finally update/write variable
@@ -384,9 +387,9 @@ int Report2ncMaps(int nc_init){
     catch(NcException& e)
     {
       e.what();
-      cout<<"NetCDF warning! (you've probably done something wrong...)"<<endl;    
+      cout<<"NetCDF warning! (you've probably done something wrong...)"<<endl;
       return NC_ERR;
-    }  
+    }
   }
 
   return EXIT_SUCCESS;
@@ -401,16 +404,16 @@ int Report2ncTs(int nc_init){
   UINT4 N_V = oControl->NumSpecs ;
   // Time series cells (VectCells object)
   UINT4 N_C = oReport->mask.cells.size();
-  
+
   // Local stuff
-  string filename ;  
+  string filename ;
   vector<string> groups ;
   vector<string> outvars ;
   vector<int> outveg, outcst ;
   grid *tmp = {};
   vector<grid*> tmp_veg ;
   // unit conversion factor (from object to netcdf)
-  REAL8 conv_factor ; 
+  REAL8 conv_factor ;
 
   // Initialize netcdf files for each (flagged) output group
   // + fill up the groups' record of variables to be stored
@@ -419,11 +422,11 @@ int Report2ncTs(int nc_init){
     cout << endl << "Initializing netcdf output time series..." << endl ;
 
     // Non-tracking variables
-    oReport->ReportTsNCinit(oControl->path_ResultsFolder, 
+    oReport->ReportTsNCinit(oControl->path_ResultsFolder,
       oControl->fn_outTs_base, "base");
     // Tracking-related
     if(oControl->sw_trck)
-      oReport->ReportTsNCinit(oControl->path_ResultsFolder, 
+      oReport->ReportTsNCinit(oControl->path_ResultsFolder,
         oControl->fn_outTs_trck, "trck");
   }
 
@@ -439,8 +442,8 @@ int Report2ncTs(int nc_init){
   //vector<size_t> begt_p, cntt_p;
   //cntt_p.push_back(1);
 
-  //Get using the current_ts_count for the start index of new record 
-  vector<size_t> beg_p, cnt_p; 
+  //Get using the current_ts_count for the start index of new record
+  vector<size_t> beg_p, cnt_p;
   beg_p.push_back(oControl->current_ts_count-1);
   beg_p.push_back(0);
   cnt_p.push_back(1);
@@ -542,14 +545,14 @@ int Report2ncTs(int nc_init){
         // Matrix to be written
         REAL8 varout[N_C] ;
         REAL8 varout_veg[N_V][N_C] ;
-        
+
         // Check that it's not a c"static" variable already output
         if(outcst[var] == 0 or (outcst[var] == 1 and nc_init == 1)) {
 
           // Find the corresponding value matrix
           if(outveg[var] == 1)
             tmp_veg = oReport->Report2ncVarVeg(varname, conv_factor, N_V) ;
-          else 
+          else
             tmp = oReport->Report2ncVar(varname, conv_factor) ;
 
           // Reformat: fill up in domain cells only
@@ -557,18 +560,18 @@ int Report2ncTs(int nc_init){
           for (unsigned int j = 0; j < N_C; j++) {
             r = oReport->mask.cells[j].row;
             c = oReport->mask.cells[j].col;
-            // For Precip signatures, check there is Precip 
+            // For Precip signatures, check there is Precip
             if(varname =="d2H_Precip" or varname=="d18O_Precip" or
               varname=="cCl_Precip"){
               if(oAtmosphere->getPrecipitation()->matrix[r][c]<RNDOFFERR)
                 varout[j] = sqrt(-1) ;
               else
-                varout[j] = tmp->matrix[r][c]*conv_factor;  
+                varout[j] = tmp->matrix[r][c]*conv_factor;
             } else if (outveg[var] == 1) {// vegetation-dependent
               for (UINT4 s = 0; s < N_V; s++)
                 varout_veg[s][j] = tmp_veg[s]->matrix[r][c]*conv_factor ;
-	      
-            } else// most cases 
+
+            } else// most cases
               varout[j] = tmp->matrix[r][c]*conv_factor;
           }
 
@@ -581,7 +584,7 @@ int Report2ncTs(int nc_init){
             curVar.putVar(beg_p,cnt_p,varout);
           if(outveg[var] == 0 and outcst[var] == 1)
             curVar.putVar(begC_p,cntC_p,varout);
-          
+
         }
 
       } // End loop on variables
@@ -592,9 +595,9 @@ int Report2ncTs(int nc_init){
     catch(NcException& e)
     {
       e.what();
-      cout<<"NetCDF warning! (you've probably done something wrong...)"<<endl;    
+      cout<<"NetCDF warning! (you've probably done something wrong...)"<<endl;
       return NC_ERR;
-    }  
+    }
   }
 
   return EXIT_SUCCESS;
@@ -709,7 +712,7 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
   }
   if(varname == "Snowmelt"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-    return  oBasin->getFluxSnowmelt();     
+    return  oBasin->getFluxSnowmelt();
   }
   if(varname == "Infiltration"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
@@ -731,9 +734,17 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
     return  oBasin->getFluxRecharge() ;
   }
-  if(varname == "GW_to_Stream"){
+  if(varname == "SeepL1_to_Stream"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-    return  oBasin->getFluxGWtoChn() ;
+    return  oBasin->getFluxGW1toChn() ;
+  }
+  if(varname == "SeepL2_to_Stream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxGW2toChn() ;
+  }
+  if(varname == "SeepL3_to_Stream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxGW3toChn() ;
   }
   if(varname == "Runoff_to_Stream"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
@@ -761,9 +772,17 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
     return  oBasin->getFluxLattoChn() ;
   }
-  if(varname == "GWflow_from_upstream"){
+  if(varname == "GWflowL1_from_upstream"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-    return  oBasin->getFluxLattoGW() ;
+    return  oBasin->getFluxLattoGW1() ;
+  }
+  if(varname == "GWflowL2_from_upstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxLattoGW2() ;
+  }
+  if(varname == "GWflowL3_from_upstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxLattoGW3() ;
   }
   if(varname == "Runoff_to_downstream"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
@@ -773,9 +792,17 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
     return  oBasin->getFluxChntoLat() ;
   }
-  if(varname == "GWflow_to_downstream"){
+  if(varname == "GWflowL1_to_downstream"){
     conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
-    return  oBasin->getFluxGWtoLat() ;
+    return  oBasin->getFluxGW1toLat() ;
+  }
+  if(varname == "GWflowL2_to_downstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxGW2toLat() ;
+  }
+  if(varname == "GWflowL3_to_downstream"){
+    conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
+    return  oBasin->getFluxGW3toLat() ;
   }
 
 // Cumulative values
@@ -801,8 +828,12 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oBasin->getAccPercolL3() ;
   if(varname == "Recharge_acc")
     return  oBasin->getAccRecharge() ;
-  if(varname == "GW_to_Stream_acc")
-    return  oBasin->getAccGWtoChn() ;
+  if(varname == "SeepL1_to_Stream_acc")
+    return  oBasin->getAccGW1toChn() ;
+  if(varname == "SeepL2_to_Stream_acc")
+    return  oBasin->getAccGW2toChn() ;
+  if(varname == "SeepL3_to_Stream_acc")
+    return  oBasin->getAccGW3toChn() ;
   if(varname == "Runoff_to_Stream_acc")
     return  oBasin->getAccSrftoChn() ;
   if(varname == "Exfiltration_acc")
@@ -815,14 +846,22 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oBasin->getAccLattoSrf() ;
   if(varname == "Stream_from_upstream_acc")
     return  oBasin->getAccLattoChn() ;
-  if(varname == "GWflow_from_upstream_acc")
-    return  oBasin->getAccLattoGW() ;
+  if(varname == "GWflowL1_from_upstream_acc")
+    return  oBasin->getAccLattoGW1() ;
+  if(varname == "GWflowL2_from_upstream_acc")
+    return  oBasin->getAccLattoGW2() ;
+  if(varname == "GWflowL3_from_upstream_acc")
+    return  oBasin->getAccLattoGW3() ;
   if(varname == "Runoff_to_downstream_acc")
     return  oBasin->getAccSrftoLat() ;
   if(varname == "Stream_to_downstream_acc")
     return  oBasin->getAccChntoLat() ;
-  if(varname == "GWflow_to_downstream_acc")
-    return  oBasin->getAccGWtoLat() ;
+  if(varname == "GWflowL1_to_downstream_acc")
+    return  oBasin->getAccGW1toLat() ;
+  if(varname == "GWflowL2_to_downstream_acc")
+    return  oBasin->getAccGW2toLat() ;
+  if(varname == "GWflowL3_to_downstream_acc")
+    return  oBasin->getAccGW3toLat() ;
 
 // Energy flux / state
   if(varname == "NetRad_srf")
@@ -851,7 +890,7 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oBasin->getSoilTemp() ;
   if(varname == "SkinTemp")
     return  oBasin->getSkinTemp() ;
-  
+
 // Vegetation fluxes / state
   if(varname == "GPP"){
     conv_factor = 86400 ; // from gC.m2.s-1 to gC.m2.d-1 (more readable)
@@ -1072,8 +1111,12 @@ grid* Report::Report2ncVar(string varname, REAL8 &conv_factor){
     return  oTracking->getAgeevapI_sum();
   if(varname == "Age_ET_transpiration")
     return  oTracking->getAgeevapT_sum();
-  if(varname == "Age_GW_to_Stream")
-    return  oTracking->getAgeGWtoChn() ;
+  if(varname == "Age_SeepL1_to_Stream")
+    return  oTracking->getAgeGW1toChn() ;
+  if(varname == "Age_SeepL2_to_Stream")
+    return  oTracking->getAgeGW2toChn() ;
+  if(varname == "Age_SeepL3_to_Stream")
+    return  oTracking->getAgeGW3toChn() ;
   if(varname == "Age_Runoff_to_Stream")
     return  oTracking->getAgeSrftoChn() ;
   if(varname == "Age_Recharge")
@@ -1113,7 +1156,7 @@ vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 
     if(varname == "ET_total_species"){
           conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
           tmp_veg.push_back(oBasin->getETspecies(s));
-        } 
+        }
         if(varname == "ET_transpiration_species"){
           conv_factor = 8.64e7 ; // from m.s-1 to mm.d-1 (more readable)
           tmp_veg.push_back(oBasin->getTranspiration(s)) ;
@@ -1188,7 +1231,7 @@ vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 
         tmp_veg.push_back(oBasin->getd18OevapS(s));
       if(varname == "d18O_IntrcpWater_species")
         tmp_veg.push_back(oBasin->getd18Ocanopy(s));
-      
+
       // -- Chloride
       if(varname == "cCl_IntrcpWater_species")
         tmp_veg.push_back(oBasin->getcClcanopy(s));
@@ -1201,7 +1244,7 @@ vector<grid*> Report::Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 
       if(varname == "Age_ET_soil_species")
         tmp_veg.push_back(oBasin->getAgeevapS(s));
       if(varname == "Age_IntrcpWater_species")
-        tmp_veg.push_back(oBasin->getAgecanopy(s));  
+        tmp_veg.push_back(oBasin->getAgecanopy(s));
     }
 
     return tmp_veg;

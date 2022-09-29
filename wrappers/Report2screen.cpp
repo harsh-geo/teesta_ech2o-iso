@@ -57,9 +57,11 @@ int Report2Screen(){
   printf("In-domain recharge (mm): %.2f \t", 1000 * oBudget->recharge / area);
   printf("Bottom drainage output (mm): %.2f \n", 1000 * oBudget->leakage /area);
   printf("Runoff to stream (mm): %.2f \t", 1000 * oBudget->srftochn / area);
-  printf("GW seepage to stream (mm): %.2f \n", 1000 * oBudget->gwtochn / area);
+  printf("GW seepage to stream (mm): %.2f \n",
+    1000 * (oBudget->gw1tochn+oBudget->gw2tochn+oBudget->gw3tochn) / area);
   printf("Overland output (mm): %.2f \t", 1000 * oBudget->ovlndflow / area);
-  printf("Subsurface (lateral) output (mm): %.2f \n", 1000 * oBudget->gwtrflow / area);
+  printf("Subsurface (lateral) output (mm): %.2f \n",
+    1000 * (oBudget->gw1trflow+oBudget->gw2trflow+oBudget->gw3trflow) / area);
   printf("Surface saturated areal fraction: %.2f \n", oBudget->satarea);
   printf("Water mass Balance Error (%): %e \n", oBudget->MBErr);
   if(oControl->Rep_VegSummary){
@@ -111,9 +113,13 @@ int Report2Screen(){
   ofSummary << oBudget->recharge << "\t";
   ofSummary << oBudget->leakage << "\t";
   ofSummary << oBudget->srftochn << "\t";
-  ofSummary << oBudget->gwtochn << "\t";
+  ofSummary << oBudget->gw1tochn << "\t";
+  ofSummary << oBudget->gw2tochn << "\t";
+  ofSummary << oBudget->gw3tochn << "\t";
   ofSummary << oBudget->ovlndflow << "\t";
-  ofSummary << oBudget->gwtrflow << "\t";
+  ofSummary << oBudget->gw1trflow << "\t";
+  ofSummary << oBudget->gw2trflow << "\t";
+  ofSummary << oBudget->gw3trflow << "\t";
   ofSummary << oBudget->satarea << "\t";
   ofSummary << oBudget->MBErr << "\n";
 
@@ -168,16 +174,20 @@ int Report2Screen(){
     ofd2HSummary << oBudget->d2Hrecharge << "\t";
     ofd2HSummary << oBudget->d2Hleakage << "\t";
     ofd2HSummary << oBudget->d2Hsrftochn << "\t";
-    ofd2HSummary << oBudget->d2Hgwtochn << "\t";
+    ofd2HSummary << oBudget->d2Hgw1tochn << "\t";
+    ofd2HSummary << oBudget->d2Hgw2tochn << "\t";
+    ofd2HSummary << oBudget->d2Hgw3tochn << "\t";
     ofd2HSummary << oBudget->d2HOvlndOut << "\t";
-    ofd2HSummary << oBudget->d2HGWOut << "\t";
+    ofd2HSummary << oBudget->d2HGW1Out << "\t";
+    ofd2HSummary << oBudget->d2HGW2Out << "\t";
+    ofd2HSummary << oBudget->d2HGW3Out << "\t";
     ofd2HSummary << oBudget->MBErr_d2H << "\n" ;
   }
 
   // ==== Basind18OSummary.txt --------------------------------------------------------
 
   if(oControl->sw_trck and oControl->sw_18O){
-    ofd18OSummary << oBudget->d18Oprecip << "\t";    
+    ofd18OSummary << oBudget->d18Oprecip << "\t";
     ofd18OSummary << oBudget->d18Ocanopy << "\t";
     ofd18OSummary << oBudget->d18Osnowpack << "\t";
     ofd18OSummary << oBudget->d18Osnowmelt << "\t";
@@ -196,9 +206,13 @@ int Report2Screen(){
     ofd18OSummary << oBudget->d18Orecharge << "\t";
     ofd18OSummary << oBudget->d18Oleakage << "\t";
     ofd18OSummary << oBudget->d18Osrftochn << "\t";
-    ofd18OSummary << oBudget->d18Ogwtochn << "\t";
+    ofd18OSummary << oBudget->d18Ogw1tochn << "\t";
+    ofd18OSummary << oBudget->d18Ogw2tochn << "\t";
+    ofd18OSummary << oBudget->d18Ogw3tochn << "\t";
     ofd18OSummary << oBudget->d18OOvlndOut << "\t";
-    ofd18OSummary << oBudget->d18OGWOut << "\t";
+    ofd18OSummary << oBudget->d18OGW1Out << "\t";
+    ofd18OSummary << oBudget->d18OGW2Out << "\t";
+    ofd18OSummary << oBudget->d18OGW3Out << "\t";
     ofd18OSummary << oBudget->MBErr_d18O << "\n" ;
 
   }
@@ -225,9 +239,13 @@ int Report2Screen(){
     ofcClSummary << oBudget->cClrecharge << "\t";
     ofcClSummary << oBudget->cClleakage << "\t";
     ofcClSummary << oBudget->cClsrftochn << "\t";
-    ofcClSummary << oBudget->cClgwtochn << "\t";
+    ofcClSummary << oBudget->cClgw1tochn << "\t";
+    ofcClSummary << oBudget->cClgw2tochn << "\t";
+    ofcClSummary << oBudget->cClgw3tochn << "\t";
     ofcClSummary << oBudget->cClOvlndOut << "\t";
-    ofcClSummary << oBudget->cClGWOut << "\t";
+    ofcClSummary << oBudget->cClGW1Out << "\t";
+    ofcClSummary << oBudget->cClGW2Out << "\t";
+    ofcClSummary << oBudget->cClGW3Out << "\t";
     ofcClSummary << oBudget->MBErr_cCl << "\n" ;
 
   }
@@ -254,9 +272,13 @@ int Report2Screen(){
     ofAgeSummary << oBudget->Agerecharge << "\t";
     ofAgeSummary << oBudget->Ageleakage << "\t";
     ofAgeSummary << oBudget->Agesrftochn << "\t";
-    ofAgeSummary << oBudget->Agegwtochn << "\t";
+    ofAgeSummary << oBudget->Agegw1tochn << "\t";
+    ofAgeSummary << oBudget->Agegw2tochn << "\t";
+    ofAgeSummary << oBudget->Agegw3tochn << "\t";
     ofAgeSummary << oBudget->AgeOvlndOut << "\t";
-    ofAgeSummary << oBudget->AgeGWOut << "\t";
+    ofAgeSummary << oBudget->AgeGW1Out << "\t";
+    ofAgeSummary << oBudget->AgeGW2Out << "\t";
+    ofAgeSummary << oBudget->AgeGW3Out << "\t";
     ofAgeSummary << oBudget->MBErr_Age << "\n" ;
   }
 

@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -38,7 +38,7 @@
 #include "InitConf.h"
 using namespace std;
 
-int Control::ReadConfigTrck(string confilename, 
+int Control::ReadConfigTrck(string confilename,
   string MapOutputType, string TsOutputType)
 {
 
@@ -51,7 +51,7 @@ int Control::ReadConfigTrck(string confilename,
     sw_Age = ConfigTrck.read<bool>("water_Age");
     sw_frac = ConfigTrck.read<bool>("water_frac");
     sw_TPD = ConfigTrck.read<bool>("water_two-pore_domain");
-    
+
     if(sw_frac){
       toggle_hs = ConfigTrck.read<bool>("Fractionation_surface_relhum");
       toggle_n = ConfigTrck.read<bool>("Fractionation_turbulent_factor");
@@ -83,7 +83,7 @@ int Control::ReadConfigTrck(string confilename,
       ConfigTrck.readInto(fn_outTs_trck, "outTimeSeries_tracking");
 
     if(sw_2H){
-      
+
       // Precipitation input
       ConfigTrck.readInto(fn_d2Hprecip, "d2H_precip");
       // Initial values
@@ -153,7 +153,7 @@ int Control::ReadConfigTrck(string confilename,
       RepTs_d2H_TB1 = ConfigTrck.read<bool>("Ts_d2Hsoil1_TightlyBound");
       RepTs_d2H_TB2 = ConfigTrck.read<bool>("Ts_d2Hsoil2_TightlyBound");
     }
-    
+
     if(sw_18O){
       // Precipitation input
       ConfigTrck.readInto(fn_d18Oprecip, "d18O_precip");
@@ -226,7 +226,7 @@ int Control::ReadConfigTrck(string confilename,
     }
 
     if(sw_Cl){
-      
+
       // Precipitation input
       ConfigTrck.readInto(fn_cClprecip, "cCl_precip");
       // Initial values
@@ -285,7 +285,7 @@ int Control::ReadConfigTrck(string confilename,
       RepTs_cCl_TB2 = ConfigTrck.read<bool>("Ts_cClsoil2_TightlyBound");
     }
 
-    
+
     if(sw_Age){
 
       // Aging domain, where ALL inputs arrive with age 0 (including lateral inputs)
@@ -325,7 +325,9 @@ int Control::ReadConfigTrck(string confilename,
       Rep_AgeevapI_sum = ConfigTrck.read<bool>("Rep_AgeevapI_sum");
       Rep_AgeevapT = ConfigTrck.read<bool>("Rep_AgeevapT");
       Rep_AgeevapT_sum = ConfigTrck.read<bool>("Rep_AgeevapT_sum");
-      Rep_AgeGWtoChn = ConfigTrck.read<bool>("Rep_AgeGWtoChn");
+      Rep_AgeGW1toChn = ConfigTrck.read<bool>("Rep_AgeGWseepageL1toChn");
+      Rep_AgeGW2toChn = ConfigTrck.read<bool>("Rep_AgeGWseepageL2toChn");
+      Rep_AgeGW3toChn = ConfigTrck.read<bool>("Rep_AgeGWseepageL3toChn");
       Rep_AgeSrftoChn = ConfigTrck.read<bool>("Rep_AgeSrftoChn");
       Rep_Agerecharge = ConfigTrck.read<bool>("Rep_AgeRecharge");
       Rep_Age_MW1 = ConfigTrck.read<bool>("Rep_Agesoil1_MobileWater");
@@ -357,7 +359,9 @@ int Control::ReadConfigTrck(string confilename,
       RepTs_AgeevapI_sum = ConfigTrck.read<bool>("Ts_AgeevapI_sum");
       RepTs_AgeevapT = ConfigTrck.read<bool>("Ts_AgeevapT");
       RepTs_AgeevapT_sum = ConfigTrck.read<bool>("Ts_AgeevapT_sum");
-      RepTs_AgeGWtoChn = ConfigTrck.read<bool>("Ts_AgeGWtoChn");
+      RepTs_AgeGW1toChn = ConfigTrck.read<bool>("Ts_AgeGWseepageL1toChn");
+      RepTs_AgeGW2toChn = ConfigTrck.read<bool>("Ts_AgeGWseepageL2toChn");
+      RepTs_AgeGW3toChn = ConfigTrck.read<bool>("Ts_AgeGWseepageL3toChn");
       RepTs_AgeSrftoChn = ConfigTrck.read<bool>("Ts_AgeSrftoChn");
       RepTs_Agerecharge = ConfigTrck.read<bool>("Ts_AgeRecharge");
       RepTs_Age_MW1 = ConfigTrck.read<bool>("Ts_Agesoil1_MobileWater");

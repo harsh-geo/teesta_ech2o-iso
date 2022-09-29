@@ -85,9 +85,13 @@ int CreateWorld(char* argv[]){
   ofSummary << "Rchrge\t";
   ofSummary << "Leakage\t";
   ofSummary << "SrftoCh\t";
-  ofSummary << "GWtoCh\t";
+  ofSummary << "GW1toCh\t";
+  ofSummary << "GW2toCh\t";
+  ofSummary << "GW3toCh\t";
   ofSummary << "SrfOut\t";
-  ofSummary << "GWOut\t";
+  ofSummary << "GW1Out\t";
+  ofSummary << "GW2Out\t";
+  ofSummary << "GW3Out\t";
   ofSummary << "SatExt\t";
   ofSummary << "MBErr\n";
 
@@ -151,9 +155,13 @@ int CreateWorld(char* argv[]){
     ofd2HSummary << "Rchrge\t";
     ofd2HSummary << "Leakage\t";
     ofd2HSummary << "SrftoCh\t";
-    ofd2HSummary << "GWtoCh\t";
+    ofd2HSummary << "GW1toCh\t";
+    ofd2HSummary << "GW2toCh\t";
+    ofd2HSummary << "GW3toCh\t";
     ofd2HSummary << "SrfOut\t";
-    ofd2HSummary << "GWOut\t";
+    ofd2HSummary << "GW1Out\t";
+    ofd2HSummary << "GW2Out\t";
+    ofd2HSummary << "GW3Out\t";
     ofd2HSummary << "MBErr\n";
   }
 
@@ -189,9 +197,13 @@ int CreateWorld(char* argv[]){
     ofd18OSummary << "Rchrge\t";
     ofd18OSummary << "Leakage\t";
     ofd18OSummary << "SrftoCh\t";
-    ofd18OSummary << "GWtoCh\t";
+    ofd18OSummary << "GW1toCh\t";
+    ofd18OSummary << "GW2toCh\t";
+    ofd18OSummary << "GW3toCh\t";
     ofd18OSummary << "SrfOut\t";
-    ofd18OSummary << "GWOut\t";
+    ofd18OSummary << "GW1Out\t";
+    ofd18OSummary << "GW2Out\t";
+    ofd18OSummary << "GW3Out\t";
     ofd18OSummary << "MBErr\n";
   }
 
@@ -227,9 +239,13 @@ int CreateWorld(char* argv[]){
     ofcClSummary << "Rchrge\t";
     ofcClSummary << "Leakage\t";
     ofcClSummary << "SrftoCh\t";
-    ofcClSummary << "GWtoCh\t";
+    ofcClSummary << "GW1toCh\t";
+    ofcClSummary << "GW2toCh\t";
+    ofcClSummary << "GW3toCh\t";
     ofcClSummary << "SrfOut\t";
-    ofcClSummary << "GWOut\t";
+    ofcClSummary << "GW1Out\t";
+    ofcClSummary << "GW2Out\t";
+    ofcClSummary << "GW3Out\t";
     ofcClSummary << "MBErr\n";
   }
 
@@ -265,9 +281,13 @@ int CreateWorld(char* argv[]){
     ofAgeSummary << "Rchrge\t";
     ofAgeSummary << "Leakage\t";
     ofAgeSummary << "SrftoCh\t";
-    ofAgeSummary << "GWtoCh\t";
+    ofAgeSummary << "GW1toCh\t";
+    ofAgeSummary << "GW2toCh\t";
+    ofAgeSummary << "GW3toCh\t";
     ofAgeSummary << "SrfOut\t";
-    ofAgeSummary << "GWOut\t";
+    ofAgeSummary << "GW1Out\t";
+    ofAgeSummary << "GW2Out\t";
+    ofAgeSummary << "GW3Out\t";
     ofAgeSummary << "MBErr\n";
   }
 

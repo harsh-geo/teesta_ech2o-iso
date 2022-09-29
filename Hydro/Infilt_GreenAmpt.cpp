@@ -41,7 +41,7 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 		double ef_poros3 = _porosityL3->matrix[r][c];
 		double theta_r1 = _theta_rL1->matrix[r][c];
 
-		double KvKh = _KvKs->matrix[r][c];
+		double KvKh = _KvKsL1->matrix[r][c];
 		double Ks1 = _KsatL1->matrix[r][c] * KvKh;
 		double psi = _psi_aeL1->matrix[r][c];
 

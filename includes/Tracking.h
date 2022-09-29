@@ -91,13 +91,15 @@ class Tracking {
   // Signature of outgoing water
   grid *_Fd2HLattoSrf, *_Fd18OLattoSrf, *_FcClLattoSrf, *_FAgeLattoSrf;
   grid *_Fd2HLattoChn, *_Fd18OLattoChn, *_FcClLattoChn, *_FAgeLattoChn;
-  grid *_Fd2HLattoGW, *_Fd18OLattoGW, *_FcClLattoGW, *_FAgeLattoGW;
+  grid *_Fd2HLattoGW1, *_Fd18OLattoGW1, *_FcClLattoGW1, *_FAgeLattoGW1;
+  grid *_Fd2HLattoGW2, *_Fd18OLattoGW2, *_FcClLattoGW2, *_FAgeLattoGW2;
+  grid *_Fd2HLattoGW3, *_Fd18OLattoGW3, *_FcClLattoGW3, *_FAgeLattoGW3;
   grid *_d2Hleakage, *_d18Oleakage, *_cClleakage, *_Ageleakage;
   // Internal age contributions
-  grid *_d2HGWtoChn, *_d2HSrftoChn, *_d2Hrecharge;
-  grid *_d18OGWtoChn, *_d18OSrftoChn, *_d18Orecharge;
-  grid *_cClGWtoChn, *_cClSrftoChn, *_cClrecharge;
-  grid *_AgeGWtoChn, *_AgeSrftoChn, *_Agerecharge;
+  grid *_d2HGW1toChn, *_d2HGW2toChn, *_d2HGW3toChn, *_d2HSrftoChn, *_d2Hrecharge;
+  grid *_d18OGW1toChn, *_d18OGW2toChn, *_d18OGW3toChn, *_d18OSrftoChn, *_d18Orecharge;
+  grid *_cClGW1toChn, *_cClGW2toChn, *_cClGW3toChn, *_cClSrftoChn, *_cClrecharge;
+  grid *_AgeGW1toChn, *_AgeGW2toChn, *_AgeGW3toChn, *_AgeSrftoChn, *_Agerecharge;
 
   //vectors containing signature of water output for each cell with no drainage (ldd value of 5).
   // The vectCell structure contains the row and col
@@ -105,7 +107,9 @@ class Tracking {
   // surface output
   vectCells _d2HOvlndOutput, _d18OOvlndOutput, _cClOvlndOutput, _AgeOvlndOutput;
   // groundwater output
-  vectCells _d2HGwtrOutput, _d18OGwtrOutput, _cClGwtrOutput, _AgeGwtrOutput;
+  vectCells _d2HGw1trOutput, _d18OGw1trOutput, _cClGw1trOutput, _AgeGw1trOutput;
+  vectCells _d2HGw2trOutput, _d18OGw2trOutput, _cClGw2trOutput, _AgeGw2trOutput;
+  vectCells _d2HGw3trOutput, _d18OGw3trOutput, _cClGw3trOutput, _AgeGw3trOutput;
 
   // Control volume (area) from transit/residence times tracking: only where _Age_domain > 0
   // are water ages incremented. By default, it is the whole simulation domain
@@ -234,8 +238,14 @@ class Tracking {
   grid *getd2Hleakage() const {
     return _d2Hleakage;
   }
-  grid *getd2HGWtoChn() const {
-    return _d2HGWtoChn;
+  grid *getd2HGW1toChn() const {
+    return _d2HGW1toChn;
+  }
+  grid *getd2HGW2toChn() const {
+    return _d2HGW2toChn;
+  }
+  grid *getd2HGW3toChn() const {
+    return _d2HGW3toChn;
   }
   grid *getd2HSrftoChn() const {
     return _d2HSrftoChn;
@@ -246,8 +256,14 @@ class Tracking {
   const vectCells *getd2HOvlndOutput() const {
     return &_d2HOvlndOutput;
   }
-  const vectCells *getd2HGwtrOutput() const {
-    return &_d2HGwtrOutput;
+  const vectCells *getd2HGw1trOutput() const {
+    return &_d2HGw1trOutput;
+  }
+  const vectCells *getd2HGw2trOutput() const {
+    return &_d2HGw2trOutput;
+  }
+  const vectCells *getd2HGw3trOutput() const {
+    return &_d2HGw3trOutput;
   }
   grid *getd2H_MW1() const {
     return _d2H_MW1;
@@ -319,8 +335,14 @@ class Tracking {
   grid *getd18Oleakage() const {
     return _d18Oleakage;
   }
-  grid *getd18OGWtoChn() const {
-    return _d18OGWtoChn;
+  grid *getd18OGW1toChn() const {
+    return _d18OGW1toChn;
+  }
+  grid *getd18OGW2toChn() const {
+    return _d18OGW2toChn;
+  }
+  grid *getd18OGW3toChn() const {
+    return _d18OGW3toChn;
   }
   grid *getd18OSrftoChn() const {
     return _d18OSrftoChn;
@@ -331,8 +353,14 @@ class Tracking {
   const vectCells *getd18OOvlndOutput() const {
     return &_d18OOvlndOutput;
   }
-  const vectCells *getd18OGwtrOutput() const {
-    return &_d18OGwtrOutput;
+  const vectCells *getd18OGw1trOutput() const {
+    return &_d18OGw1trOutput;
+  }
+  const vectCells *getd18OGw2trOutput() const {
+    return &_d18OGw2trOutput;
+  }
+  const vectCells *getd18OGw3trOutput() const {
+    return &_d18OGw3trOutput;
   }
   grid *getd18O_MW1() const {
     return _d18O_MW1;
@@ -394,8 +422,14 @@ class Tracking {
   grid *getcClleakage() const {
     return _cClleakage;
   }
-  grid *getcClGWtoChn() const {
-    return _cClGWtoChn;
+  grid *getcClGW1toChn() const {
+    return _cClGW1toChn;
+  }
+  grid *getcClGW2toChn() const {
+    return _cClGW2toChn;
+  }
+  grid *getcClGW3toChn() const {
+    return _cClGW3toChn;
   }
   grid *getcClSrftoChn() const {
     return _cClSrftoChn;
@@ -406,8 +440,14 @@ class Tracking {
   const vectCells *getcClOvlndOutput() const {
     return &_cClOvlndOutput;
   }
-  const vectCells *getcClGwtrOutput() const {
-    return &_cClGwtrOutput;
+  const vectCells *getcClGw1trOutput() const {
+    return &_cClGw1trOutput;
+  }
+  const vectCells *getcClGw2trOutput() const {
+    return &_cClGw2trOutput;
+  }
+  const vectCells *getcClGw3trOutput() const {
+    return &_cClGw3trOutput;
   }
   grid *getcCl_MW1() const {
     return _cCl_MW1;
@@ -475,8 +515,14 @@ class Tracking {
   grid *getAgeleakage() const {
     return _Ageleakage;
   }
-  grid *getAgeGWtoChn() const {
-    return _AgeGWtoChn;
+  grid *getAgeGW1toChn() const {
+    return _AgeGW1toChn;
+  }
+  grid *getAgeGW2toChn() const {
+    return _AgeGW2toChn;
+  }
+  grid *getAgeGW3toChn() const {
+    return _AgeGW3toChn;
   }
   grid *getAgeSrftoChn() const {
     return _AgeSrftoChn;
@@ -493,8 +539,14 @@ class Tracking {
   const vectCells *getAgeOvlndOutput() const {
     return &_AgeOvlndOutput;
   }
-  const vectCells *getAgeGwtrOutput() const {
-    return &_AgeGwtrOutput;
+  const vectCells *getAgeGw1trOutput() const {
+    return &_AgeGw1trOutput;
+  }
+  const vectCells *getAgeGw2trOutput() const {
+    return &_AgeGw2trOutput;
+  }
+  const vectCells *getAgeGw3trOutput() const {
+    return &_AgeGw3trOutput;
   }
   grid *getAge_MW1() const {
     return _Age_MW1;
@@ -531,7 +583,9 @@ class Tracking {
     _d2HevapT_sum->matrix[row][col] = value;
   }
   void resetFd2HLat() { // reset summed lateral contributions
-    _Fd2HLattoGW->reset();
+    _Fd2HLattoGW1->reset();
+    _Fd2HLattoGW2->reset();
+    _Fd2HLattoGW3->reset();
     _Fd2HLattoChn->reset();
     _Fd2HLattoSrf->reset();
   }
@@ -550,7 +604,9 @@ class Tracking {
     _d18OevapT_sum->matrix[row][col] = value;
   }
   void resetFd18OLat() { // reset summed lateral contributions
-    _Fd18OLattoGW->reset();
+    _Fd18OLattoGW1->reset();
+    _Fd18OLattoGW2->reset();
+    _Fd18OLattoGW3->reset();
     _Fd18OLattoChn->reset();
     _Fd18OLattoSrf->reset();
   }
@@ -569,7 +625,9 @@ class Tracking {
     _cClsoil3->matrix[row][col] = value;
   }
   void resetFcClLat() { // reset summed lateral contributions
-    _FcClLattoGW->reset();
+    _FcClLattoGW1->reset();
+    _FcClLattoGW2->reset();
+    _FcClLattoGW3->reset();
     _FcClLattoChn->reset();
     _FcClLattoSrf->reset();
   }
@@ -588,7 +646,9 @@ class Tracking {
     _AgeevapT_sum->matrix[row][col] = value;
   }
   void resetFAgeLat() { // reset summed lateral contributions
-    _FAgeLattoGW->reset();
+    _FAgeLattoGW1->reset();
+    _FAgeLattoGW2->reset();
+    _FAgeLattoGW3->reset();
     _FAgeLattoChn->reset();
     _FAgeLattoSrf->reset();
   }

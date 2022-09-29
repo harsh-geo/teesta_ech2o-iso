@@ -43,10 +43,14 @@ int CalculateBudgets(){
   oBudget->TotalRecharge(oBasin->getFluxRecharge(), oBasin);
   oBudget->TotalBedrockLeakage(oBasin->getFluxLeakage(), oBasin);
   oBudget->TotalSrftoChn(oBasin->getFluxSrftoChn(), oBasin);
-  oBudget->TotalGWtoChn(oBasin->getFluxGWtoChn(), oBasin);  
-  oBudget->TotalOvlndFlow(oBasin->getDailyOvlndOutput(), oBasin);
-  oBudget->TotalGrndFlow(oBasin->getDailyGwtrOutput(), oBasin);
-  
+  oBudget->TotalGW1toChn(oBasin->getFluxGW1toChn(), oBasin);
+  oBudget->TotalGW2toChn(oBasin->getFluxGW2toChn(), oBasin);
+  oBudget->TotalGW3toChn(oBasin->getFluxGW3toChn(), oBasin);
+  oBudget->TotalOvlndFlow(oBasin->getOvlndOutput(), oBasin);
+  oBudget->TotalGrndFlow1(oBasin->getGw1trOutput(), oBasin);
+  oBudget->TotalGrndFlow2(oBasin->getGw2trOutput(), oBasin);
+  oBudget->TotalGrndFlow3(oBasin->getGw3trOutput(), oBasin);
+
   oBudget->TotalStorage(oBasin->getCanopyStorage(),
 			oBasin->getSnowWaterEquiv(),
 			oBasin->getPondingWater(), // ponding always=0, might change in later versions
@@ -92,8 +96,10 @@ int CalculateBudgets(){
       oBudget->TotalTranspiration_d2H(oBasin->getTranspiration_all(), oTracking->getd2HevapT_sum(),
 				     oBasin);
       oBudget->TotalBedrockLeakage_d2H(oBasin->getFluxLeakage(), oTracking->getd2Hleakage(), oBasin);
-      oBudget->TotalOvlndFlow_d2H(oBasin->getDailyOvlndOutput(), oTracking->getd2HOvlndOutput());
-      oBudget->TotalGrndFlow_d2H(oBasin->getDailyGwtrOutput(), oTracking->getd2HGwtrOutput());
+      oBudget->TotalOvlndFlow_d2H(oBasin->getOvlndOutput(), oTracking->getd2HOvlndOutput());
+      oBudget->TotalGrndFlow_d2H(oBasin->getGw1trOutput(), oTracking->getd2HGw1trOutput(),
+        oBasin->getGw2trOutput(), oTracking->getd2HGw2trOutput(),
+        oBasin->getGw3trOutput(), oTracking->getd2HGw3trOutput());
       oBudget->TotalStorage_d2H(oBasin->getCanopyStorage(), oTracking->getd2Hcanopy_sum(),
 			       oBasin->getSnowWaterEquiv(),  oTracking->getd2Hsnowpack(),
 			       oBasin->getPondingWater(), oTracking->getd2Hponding(),
@@ -130,19 +136,25 @@ int CalculateBudgets(){
       oBudget->InstBedrockLeakage_d2H(oBasin->getFluxLeakage(), oTracking->getd2Hleakage(),
 				       oBasin);
 
-      oBudget->InstOvlndFlow_d2H(oBasin->getDailyOvlndOutput(), oTracking->getd2HOvlndOutput());
-      oBudget->InstGrndFlow_d2H(oBasin->getDailyGwtrOutput(), oTracking->getd2HGwtrOutput());
+      oBudget->InstOvlndFlow_d2H(oBasin->getOvlndOutput(), oTracking->getd2HOvlndOutput());
+      oBudget->InstGrndFlow1_d2H(oBasin->getGw1trOutput(), oTracking->getd2HGw1trOutput());
+      oBudget->InstGrndFlow2_d2H(oBasin->getGw2trOutput(), oTracking->getd2HGw2trOutput());
+      oBudget->InstGrndFlow3_d2H(oBasin->getGw3trOutput(), oTracking->getd2HGw3trOutput());
 
       oBudget->InstOut_d2H(oBasin->getEvaporationS_all(), oTracking->getd2HevapS_sum(),
 			   oBasin->getEvaporationI_all(), oTracking->getd2HevapI_sum(),
 			   oBasin->getTranspiration_all(), oTracking->getd2HevapT_sum(),
 			   oBasin->getFluxLeakage(), oTracking->getd2Hleakage(),
-			   oBasin->getDailyOvlndOutput(), oTracking->getd2HOvlndOutput(),
-			   oBasin->getDailyGwtrOutput(), oTracking->getd2HGwtrOutput(),
+			   oBasin->getOvlndOutput(), oTracking->getd2HOvlndOutput(),
+			   oBasin->getGw1trOutput(), oTracking->getd2HGw1trOutput(),
+         oBasin->getGw2trOutput(), oTracking->getd2HGw2trOutput(),
+         oBasin->getGw3trOutput(), oTracking->getd2HGw3trOutput(),
 			   oBasin);
 
       oBudget->InstSrftoChn_d2H(oBasin->getFluxSrftoChn(), oTracking->getd2HSrftoChn(), oBasin);
-      oBudget->InstGWtoChn_d2H(oBasin->getFluxGWtoChn(), oTracking->getd2HGWtoChn(), oBasin);
+      oBudget->InstGW1toChn_d2H(oBasin->getFluxGW1toChn(), oTracking->getd2HGW1toChn(), oBasin);
+      oBudget->InstGW2toChn_d2H(oBasin->getFluxGW2toChn(), oTracking->getd2HGW2toChn(), oBasin);
+      oBudget->InstGW3toChn_d2H(oBasin->getFluxGW3toChn(), oTracking->getd2HGW3toChn(), oBasin);
       oBudget->InstRecharge_d2H(oBasin->getFluxRecharge(), oTracking->getd2Hrecharge(), oBasin);
 
     }
@@ -159,8 +171,10 @@ int CalculateBudgets(){
 				       oBasin);
       oBudget->TotalBedrockLeakage_d18O(oBasin->getFluxLeakage(), oTracking->getd18Oleakage(),
 					oBasin);
-      oBudget->TotalOvlndFlow_d18O(oBasin->getDailyOvlndOutput(), oTracking->getd18OOvlndOutput());
-      oBudget->TotalGrndFlow_d18O(oBasin->getDailyGwtrOutput(), oTracking->getd18OGwtrOutput());
+      oBudget->TotalOvlndFlow_d18O(oBasin->getOvlndOutput(), oTracking->getd18OOvlndOutput());
+      oBudget->TotalGrndFlow_d18O(oBasin->getGw1trOutput(), oTracking->getd18OGw1trOutput(),
+        oBasin->getGw2trOutput(), oTracking->getd18OGw2trOutput(),
+        oBasin->getGw3trOutput(), oTracking->getd18OGw3trOutput());
       oBudget->TotalStorage_d18O(oBasin->getCanopyStorage(), oTracking->getd18Ocanopy_sum(),
 				 oBasin->getSnowWaterEquiv(),  oTracking->getd18Osnowpack(),
 				 oBasin->getPondingWater(), oTracking->getd18Oponding(),
@@ -194,19 +208,25 @@ int CalculateBudgets(){
       oBudget->InstBedrockLeakage_d18O(oBasin->getFluxLeakage(), oTracking->getd18Oleakage(),
 				       oBasin);
 
-      oBudget->InstOvlndFlow_d18O(oBasin->getDailyOvlndOutput(), oTracking->getd18OOvlndOutput());
-      oBudget->InstGrndFlow_d18O(oBasin->getDailyGwtrOutput(), oTracking->getd18OGwtrOutput());
+      oBudget->InstOvlndFlow_d18O(oBasin->getOvlndOutput(), oTracking->getd18OOvlndOutput());
+      oBudget->InstGrndFlow1_d18O(oBasin->getGw1trOutput(), oTracking->getd18OGw1trOutput());
+      oBudget->InstGrndFlow2_d18O(oBasin->getGw2trOutput(), oTracking->getd18OGw2trOutput());
+      oBudget->InstGrndFlow3_d18O(oBasin->getGw3trOutput(), oTracking->getd18OGw3trOutput());
 
       oBudget->InstOut_d18O(oBasin->getEvaporationS_all(), oTracking->getd18OevapS_sum(),
 			   oBasin->getEvaporationI_all(), oTracking->getd18OevapI_sum(),
 			   oBasin->getTranspiration_all(), oTracking->getd18OevapT_sum(),
 			   oBasin->getFluxLeakage(), oTracking->getd18Oleakage(),
-			   oBasin->getDailyOvlndOutput(), oTracking->getd18OOvlndOutput(),
-			   oBasin->getDailyGwtrOutput(), oTracking->getd18OGwtrOutput(),
+			   oBasin->getOvlndOutput(), oTracking->getd18OOvlndOutput(),
+			   oBasin->getGw1trOutput(), oTracking->getd18OGw1trOutput(),
+         oBasin->getGw2trOutput(), oTracking->getd18OGw2trOutput(),
+         oBasin->getGw3trOutput(), oTracking->getd18OGw3trOutput(),
 			   oBasin);
 
       oBudget->InstSrftoChn_d18O(oBasin->getFluxSrftoChn(), oTracking->getd18OSrftoChn(), oBasin);
-      oBudget->InstGWtoChn_d18O(oBasin->getFluxGWtoChn(), oTracking->getd18OGWtoChn(), oBasin);
+      oBudget->InstGW1toChn_d18O(oBasin->getFluxGW1toChn(), oTracking->getd18OGW1toChn(), oBasin);
+      oBudget->InstGW2toChn_d18O(oBasin->getFluxGW2toChn(), oTracking->getd18OGW2toChn(), oBasin);
+      oBudget->InstGW3toChn_d18O(oBasin->getFluxGW3toChn(), oTracking->getd18OGW3toChn(), oBasin);
       oBudget->InstRecharge_d18O(oBasin->getFluxRecharge(), oTracking->getd18Orecharge(), oBasin);
 
     }
@@ -217,8 +237,10 @@ int CalculateBudgets(){
 				       oAtmosphere);
       oBudget->TotalBedrockLeakage_cCl(oBasin->getFluxLeakage(), oTracking->getcClleakage(),
 					oBasin);
-      oBudget->TotalOvlndFlow_cCl(oBasin->getDailyOvlndOutput(), oTracking->getcClOvlndOutput());
-      oBudget->TotalGrndFlow_cCl(oBasin->getDailyGwtrOutput(), oTracking->getcClGwtrOutput());
+      oBudget->TotalOvlndFlow_cCl(oBasin->getOvlndOutput(), oTracking->getcClOvlndOutput());
+      oBudget->TotalGrndFlow_cCl(oBasin->getGw1trOutput(), oTracking->getcClGw1trOutput(),
+        oBasin->getGw2trOutput(), oTracking->getcClGw2trOutput(),
+        oBasin->getGw3trOutput(), oTracking->getcClGw3trOutput());
       oBudget->TotalStorage_cCl(oBasin->getCanopyStorage(), oTracking->getcClcanopy_sum(),
 				 oBasin->getSnowWaterEquiv(),  oTracking->getcClsnowpack(),
 				 oBasin->getPondingWater(), oTracking->getcClponding(),
@@ -242,16 +264,22 @@ int CalculateBudgets(){
       oBudget->InstBedrockLeakage_cCl(oBasin->getFluxLeakage(), oTracking->getcClleakage(),
 				       oBasin);
 
-      oBudget->InstOvlndFlow_cCl(oBasin->getDailyOvlndOutput(), oTracking->getcClOvlndOutput());
-      oBudget->InstGrndFlow_cCl(oBasin->getDailyGwtrOutput(), oTracking->getcClGwtrOutput());
+      oBudget->InstOvlndFlow_cCl(oBasin->getOvlndOutput(), oTracking->getcClOvlndOutput());
+      oBudget->InstGrndFlow1_cCl(oBasin->getGw1trOutput(), oTracking->getcClGw1trOutput());
+      oBudget->InstGrndFlow2_cCl(oBasin->getGw2trOutput(), oTracking->getcClGw2trOutput());
+      oBudget->InstGrndFlow3_cCl(oBasin->getGw3trOutput(), oTracking->getcClGw3trOutput());
 
       oBudget->InstOut_cCl(oBasin->getFluxLeakage(), oTracking->getcClleakage(),
-			    oBasin->getDailyOvlndOutput(), oTracking->getcClOvlndOutput(),
-			    oBasin->getDailyGwtrOutput(), oTracking->getcClGwtrOutput(),
-			    oBasin);
+			   oBasin->getOvlndOutput(), oTracking->getcClOvlndOutput(),
+			   oBasin->getGw1trOutput(), oTracking->getcClGw1trOutput(),
+         oBasin->getGw2trOutput(), oTracking->getcClGw2trOutput(),
+         oBasin->getGw3trOutput(), oTracking->getcClGw3trOutput(),
+			   oBasin);
 
       oBudget->InstSrftoChn_cCl(oBasin->getFluxSrftoChn(), oTracking->getcClSrftoChn(), oBasin);
-      oBudget->InstGWtoChn_cCl(oBasin->getFluxGWtoChn(), oTracking->getcClGWtoChn(), oBasin);
+      oBudget->InstGW1toChn_cCl(oBasin->getFluxGW1toChn(), oTracking->getcClGW1toChn(), oBasin);
+      oBudget->InstGW2toChn_cCl(oBasin->getFluxGW2toChn(), oTracking->getcClGW2toChn(), oBasin);
+      oBudget->InstGW3toChn_cCl(oBasin->getFluxGW3toChn(), oTracking->getcClGW3toChn(), oBasin);
       oBudget->InstRecharge_cCl(oBasin->getFluxRecharge(), oTracking->getcClrecharge(), oBasin);
 
     }
@@ -270,8 +298,10 @@ int CalculateBudgets(){
 				      oBasin);
       oBudget->TotalBedrockLeakage_Age(oBasin->getFluxLeakage(), oTracking->getAgeleakage(),
 				       oBasin);
-      oBudget->TotalOvlndFlow_Age(oBasin->getDailyOvlndOutput(), oTracking->getAgeOvlndOutput());
-      oBudget->TotalGrndFlow_Age(oBasin->getDailyGwtrOutput(), oTracking->getAgeGwtrOutput());
+      oBudget->TotalOvlndFlow_Age(oBasin->getOvlndOutput(), oTracking->getAgeOvlndOutput());
+      oBudget->TotalGrndFlow_Age(oBasin->getGw1trOutput(), oTracking->getAgeGw1trOutput(),
+        oBasin->getGw2trOutput(), oTracking->getAgeGw2trOutput(),
+        oBasin->getGw3trOutput(), oTracking->getAgeGw3trOutput());
 
       //output = oTracking->getAgesnowpack()->maxi();
       //std::cout << output << endl;
@@ -308,19 +338,25 @@ int CalculateBudgets(){
       oBudget->InstBedrockLeakage_Age(oBasin->getFluxLeakage(), oTracking->getAgeleakage(),
 				       oBasin);
 
-      oBudget->InstOvlndFlow_Age(oBasin->getDailyOvlndOutput(), oTracking->getAgeOvlndOutput());
-      oBudget->InstGrndFlow_Age(oBasin->getDailyGwtrOutput(), oTracking->getAgeGwtrOutput());
+      oBudget->InstOvlndFlow_Age(oBasin->getOvlndOutput(), oTracking->getAgeOvlndOutput());
+      oBudget->InstGrndFlow1_Age(oBasin->getGw1trOutput(), oTracking->getAgeGw1trOutput());
+      oBudget->InstGrndFlow2_Age(oBasin->getGw2trOutput(), oTracking->getAgeGw2trOutput());
+      oBudget->InstGrndFlow3_Age(oBasin->getGw3trOutput(), oTracking->getAgeGw3trOutput());
 
       oBudget->InstOut_Age(oBasin->getEvaporationS_all(), oTracking->getAgeevapS_sum(),
-			   oBasin->getEvaporationI_all(), oTracking->getAgeevapI_sum(),
-			   oBasin->getTranspiration_all(), oTracking->getAgeevapT_sum(),
-			   oBasin->getFluxLeakage(), oTracking->getAgeleakage(),
-			   oBasin->getDailyOvlndOutput(), oTracking->getAgeOvlndOutput(),
-			   oBasin->getDailyGwtrOutput(), oTracking->getAgeGwtrOutput(),
-			   oBasin);
+         oBasin->getEvaporationI_all(), oTracking->getAgeevapI_sum(),
+         oBasin->getTranspiration_all(), oTracking->getAgeevapT_sum(),
+         oBasin->getFluxLeakage(), oTracking->getAgeleakage(),
+         oBasin->getOvlndOutput(), oTracking->getAgeOvlndOutput(),
+         oBasin->getGw1trOutput(), oTracking->getAgeGw1trOutput(),
+         oBasin->getGw2trOutput(), oTracking->getAgeGw2trOutput(),
+         oBasin->getGw3trOutput(), oTracking->getAgeGw3trOutput(),
+         oBasin);
 
       oBudget->InstSrftoChn_Age(oBasin->getFluxSrftoChn(), oTracking->getAgeSrftoChn(), oBasin);
-      oBudget->InstGWtoChn_Age(oBasin->getFluxGWtoChn(), oTracking->getAgeGWtoChn(), oBasin);
+      oBudget->InstGW1toChn_Age(oBasin->getFluxGW1toChn(), oTracking->getAgeGW1toChn(), oBasin);
+      oBudget->InstGW2toChn_Age(oBasin->getFluxGW2toChn(), oTracking->getAgeGW2toChn(), oBasin);
+      oBudget->InstGW3toChn_Age(oBasin->getFluxGW3toChn(), oTracking->getAgeGW3toChn(), oBasin);
       oBudget->InstRecharge_Age(oBasin->getFluxRecharge(), oTracking->getAgerecharge(), oBasin);
 
     }

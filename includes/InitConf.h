@@ -57,13 +57,13 @@ struct Control{
 
   /*Control switches*/
   // Maps to be read are ASCII (grass) or PCRASTER (csf)
-  string MapType; 
+  string MapType;
   // Forest state variables are input as tables ("tables") or maps ("maps")
-  string ForestStateVarsInputType; 
+  string ForestStateVarsInputType;
   // Maps/arrays are output as individual pcraster ("pcraster") or netcdf files ("netcdf")
   string MapOutputType ;
   // Same with time series, also netcdf may be less interesting
-  string TsOutputType ; 
+  string TsOutputType ;
 
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
@@ -73,9 +73,9 @@ struct Control{
 
   // switch for indenpendently considering the layers'
   // in the root water uptake calculation, enabling compensation between layers
-  bool sw_dyn_RWU; 
+  bool sw_dyn_RWU;
   // switch for depth-dependent pedotransfer function
-  bool sw_zPTF; 
+  bool sw_zPTF;
 
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
@@ -94,7 +94,9 @@ struct Control{
   string fn_dem; //local base dem filename that forces grid geometry
   string fn_ldd; //local drain direction map filename
   string fn_chwidth; //channel width (m)
-  string fn_chgwparam; //channel water transfer parameter
+  string fn_chgw1param; //channel water transfer parameter
+  string fn_chgw2param; //channel water transfer parameter
+  string fn_chgw3param; //channel water transfer parameter
   string fn_chmanningn; //channel roughness parameter
 
   /*Soil properties and parameters*/
@@ -103,6 +105,8 @@ struct Control{
   string fn_KsatL2; // layer 2 hydraulic conductivity (if specified)(m.s-1)
   string fn_KsatL3; // layer 3 hydraulic conductivity (if specified)(m.s-1)
   string fn_kvkh; //vertical to horizontal ksat anisotropy ratio
+  string fn_kvkhL2; //vertical to horizontal ksat anisotropy ratio in L2
+  string fn_kvkhL3; //vertical to horizontal ksat anisotropy ratio in L3
   string fn_randrough; //terrain base random roughness to calcualte aerodynamic resistance (m)
   string fn_slope; //surface slope m m-1
   string fn_poros0; //top-of-column, first-layer or profile porosity (m3.m-3)
@@ -226,9 +230,13 @@ struct Control{
   bool Rep_Soil_Temperature;
   bool Rep_Skin_Temperature;
 
-  bool Rep_GWtoChn;
+  bool Rep_GW1toChn;
+  bool Rep_GW2toChn;
+  bool Rep_GW3toChn;
   bool Rep_SrftoChn;
-  bool Rep_GWtoChnacc;
+  bool Rep_GW1toChnacc;
+  bool Rep_GW2toChnacc;
+  bool Rep_GW3toChnacc;
   bool Rep_SrftoChnacc;
 
   bool Rep_Throughfall;
@@ -243,10 +251,14 @@ struct Control{
 
   bool Rep_LattoSrf;
   bool Rep_LattoChn;
-  bool Rep_LattoGW;
+  bool Rep_LattoGW1;
+  bool Rep_LattoGW2;
+  bool Rep_LattoGW3;
   bool Rep_ChntoLat;
   bool Rep_SrftoLat;
-  bool Rep_GWtoLat;
+  bool Rep_GW1toLat;
+  bool Rep_GW2toLat;
+  bool Rep_GW3toLat;
 
   bool Rep_Infiltacc;
   bool Rep_Exfiltacc;
@@ -264,10 +276,14 @@ struct Control{
   bool Rep_TranspiL3acc;
   bool Rep_LattoSrfacc;
   bool Rep_LattoChnacc;
-  bool Rep_LattoGWacc;
+  bool Rep_LattoGW1acc;
+  bool Rep_LattoGW2acc;
+  bool Rep_LattoGW3acc;
   bool Rep_ChntoLatacc;
   bool Rep_SrftoLatacc;
-  bool Rep_GWtoLatacc;
+  bool Rep_GW1toLatacc;
+  bool Rep_GW2toLatacc;
+  bool Rep_GW3toLatacc;
 
   bool Rep_Total_ET;
   bool Rep_Transpiration_sum;
@@ -318,7 +334,7 @@ struct Control{
   // Output files (in netcdf mode)
   string fn_outTs_base ;
   string fn_outTs_trck ;
-  
+
   bool RepTs_OutletDischarge; //only reported at the outlets
   bool RepTs_Long_Rad_Down;
   bool RepTs_Short_Rad_Down;
@@ -360,7 +376,9 @@ struct Control{
   bool RepTs_Soil_Temperature;
   bool RepTs_Skin_Temperature;
 
-  bool RepTs_GWtoChn;
+  bool RepTs_GW1toChn;
+  bool RepTs_GW2toChn;
+  bool RepTs_GW3toChn;
   bool RepTs_SrftoChn;
 
   bool RepTs_Throughfall;
@@ -375,10 +393,14 @@ struct Control{
 
   bool RepTs_LattoSrf;
   bool RepTs_LattoChn;
-  bool RepTs_LattoGW;
+  bool RepTs_LattoGW1;
+  bool RepTs_LattoGW2;
+  bool RepTs_LattoGW3;
   bool RepTs_ChntoLat;
   bool RepTs_SrftoLat;
-  bool RepTs_GWtoLat;
+  bool RepTs_GW1toLat;
+  bool RepTs_GW2toLat;
+  bool RepTs_GW3toLat;
 
   bool RepTs_Total_ET;
   bool RepTs_Transpiration_sum;
@@ -584,7 +606,9 @@ struct Control{
   bool Rep_AgeevapI_sum;
   bool Rep_AgeevapT;
   bool Rep_AgeevapT_sum;
-  bool Rep_AgeGWtoChn;
+  bool Rep_AgeGW1toChn;
+  bool Rep_AgeGW2toChn;
+  bool Rep_AgeGW3toChn;
   bool Rep_AgeSrftoChn;
   bool Rep_Agerecharge;
   bool Rep_Age_MW1;
@@ -693,7 +717,9 @@ struct Control{
   bool RepTs_AgeevapI_sum;
   bool RepTs_AgeevapT;
   bool RepTs_AgeevapT_sum;
-  bool RepTs_AgeGWtoChn;
+  bool RepTs_AgeGW1toChn;
+  bool RepTs_AgeGW2toChn;
+  bool RepTs_AgeGW3toChn;
   bool RepTs_AgeSrftoChn;
   bool RepTs_Agerecharge;
   bool RepTs_Age_MW1;
@@ -720,8 +746,8 @@ struct Control{
   // Same for vegetation dependence
   vector<int> RepCSTts_base, RepCSTts_trck ;
   vector<int> RepCSTmaps_hydroS, RepCSTmaps_vegetation;
- 
-  Control(){ 	
+
+  Control(){
     current_ts_count = 1;
     toggle_ra = 0;
   };

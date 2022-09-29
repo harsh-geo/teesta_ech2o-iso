@@ -77,7 +77,9 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     if(step==0){
     	_d2Hsnowmelt->matrix[r][c] = sqrt(-1) ;
     	_d2Hinfilt->matrix[r][c] = sqrt(-1) ;
-      _d2HGWtoChn->matrix[r][c] = sqrt(-1) ;
+      _d2HGW1toChn->matrix[r][c] = sqrt(-1) ;
+			_d2HGW2toChn->matrix[r][c] = sqrt(-1) ;
+			_d2HGW3toChn->matrix[r][c] = sqrt(-1) ;
       _d2HSrftoChn->matrix[r][c] = sqrt(-1) ;
       _d2Hrecharge->matrix[r][c] = sqrt(-1) ;
     }
@@ -93,7 +95,9 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     if(step==0){
       _d18Osnowmelt->matrix[r][c] = sqrt(-1) ;
       _d18Oinfilt->matrix[r][c] = sqrt(-1) ;
-      _d18OGWtoChn->matrix[r][c] = sqrt(-1) ;
+      _d18OGW1toChn->matrix[r][c] = sqrt(-1) ;
+			_d18OGW2toChn->matrix[r][c] = sqrt(-1) ;
+			_d18OGW3toChn->matrix[r][c] = sqrt(-1) ;
       _d18OSrftoChn->matrix[r][c] = sqrt(-1) ;
       _d18Orecharge->matrix[r][c] = sqrt(-1) ;
     }
@@ -108,7 +112,9 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     if(step==0){
     	_cClsnowmelt->matrix[r][c] = sqrt(-1)  ;
     	_cClinfilt->matrix[r][c] = sqrt(-1)  ;
-      _cClGWtoChn->matrix[r][c] = sqrt(-1)  ;
+      _cClGW1toChn->matrix[r][c] = sqrt(-1)  ;
+			_cClGW2toChn->matrix[r][c] = sqrt(-1)  ;
+			_cClGW3toChn->matrix[r][c] = sqrt(-1)  ;
       _cClSrftoChn->matrix[r][c] = sqrt(-1)  ;
       _cClrecharge->matrix[r][c] = sqrt(-1)  ;
     }
@@ -123,7 +129,9 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     if(step==0){
     	_Agesnowmelt->matrix[r][c] = sqrt(-1)  ;
     	_Ageinfilt->matrix[r][c] = sqrt(-1)  ;
-      _AgeGWtoChn->matrix[r][c] = sqrt(-1)  ;
+      _AgeGW1toChn->matrix[r][c] = sqrt(-1)  ;
+			_AgeGW2toChn->matrix[r][c] = sqrt(-1)  ;
+			_AgeGW3toChn->matrix[r][c] = sqrt(-1)  ;
       _AgeSrftoChn->matrix[r][c] = sqrt(-1)  ;
       _Agerecharge->matrix[r][c] = sqrt(-1)  ;
     }
@@ -137,13 +145,13 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   // Infiltration signature: surface value initially
   if(step == 0 and SrftoL1 > RNDOFFERR){
     if(ctrl.sw_2H)
-      _d2Hinfilt->matrix[r][c] = d2Hsurf ;   
+      _d2Hinfilt->matrix[r][c] = d2Hsurf ;
     if(ctrl.sw_18O)
-      _d18Oinfilt->matrix[r][c] = d18Osurf ;   
+      _d18Oinfilt->matrix[r][c] = d18Osurf ;
     if(ctrl.sw_Cl)
-      _cClinfilt->matrix[r][c] = cClsurf ;   
+      _cClinfilt->matrix[r][c] = cClsurf ;
     if(ctrl.sw_Age)
-      _Ageinfilt->matrix[r][c] = Agesurf ;   
+      _Ageinfilt->matrix[r][c] = Agesurf ;
   }
   // Reinfiltration mixing if needed
   if(step == 1 and SrftoL1 > RNDOFFERR){
@@ -163,13 +171,13 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
           _Ageinfilt->matrix[r][c], SrftoL1, Agesurf) ;
     } else { // reinfiltration only (no previous infiltration here)
       if(ctrl.sw_2H)
-        _d2Hinfilt->matrix[r][c] = d2Hsurf ;   
+        _d2Hinfilt->matrix[r][c] = d2Hsurf ;
       if(ctrl.sw_18O)
-        _d18Oinfilt->matrix[r][c] = d18Osurf ;   
+        _d18Oinfilt->matrix[r][c] = d18Osurf ;
       if(ctrl.sw_Cl)
-        _cClinfilt->matrix[r][c] = cClsurf ;   
+        _cClinfilt->matrix[r][c] = cClsurf ;
       if(ctrl.sw_Age)
-        _Ageinfilt->matrix[r][c] = Agesurf ;   
+        _Ageinfilt->matrix[r][c] = Agesurf ;
     }
   }
 
@@ -445,7 +453,7 @@ if(ctrl.sw_TPD and L2toL3>RNDOFFERR){
   if(ctrl.sw_18O){
     _d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
      L2toL3, _d18O_MW2->matrix[r][c], Leak, mixmod);
-   
+
    if(step == 0 or (step == 1 and bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
       _d18Orecharge->matrix[r][c] = _d18O_MW2->matrix[r][c] ;
     else
@@ -457,7 +465,7 @@ if(ctrl.sw_TPD and L2toL3>RNDOFFERR){
  if(ctrl.sw_Cl){
    _cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
     L2toL3, _cCl_MW2->matrix[r][c], Leak, mixmod);
-   
+
    if(step == 0 or (step == 1 and bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
       _cClrecharge->matrix[r][c] = _cCl_MW2->matrix[r][c] ;
     else
@@ -469,7 +477,7 @@ if(ctrl.sw_TPD and L2toL3>RNDOFFERR){
  if(ctrl.sw_Age){
    _Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
     L2toL3, _Age_MW2->matrix[r][c], Leak, mixmod);
-   
+
    if(step == 0 or (step == 1 and bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
       _Agerecharge->matrix[r][c] = _Age_MW2->matrix[r][c] ;
     else

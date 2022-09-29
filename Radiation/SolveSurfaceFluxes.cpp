@@ -87,9 +87,13 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   *_WaterTableDepth2_int = *_WaterTableDepth2 ;
 
   //needed in the water routing routines
-  _dailyOvlndOutput.cells.clear();
-  _dailyGwtrOutput.cells.clear();
-  _GWupstreamBC->reset();
+  _OvlndOutput.cells.clear();
+  _Gw1trOutput.cells.clear();
+  _Gw2trOutput.cells.clear();
+  _Gw3trOutput.cells.clear();
+  _GW1upstreamBC->reset();
+  _GW2upstreamBC->reset();
+  _GW3upstreamBC->reset();
   _Disch_upstreamBC->reset();
   // Infilt, Percol and Recharge
   _FluxInfilt->reset();

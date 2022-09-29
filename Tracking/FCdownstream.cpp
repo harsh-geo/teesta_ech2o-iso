@@ -34,16 +34,38 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 			    // double &Qk1, double &dtdx, double &dx,
 					int r, int c, int rr, int cc)
 {
-  // Lateral groundwater signature routing
-  if(bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
+	// Lateral groundwater signature routing in L1
+  if(bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
     if(ctrl.sw_2H)
-      _Fd2HLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt *  _d2Hsoil3->matrix[r][c];
+      _Fd2HLattoGW1->matrix[rr][cc] += bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt *  _d2Hsoil1->matrix[r][c];
     if(ctrl.sw_18O)
-      _Fd18OLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt * _d18Osoil3->matrix[r][c];
+      _Fd18OLattoGW1->matrix[rr][cc] += bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt * _d18Osoil1->matrix[r][c];
     if(ctrl.sw_Cl)
-      _FcClLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt * _cClsoil3->matrix[r][c];
+      _FcClLattoGW1->matrix[rr][cc] += bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt * _cClsoil1->matrix[r][c];
     if(ctrl.sw_Age)
-      _FAgeLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt * _Agesoil3->matrix[r][c];
+      _FAgeLattoGW1->matrix[rr][cc] += bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt * _Agesoil1->matrix[r][c];
+  }
+	// Lateral groundwater signature routing in L2
+  if(bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
+    if(ctrl.sw_2H)
+      _Fd2HLattoGW2->matrix[rr][cc] += bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt *  _d2Hsoil2->matrix[r][c];
+    if(ctrl.sw_18O)
+      _Fd18OLattoGW2->matrix[rr][cc] += bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt * _d18Osoil2->matrix[r][c];
+    if(ctrl.sw_Cl)
+      _FcClLattoGW2->matrix[rr][cc] += bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt * _cClsoil2->matrix[r][c];
+    if(ctrl.sw_Age)
+      _FAgeLattoGW2->matrix[rr][cc] += bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt * _Agesoil2->matrix[r][c];
+  }
+  // Lateral groundwater signature routing in L3
+  if(bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
+    if(ctrl.sw_2H)
+      _Fd2HLattoGW3->matrix[rr][cc] += bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt *  _d2Hsoil3->matrix[r][c];
+    if(ctrl.sw_18O)
+      _Fd18OLattoGW3->matrix[rr][cc] += bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt * _d18Osoil3->matrix[r][c];
+    if(ctrl.sw_Cl)
+      _FcClLattoGW3->matrix[rr][cc] += bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt * _cClsoil3->matrix[r][c];
+    if(ctrl.sw_Age)
+      _FAgeLattoGW3->matrix[rr][cc] += bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt * _Agesoil3->matrix[r][c];
   }
 
   // Lateral channel signature routing

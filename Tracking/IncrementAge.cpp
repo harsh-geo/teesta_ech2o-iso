@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -54,11 +54,11 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl){
 
       // Check if this is the "aging" domain  (i.e. control volume for transit/residence times tracking)
       if(_AgeDomain->matrix[r][c] != _AgeDomain->nodata) {
-	
+
 	_Agecanopy_sum->matrix[r][c] += dt; // Canopy interception storage
 	for (s = 0; s < nsp - 1; s++)
 	  bsn.setAgecanopy(s, r, c, bsn.getAgecanopy(s)->matrix[r][c] + dt);
-	
+
 	_Agesnowpack->matrix[r][c] = bsn.getSnowWaterEquiv()->matrix[r][c] > RNDOFFERR ?
 	  _Agesnowpack->matrix[r][c] + dt : 0.0 ; // Snowpack
 	_Ageponding->matrix[r][c] = bsn.getPondingWater()->matrix[r][c] > RNDOFFERR ?
@@ -67,7 +67,7 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl){
 	    _Agechannel->matrix[r][c] + dt : 0.0 ;// Channel
 	//_Agegroundwater->matrix[r][c] = bsn.getGrndWater()->matrix[r][c] > RNDOFFERR ?
 	//  _Agegroundwater->matrix[r][c] + dt : 0.0; // Groundwater
-	
+
 	if(ctrl.sw_TPD){
 	  _Age_TB1->matrix[r][c] += dt; // Mobile water layer 1
 	  _Age_MW1->matrix[r][c] += dt; // Mobile water layer 1
@@ -77,12 +77,15 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl){
 	_Agesoil1->matrix[r][c] += dt; // Vadose layer 1
 	_Agesoil2->matrix[r][c] += dt; // Vadose layer 2
 	_Agesoil3->matrix[r][c] += dt; // Vadose layer 3
-	
+
 	// The outputs as well, for mass balance consistency (notably)
 	_AgeevapS_sum->matrix[r][c] += dt;
 	_AgeevapI_sum->matrix[r][c] += dt;
 	_AgeevapT_sum->matrix[r][c] += dt;
 	_Ageleakage->matrix[r][c] += dt;
+  _AgeGW1toChn->matrix[r][c] += dt;
+  _AgeGW2toChn->matrix[r][c] += dt;
+  _AgeGW3toChn->matrix[r][c] += dt;
 	for (s = 0; s < nsp - 1; s++){
 	  bsn.setAgeevapS(s, r, c, bsn.getAgeevapS(s)->matrix[r][c] + dt);
 	  bsn.setAgeevapI(s, r, c, bsn.getAgeevapI(s)->matrix[r][c] + dt);
@@ -90,29 +93,25 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl){
 	}
       }
     }
-  }    
+  }
 #pragma omp for
     for (UINT4 i = 0; i < _AgeOvlndOutput.cells.size(); i++){ //b->getSortedGrid().cells.size();; i++){
 
       r = _AgeOvlndOutput.cells[i].row;
       c = _AgeOvlndOutput.cells[i].col;
       // Check if this is the "aging" domain  (i.e. control volume for transit/residence times tracking)
-      if(_AgeDomain->matrix[r][c] != _AgeDomain->nodata)
-	_AgeOvlndOutput.cells[i].val += dt ;
-
-      r = _AgeGwtrOutput.cells[i].row;
-      c = _AgeGwtrOutput.cells[i].col;
-      // Check if this is the "aging" domain  (i.e. control volume for transit/residence times tracking)
-      if(_AgeDomain->matrix[r][c] != _AgeDomain->nodata)
-	_AgeGwtrOutput.cells[i].val += dt ;
-      
-    
+      if(_AgeDomain->matrix[r][c] != _AgeDomain->nodata){
+          _AgeOvlndOutput.cells[i].val += dt ;
+          _AgeGw1trOutput.cells[i].val += dt ;
+          _AgeGw2trOutput.cells[i].val += dt ;
+          _AgeGw3trOutput.cells[i].val += dt ;
+      }
   }
   /*
     output1 = _Agesoil1->mini();
     output2 = _Agesoil1->maxi();
     cout << "[" << output1 << "," << output2 << "]" << endl;
   */
-  
+
   return EXIT_SUCCESS;
 }
