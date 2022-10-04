@@ -85,7 +85,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 d1;
   REAL8 d2;
   REAL8 d3;
-  
+
   //aerodynamic resistance parameters
   REAL8 za; //height of wind speed measurements
   REAL8 z0o; // roughness length
@@ -231,7 +231,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      		fForest->setd18Ocanopy(s, r, c, sqrt(-1));
 			      fForest->setd18OevapI(s, r, c, sqrt(-1));
 			      fForest->setd18OevapT(s, r, c, sqrt(-1));
-			      fForest->setd18OevapS(s, r, c, sqrt(-1));	      		
+			      fForest->setd18OevapS(s, r, c, sqrt(-1));
 			    }
 	      	if(ctrl.sw_trck and ctrl.sw_Cl)
 			      fForest->setcClcanopy(s, r, c, sqrt(-1));
@@ -274,7 +274,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  thetaL3 = _soilmoist3->matrix[r][c];
 
 	  // "Baseline" fractional contribution of each layer to RWU
-	  if(ctrl.toggle_fRWU == 0){ 
+	  if(ctrl.toggle_fRWU == 0){
 	  	//Based on structural root profile (exponential)
 
 		  // root fraction in each layer for this vegetation type
@@ -325,7 +325,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 			psi.push_back(psi_ae[0]/powl((thetaL1-theta_r[0])/(_porosityL1->matrix[r][c]-theta_r[0]),bclambda[0]));
 			psi.push_back(psi_ae[1]/powl((thetaL2-theta_r[1])/(_porosityL2->matrix[r][c]-theta_r[1]),bclambda[1]));
 			psi.push_back(psi_ae[2]/powl((thetaL3-theta_r[2])/(_porosityL3->matrix[r][c]-theta_r[2]),bclambda[2]));
-			// Ease function weighting water availability (numerator) against 
+			// Ease function weighting water availability (numerator) against
 			// depth from root to shoot (2/3 plant height + centered layer depth)
 			hgt.clear();
 			hgt.push_back(d1/2);//0.66*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
@@ -344,8 +344,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 			maxeasy = *max_element(easy.begin(), easy.end());
 			// Fractional contribution
 			if(toteasy > RNDOFFERR){
-				froot1 = easy[0]*d1/toteasy ; 
-				froot2 = easy[1]*d2/toteasy ; 
+				froot1 = easy[0]*d1/toteasy ;
+				froot2 = easy[1]*d2/toteasy ;
 				froot3 = easy[2]*d3/toteasy ;
 			} else {
 				froot1 = froot2 = froot3 = 0;
@@ -384,7 +384,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		}
 
 /*	  // Can plants uptake up water from the saturated domain?
-	  // If they can't, the available water 
+	  // If they can't, the available water
 	  if(ctrl.sw_RWUsat == 0){
 	  	// "Effective" (unsaturated) water depth in each layer
       dRWU.push_back(d1*(phi[0]-std::max<double>(thetaL1, fc[0]))/(phi[0]-fc[0]));

@@ -42,6 +42,7 @@ int SolveTimeStep(){
 
   oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
   // Intermediate calculation of WTD (for test)
+
   if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
     oBasin->CalculateWaterTableDepth(*oControl);
 
@@ -90,6 +91,8 @@ int SolveTimeStep(){
   oBasin->CalculateGrndWaterVol();
   if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
     oBasin->CalculateWaterTableDepth(*oControl);
+
+
 
   // Saturated area
   oBasin->CalculateSatArea(*oControl);
