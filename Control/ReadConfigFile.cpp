@@ -190,10 +190,12 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     Config.readInto(fn_ldd, "local_drain_direc");
     Config.readInto(fn_chwidth, "channel_width");
-    Config.readInto(fn_chgw1param, "channel_gw_transfer_param_Layer1");
-    Config.readInto(fn_chgw2param, "channel_gw_transfer_param_Layer2");
-    Config.readInto(fn_chgw3param, "channel_gw_transfer_param_Layer3");
-    Config.readInto(fn_chmanningn, "mannings_n");
+    if(sw_channel){
+      Config.readInto(fn_chgw1param, "channel_gw_transfer_param_Layer1");
+      Config.readInto(fn_chgw2param, "channel_gw_transfer_param_Layer2");
+      Config.readInto(fn_chgw3param, "channel_gw_transfer_param_Layer3");
+      Config.readInto(fn_chmanningn, "mannings_n");
+    }
 
     /*Basin state variables section*/
     Config.readInto(fn_swe, "snow_water_equivalent");

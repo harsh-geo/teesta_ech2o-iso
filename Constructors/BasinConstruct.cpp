@@ -181,10 +181,12 @@ Basin::Basin(Control &ctrl)
     _Temp_d = new grid(ctrl.path_BasinFolder + ctrl.fn_tempdamp, ctrl.MapType);
 
     _channelwidth = new grid(ctrl.path_BasinFolder + ctrl.fn_chwidth, ctrl.MapType);
-    _chGW1param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw1param, ctrl.MapType);
-    _chGW2param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw2param, ctrl.MapType);
-    _chGW3param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw3param, ctrl.MapType);
-    _Manningn = new grid(ctrl.path_BasinFolder + ctrl.fn_chmanningn, ctrl.MapType);
+    if(ctrl.sw_channel){
+      _chGW1param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw1param, ctrl.MapType);
+      _chGW2param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw2param, ctrl.MapType);
+      _chGW3param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw3param, ctrl.MapType);
+      _Manningn = new grid(ctrl.path_BasinFolder + ctrl.fn_chmanningn, ctrl.MapType);
+    }
 
     /*state variables initialized with user map*/
     _soilmoist1 = new grid(ctrl.path_BasinFolder + ctrl.fn_soilmoist, ctrl.MapType);  //soil moisture volumetric
