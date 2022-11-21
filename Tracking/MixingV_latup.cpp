@@ -273,7 +273,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   } else if (L2toL1 > RNDOFFERR or LattoGW1 > RNDOFFERR) {
 
 		// One-pore option
-		
+
 		if(ctrl.sw_2H){
 			d2Hin = (_Fd2HLattoGW1->matrix[r][c]+L2toL1*_d2Hsoil2->matrix[r][c]) / (LattoGW1+L2toL1) ;
 			_d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
@@ -399,6 +399,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
       if(ctrl.sw_Age) {
           // For ponding water, the only input left is return flow
     	    Agein = _Agesoil1->matrix[r][c] ; //L1toSrf > RNDOFFERR ? _Agesoil1->matrix[r][c] : 0.0 ;
+
     	    _Ageponding->matrix[r][c] = Spond_old > RNDOFFERR ?
             InOutMix(Spond_old, _Ageponding->matrix[r][c], L1toSrf, Agein,
                 SrftoChn+SrftoLat, mixmod): Agein;
@@ -407,7 +408,6 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
     } // end else swTPD
 
   } // end ponding update
-
 
   // === Channel
 
@@ -432,13 +432,14 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 
     if(ctrl.sw_18O){
 
-      d18Oin = (SrftoChn * _d18Oponding->matrix[r][c] + GW1toChn * _cClsoil1->matrix[r][c] +
-				GW2toChn * _cClsoil2->matrix[r][c] + GW3toChn * _d18Osoil3->matrix[r][c] +
+      d18Oin = (SrftoChn * _d18Oponding->matrix[r][c] + GW1toChn * _d18Osoil1->matrix[r][c] +
+				GW2toChn * _d18Osoil2->matrix[r][c] + GW3toChn * _d18Osoil3->matrix[r][c] +
             _Fd18OLattoChn->matrix[r][c]) / FinChn ;
 
       _d18Ochannel->matrix[r][c] = Schan_old > RNDOFFERR ?
           InOutMix(Schan_old, _d18Ochannel->matrix[r][c], FinChn, d18Oin,
               ChntoLat, mixmod): d18Oin;
+
 			_d18OGW1toChn->matrix[r][c] = GW1toChn > RNDOFFERR ? _d18Osoil1->matrix[r][c] : sqrt(-1);
 			_d18OGW2toChn->matrix[r][c] = GW2toChn > RNDOFFERR ? _d18Osoil2->matrix[r][c] : sqrt(-1);
 			_d18OGW3toChn->matrix[r][c] = GW3toChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);

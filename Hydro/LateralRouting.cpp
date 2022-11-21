@@ -95,6 +95,7 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     if(ctrl.sw_Age)
       trck.resetFAgeLat();
   }
+
   // --------------------------------------------------------------------------------------
   for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
     r = _vSortedGrid.cells[j].row;
@@ -144,6 +145,7 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
     // Tracking
     if(ctrl.sw_trck){
+
       // Mixing across the profile, accounting for snowmelt and lateral input
       trck.MixingV_down(*this, ctrl, d1, d2, d3, 0.0, r, c, 1);
 
@@ -153,6 +155,7 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       _soilmoist3->matrix[r][c] = theta3;
       // Back up ponding before GW seepage (for rivers)
       _ponding->matrix[r][c] = ponding;
+
     }
 
     // === Lateral groundwater flow in L3 -------------------------
@@ -448,6 +451,7 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
     // Tracking of lateral in/out + return + seepage
     if(ctrl.sw_trck){
+
       trck.MixingV_latup(*this, ctrl, d1, d2, d3,
 			 Qk1, dtdx, _dx, r, c);
       // Tracking lateral inputs to the downstream cell
@@ -457,6 +461,7 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       else if(ctrl.sw_lat_exit)
 	     // Catchment outlets / pits' values
 	      trck.OutletVals(*this, ctrl, 1, r, c);
+
     }
 
     // Update ponding and water contents
@@ -496,7 +501,9 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     _AccEvaporationI->matrix[r][c] += _EvaporationI_all->matrix[r][c] *dt;
     _AccEvaporationS->matrix[r][c] += _EvaporationS_all->matrix[r][c] *dt;
     _AccEvaporationT->matrix[r][c] += _Transpiration_all->matrix[r][c] *dt;
+
   }
+
 
   // Save previous GW and surface state
   //*_GrndWater_old = *_GrndWater; // no need anymore
