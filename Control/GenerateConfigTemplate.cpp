@@ -81,8 +81,6 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "MapTypes = csf" << endl;
     ofOut << "Species_State_Variable_Input_Method = tables # maps or tables" << endl << endl;
-    ofOut << "Map_Output_Format = netcdf # pcraster or netcdf" << endl ;
-    ofOut << "Ts_Output_Format = pcraster # pcraster or netcdf" << endl << endl;
 
     ofOut << "#== Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
@@ -252,16 +250,6 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "#   " << endl;
     ofOut << "# Report map section " << endl;
-    ofOut << "#   " << endl << endl ;
-
-    ofOut << "# Output file names, if netCDF is used" << endl;
-    ofOut << "outMaps_Climate = Maps_Climate.nc" << endl;
-    ofOut << "outMaps_Hydro_Storage = Maps_HydroStorage.nc" << endl;
-    ofOut << "outMaps_Hydro_Fluxes = Maps_HydroFluxes.nc" << endl;
-    ofOut << "outMaps_Cumulated_Hydro_Fluxes = Maps_HydroFluxesCumulated.nc" << endl;
-    ofOut << "outMaps_Energy_Balance = Maps_Energy.nc" << endl;
-    ofOut << "outMaps_Vegetation_State = Maps_Vegetation.nc" << endl;
-    ofOut << "outTimeSeries_base = TimeSeries.nc" << endl ;
     ofOut << "#   " << endl << endl ;
 
     ofOut << "# - Climate" << endl ;

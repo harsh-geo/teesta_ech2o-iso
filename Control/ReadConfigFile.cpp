@@ -82,14 +82,6 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     if(toggle_veg_dyn == 2)
       Config.readInto(fn_LAI_timeseries, "TimeSeries_LAI");
 
-    Config.readInto(MapOutputType, "Map_Output_Format");
-    if(MapOutputType.compare("pcraster") and MapOutputType.compare("netcdf"))
-      cout << "WARNING: output map format option should be 'netcdf' or 'pcraster'" << endl ;
-
-    Config.readInto(TsOutputType, "Ts_Output_Format");
-    if(TsOutputType.compare("pcraster") and TsOutputType.compare("netcdf"))
-      cout << "WARNING: output time series format option should be 'netcdf' or 'pcraster'" << endl ;
-
     // Tracking
     sw_trck = Config.read<bool>("Tracking");
     // If there is water tracking, another config file will be read
@@ -226,18 +218,6 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
       Config.readInto(fn_RootMasstable, "Species_RootMass_table");
       Config.readInto(fn_StemDenstable, "Species_StemDensity_Table");
     }
-
-    // Netcdf output map and time series
-    if(!MapOutputType.compare("netcdf")){
-      Config.readInto(fn_outMaps_clim, "outMaps_Climate");
-      Config.readInto(fn_outMaps_hydroS, "outMaps_Hydro_Storage");
-      Config.readInto(fn_outMaps_hydroQ, "outMaps_Hydro_Fluxes");
-      Config.readInto(fn_outMaps_hydroQacc, "outMaps_Cumulated_Hydro_Fluxes");
-      Config.readInto(fn_outMaps_energy, "outMaps_Energy_Balance");
-      Config.readInto(fn_outMaps_vegetation, "outMaps_Vegetation_State");
-    }
-    if(!TsOutputType.compare("netcdf"))
-      Config.readInto(fn_outTs_base, "outTimeSeries_base");
 
     // Set t_step (could not do it before reading config file with dt !)
     current_t_step = current_ts_count * dt;

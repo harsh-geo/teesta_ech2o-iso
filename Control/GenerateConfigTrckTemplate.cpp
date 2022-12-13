@@ -135,14 +135,8 @@ void GenerateConfigTrckTemplate(const char *fn){
 
     ofOut << "#   " << endl;
     ofOut << "# Report map section " << endl;
-    ofOut << "#   " << endl;
-    ofOut << "# Output file names, if netCDF is used" << endl;
-    ofOut << "outMaps_d2H = Maps_Deuterium.nc" << endl;
-    ofOut << "outMaps_d18O = Maps_Oxygen18.nc" << endl;
-    ofOut << "outMaps_cCl = Maps_Chloride.nc" << endl;
-    ofOut << "outMaps_Age = Maps_WaterAge.nc" << endl;
-    ofOut << "outTimeSeries_tracking = TimeSeries_tracking.nc" << endl ;
     ofOut << "#   " << endl << endl ;
+
 
     ofOut << "# If two-pore domain activated  " << endl ;
     ofOut << "Rep_Moisture_MobileWater_L1 = 0" << endl;

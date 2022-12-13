@@ -78,9 +78,6 @@ int Control::ReadConfigTrck(string confilename,
       //
     }
 
-    // Netcdf output time series
-    if(!TsOutputType.compare("netcdf"))
-      ConfigTrck.readInto(fn_outTs_trck, "outTimeSeries_tracking");
 
     if(sw_2H){
 
@@ -95,10 +92,6 @@ int Control::ReadConfigTrck(string confilename,
       ConfigTrck.readInto(fn_d2Hsoil3, "init_d2H_soil3");
       //ConfigTrck.readInto(fn_d2Hgroundwater, "init_d2H_groundwater");
       //ConfigTrck.readInto(fn_d2Hchannel, "init_d2H_channel");
-
-      // Netcdf output map
-      if(!MapOutputType.compare("netcdf"))
-        ConfigTrck.readInto(fn_outMaps_d2H, "outMaps_d2H");
 
       // Report maps
       Rep_d2Hprecip = ConfigTrck.read<bool>("Rep_d2Hprecip");
@@ -166,10 +159,6 @@ int Control::ReadConfigTrck(string confilename,
       ConfigTrck.readInto(fn_d18Osoil3, "init_d18O_soil3");
       //ConfigTrck.readInto(fn_d18Ogroundwater, "init_d18O_groundwater");
       //ConfigTrck.readInto(fn_d18Ochannel, "init_d18O_channel");
-
-      // Netcdf output map
-      if(!MapOutputType.compare("netcdf"))
-        ConfigTrck.readInto(fn_outMaps_d18O, "outMaps_d18O");
 
       // Report maps
       Rep_d18Oprecip = ConfigTrck.read<bool>("Rep_d18Oprecip");
@@ -239,10 +228,6 @@ int Control::ReadConfigTrck(string confilename,
       //ConfigTrck.readInto(fn_cClgroundwater, "init_cCl_groundwater");
       //ConfigTrck.readInto(fn_cClchannel, "init_cCl_channel");
 
-      // Netcdf output map
-      if(!MapOutputType.compare("netcdf"))
-        ConfigTrck.readInto(fn_outMaps_cCl, "outMaps_cCl");
-
       // Report maps
       Rep_cClprecip = ConfigTrck.read<bool>("Rep_cClprecip");
       Rep_cClcanopy = ConfigTrck.read<bool>("Rep_cClcanopy");
@@ -299,10 +284,6 @@ int Control::ReadConfigTrck(string confilename,
       ConfigTrck.readInto(fn_Agesoil3, "init_Age_soil3");
       //ConfigTrck.readInto(fn_Agegroundwater, "init_Age_groundwater");
       //ConfigTrck.readInto(fn_Agechannel, "init_Age_channel");
-
-      // Netcdf output map
-      if(!MapOutputType.compare("netcdf"))
-        ConfigTrck.readInto(fn_outMaps_age, "outMaps_Age");
 
       // Report maps
       Rep_Agecanopy = ConfigTrck.read<bool>("Rep_Agecanopy");
