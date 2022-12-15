@@ -72,7 +72,7 @@ Configuration (main) file keywords
 |                     |         |         | | daily but we are using an hourly integration time step).   |
 |                     |         |         | | *Clim\_input\_tstep* cannot be smaller than *Simul\_tstep* |
 +---------------------+---------+---------+--------------------------------------------------------------+
-| Report\_interval    | Integer | Seconds | | Intervals between time series outputs. *Report\_interval*  |  
+| Report\_interval    | Integer | Seconds | | Intervals between time series outputs. *Report\_interval*  |
 |                     |         |         | | cannot be smaller than *Simul\_tstep* and typically it is  |
 |                     |         |         | | equal to *Simul\_tstep*                                    |
 +---------------------+---------+---------+--------------------------------------------------------------+
@@ -205,7 +205,7 @@ Configuration (main) file keywords
 |                                |               |                         | | hydraulic conductivity at the soil-bedrock interface |
 |                                |               |                         | | (in proportion of soil Kv)                           |
 +--------------------------------+---------------+-------------------------+--------------------------------------------------------+
-  
+
 
 **Forest parameters** (files must be located in ``Maps_Folder``)
 
@@ -232,7 +232,7 @@ Configuration (main) file keywords
 | Species\_StemDensity\_Table | Variable table | :math:`trees.m^{-2}` | Table with initial tree density for each vegetation type    |
 +-----------------------------+----------------+----------------------+-------------------------------------------------------------+
 | Species\_LAI\_Table         | Variable table | :math:`m^{2} m^{-2}` | Table with initial leaf area index for each vegetation type |
-+-----------------------------+----------------+----------------------+-------------------------------------------------------------+ 
++-----------------------------+----------------+----------------------+-------------------------------------------------------------+
 | Species\_AGE\_Table         | Variable table | :math:`years`        | Table with initial average age each vegetation type         |
 +-----------------------------+----------------+----------------------+-------------------------------------------------------------+
 | Species\_BasalArea\_Table   | Variable table | :math:`m^{2}`        | Table with initial total basal area per vegetation type     |
@@ -243,7 +243,7 @@ Configuration (main) file keywords
 |                             |                |                      | | vegetation type                                           |
 +-----------------------------+----------------+----------------------+-------------------------------------------------------------+
 
-**Map report switches**
+**Map report switches** (map files format is [FileRoot][timestep_number])
 
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
 | Keyword                               | Unit                   | Description                                         | File root |
@@ -272,8 +272,8 @@ Configuration (main) file keywords
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
 | Report\_Streamflow                    | :math:`m^{3}s^{-1}`    | Channel discharge                                   | Q         |
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
-| Report\_Soil\_Water\_Content\_Average | :math:`m^{3}m^{-3}`    | | Average volumetric water content for entire soil  | SWCav     |
-|                                       |                        | | profile                                           |           |
+| Report\_Soil\_Water\_Content\_Average | :math:`m^{3}m^{-3}`    | Average volumetric water content   | SWCav     |
+|                                       |                        | for entire subsurface profile                                           |           |
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
 | Report\_Soil\_Water\_Content\_Up      | :math:`m^{3}m^{-3}`    | | Average volumetric water content for the two      | SWCup     |
 |                                       |                        | | upper soil layers                                 |           |
@@ -390,11 +390,11 @@ Configuration (main) file keywords
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
 | Report\_Groundwater\_Outflow          | :math:`m`              | Lateral groundwater outflow                         | LGWo      |
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
-| Report\_GW\_to\_Channnel\_acc         | :math:`m`              | | Cumulated quantity of groundwater seeping in      | GWChnA    |
-|                                       |                        | | stream water                                      |           |
+| Report\_GW\_to\_Channnel\_acc         | :math:`m`              | Cumulated quantity of groundwater seeping in      | GWChnA    |
+|                                       |                        | stream water                                      |           |
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
-| Report\_Surface\_to\_Channel\_acc     | :math:`m`              | | Cumulated quantity of surface runoff contributing | SrfChnA   |
-|                                       |                        | |  to stream water                                  |           |
+| Report\_Surface\_to\_Channel\_acc     | :math:`m`              | Cumulated quantity of surface runoff  | SrfChnA   |
+|                                       |                        | contributing to stream water                                  |           |
 +---------------------------------------+------------------------+-----------------------------------------------------+-----------+
 | Report\_Infiltration\_acc             | :math:`m`              | | Cumulated meters of water (re)infiltrated water   | InfA      |
 |                                       |                        | | in the first hydrological layer                   |           |
@@ -460,8 +460,8 @@ Written outputs file are time series tables at cells identified in ``TS_mask``.
 +-----------------------------------+------------------------+-----------------------------------------------------+--------------------------+
 | Ts\_Ponding                       | :math:`m^{3}m^{-3}`    | | Surface water height                              | Ponding.tab              |
 +-----------------------------------+------------------------+-----------------------------------------------------+--------------------------+
-| Ts\_Soil\_Water\_Content\_Average | :math:`m^{3}m^{-3}`    | | Average volumetric water content for entire soil  | SoilMoistureAv.tab       |
-|                                   |                        | | profile                                           |                          |
+| Ts\_Soil\_Water\_       | :math:`m^{3}m^{-3}`    | | Average volumetric water content for entire soil  | SoilMoistureAv.tab       |
+| Content\_Average                                  |                        | | profile                                           |                          |
 +-----------------------------------+------------------------+-----------------------------------------------------+--------------------------+
 | Ts\_Soil\_Water\_Content\_Up      | :math:`m^{3}m^{-3}`    | | Average volumetric water content for the two      | SoilMoistureUp.tab       |
 |                                   |                        | | upper soil layers                                 |                          |

@@ -86,14 +86,8 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     _FluxSrftoL1->reset();
     _FluxL1toL2->reset();
     _FluxL2toL3->reset();
-    if(ctrl.sw_2H)
-      trck.resetFd2HLat();
-    if(ctrl.sw_18O)
-      trck.resetFd18OLat();
-    if(ctrl.sw_Cl)
-      trck.resetFcClLat();
-    if(ctrl.sw_Age)
-      trck.resetFAgeLat();
+    for (unsigned int k = 0; k < trck.getNumTracers(); k++)
+      trck.resetFLatTracers(k);
   }
 
   // --------------------------------------------------------------------------------------

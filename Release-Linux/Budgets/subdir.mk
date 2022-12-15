@@ -9,13 +9,10 @@ CPP_SRCS += \
 ../Budgets/AccountStorages.cpp \
 ../Budgets/MassBalanceError.cpp \
 ../Budgets/TotalFluxes.cpp \
-../Budgets/TotalFluxes_d2H.cpp \
-../Budgets/TotalFluxes_d18O.cpp \
-../Budgets/TotalFluxes_cCl.cpp \
-../Budgets/TotalFluxes_Age.cpp \
+../Budgets/TotalFluxes_tracers.cpp \
 ../Budgets/TotalSaturationArea.cpp \
 ../Budgets/TotalStorage.cpp \
-../Budgets/TotalVegetation.cpp 
+../Budgets/TotalVegetation.cpp
 
 OBJS += \
 ./Budgets/AccountFluxes.o \
@@ -23,13 +20,10 @@ OBJS += \
 ./Budgets/AccountStorages.o \
 ./Budgets/MassBalanceError.o \
 ./Budgets/TotalFluxes.o \
-./Budgets/TotalFluxes_d2H.o \
-./Budgets/TotalFluxes_d18O.o \
-./Budgets/TotalFluxes_cCl.o \
-./Budgets/TotalFluxes_Age.o \
+./Budgets/TotalFluxes_tracers.o \
 ./Budgets/TotalSaturationArea.o \
 ./Budgets/TotalStorage.o \
-./Budgets/TotalVegetation.o 
+./Budgets/TotalVegetation.o
 
 CPP_DEPS += \
 ./Budgets/AccountFluxes.d \
@@ -37,10 +31,7 @@ CPP_DEPS += \
 ./Budgets/AccountStorages.d \
 ./Budgets/MassBalanceError.d \
 ./Budgets/TotalFluxes.d \
-./Budgets/TotalFluxes_d2H.d \
-./Budgets/TotalFluxes_d18O.d \
-./Budgets/TotalFluxes_cCl.d \
-./Budgets/TotalFluxes_Age.d \
+./Budgets/TotalFluxes_tracers.d \
 ./Budgets/TotalSaturationArea.d \
 ./Budgets/TotalStorage.d \
 ./Budgets/TotalVegetation.d
