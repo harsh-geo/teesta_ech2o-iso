@@ -31,11 +31,15 @@
 #include "Sativa.h"
 #include <iostream>
 #include <string>
-using namespace std;
+#include <vector>
 
 // === Reporting maps (pcraster way) ----------------------------------------------------
 
 int Report2Maps(){
+
+  // Iterator used to store the position of searched element
+  vector<int>::iterator it ;
+  vector<string> TrcNames ;
 
   if(oControl->Rep_Long_Rad_Down)
     WriteMapSeries(oAtmosphere->getIncomingLongWave(), "Ldown", oControl->current_ts_count);
@@ -298,14 +302,24 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oBasin->getFracMW12(), "fMW12", oControl->current_ts_count);
   }
 
+/*
   // Tracking maps
-  if(oControl->sw_trck && oControl->sw_2H){
+  if(oControl->sw_trck){
+
+    TrcNames = oTracking->getTracerList();
+
+    if(oControl->sw_2H){
+      it = std::find(TrcNames.begin(), TrcNames.end(), "2H");
+
     if (oControl->Rep_d2Hcanopy_sum)
-      WriteMapSeries(oTracking->getd2Hcanopy_sum(), "dHcnp", oControl->current_ts_count);
+      WriteMapSeries(oTracking->getcanopyTracers_sum(it[0]), "dHcnp", oControl->current_ts_count);
     if (oControl->Rep_d2Hprecip)
       WriteMapSeries(oAtmosphere->getd2Hprecip(), "dHpcp", oControl->current_ts_count);
     if (oControl->Rep_d2Hsnowpack)
-      WriteMapSeries(oTracking->getd2Hsnowpack(), "dHsnw", oControl->current_ts_count);
+      WriteMapSeries(oTracking->getsnowpackTracers(it[0]), "dHsnw", oControl->current_ts_count);
+  }
+}
+
     if (oControl->Rep_d2Hsnowmelt)
       WriteMapSeries(oTracking->getd2Hsnowmelt(), "dHsnwm", oControl->current_ts_count);
     if (oControl->Rep_d2Hponding)
@@ -494,7 +508,7 @@ if (oControl->Rep_TranspiL3acc)
 	WriteMapSeries(oTracking->getAge_TB12(), "AgeTB12", oControl->current_ts_count);
     }
   }
-
+*/
   for (int i = 0; i < oControl->NumSpecs; i++) {
     stringstream name;
 
@@ -630,7 +644,7 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oBasin->getEsoil(i), name.str() , oControl->current_ts_count);
       name.str("");
     }
-
+/*
     // Tracking
     if(oControl->sw_trck){
       if (oControl->sw_2H && oControl->Rep_d2Hcanopy) {
@@ -708,8 +722,9 @@ if (oControl->Rep_TranspiL3acc)
 	name.str("");
       }
     }
-
+*/
   }
+  
 
   return EXIT_SUCCESS;
 }
@@ -1327,7 +1342,7 @@ int Report2Ts(){
             oControl->path_ResultsFolder + "GW3LatO.tab",
             oControl->current_ts_count);
   }
-
+/*
   // Tracking
   // two-pore domain
   if(oControl->sw_trck and oControl->sw_TPD){
@@ -2309,6 +2324,6 @@ int Report2Ts(){
 	name.str("");
       }
     }
-  }
+  }*/
   return EXIT_SUCCESS;
 }

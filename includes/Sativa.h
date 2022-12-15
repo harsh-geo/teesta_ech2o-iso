@@ -48,10 +48,19 @@ extern Tracking *oTracking;
 
 extern ofstream ofSummary;
 extern ofstream ofVegSummary;
-extern ofstream ofd2HSummary;
-extern ofstream ofd18OSummary;
-extern ofstream ofcClSummary;
-extern ofstream ofAgeSummary;
+//extern vector<ofstream*> ofTrcSummary;
+extern vector<shared_ptr<ofstream>> ofTrcSummary;
+// extern ofstream ofTrc_d2H;
+// extern ofstream ofTrc_d18O;
+// extern ofstream ofTrc_cCl;
+// extern ofstream ofTrc_Age;
+// extern ofstream ofTrc_fMelt;
+// extern ofstream ofTrc_fGWlat1;
+// extern ofstream ofTrc_fGWlat2;
+// extern ofstream ofTrc_fGWlat3;
+// extern ofstream ofTrc_fGWseep1;
+// extern ofstream ofTrc_fGWseep2;
+// extern ofstream ofTrc_fGWseep3;
 
 void Splash(int argc, char* argv[]);
 int CreateWorld(char* argv[]);

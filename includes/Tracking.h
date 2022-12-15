@@ -47,12 +47,11 @@ using namespace std;
 class Basin;
 class Tracking {
 
-  UINT4 _NRows;
-  UINT4 _NCols;
-  REAL8 _dx;
-  UINT4 _Ntrc; //number of tracer types included in the simulation
-  vectCells _vSortedGrid;
+  // Tracer types included in the simulation
+  vector<string> _TracerList ; // Names
+  UINT4 _Ntrc; // Quantity
 
+  // Tracer structure
   Tracer *_tracers ;
 
   // Control volume (area) from transit/residence times tracking: only where _Age_domain > 0
@@ -112,9 +111,9 @@ class Tracking {
   int IncrementAge(Basin &bsn, Control &ctrl);
 
   // Soil averaged quantities
-  int CalcTrcksoil_12(Basin &bsn, int mode);
-  int CalcTrcksoil_Av(Basin &bsn, int mode);
-  int CalcTrcksoil_GW(Basin &bsn, int mode);
+  int CalcTrcksoil_12(Basin &bsn, int iTrc);
+  int CalcTrcksoil_Av(Basin &bsn, int iTrc);
+  int CalcTrcksoil_GW(Basin &bsn, int iTrc);
 
   // Convert grid from isotopic ratios to isotopic deltas
   void Ratio2DeltaGrid(const Basin &bsn, const grid &m, grid &mO, int iso);
@@ -134,6 +133,10 @@ class Tracking {
 
   string getTracerName(UINT4 n) const {
     return _tracers[n].name ;
+  }
+
+  vector<string> getTracerList() const {
+    return _TracerList ;
   }
 
   // Getters of tracer signature (d2H, d18O, cCl, age, artifical...)

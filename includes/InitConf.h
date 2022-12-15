@@ -66,10 +66,10 @@ struct Control{
   string TsOutputType ;
 
   /*Option switches*/
-  bool sw_reinfilt; //switch to turn on and off the reinfiltration option
-  bool sw_channel; //switch to turn on and off the channel option
-  bool sw_channel_infilt; //switch to turn on and off the channel infiltration option
-  bool sw_lat_exit; //switch to turn on and off the lateral outputs at the outlets
+  bool sw_reinfilt; //switch on/off: reinfiltration option
+  bool sw_channel; //switch on/off: channel option
+  bool sw_channel_infilt; //switch on/off: channel infiltration option
+  bool sw_lat_exit; //switch on/off: lateral outputs at the outlets
 
   // switch for indenpendently considering the layers'
   // in the root water uptake calculation, enabling compensation between layers
@@ -82,7 +82,7 @@ struct Control{
   int toggle_fRWU; // handle for fractional contribution of each layer to RWU: 0=root-profile-based, 1=potential/depth-based
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer
   int toggle_Poros; // handle for porosity profile: 0=constant, 1:exponential, 2:layer by layer
-  int toggle_veg_dyn; //switch to turn on and off the dynamic vegetation module (allocation and lai calculation)
+  int toggle_veg_dyn; //switch on/off: dynamic vegetation module (allocation and lai calculation)
   int toggle_ra; //toggle between aerodynamic resistance options
   int toggle_rs; //toggle between different soil resistance option
 
@@ -447,12 +447,21 @@ struct Control{
   // Tracking  -------------------------------------------------
   // Tracking inputs
   string fn_tracking;
-  bool sw_trck; //switch to turn on and off the tracking option
-  bool sw_2H; //switch to turn on and off the 2H tracking option (if sw_trck = 1)
-  bool sw_18O; //switch to turn on and off the 18O tracking option (if sw_trck = 1)
-  bool sw_Cl; //switch to turn on and off the Cl- tracking option (if sw_trck = 1)
-  bool sw_Age; //switch to turn on and off the age tracking option (if sw_trck = 1)
-  bool sw_frac; //switch to turn on and off fractionation in soil evap (if sw_trck = 1)
+  bool sw_trck; //switch on/off: the tracking option
+  // -- switches on/off: can only be on if sw_trck = 1
+  bool sw_2H; // deuterium signature
+  bool sw_18O; // oxygen 18 signature
+  bool sw_Cl; // chloride concentration
+  bool sw_Age; // age since precipitation
+  bool sw_melt; // fraction of snowmelt water
+  bool sw_GWlat1 ;// fraction of water that once laterally flowed in L1 (gw)
+  bool sw_GWlat2 ;// fraction of water that once laterally flowed in L2 (gw)
+  bool sw_GWlat3 ;// fraction of water that once laterally flowed in L3 (gw)
+  bool sw_GWseep1 ;// fraction of water that once seeped from L1
+  bool sw_GWseep2 ;// fraction of water that once seeped from L2
+  bool sw_GWseep3 ;// fraction of water that once seeped from L3
+
+  bool sw_frac; //switch on/off: fractionation in soil evap (if sw_trck = 1)
   bool sw_TPD; //switch to turn on the two pore domain option (if sw_trck = 1)
 
   // Toggle switch for fractionation
