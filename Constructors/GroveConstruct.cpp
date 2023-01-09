@@ -70,19 +70,24 @@ Grove::Grove(){
 	_theta_wp3 = NULL;
 
 	// Tracking
-	_d2Hcanopy = NULL;
-	_d18Ocanopy = NULL;
-	_cClcanopy = NULL;
-	_Agecanopy = NULL;
-	_d2HevapT = NULL;
-	_d18OevapT = NULL;
-	_AgeevapT = NULL;
-	_d2HevapI = NULL;
-	_d18OevapI = NULL;
-	_AgeevapI = NULL;
-	_d2HevapS = NULL;
-	_d18OevapS = NULL;
-	_AgeevapS = NULL;
+	// _Trccanopy = NULL ;
+	// _TrcevapT = NULL ;
+	// _TrcevapI = NULL ;
+	// _TrcevapS = NULL ;
+	//_tracers = NULL ;
+	// _d2Hcanopy = NULL;
+	// _d18Ocanopy = NULL;
+	// _cClcanopy = NULL;
+	// _Agecanopy = NULL;
+	// _d2HevapT = NULL;
+	// _d18OevapT = NULL;
+	// _AgeevapT = NULL;
+	// _d2HevapI = NULL;
+	// _d18OevapI = NULL;
+	// _AgeevapI = NULL;
+	// _d2HevapS = NULL;
+	// _d18OevapS = NULL;
+	// _AgeevapS = NULL;
 
 	// NetCDF writing
 	_outNC = NULL ;

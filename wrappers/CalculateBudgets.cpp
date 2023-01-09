@@ -85,25 +85,18 @@ int CalculateBudgets(){
   // ################################################################################################
   // Tracking ---------------------------------------------------------------------------------------
   if(oControl->sw_trck){
-    // === Deuterium ================================================================================
-
+    
       for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
         if(oTracking->getTracerName(k) == "2H")
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd2Hprecip(), oAtmosphere);
-
-        if(oTracking->getTracerName(k) == "18O")
+        else if(oTracking->getTracerName(k) == "18O")
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd18Oprecip(), oAtmosphere);
-
-        if(oTracking->getTracerName(k) == "Cl")
+        else if(oTracking->getTracerName(k) == "Cl")
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getcClprecip(), oAtmosphere);
-
-        if(oTracking->getTracerName(k) == "Virtual")
-          oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
-                    oAtmosphere->getVrtprecip(), oAtmosphere);
 
       oBudget->TotalEvaporationS_tracers(k, oBasin->getEvaporationS_all(), oTracking->getevapSTracers_sum(k),
 				    oBasin);
@@ -187,7 +180,7 @@ int CalculateBudgets(){
 
   } // ---------------------------------------------------------------------------------------------
   // Mass balance check
-  oBudget->MassBalanceError(oControl);
+  oBudget->MassBalanceError(oControl, oTracking);
 
   return EXIT_SUCCESS;
 }

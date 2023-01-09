@@ -130,60 +130,30 @@ grid *Basin::getRootFrac2(UINT4 n) const {
 }
 
 // -- Tracking: calls tracking data contained in forest class
-// 2H
-grid *Basin::getd2Hcanopy(UINT4 n) const {
-  return fForest->getd2Hcanopy(n);
-}
-grid *Basin::getd2HevapI(UINT4 n) const {
-  return fForest->getd2HevapI(n);
-}
-grid *Basin::getd2HevapT(UINT4 n) const {
-  return fForest->getd2HevapT(n);
-}
-grid *Basin::getd2HevapS(UINT4 n) const {
-  return fForest->getd2HevapS(n);
-}
-// 18O
-grid *Basin::getd18Ocanopy(UINT4 n) const {
-  return fForest->getd18Ocanopy(n);
-}
-grid *Basin::getd18OevapI(UINT4 n) const {
-  return fForest->getd18OevapI(n);
-}
-grid *Basin::getd18OevapT(UINT4 n) const {
-  return fForest->getd18OevapT(n);
-}
-grid *Basin::getd18OevapS(UINT4 n) const {
-  return fForest->getd18OevapS(n);
-}
-// Cl
-grid *Basin::getcClcanopy(UINT4 n) const {
-  return fForest->getcClcanopy(n);
-}
 
-// Age
-grid *Basin::getAgecanopy(UINT4 n) const {
-	return fForest->getAgecanopy(n);
+// Getters
+grid *Basin::getcanopyTracers(UINT4 n, UINT4 k) const {
+  return fForest->getcanopyTracers(n, k);
 }
-grid *Basin::getAgeevapI(UINT4 n) const {
-	return fForest->getAgeevapI(n);
+grid *Basin::getevapSTracers(UINT4 n, UINT4 k) const {
+  return fForest->getevapSTracers(n, k);
 }
-grid *Basin::getAgeevapT(UINT4 n) const {
-	return fForest->getAgeevapT(n);
+grid *Basin::getevapITracers(UINT4 n, UINT4 k) const {
+  return fForest->getevapITracers(n, k);
 }
-grid *Basin::getAgeevapS(UINT4 n) const {
-	return fForest->getAgeevapS(n);
+grid *Basin::getevapTTracers(UINT4 n, UINT4 k) const {
+  return fForest->getevapTTracers(n, k);
 }
-
-void Basin::setAgecanopy(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
-  fForest->setAgecanopy(n, r, c, value);
+// Setters
+void Basin::setcanopyTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setcanopyTracers(n, k, r, c, value);
 }
-void Basin::setAgeevapS(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
-  fForest->setAgeevapS(n, r, c, value);
+void Basin::setevapSTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setevapSTracers(n, k, r, c, value);
 }
-void Basin::setAgeevapI(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
-  fForest->setAgeevapI(n, r, c, value);
+void Basin::setevapITracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setevapITracers(n, k, r, c, value);
 }
-void Basin::setAgeevapT(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const {
-  fForest->setAgeevapT(n, r, c, value);
+void Basin::setevapTTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const {
+  fForest->setevapTTracers(n, k, r, c, value);
 }

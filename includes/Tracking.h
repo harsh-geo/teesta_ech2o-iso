@@ -34,9 +34,9 @@
 
 #include "Grid.h"
 #include "SortGrid.h"
-#include "Basin.h"
-#include "Atmosphere.h"
 #include "InitConf.h"
+#include "Atmosphere.h"
+#include "Basin.h"
 #include "Tracer.h"
 
 #include <omp.h>
@@ -53,6 +53,7 @@ class Tracking {
 
   // Tracer structure
   Tracer *_tracers ;
+  //TracerVeg *_tracersV ;
 
   // Control volume (area) from transit/residence times tracking: only where _Age_domain > 0
   // are water ages incremented. By default, it is the whole simulation domain
@@ -70,6 +71,10 @@ class Tracking {
   //Destructor
   ~Tracking();
 
+  // Assign initial value
+  void SetTracersStateVarsMaps(Basin &bas, Control &ctrl) ;
+
+
   void MixingV_down(Basin &bsn, Control &ctrl,
 		    double &d1, double &d2, double &d3, REAL8 fSchan, //double &fc,
 		    int r, int c, int step);
@@ -81,8 +86,7 @@ class Tracking {
   void MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 		     double &d1, double &theta_new,
 		     double Ts, double &etp, double &beta,
-		     double &d2Hevap, double &d18Oevap, double &Agevap,
-		     int r, int c);
+		     vector<double> &Trc_evap, int r, int c);
 
   void MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl, double &h, double &dh, int r, int c);
 
@@ -108,7 +112,7 @@ class Tracking {
 		 REAL8 &Ts, int r, int c, int iso);
 
   // Age increment at end of time step
-  int IncrementAge(Basin &bsn, Control &ctrl);
+  int IncrementAge(Basin &bsn, Control &ctrl, int k);
 
   // Soil averaged quantities
   int CalcTrcksoil_12(Basin &bsn, int iTrc);
@@ -245,7 +249,7 @@ class Tracking {
   void setcanopyTracers_sum(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _tracers[n]._canopy_sum->matrix[row][col] = value;
   }
-  void setvapSTracers_sum(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  void setevapSTracers_sum(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _tracers[n]._evapS_sum->matrix[row][col] = value;
   }
   void setevapITracers_sum(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
@@ -262,6 +266,18 @@ class Tracking {
   }
   void setsoilTracersL3(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
     _tracers[n]._soilL3->matrix[row][col] = value;
+  }
+  void setsoilTracersMW1(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _tracers[n]._soilMW1->matrix[row][col] = value;
+  }
+  void setsoilTracersMW2(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _tracers[n]._soilMW2->matrix[row][col] = value;
+  }
+  void setsoilTracersTB1(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _tracers[n]._soilTB1->matrix[row][col] = value;
+  }
+  void setsoilTracersTB2(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+    _tracers[n]._soilTB2->matrix[row][col] = value;
   }
   void resetFLatTracers(UINT4 n) { // reset summed lateral contributions
     _tracers[n]._FLattoGW1->reset();

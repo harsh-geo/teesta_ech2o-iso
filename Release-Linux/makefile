@@ -9,7 +9,7 @@ RM := rm -rf
 # All of the sources participating in the build are defined here
 -include sources.mk
 -include wrappers/subdir.mk
--include Tracking/subdir.mk	
+-include Tracking/subdir.mk
 -include Report/subdir.mk
 -include Radiation/subdir.mk
 -include ParsingFunctions/subdir.mk
@@ -49,7 +49,7 @@ endif
 
 -include ../makefile.defs
 
-# Add inputs and outputs from these tool invocations to the build variables 
+# Add inputs and outputs from these tool invocations to the build variables
 
 # All Target
 all: ech2o_iso

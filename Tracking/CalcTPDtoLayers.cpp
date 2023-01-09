@@ -38,10 +38,10 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
   UINT4 length = bsn.getSortedGrid().cells.size();
   double theta1, theta2;
   double theta_MW1, theta_MW2;
-  double d1, d2;
+  //double d1, d2;
 
 #pragma omp parallel default(none)		\
-  private(  r,c, theta1, theta2, theta_MW1, theta_MW2, d1, d2),	\
+  private(  r,c, theta1, theta2, theta_MW1, theta_MW2),	\
   shared(length, bsn, ctrl, cout)
   for (UINT4 j = 0; j < length ; j++)
     {
@@ -51,8 +51,8 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
       theta2 = bsn.getSoilMoist2()->matrix[r][c];
       theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
       theta_MW2 = bsn.getMoistureMW2()->matrix[r][c];
-      d1 = bsn.getSoilDepth1()->matrix[r][c];
-      d2 = bsn.getSoilDepth2()->matrix[r][c];
+      //d1 = bsn.getSoilDepth1()->matrix[r][c];
+      //d2 = bsn.getSoilDepth2()->matrix[r][c];
 
       for (unsigned int k = 0; k < _Ntrc; k++){
 
@@ -65,7 +65,7 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
         _tracers[k]._soilL2->matrix[r][c] = \
         (std::min<double>(theta_MW2,theta2)*_tracers[k]._soilTB2->matrix[r][c] +
           std::max<double>(0,theta2-theta_MW2)*_tracers[k]._soilMW2->matrix[r][c]) / theta2 ;
-      
+
       }
     }
 

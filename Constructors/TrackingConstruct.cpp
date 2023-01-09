@@ -50,9 +50,11 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     ctrl.sw_Cl = 0;
     ctrl.sw_Age = 0;
     ctrl.sw_fMelt = 0;
+    ctrl.sw_fGWlat = 0;
     ctrl.sw_fGWlat1 = 0;
     ctrl.sw_fGWlat2 = 0;
     ctrl.sw_fGWlat3 = 0;
+    ctrl.sw_fGWseep = 0;
     ctrl.sw_fGWseep1 = 0;
     ctrl.sw_fGWseep2 = 0;
     ctrl.sw_fGWseep3 = 0;
@@ -78,110 +80,89 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     _Ntrc = _Ntrc + 1 ;
     _TracerList.push_back("fMelt") ;
   }
+  if(ctrl.sw_fGWlat){
+    _Ntrc = _Ntrc + 1 ;
+    _TracerList.push_back("fGWlat") ;
+  }
   if(ctrl.sw_fGWlat1){
     _Ntrc = _Ntrc + 1 ;
-    _TracerList.push_back("fGWlatL1") ;
+    _TracerList.push_back("fGWlat1") ;
   }
   if(ctrl.sw_fGWlat2){
     _Ntrc = _Ntrc + 1 ;
-    _TracerList.push_back("fGWlatL2") ;
+    _TracerList.push_back("fGWlat2") ;
   }
   if(ctrl.sw_fGWlat3){
     _Ntrc = _Ntrc + 1 ;
-    _TracerList.push_back("fGWlatL3") ;
+    _TracerList.push_back("fGWlat3") ;
+  }
+  if(ctrl.sw_fGWseep){
+    _Ntrc = _Ntrc + 1 ;
+    _TracerList.push_back("fGWseep") ;
   }
   if(ctrl.sw_fGWseep1){
     _Ntrc = _Ntrc + 1 ;
-    _TracerList.push_back("fGWseepL1") ;
+    _TracerList.push_back("fGWseep1") ;
   }
   if(ctrl.sw_fGWseep2){
     _Ntrc = _Ntrc + 1 ;
-    _TracerList.push_back("fGWseepL2") ;
+    _TracerList.push_back("fGWseep2") ;
   }
   if(ctrl.sw_fGWseep3){
     _Ntrc = _Ntrc + 1 ;
-    _TracerList.push_back("fGWseepL3") ;
+    _TracerList.push_back("fGWseep3") ;
   }
-
-  _tracers = new Tracer[_Nsp]; //creates Grove array with default constructor
 
   try{
 
-    for (UINT4 k = 0; k < _Nsp; i++){ //initializes the grids in each Grove object
-      _species[i].CreateGrids(_patches);
-      // Tracking: vegetation-dependent maps
-      if(ctrl.sw_trck && ctrl.sw_2H)
-      _species[i].CreateGridsd2H(_patches);
-      if(ctrl.sw_trck && ctrl.sw_18O)
-      _species[i].CreateGridsd18O(_patches);
-      if(ctrl.sw_trck && ctrl.sw_Cl)
-      _species[i].CreateGridscCl(_patches);
-      if(ctrl.sw_trck && ctrl.sw_Age)
-      _species[i].CreateGridsAge(_patches);
+    //creates tracers structure with default constructor
+    _tracers = new Tracer[_Ntrc];
 
-      // If LAI is prescribed over time
-      if(i < _Nsp - 1 and ctrl.toggle_veg_dyn == 2){
-        // Read file
-        fn.str(""); fn << ctrl.fn_LAI_timeseries << "_" << i << ".bin";
-        try{
-          _species[i].ifLAI.open((ctrl.path_ClimMapsFolder + fn.str()).c_str(), ios::binary);
-          if(errno!=0) throw fn.str();
-        } catch (string e) {
-          cout << "Dang!!: cannot find/read the " << e << "  file: error " << strerror(errno) << endl;
-          throw;
-        }
-
-        //Initiate LAI map using the txt-read values
-        //cout << "species " << i << ", input LAI file: " << fn.str() << endl ;
-        InitiateLAIMap(_species[i].ifLAI, *_species[i]._LAI);
+    if(ctrl.sw_Age){
+      // Age domain
+      std::ifstream file((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str());
+      if (file.is_open()){
+	       //if (access((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str(), F_OK) != -1) {
+         printf("Age domain file found! Ages will only be incremented in this 'control volume'...\n");
+         _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_AgeDomain, ctrl.MapType);
+      } else {
+        printf("Age domain file not found! Using the whole simulation domain as 'control volume'...\n");
+        _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
       }
     }
-    if(ctrl.sw_Age){
 
-      // Age domain
-  std::ifstream file((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str());
-  if (file.is_open()){
-	//if (access((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str(), F_OK) != -1) {
-   printf("Age domain file found! Ages will only be incremented in this 'control volume'...\n");
-   _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_AgeDomain, ctrl.MapType);
- }
- else{
-   printf("Age domain file not found! Using the whole simulation domain as 'control volume'...\n");
-   _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
- }
+    // Create grids in each _tracers instance
+    for (unsigned int k = 0; k < _Ntrc; k++)
+      _tracers[k].CreateGrids(_AgeDomain) ;
 
-}
-
-try{
-
+    try {
       //Partial check of maps mainly to make sure no no data is written within the valid domain
-  CheckMapsTrck(ctrl, bsn);
+      CheckMapsTrck(ctrl, bsn);
       /*if(errno!=0){
-	cout << "Error creating tracking maps: " << endl;
-	throw string("  ");
+	     cout << "Error creating tracking maps: " << endl;
+	      throw string("  ");
       }*/
 
       // If Two-pore domain, initialize the maps based on inputs maps
-  if(ctrl.sw_TPD){
-   CalcInitTPD(bsn, ctrl);
-	/*if(errno!=0){
-	  cout << "Error calculating the initial tightly-bound / mobile tracking signatures: " << endl;
-	  throw string("  ");
-	  }*/
- }
+      if(ctrl.sw_TPD)
+        CalcInitTPD(bsn, ctrl);
+	       /*if(errno!=0){
+	        cout << "Error calculating the initial tightly-bound / mobile tracking signatures: " << endl;
+	         throw string("  ");
+	        }*/
 
-} catch (string e){
-  cout << "Check the  " << e << " maps, error " << strerror(errno) << endl;
-  throw;
-}
+    } catch (string e){
 
+      cout << "Check the  " << e << " maps, error " << strerror(errno) << endl;
+      throw;
+    }
 
-}catch (std::bad_alloc &)
+  } catch (std::bad_alloc &)
     { cerr << "Cleaning up the tracking..." << "\n";
       if(_AgeDomain)
-	delete _AgeDomain;
+	     delete _AgeDomain;
       if(_tracers)
-	delete[] _tracers;
+	     delete[] _tracers;
 
       throw;
     }

@@ -93,7 +93,7 @@ int main(int argc, char* argv[]) {
 	  }
 	}
       }
-      
+
 	cout << "\nEnd time step " << oControl->current_ts_count;
 	cout << "\nSimulation time " << oControl->current_t_step
   << " seconds (" << oControl->current_t_step / 86400

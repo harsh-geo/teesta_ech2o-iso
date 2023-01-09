@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -139,17 +139,17 @@ Atmosphere::Atmosphere(Control &ctrl){
 
       // Tracking
       if(ctrl.sw_trck and ctrl.sw_2H){
-	ifd2Hprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2Hprecip).c_str(), ios::binary);
-	if(errno!=0) throw ctrl.fn_d2Hprecip;}
-      
+	ifd2Hprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_precip).c_str(), ios::binary);
+	if(errno!=0) throw ctrl.fn_d2H_precip;}
+
       if(ctrl.sw_trck and ctrl.sw_18O){
-	ifd18Oprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18Oprecip).c_str(), ios::binary);
-	if(errno!=0) throw ctrl.fn_d18Oprecip;}
-      
+	ifd18Oprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_precip).c_str(), ios::binary);
+	if(errno!=0) throw ctrl.fn_d18O_precip;}
+
       if(ctrl.sw_trck and ctrl.sw_Cl){
-	ifcClprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_cClprecip).c_str(), ios::binary);
-	if(errno!=0) throw ctrl.fn_cClprecip;}
-      
+	ifcClprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_cCl_precip).c_str(), ios::binary);
+	if(errno!=0) throw ctrl.fn_cCl_precip;}
+
     }
     catch (string e){
       cout << "Dang!!: cannot find/read the" << e << "  file: error " << strerror(errno) << endl;
@@ -211,19 +211,19 @@ Atmosphere::Atmosphere(Control &ctrl){
 		!= _vSsortedGridTotalCellNumber)
 	      throw string("precipitation");
 	    AdjustPrecip(); // adjust precipitation with the isohyet map
-	    
+
 	    // Tracking: build d2H maps
 	    if(ctrl.sw_trck and ctrl.sw_2H)
 	      if(InitiateClimateMap(ifd2Hprecip, *_d2Hprecip)
 		 != _vSsortedGridTotalCellNumber)
-		throw string("2H signature"); 
+		throw string("2H signature");
 	  }
 #pragma omp section
 	  {
 	    if (InitiateClimateMap(ifRelHumid, *_Rel_humid)
 		!= _vSsortedGridTotalCellNumber)
 	      throw string("relative humidity");
-	    
+
 	    // Tracking: build d2H maps
 	    if(ctrl.sw_trck and ctrl.sw_18O)
 	      if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip)
@@ -242,7 +242,7 @@ Atmosphere::Atmosphere(Control &ctrl){
 		 != _vSsortedGridTotalCellNumber)
 		throw string("Cl concentration");
 	  } //sections
-	}	  
+	}
       } catch (string &e) {
 #pragma omp critical
 	{
@@ -250,25 +250,25 @@ Atmosphere::Atmosphere(Control &ctrl){
 	       << e << " data." << endl << "Please verify that all the climate zones"
 	    " in the map are presented in the binary climate data file " << endl << "and that the n climate"
 	    " zones present are the first n zones in the binary climate data file " << endl;
-	  
+
 
 	  ++errCount;
 	}
       } //catch
     }//parallel region
-    
+
     if (errCount != 0)
       throw;
-    
+
   } catch (...) {
     cerr << "Cleaning the atmosphere..." << "\n";
-    
+
     //clean up the mess...
     if (_zones)
       delete _zones;
     if (_zoneId)
       delete[] _zoneId;
-    
+
     delete _Ldown;
     delete _Sdown;
     delete _Tp;
@@ -280,11 +280,10 @@ Atmosphere::Atmosphere(Control &ctrl){
     delete _d2Hprecip;
     delete _d18Oprecip;
     delete _cClprecip;
-    
+
     if (_isohyet)
       delete _isohyet;
-    
+
     throw;
     }
 }
-  

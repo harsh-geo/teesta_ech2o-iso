@@ -35,7 +35,6 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   int r, c;
   float dt = ctrl.dt; //time step
 
-
   //energy balance parameters
 
   REAL8 ra; //soil aerodynamic resistance
@@ -123,13 +122,10 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         r = _vSortedGrid.cells[j].row;
         c = _vSortedGrid.cells[j].col;
 
-        // Initialize Age of evapS to zero,
-        if(ctrl.sw_trck && ctrl.sw_2H)
-        trck.setd2HevapS_sum(r, c, -1000);
-        if(ctrl.sw_trck && ctrl.sw_18O)
-        trck.setd18OevapS_sum(r, c, -1000);
-        if(ctrl.sw_trck && ctrl.sw_Age)
-        trck.setAgeevapS_sum(r, c, 0);
+        if(ctrl.sw_trck){ // Initialize C evapS to zero,
+          for (unsigned int k = 0; k < trck.getNumTracers(); k++)
+            trck.setevapSTracers_sum(k, r, c, 0.0);
+        }
 
         wind = atm.getWindSpeed()->matrix[r][c];
 
@@ -173,129 +169,130 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
             // Channel: infiltrate channel + troughfall (ponding)
             ponding = _Schannel->matrix[r][c] + _ponding->matrix[r][c];
             if(ponding > RNDOFFERR)
-            fSchan = _Schannel->matrix[r][c] / ponding ;
-          } else
+              fSchan = _Schannel->matrix[r][c] / ponding ;
+        } else
           ponding = _ponding->matrix[r][c];
 
 
-          Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding,
-            gw1, gw2, gw3, dt, r, c, 0);
+        Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding,
+          gw1, gw2, gw3, dt, r, c, 0);
 
-          // Percolation if exceeding field capacity (L1 and L2),
-          // goes to GW in L3 (and bedrock leakage if activated)
-          // run in all cases, even if there is no ponding or channel infiltration
-          SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding,
-            gw1, gw2, gw3, leak, dt, r, c);
-
-          // Tracking
-          if(ctrl.sw_trck)
-            trck.MixingV_down(*this, ctrl, d1, d2, d3, fSchan, r, c, 0);
-
-          // Update global objects
-          if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
-            ctrl.sw_channel_infilt){
-              // Assumes proportional infiltration between channel and ponding storage
-              _Schannel->matrix[r][c] = fSchan * ponding ;
-              _ponding->matrix[r][c] = (1-fSchan) * ponding ;
-            } else
-            _ponding->matrix[r][c] = ponding;
-
-            //_GravityWater->matrix[r][c] = gw;
-            //_GrndWater->matrix[r][c] = gw;
-            _Leakage->matrix[r][c] = leak;
-
-            /*
-            // Calculates the soil moisture profile to derive equivalent water table depth
-            if(ctrl.Rep_WaterTableDepth == 1 || ctrl.RepTs_WaterTableDepth == 1)
-            CalcSoilMoistureProfile(atm, ctrl, getSoilMoist_av()->matrix[r][c], r,c);
-            */
-
-            // Tracking
-            if(ctrl.sw_trck)
-            _soilmoist1->matrix[r][c] = theta;
-
-            nsp = fForest->getNumSpecies();
-            treeheight = 0;
-
-            for(UINT4 s = 0; s < nsp ; s++)
-            {
-              p = fForest->getPropSpecies(s, r, c);
-              if(p == 0)
-              continue;//if no species j present, continue
-
-              if(s == nsp -1){ //for bare soil, water reaching the ground is pp times its proportion of the cell
-                LAI = 0;
-                emis_can = 0;
-                Temp_can = 0;
-                za = _random_roughness->matrix[r][c] + 2;
-                z0u = max<REAL8>(0.000005,_random_roughness->matrix[r][c] * 0.1);
-                zdu = _random_roughness->matrix[r][c] * 0.7;
-                z0o = 0; //no overstory
-                zdo = 0;
-              }
-              else
-              {
-                treeheight = max<REAL8>(0.01,fForest->getTreeHeight(s, r, c)); //equations only apply to 40% of the tree as per Campbell and Norman 1998
-                LAI = fForest->getLAISpecies(s, r, c);
-                BeersK = fForest->getBeersCoeff(s, r, c);
-                Temp_can = fForest->getCanopyTemp(s, r, c);
-                emis_can = fForest->getCanopyEmissivity(s, r, c);
-                za = treeheight + 2;
-                z0o = powl(treeheight,1.19)*0.057544;     //treeheight > 1 ? 0.1 : treeheight * 0.1;
-                zdo = powl(treeheight,0.98)*0.707946; //treeheight > 1 ? 0.1 : treeheight * 0.7;
-                zdu = min<double>(_random_roughness->matrix[r][c], zdo * 0.1);//min<double>(treeheight * 0.1, zdo * 0.1);
-                z0u = 0.1*zdu/0.7;
-
-              }
+        // Percolation if exceeding field capacity (L1 and L2),
+        // goes to GW in L3 (and bedrock leakage if activated)
+        // run in all cases, even if there is no ponding or channel infiltration
+        SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding,
+          gw1, gw2, gw3, leak, dt, r, c);
 
 
-              ra = CalcAerodynResist(wind, za, z0u, zdu, z0o, zdo, treeheight,
-                LAI, Ts, atm.getTemperature()->matrix[r][c], ctrl.toggle_ra,
-                true);
-                rs = CalcSoilResist(theta, r, c, ctrl.toggle_rs);
-                //rs =  1/max<double>( 0.0000000000001, ExfiltrationCapacity(theta, dt, r, c) );
+        // Tracking
+        if(ctrl.sw_trck)
+          trck.MixingV_down(*this, ctrl, d1, d2, d3, fSchan, r, c, 0);
 
-                SolveSurfaceEnergyBalance(atm, ctrl, trck, ra, rs, 0.0, BeersK, LAI,
-                  emis_can, Temp_can, nr, le, sens, grndh, snowh, mltht,
-                  Tsold, evap, ponding, theta, Ts, Tdold, p, r, c, s);
+        // Update global objects
+        if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
+          ctrl.sw_channel_infilt){
+          // Assumes proportional infiltration between channel and ponding storage
+          _Schannel->matrix[r][c] = fSchan * ponding ;
+          _ponding->matrix[r][c] = (1-fSchan) * ponding ;
+        } else
+          _ponding->matrix[r][c] = ponding;
 
+        //_GravityWater->matrix[r][c] = gw;
+        //_GrndWater->matrix[r][c] = gw;
+        _Leakage->matrix[r][c] = leak;
 
-                  _Evaporation->matrix[r][c] += evap; //evaporation at t=t+1 (weighted by p)
-                  _EvaporationS_all->matrix[r][c] += evap; //soil evaporation at t=t+1 (weighted by p)
-                  // individual component of Esoil and ET (below vegetation only, de-weighted!)
-                  if(s != nsp -1){
-                    fForest->setEsoilSpecies(s, r, c, evap/p);
-                    etc = fForest->getEvapoTransp(s, r, c);
-                    fForest->setETSpecies(s, r, c, etc + evap/p);
-                  }
+        /*
+        // Calculates the soil moisture profile to derive equivalent water table depth
+        if(ctrl.Rep_WaterTableDepth == 1 || ctrl.RepTs_WaterTableDepth == 1)
+        CalcSoilMoistureProfile(atm, ctrl, getSoilMoist_av()->matrix[r][c], r,c);
+        */
 
+        // Tracking
+        if(ctrl.sw_trck)
+          _soilmoist1->matrix[r][c] = theta;
 
-                }//for over the species
+        nsp = fForest->getNumSpecies();
+        treeheight = 0;
 
-                // Update soil moisture objects
-                _soilmoist1->matrix[r][c] = theta; //soil moisture at t=t+1
-                _soilmoist2->matrix[r][c] = theta2;
-                _soilmoist3->matrix[r][c] = theta3;
+        for(UINT4 s = 0; s < nsp ; s++) {
 
-                _netrad_srf->matrix[r][c] = nr;
-                _latheat_srf->matrix[r][c] = le;
-                _sensheat_srf->matrix[r][c] = sens;
-                _netrad_tot->matrix[r][c] = nr + _netrad_veg->matrix[r][c];
-                _latheat_tot->matrix[r][c] = le + _latheat_veg->matrix[r][c];
-                _sensheat_tot->matrix[r][c] = sens + _sensheat_veg->matrix[r][c];
-                _grndheat->matrix[r][c] = grndh;
-                _snwheat->matrix[r][c] = snowh;
-                _Temp_s_old->matrix[r][c] = Tsold;
-                _Temp_s->matrix[r][c] = Tsold; //
+          p = fForest->getPropSpecies(s, r, c);
 
-                _Temp_d->matrix[r][c] = Tdold;
+          if(p == 0)
+            continue;//if no species j present, continue
 
-                // Update surface pool
-                _ponding->matrix[r][c] += SnowOutput(atm, ctrl, trck, mltht, r, c);
+          if(s == nsp -1){ //for bare soil, water reaching the ground is pp times its proportion of the cell
+            LAI = 0;
+            emis_can = 0;
+            Temp_can = 0;
+            za = _random_roughness->matrix[r][c] + 2;
+            z0u = max<REAL8>(0.000005,_random_roughness->matrix[r][c] * 0.1);
+            zdu = _random_roughness->matrix[r][c] * 0.7;
+            z0o = 0; //no overstory
+            zdo = 0;
 
+          } else {
 
-              }//for
-            }//end omp parallel block
+            treeheight = max<REAL8>(0.01,fForest->getTreeHeight(s, r, c)); //equations only apply to 40% of the tree as per Campbell and Norman 1998
+            LAI = fForest->getLAISpecies(s, r, c);
+            BeersK = fForest->getBeersCoeff(s, r, c);
+            Temp_can = fForest->getCanopyTemp(s, r, c);
+            emis_can = fForest->getCanopyEmissivity(s, r, c);
+            za = treeheight + 2;
+            z0o = powl(treeheight,1.19)*0.057544;     //treeheight > 1 ? 0.1 : treeheight * 0.1;
+            zdo = powl(treeheight,0.98)*0.707946; //treeheight > 1 ? 0.1 : treeheight * 0.7;
+            zdu = min<double>(_random_roughness->matrix[r][c], zdo * 0.1);//min<double>(treeheight * 0.1, zdo * 0.1);
+            z0u = 0.1*zdu/0.7;
 
-            return EXIT_SUCCESS;
           }
+
+          // aerodynamic resistance
+          ra = CalcAerodynResist(wind, za, z0u, zdu, z0o, zdo, treeheight,
+            LAI, Ts, atm.getTemperature()->matrix[r][c], ctrl.toggle_ra,
+            true);
+          // soil resistance
+          rs = CalcSoilResist(theta, r, c, ctrl.toggle_rs);
+          //rs =  1/max<double>( 0.0000000000001, ExfiltrationCapacity(theta, dt, r, c) );
+
+          SolveSurfaceEnergyBalance(atm, ctrl, trck, ra, rs, 0.0, BeersK, LAI,
+            emis_can, Temp_can, nr, le, sens, grndh, snowh, mltht,
+            Tsold, evap, ponding, theta, Ts, Tdold, p, r, c, s);
+
+          _Evaporation->matrix[r][c] += evap; //evaporation at t=t+1 (weighted by p)
+          _EvaporationS_all->matrix[r][c] += evap; //soil evaporation at t=t+1 (weighted by p)
+          // individual component of Esoil and ET (below vegetation only, de-weighted!)
+          if(s != nsp -1){
+            fForest->setEsoilSpecies(s, r, c, evap/p);
+            etc = fForest->getEvapoTransp(s, r, c);
+            fForest->setETSpecies(s, r, c, etc + evap/p);
+          }
+
+
+        }//for over the species
+
+        // Update soil moisture objects
+        _soilmoist1->matrix[r][c] = theta; //soil moisture at t=t+1
+        _soilmoist2->matrix[r][c] = theta2;
+        _soilmoist3->matrix[r][c] = theta3;
+
+        _netrad_srf->matrix[r][c] = nr;
+        _latheat_srf->matrix[r][c] = le;
+        _sensheat_srf->matrix[r][c] = sens;
+        _netrad_tot->matrix[r][c] = nr + _netrad_veg->matrix[r][c];
+        _latheat_tot->matrix[r][c] = le + _latheat_veg->matrix[r][c];
+        _sensheat_tot->matrix[r][c] = sens + _sensheat_veg->matrix[r][c];
+        _grndheat->matrix[r][c] = grndh;
+        _snwheat->matrix[r][c] = snowh;
+        _Temp_s_old->matrix[r][c] = Tsold;
+        _Temp_s->matrix[r][c] = Tsold; //
+        _Temp_d->matrix[r][c] = Tdold;
+
+        // Update surface pool
+        _ponding->matrix[r][c] += SnowOutput(atm, ctrl, trck, mltht, r, c);
+
+      }//for over grid cells
+  }//end omp parallel block
+
+  return EXIT_SUCCESS;
+
+}

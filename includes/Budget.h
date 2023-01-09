@@ -132,7 +132,7 @@ struct Budget {
 			const Basin *b);
   void TotalSaturationArea(const grid* map, const Basin*b);
 
-  void MassBalanceError(const Control *ctrl);
+  void MassBalanceError(const Control *ctrl, const Tracking *trck);
 
   // (Living) vegetation stores and fluxes ------------------------------------
 

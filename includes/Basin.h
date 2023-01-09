@@ -1214,33 +1214,16 @@ public:
   // Addition tracking
   // ---------------------------------
   // -- Getters of fTracking getters
-
-  // 2H
-  grid *getd2Hcanopy(UINT4 n) const ;
-  grid *getd2HevapI(UINT4 n) const ;
-  grid *getd2HevapT(UINT4 n) const ;
-  grid *getd2HevapS(UINT4 n) const ;
-
-  // 18O
-  grid *getd18Ocanopy(UINT4 n) const ;
-  grid *getd18OevapI(UINT4 n) const ;
-  grid *getd18OevapT(UINT4 n) const ;
-  grid *getd18OevapS(UINT4 n) const ;
-
-  // Cl-
-  grid *getcClcanopy(UINT4 n) const ;
-
-  // Age
-  grid *getAgecanopy(UINT4 n) const ;
-  grid *getAgeevapI(UINT4 n) const ;
-  grid *getAgeevapT(UINT4 n) const ;
-  grid *getAgeevapS(UINT4 n) const ;
+  grid *getcanopyTracers(UINT4 n, UINT4 k) const;
+  grid *getevapSTracers(UINT4 n, UINT4 k) const;
+  grid *getevapITracers(UINT4 n, UINT4 k) const ;
+  grid *getevapTTracers(UINT4 n, UINT4 k) const ;
 
   //setters
-  void setAgecanopy(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
-  void setAgeevapS(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
-  void setAgeevapI(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
-  void setAgeevapT(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
+  void setcanopyTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
+  void setevapSTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
+  void setevapITracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
+  void setevapTTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
 };
 
 #endif /* BASIN_H_ */
