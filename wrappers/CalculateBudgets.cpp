@@ -85,16 +85,16 @@ int CalculateBudgets(){
   // ################################################################################################
   // Tracking ---------------------------------------------------------------------------------------
   if(oControl->sw_trck){
-    
+
       for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
-        if(oTracking->getTracerName(k) == "2H")
+        if(oTracking->getTracerList()[k] == "2H")
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd2Hprecip(), oAtmosphere);
-        else if(oTracking->getTracerName(k) == "18O")
+        else if(oTracking->getTracerList()[k] == "18O")
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd18Oprecip(), oAtmosphere);
-        else if(oTracking->getTracerName(k) == "Cl")
+        else if(oTracking->getTracerList()[k] == "Cl")
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getcClprecip(), oAtmosphere);
 
@@ -124,13 +124,13 @@ int CalculateBudgets(){
 
 
       //  for BasinSummary.txt
-      if(oTracking->getTracerName(k) == "2H"){
+      if(oTracking->getTracerList()[k] == "2H"){
         oBudget->InstPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                   oAtmosphere->getd2Hprecip(), oBasin);
-      } else if(oTracking->getTracerName(k) == "18O"){
+      } else if(oTracking->getTracerList()[k] == "18O"){
         oBudget->InstPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                   oAtmosphere->getd18Oprecip(), oBasin);
-      } else if(oTracking->getTracerName(k) == "Cl"){
+      } else if(oTracking->getTracerList()[k] == "Cl"){
         oBudget->InstPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                   oAtmosphere->getcClprecip(), oBasin);
       }

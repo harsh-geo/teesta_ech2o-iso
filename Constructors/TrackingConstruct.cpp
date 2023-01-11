@@ -132,8 +132,12 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     }
 
     // Create grids in each _tracers instance
-    for (unsigned int k = 0; k < _Ntrc; k++)
+    for (unsigned int k = 0; k < _Ntrc; k++){
       _tracers[k].CreateGrids(_AgeDomain) ;
+      _tracers[k]._name = _TracerList[k] ;
+    }
+
+    SetTracersStateVarsMaps(bsn, ctrl);
 
     try {
       //Partial check of maps mainly to make sure no no data is written within the valid domain

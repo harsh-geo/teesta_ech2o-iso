@@ -69,9 +69,9 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
 			// Fraction (2H and 18O)
 			// Safeguard with minimum E value to avoid diverging d_evap values
-			if(_TracerList[k] == "2H" or _TracerList[k] == "18O"){
+			if(_TracerList[k] == "2H" || _TracerList[k] == "18O"){
 
-				if(ctrl.sw_frac and V_new/V_old <0.999) {
+				if(ctrl.sw_frac && V_new/V_old <0.999) {
 
 					if(_TracerList[k] == "2H")
 						iso = 0 ;
@@ -120,7 +120,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			// Fraction (2H and 18O)
 			// Safeguard with minimum E value to avoid diverging d_evap values
     	if(ctrl.sw_frac && V_new/V_old <0.999 &&
-					(_TracerList[k] == "2H" or _TracerList[k] == "18O")) {
+					(_TracerList[k] == "2H" || _TracerList[k] == "18O")) {
 
 				if(_TracerList[k] == "2H")
 					iso = 0 ;
@@ -154,7 +154,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 					Trc_evap.push_back((d_TBevap*evapS_TB+d_MWevap*evapS_MW)/evapS);
 
 
-			} else if(_TracerList[k] == "2H" or _TracerList[k] == "18O") {
+			} else if(_TracerList[k] == "2H" || _TracerList[k] == "18O") {
 				// If no fractionation or negligible E, only update E
 				Trc_evap.push_back(evapS > RNDOFFERR ?
 					(evapS_TB*_tracers[k]._soilTB1->matrix[r][c] +
@@ -194,7 +194,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
       	_tracers[k]._soilTB1->matrix[r][c] = InputMix(V_TBnew, _tracers[k]._soilTB1->matrix[r][c],
 					min<double>(theta_MW1*d1 - V_TBnew, V_MWnew),	_tracers[k]._soilMW1->matrix[r][c]) ;
 
-				if((_TracerList[k] == "2H" or _TracerList[k] == "18O") &&
+				if((_TracerList[k] == "2H" || _TracerList[k] == "18O") &&
 						abs(_tracers[k]._soilTB1->matrix[r][c])>100)
 					cout << r << " " << c << " " << _TracerList[k] <<
 	  			"| dTB1_new:" << _tracers[k]._soilTB1->matrix[r][c] << "| dTB1_old:" << C_old <<

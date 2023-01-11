@@ -71,9 +71,11 @@ class Tracking {
   //Destructor
   ~Tracking();
 
+  // Stack vectors of report flags
+  int SetReportFlagsTrck(Control &ctrl) ;
+
   // Assign initial value
   void SetTracersStateVarsMaps(Basin &bas, Control &ctrl) ;
-
 
   void MixingV_down(Basin &bsn, Control &ctrl,
 		    double &d1, double &d2, double &d3, REAL8 fSchan, //double &fc,
@@ -136,7 +138,7 @@ class Tracking {
   }
 
   string getTracerName(UINT4 n) const {
-    return _tracers[n].name ;
+    return _tracers[n]._name ;
   }
 
   vector<string> getTracerList() const {

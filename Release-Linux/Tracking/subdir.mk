@@ -19,6 +19,7 @@ CPP_SRCS += \
 ../Tracking/MixingV_snow.cpp \
 ../Tracking/MixingV_through.cpp \
 ../Tracking/OutletVals.cpp \
+../Tracking/SetReportFlagsTrck.cpp \
 ../Tracking/SetTracersStateVarsMaps.cpp
 
 OBJS += \
@@ -37,6 +38,7 @@ OBJS += \
 ./Tracking/MixingV_snow.o \
 ./Tracking/MixingV_through.o \
 ./Tracking/OutletVals.o \
+./Tracking/SetReportFlagsTrck.o \
 ./Tracking/SetTracersStateVarsMaps.o
 
 CPP_DEPS += \
@@ -55,6 +57,7 @@ CPP_DEPS += \
 ./Tracking/MixingV_snow.d \
 ./Tracking/MixingV_through.d \
 ./Tracking/OutletVals.d \
+./Tracking/SetReportFlagsTrck.d \
 ./Tracking/SetTracersStateVarsMaps.d
 
 # Each subdirectory must supply rules for building sources it contributes

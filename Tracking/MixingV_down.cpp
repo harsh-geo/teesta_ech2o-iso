@@ -45,8 +45,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double SnowtoSrf = 0;
   double FinSrf = 0;
   double pond_old = 0;
-  double Trc_srf = 0;
-  double Trc_in = 0 ;
+  vector<double> Trc_srf(_Ntrc) ;
+	double Trc_in = 0 ;
 
   double Inftot = bsn.getFluxInfilt()->matrix[r][c] * ctrl.dt;
   double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c] * ctrl.dt;
@@ -84,10 +84,15 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     // L3: Percolation only from mobile water water in L2 (MW2toL3 = L2toL3).
   }
 
+	// if(SrftoL1>0)
+	// 	cout << r << " " << c << " step = " << step << " : SrftoL1 = " << SrftoL1 <<
+	// 		", channel width = " << bsn.getChannelWidth()->matrix[r][c] << endl ;
+
   //double d_old = 0;
 	for (unsigned int k = 0; k < _Ntrc ; k++){
 
-    if(step==0){
+		if(step==0){
+			// reinitialize
     	_tracers[k]._snowmelt->matrix[r][c] = sqrt(-1) ;
     	_tracers[k]._infilt->matrix[r][c] = sqrt(-1) ;
       _tracers[k]._GW1toChn->matrix[r][c] = sqrt(-1) ;
@@ -99,26 +104,27 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
 		// Signature of surface water to be used: ponding, except
 		// if channel and channel infiltration allowed
-    if (step == 0 and ctrl.sw_channel_infilt and
-     ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0)
-      Trc_srf = fSchan * _tracers[k]._channel->matrix[r][c] + \
+    if (step == 0 && ctrl.sw_channel_infilt &&
+     ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0)
+      Trc_srf[k] = fSchan * _tracers[k]._channel->matrix[r][c] + \
 				(1-fSchan)*_tracers[k]._ponding->matrix[r][c];
     else
-      Trc_srf = _tracers[k]._ponding->matrix[r][c];
+      Trc_srf[k] = _tracers[k]._ponding->matrix[r][c];
 
   	// Infiltration signature: surface value initially
-  	if(step == 0 and SrftoL1 > RNDOFFERR)
-      _tracers[k]._infilt->matrix[r][c] = Trc_srf ;
+  	if(step == 0 && SrftoL1 > RNDOFFERR)
+      _tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
     // Reinfiltration mixing if needed
-  	if(step == 1 and SrftoL1 > RNDOFFERR){
+  	if(step == 1 && SrftoL1 > RNDOFFERR){
     	// Reinfiltration signal mixes with previous infiltration
     	if(Inftot > SrftoL1)
       	_tracers[k]._infilt->matrix[r][c] = InputMix(Inftot - SrftoL1,
-          _tracers[k]._infilt->matrix[r][c], SrftoL1, Trc_srf) ;
+          _tracers[k]._infilt->matrix[r][c], SrftoL1, Trc_srf[k]) ;
       else // reinfiltration only (no previous infiltration here)
-        _tracers[k]._infilt->matrix[r][c] = Trc_srf ;
+        _tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
 
     }
+
 	}
 
 	// === Surface --------------------------------------------------
@@ -158,8 +164,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   }
 
   // === Only if initial infitlration or reinfilt + non-channel
-  if(step == 0 or (step==1 and ctrl.sw_reinfilt and
-   !(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0))){
+  if(step == 0 || (step==1 && ctrl.sw_reinfilt)) { //&&
+   //!(ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0))){
 
 		 // Loop on tracer types
 		for (unsigned int k = 0; k < _Ntrc ; k++){
@@ -168,10 +174,22 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 			if (!ctrl.sw_TPD){
 
 				// Layer 1
-				if(SrftoL1>RNDOFFERR)
+				if(SrftoL1>RNDOFFERR){
+
+					// cout << _TracerList[k] << ", C_ponding = " <<
+					// 		_tracers[k]._ponding->matrix[r][c] << ", C_infilttot = " <<
+					// 		_tracers[k]._infilt->matrix[r][c] << ", C_infilt = " <<
+					// 		_tracers[k]._infilt->matrix[r][c] << ", C_L1 = " <<
+					// 		_tracers[k]._soilL1->matrix[r][c] << ", CL1new = " ;
+
 					_tracers[k]._soilL1->matrix[r][c] = \
 				 		InOutMix(theta1_old*d1, _tracers[k]._soilL1->matrix[r][c],
-					 		SrftoL1, Trc_srf, L1toL2, mixmod);
+					 		SrftoL1, Trc_srf[k], L1toL2, mixmod);
+
+					// cout << _tracers[k]._soilL1->matrix[r][c] << endl ;
+
+				}
+
 
 				// Layer 2
 				if (L1toL2 > RNDOFFERR)
@@ -186,7 +204,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 					 		L2toL3, _tracers[k]._soilL2->matrix[r][c], Leak, mixmod);
 
 					// Recharge...to be updated (it's not only L2 to L3)?
-					if(step == 0 or (step == 1 and bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
+					if(step == 0 || (step == 1 && bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
 						_tracers[k]._recharge->matrix[r][c] = _tracers[k]._soilL2->matrix[r][c] ;
 					else
 			  		_tracers[k]._recharge->matrix[r][c] = \
@@ -204,7 +222,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       		//d_old = _d2H_TB1->matrix[r][c];
 	       	_tracers[k]._soilTB1->matrix[r][c] = \
 				 		InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
-	         	_tracers[k]._soilTB1->matrix[r][c], SrftoTB1, Trc_srf);
+	         	_tracers[k]._soilTB1->matrix[r][c], SrftoTB1, Trc_srf[k]);
 
 					 /*	if(abs(_d2H_TB1->matrix[r][c])>300)
 		  	 		cout << r << " " << c << "| d2H " <<
@@ -216,10 +234,10 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	         	_tracers[k]._soilMW1->matrix[r][c] = \
 							std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	         		InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1,
-								_tracers[k]._soilMW1->matrix[r][c], SrftoMW1, Trc_srf,
-									L1toL2, mixmod) : Trc_srf ;
+								_tracers[k]._soilMW1->matrix[r][c], SrftoMW1, Trc_srf[k],
+									L1toL2, mixmod) : Trc_srf[k] ;
 
-					/*	if(abs(_d2H_MW1->matrix[r][c])>300) // or (r==40 and c==92))
+					/*	if(abs(_d2H_MW1->matrix[r][c])>300) // or (r==40 && c==92))
 		  		cout << r << " " << c << "| d2H " <<
 		    	"| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
 		    	"| dSrf:" << d2Hsurf << "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
@@ -247,7 +265,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 						InOutMix(theta3_old*d3, _tracers[k]._soilL3->matrix[r][c],
     					L2toL3, _tracers[k]._soilMW2->matrix[r][c], Leak, mixmod);
 
-    			if(step == 0 or (step == 1 and bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
+    			if(step == 0 || (step == 1 && bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
       			_tracers[k]._recharge->matrix[r][c] = _tracers[k]._soilMW2->matrix[r][c] ;
     			else
       			_tracers[k]._recharge->matrix[r][c] = \
@@ -259,7 +277,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 			} // end if/else ctrl.sw_TPD
 
   		// -- Leakage : only if first infiltration (in SolveSurfaceFluxes)
-			if(step == 0 and Leak > RNDOFFERR){
+			if(step == 0 && Leak > RNDOFFERR){
     		_tracers[k]._leakage->matrix[r][c] = _tracers[k]._soilL3->matrix[r][c];
 				/*
 				if(ctrl.sw_2H)

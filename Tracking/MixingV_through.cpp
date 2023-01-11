@@ -45,14 +45,14 @@ void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
 	// loop on _tracers --------------------------------------------
 	for (unsigned int k = 0; k < _Ntrc; k++){
 
+		C_in = 0.0 ;
+
   	if(_TracerList[k] == "2H") // Deuterium
 			C_in = atm.getd2Hprecip()->matrix[r][c] ;
-		else if(_TracerList[k] == "18O") // Oxygen 18
-			C_in = atm.getd2Hprecip()->matrix[r][c] ;
-		else if(_TracerList[k] == "Cl") // Chloride
-			C_in = atm.getd2Hprecip()->matrix[r][c] ;
-		else
-			C_in = 0.0 ;
+		if(_TracerList[k] == "18O") // Oxygen 18
+			C_in = atm.getd18Oprecip()->matrix[r][c] ;
+		if(_TracerList[k] == "Cl") // Chloride
+			C_in = atm.getcClprecip()->matrix[r][c] ;
 
     _tracers[k]._ponding->matrix[r][c] = pond_old > RNDOFFERR ?
       	InputMix(pond_old, _tracers[k]._ponding->matrix[r][c],

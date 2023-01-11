@@ -39,7 +39,7 @@ using namespace std;
 
 struct Tracer {
 
-  string name ;
+  string _name ;
 
   //Spatial distribution of tracked signatures (d2H, d18O, age) in the compartments
 

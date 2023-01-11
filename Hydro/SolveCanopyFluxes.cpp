@@ -541,6 +541,12 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 							for (unsigned int k = 0; k < trck.getNumTracers(); k++){
 
+								// if(trck.getTracerList()[k]=="2H")
+								// cout << trck.getTracerList()[k] << ": (" << r << " " << c << ") -> "
+								// 	<< trck.getsoilTracersL1(k)->matrix[r][c] << " (L1), "
+								// 	<< trck.getsoilTracersL2(k)->matrix[r][c] << " (L2), "
+								// 	<< trck.getsoilTracersL3(k)->matrix[r][c] << " (L3)" << endl ;
+
 								if(trck.getTracerList()[k] != "Cl"){
 									fForest->setevapTTracers(s, k, r, c,
 										transp <= RNDOFFERR ? sqrt(-1) :

@@ -724,7 +724,7 @@ if (oControl->Rep_TranspiL3acc)
     }
 */
   }
-  
+
 
   return EXIT_SUCCESS;
 }
@@ -1191,7 +1191,7 @@ int Report2Ts(){
   if (oControl->RepTs_GW2toChn){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "GW2toChn.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxGW1toChn(),
+    oReport->ReportTimeSeries(oBasin->getFluxGW2toChn(),
             oControl->path_ResultsFolder + "GW2toChn.tab",
             oControl->current_ts_count);
   }

@@ -123,57 +123,59 @@ int CreateWorld(char* argv[]){
     ofVegSummary << "\n";
   }
 
-  // == Tracking Summaries ==========================================================
+  // == Tracking Reports and Summaries =========================================
   // ---
   if(oControl->sw_trck){
 
     vector<string> TrcNames = oTracking->getTracerList() ;
     ofTrcSummary.clear() ;
 
+    oTracking->SetReportFlagsTrck(*oControl);
+
     for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
-    try{
-      ofTrcSummary.push_back(make_shared<ofstream>((oControl->path_ResultsFolder +
-        "Basin"+TrcNames[k]+"Summary.txt").c_str()));
-      if(!(*ofTrcSummary[k]))
-      	throw std::ios::failure("Error opening Basin"+TrcNames[k]+"Summary.txt buffer\n");
+      try{
+        ofTrcSummary.push_back(make_shared<ofstream>((oControl->path_ResultsFolder +
+          "Basin"+TrcNames[k]+"Summary.txt").c_str()));
+        if(!(*ofTrcSummary[k]))
+        	throw std::ios::failure("Error opening Basin"+TrcNames[k]+"Summary.txt buffer\n");
 
-    }catch(const std::exception &e){
-      cout << e.what() << endl;
-      throw;
+      }catch(const std::exception &e){
+        cout << e.what() << endl;
+        throw;
+      }
+      // Headers for Basin*Summary
+      *ofTrcSummary[k] << "Precip\t";
+      *ofTrcSummary[k] << "Intrcp\t";
+      *ofTrcSummary[k] << "Snpack\t";
+      *ofTrcSummary[k] << "Snmelt\t";
+      *ofTrcSummary[k] << "Surface\t";
+      *ofTrcSummary[k] << "Infilt\t";
+      *ofTrcSummary[k] << "Soil\t";
+      *ofTrcSummary[k] << "SoilL1\t";
+      *ofTrcSummary[k] << "SoilL2\t";
+      *ofTrcSummary[k] << "SoilL3\t";
+      *ofTrcSummary[k] << "RootW\t";
+      *ofTrcSummary[k] << "GrndW\t";
+      *ofTrcSummary[k] << "ET\t";
+      *ofTrcSummary[k] << "EvapI\t";
+      *ofTrcSummary[k] << "EvapS\t";
+      *ofTrcSummary[k] << "EvapT\t";
+      *ofTrcSummary[k] << "Rchrge\t";
+      *ofTrcSummary[k] << "Leakage\t";
+      *ofTrcSummary[k] << "SrftoCh\t";
+      *ofTrcSummary[k] << "GW1toCh\t";
+      *ofTrcSummary[k] << "GW2toCh\t";
+      *ofTrcSummary[k] << "GW3toCh\t";
+      *ofTrcSummary[k] << "SrfOut\t";
+      *ofTrcSummary[k] << "GW1Out\t";
+      *ofTrcSummary[k] << "GW2Out\t";
+      *ofTrcSummary[k] << "GW3Out\t";
+      *ofTrcSummary[k] << "MBErr\n";
     }
-    // Headers for Basin*Summary
-    *ofTrcSummary[k] << "Precip\t";
-    *ofTrcSummary[k] << "Intrcp\t";
-    *ofTrcSummary[k] << "Snpack\t";
-    *ofTrcSummary[k] << "Snmelt\t";
-    *ofTrcSummary[k] << "Surface\t";
-    *ofTrcSummary[k] << "Infilt\t";
-    *ofTrcSummary[k] << "Soil\t";
-    *ofTrcSummary[k] << "SoilL1\t";
-    *ofTrcSummary[k] << "SoilL2\t";
-    *ofTrcSummary[k] << "SoilL3\t";
-    *ofTrcSummary[k] << "RootW\t";
-    *ofTrcSummary[k] << "GrndW\t";
-    *ofTrcSummary[k] << "ET\t";
-    *ofTrcSummary[k] << "EvapI\t";
-    *ofTrcSummary[k] << "EvapS\t";
-    *ofTrcSummary[k] << "EvapT\t";
-    *ofTrcSummary[k] << "Rchrge\t";
-    *ofTrcSummary[k] << "Leakage\t";
-    *ofTrcSummary[k] << "SrftoCh\t";
-    *ofTrcSummary[k] << "GW1toCh\t";
-    *ofTrcSummary[k] << "GW2toCh\t";
-    *ofTrcSummary[k] << "GW3toCh\t";
-    *ofTrcSummary[k] << "SrfOut\t";
-    *ofTrcSummary[k] << "GW1Out\t";
-    *ofTrcSummary[k] << "GW2Out\t";
-    *ofTrcSummary[k] << "GW3Out\t";
-    *ofTrcSummary[k] << "MBErr\n";
   }
-}
 
-// ----------------------------------------------------
+  // ----------------------------------------------------
 
   return EXIT_SUCCESS;
 }

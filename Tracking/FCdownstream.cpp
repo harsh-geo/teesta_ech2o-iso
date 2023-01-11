@@ -38,7 +38,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 
 			// Lateral groundwater signature routing in L1
 			if(bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
-				if(_TracerList[k] == "fGWlat1" or _TracerList[k] == "fGWlat") // this tracer tags lateral GW flow in L1
+				if(_TracerList[k] == "fGWlat1" || _TracerList[k] == "fGWlat") // this tracer tags lateral GW flow in L1
 					_tracers[k]._FLattoGW1->matrix[rr][cc] += \
 					bsn.getFluxGW1toLat()->matrix[r][c] * ctrl.dt * 1 ;
 				else
@@ -48,7 +48,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 
 			// Lateral groundwater signature routing in L2
 			if(bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
-					if(_TracerList[k] == "fGWlat2" or _TracerList[k] == "fGWlat") // this tracer tags lateral GW flow in L2
+					if(_TracerList[k] == "fGWlat2" || _TracerList[k] == "fGWlat") // this tracer tags lateral GW flow in L2
 						_tracers[k]._FLattoGW2->matrix[rr][cc] += bsn.getFluxGW2toLat()->matrix[r][c] * ctrl.dt * 1 ;
 					else
 						_tracers[k]._FLattoGW2->matrix[rr][cc] += \
@@ -57,7 +57,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 
 			// Lateral groundwater signature routing in L3
 			if(bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt > RNDOFFERR){
-					if(_TracerList[k] == "fGWlat3" or _TracerList[k] == "fGWlat") // this tracer tags lateral GW flow in L3
+					if(_TracerList[k] == "fGWlat3" || _TracerList[k] == "fGWlat") // this tracer tags lateral GW flow in L3
 						_tracers[k]._FLattoGW3->matrix[rr][cc] += bsn.getFluxGW3toLat()->matrix[r][c] * ctrl.dt * 1 ;
 					else
 						_tracers[k]._FLattoGW3->matrix[rr][cc] += \

@@ -183,7 +183,6 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding,
           gw1, gw2, gw3, leak, dt, r, c);
 
-
         // Tracking
         if(ctrl.sw_trck)
           trck.MixingV_down(*this, ctrl, d1, d2, d3, fSchan, r, c, 0);

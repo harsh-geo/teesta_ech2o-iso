@@ -33,7 +33,8 @@
 void Tracking::SetTracersStateVarsMaps(Basin &bas, Control &ctrl){
 
   //UINT4 r,c;
-  string fn;
+  string fn_snowpack, fn_surface ;
+  string fn_soilL1, fn_soilL2, fn_soilL3;
 
   //for PCRASTER maps
 
@@ -42,127 +43,85 @@ void Tracking::SetTracersStateVarsMaps(Basin &bas, Control &ctrl){
 
       for (unsigned int k = 0; k < _Ntrc; k++) {
 
-        //loads the maps to their respective grids
+        //loads the maps to their respective grids, for
+        // d2H, d18O, Age and cl
+        if(_TracerList[k] == "2H" || _TracerList[k] == "18O" ||
+           _TracerList[k] == "Cl" || _TracerList[k] == "Age"){
 
-        // Snowpack : initialize only for non-virtual tracers
-        if(_TracerList[k] == "2H")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d2H_snowpack ;
-        if(_TracerList[k] == "18O")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d18O_snowpack ;
-        if(_TracerList[k] == "Cl")
-          fn = ctrl.path_BasinFolder+ctrl.fn_cCl_snowpack ;
-        if(_TracerList[k] == "Age")
-          fn = ctrl.path_BasinFolder+ctrl.fn_Age_snowpack ;
+          if(_TracerList[k] == "2H"){
+            fn_snowpack = ctrl.path_BasinFolder+ctrl.fn_d2H_snowpack ;
+            fn_surface = ctrl.path_BasinFolder+ctrl.fn_d2H_surface ;
+            fn_soilL1 = ctrl.path_BasinFolder+ctrl.fn_d2H_soilL1 ;
+            fn_soilL2 = ctrl.path_BasinFolder+ctrl.fn_d2H_soilL2 ;
+            fn_soilL3 = ctrl.path_BasinFolder+ctrl.fn_d2H_soilL3 ;
+          }
 
-        if(_TracerList[k] == "2H" or _TracerList[k] == "18O" or
-           _TracerList[k] == "Cl" or _TracerList[k] == "Age"){
-          if(_tracers[k]._snowpack->PCRMap2grid(fn) ==-1)
-            throw fn;
-        }
+          if(_TracerList[k] == "18O"){
+            fn_snowpack = ctrl.path_BasinFolder+ctrl.fn_d18O_snowpack ;
+            fn_surface = ctrl.path_BasinFolder+ctrl.fn_d18O_surface ;
+            fn_soilL1 = ctrl.path_BasinFolder+ctrl.fn_d18O_soilL1 ;
+            fn_soilL2 = ctrl.path_BasinFolder+ctrl.fn_d18O_soilL2 ;
+            fn_soilL3 = ctrl.path_BasinFolder+ctrl.fn_d18O_soilL3 ;
+          }
 
-        // surface : initialize only for non-virtual tracers
-        if(_TracerList[k] == "2H")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d2H_surface ;
-        if(_TracerList[k] == "18O")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d18O_surface ;
-        if(_TracerList[k] == "Cl")
-          fn = ctrl.path_BasinFolder+ctrl.fn_cCl_surface ;
-        if(_TracerList[k] == "Age")
-          fn = ctrl.path_BasinFolder+ctrl.fn_Age_surface ;
+          if(_TracerList[k] == "Age"){
+            fn_snowpack = ctrl.path_BasinFolder+ctrl.fn_Age_snowpack ;
+            fn_surface = ctrl.path_BasinFolder+ctrl.fn_Age_surface ;
+            fn_soilL1 = ctrl.path_BasinFolder+ctrl.fn_Age_soilL1 ;
+            fn_soilL2 = ctrl.path_BasinFolder+ctrl.fn_Age_soilL2 ;
+            fn_soilL3 = ctrl.path_BasinFolder+ctrl.fn_Age_soilL3 ;
+          }
 
-        if(_TracerList[k] == "2H" or _TracerList[k] == "18O" or
-           _TracerList[k] == "Cl" or _TracerList[k] == "Age"){
-          if(_tracers[k]._ponding->PCRMap2grid(fn) ==-1)
-            throw fn;
-          if(_tracers[k]._channel->PCRMap2grid(fn) ==-1)
-            throw fn;
-        }
+          if(_TracerList[k] == "Cl"){
+            fn_snowpack = ctrl.path_BasinFolder+ctrl.fn_cCl_snowpack ;
+            fn_surface = ctrl.path_BasinFolder+ctrl.fn_cCl_surface ;
+            fn_soilL1 = ctrl.path_BasinFolder+ctrl.fn_cCl_soilL1 ;
+            fn_soilL2 = ctrl.path_BasinFolder+ctrl.fn_cCl_soilL2 ;
+            fn_soilL3 = ctrl.path_BasinFolder+ctrl.fn_cCl_soilL3 ;
+          }
 
-        // soilL1 : initialize only for non-virtual tracers
-        if(_TracerList[k] == "2H")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d2H_soilL1 ;
-        if(_TracerList[k] == "18O")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d18O_soilL1 ;
-        if(_TracerList[k] == "Cl")
-          fn = ctrl.path_BasinFolder+ctrl.fn_cCl_soilL1 ;
-        if(_TracerList[k] == "Age")
-          fn = ctrl.path_BasinFolder+ctrl.fn_Age_soilL1 ;
+        //   cout <<  fn_snowpack << endl ;
+        //   cout << fn_surface  << endl ;
+        //   cout << fn_soilL1  << endl ;
+        //   cout << fn_soilL2  << endl ;
+        // cout << fn_soilL3  << endl ;
 
-        if(_TracerList[k] == "2H" or _TracerList[k] == "18O" or
-           _TracerList[k] == "Cl" or _TracerList[k] == "Age"){
-          if(_tracers[k]._soilL1->PCRMap2grid(fn) ==-1)
-            throw fn;
-        }
 
-        // soilL2 : initialize only for non-virtual tracers
-        if(_TracerList[k] == "2H")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d2H_soilL2 ;
-        if(_TracerList[k] == "18O")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d18O_soilL2 ;
-        if(_TracerList[k] == "Cl")
-          fn = ctrl.path_BasinFolder+ctrl.fn_cCl_soilL2 ;
-        if(_TracerList[k] == "Age")
-          fn = ctrl.path_BasinFolder+ctrl.fn_Age_soilL2 ;
+          // Snowpack
+          if(_tracers[k]._snowpack->PCRMap2grid(fn_snowpack) ==-1)
+            throw fn_snowpack ;
+          // Surface (ponding and channel use th esame initial value)
+          if(_tracers[k]._ponding->PCRMap2grid(fn_surface) == -1 ||
+            _tracers[k]._channel->PCRMap2grid(fn_surface) == -1 )
+            throw fn_surface;
+          // soil L1
+          if(_tracers[k]._soilL1->PCRMap2grid(fn_soilL1) ==-1)
+            throw fn_soilL1;
+          // soil L2
+          if(_tracers[k]._soilL2->PCRMap2grid(fn_soilL2) ==-1)
+            throw fn_soilL2;
+          // soil L3
+          if(_tracers[k]._soilL3->PCRMap2grid(fn_soilL3) ==-1)
+            throw fn_soilL3;
 
-        if(_TracerList[k] == "2H" or _TracerList[k] == "18O" or
-           _TracerList[k] == "Cl" or _TracerList[k] == "Age"){
-          if(_tracers[k]._soilL2->PCRMap2grid(fn) ==-1)
-            throw fn;
-        }
+        } // end if 2H, d18O...
 
-        // soilL3 : initialize only for non-virtual tracers
-        if(_TracerList[k] == "2H")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d2H_soilL3 ;
-        if(_TracerList[k] == "18O")
-          fn = ctrl.path_BasinFolder+ctrl.fn_d18O_soilL3 ;
-        if(_TracerList[k] == "Cl")
-          fn = ctrl.path_BasinFolder+ctrl.fn_cCl_soilL3 ;
-        if(_TracerList[k] == "Age")
-          fn = ctrl.path_BasinFolder+ctrl.fn_Age_soilL3 ;
-
-        if(_TracerList[k] == "2H" or _TracerList[k] == "18O" or
-           _TracerList[k] == "Cl" or _TracerList[k] == "Age"){
-          if(_tracers[k]._soilL3->PCRMap2grid(fn) ==-1)
-            throw fn;
-        }
-
-        // if(_TracerList[k] != "2H" && _TracerList[k] && "18O" or
-        //    _TracerList[k] == "Cl" or _TracerList[k] == "Age"){
+        // if(_TracerList[k] != "2H" && _TracerList[k] && "18O" ||
+        //    _TracerList[k] == "Cl" || _TracerList[k] == "Age"){
         // for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
         //
       	// 	r = _vSortedGrid.cells[j].row;
       	// 	c = _vSortedGrid.cells[j].col;
 
-        /*// Initial age
-        fn.str(""); fn << "age_" << j << ".map";
-        if(_tracers[k]._AGE->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
-          throw fn.str();
-        // Basal area
-        fn.str(""); fn << "bas_" << j << ".map";
-        if(_tracers[k]._BasalArea->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
-          throw fn.str();
-        // Initial height
-        fn.str(""); fn << "hgt_" << j << ".map";
-        if(_tracers[k]._Height->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
-          throw fn.str();
-        // Initial stem density
-        fn.str(""); fn << "ntr_" << j << ".map";
-        if(_tracers[k]._StemDensity->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
-          throw fn.str();
-        // Initial root density
-        fn.str(""); fn << "root_" << j << ".map";
-        if(_tracers[k]._RootMass->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
-          throw fn.str();
-*/
-      }
-    }
+      } // end loop tracers
+    } // end if csf
     else{
 
       cerr << "Reading forest state vars from maps not implemented yet for ascii maps. Pleas, use csf (PCRASTER) maps" << endl;
       exit(EXIT_FAILURE);
     }
   }catch(string &e){
-    cerr << "Initial forest map " << e << " not found" << endl;
+    cerr << "Initial tracking map " << e << " not found" << endl;
     exit(EXIT_FAILURE);
   }
 
