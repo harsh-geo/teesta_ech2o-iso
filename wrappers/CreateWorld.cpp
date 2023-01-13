@@ -127,18 +127,25 @@ int CreateWorld(char* argv[]){
   // ---
   if(oControl->sw_trck){
 
-    vector<string> TrcNames = oTracking->getTracerList() ;
     ofTrcSummary.clear() ;
-
-    oTracking->SetReportFlagsTrck(*oControl);
+    string nameTrc ;
 
     for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
       try{
+        if(oTracking->getTracerList()[k] == "2H")
+          nameTrc = "d2H" ;
+        else if(oTracking->getTracerList()[k] == "18O")
+          nameTrc = "d18O" ;
+        else if(oTracking->getTracerList()[k] == "Cl")
+          nameTrc = "cCl" ;
+        else
+          nameTrc = oTracking->getTracerList()[k] ;
+
         ofTrcSummary.push_back(make_shared<ofstream>((oControl->path_ResultsFolder +
-          "Basin"+TrcNames[k]+"Summary.txt").c_str()));
+          "Basin"+nameTrc+"Summary.txt").c_str()));
         if(!(*ofTrcSummary[k]))
-        	throw std::ios::failure("Error opening Basin"+TrcNames[k]+"Summary.txt buffer\n");
+        	throw std::ios::failure("Error opening Basin"+nameTrc+"Summary.txt buffer\n");
 
       }catch(const std::exception &e){
         cout << e.what() << endl;

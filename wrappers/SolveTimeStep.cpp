@@ -37,7 +37,7 @@ int SolveTimeStep(){
 
   //stringstream stream, stream2, stream3, stream4;
   //auto t0 = chrono::system_clock::now();
-  
+
   //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
 
   oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
@@ -111,111 +111,25 @@ int SolveTimeStep(){
 
     for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
-
-      if(TracerNames[k]=="2H"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_d2H_soilUp || oControl->RepTs_d2H_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_d2H_soilAv || oControl->RepTs_d2H_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="18O"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_d18O_soilUp || oControl->RepTs_d18O_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_d18O_soilAv || oControl->RepTs_d18O_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="Cl"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_cCl_soilUp || oControl->RepTs_cCl_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_cCl_soilAv || oControl->RepTs_cCl_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="Age"){
-        // Increment age by one time step duration
+      // Increment age by one time step duration
+      if(TracerNames[k]=="Age")
         oTracking->IncrementAge(*oBasin, *oControl, k);
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_Age_soilUp || oControl->RepTs_Age_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_Age_soilAv || oControl->RepTs_Age_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fMelt"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_fMelt_soilUp || oControl->RepTs_fMelt_soilUp)
-           oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_fMelt_soilAv || oControl->RepTs_fMelt_soilAv)
-         oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWlat"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_fGWlat_soilUp || oControl->RepTs_fGWlat_soilUp)
-      	  oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_fGWlat_soilAv || oControl->RepTs_fGWlat_soilAv)
-      	  oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWlat1"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_fGWlat1_soilUp || oControl->RepTs_fGWlat1_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_fGWlat1_soilAv || oControl->RepTs_fGWlat1_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWlat2"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_fGWlat2_soilUp || oControl->RepTs_fGWlat2_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_fGWlat2_soilAv || oControl->RepTs_fGWlat2_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWlat3"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-        if(oControl->Rep_fGWlat3_soilUp || oControl->RepTs_fGWlat3_soilUp)
-	         oTracking->CalcTrcksoil_12(*oBasin, k);
-        if(oControl->Rep_fGWlat3_soilAv || oControl->RepTs_fGWlat3_soilAv)
-	       oTracking->CalcTrcksoil_Av(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWseep"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWseep1"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWseep2"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-      }
-
-      if(TracerNames[k]=="fGWseep3"){
-        // In any case, get the groundwater signature
-        oTracking->CalcTrcksoil_GW(*oBasin, k);
-      }
-    }
-  }
+        
+      // In except for seepage tracers, get the groundwater signature
+      // and (if reported) L1L2 or whole subsurface averages
+      if(TracerNames[k]=="2H" || TracerNames[k]=="18O" ||
+        TracerNames[k]=="Cl" || TracerNames[k]=="Age" ||
+        TracerNames[k]=="fMelt" || TracerNames[k]=="fGWlat" ||
+        TracerNames[k]=="fGWlat1" || TracerNames[k]=="fGWlat2" ||
+        TracerNames[k]=="fGWlat3"){
+          oTracking->CalcTrcksoil_GW(*oBasin, k);
+          if(oControl->Rep_Trc_soilUp[k] || oControl->RepTs_Trc_soilUp[k])
+	          oTracking->CalcTrcksoil_12(*oBasin, k);
+          if(oControl->Rep_Trc_soilAv[k] || oControl->RepTs_Trc_soilAv[k])
+	         oTracking->CalcTrcksoil_Av(*oBasin, k);
+         } // end if
+      } // end loop on species
+    } // end trck
 
   return EXIT_SUCCESS;
 }

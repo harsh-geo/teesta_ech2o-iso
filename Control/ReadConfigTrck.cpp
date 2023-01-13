@@ -42,7 +42,15 @@ int Control::ReadConfigTrck(string confilename,
   string MapOutputType, string TsOutputType)
 {
 
+  int Ntrc = 0;
+  vector<string> AllTrc = {"2H","18O","Cl","Age","fMelt",
+                  "fGWlat","fGWlat1","fGWlat2","fGWlat3",
+                  "fGWseep","fGWseep1","fGWseep2","fGWseep3"};
+  bool read = false ;
+  string nameTrc ;
+
   try{
+
     ConfigFile ConfigTrck(confilename);
 
     sw_2H = ConfigTrck.read<bool>("water_2H"); // deuterium signature
@@ -59,12 +67,14 @@ int Control::ReadConfigTrck(string confilename,
     sw_fGWseep2 = ConfigTrck.read<bool>("water_fGWseep2"); // fraction of water that once seeped from L2
     sw_fGWseep3 = ConfigTrck.read<bool>("water_fGWseep3");// fraction of water that once seeped from L3
 
+    Ntrc = sw_2H + sw_18O + sw_Cl + sw_Age + sw_fMelt +
+      sw_fGWlat + sw_fGWlat1 + sw_fGWlat2 + sw_fGWlat3 +
+      sw_fGWseep + sw_fGWseep1 + sw_fGWseep2 + sw_fGWseep3 ;
+
     // For 2H and 18O: fractionation
     sw_frac = ConfigTrck.read<bool>("water_frac");
     // Two-pore domain option (experimental)
     sw_TPD = ConfigTrck.read<bool>("water_two-pore_domain");
-
-
 
     if(sw_frac){
       toggle_hs = ConfigTrck.read<bool>("Fractionation_surface_relhum");
@@ -75,6 +85,7 @@ int Control::ReadConfigTrck(string confilename,
     toggle_mix = ConfigTrck.read<int>("Mixing_mode");
 
     if(sw_TPD){
+
       ConfigTrck.readInto(fn_psi_MW, "MobileWater_Transition_Head");
       //psiMW = ConfigTrck.read<float>("MobileWater_Transition_Head");
 
@@ -92,619 +103,289 @@ int Control::ReadConfigTrck(string confilename,
       //
     }
 
+    for (unsigned int k = 0; k < AllTrc.size(); k++){
 
-    if(sw_2H){
+      read = false ;
 
-      // Precipitation input
-      ConfigTrck.readInto(fn_d2H_precip, "d2H_precip");
-      // Initial values
-      //ConfigTrck.readInto(fn_d2Hcanopy, "init_d2H_canopy");
-      ConfigTrck.readInto(fn_d2H_snowpack, "init_d2H_snowpack");
-      ConfigTrck.readInto(fn_d2H_surface, "init_d2H_surface");
-      ConfigTrck.readInto(fn_d2H_soilL1, "init_d2H_soil1");
-      ConfigTrck.readInto(fn_d2H_soilL2, "init_d2H_soil2");
-      ConfigTrck.readInto(fn_d2H_soilL3, "init_d2H_soil3");
-      //ConfigTrck.readInto(fn_d2Hgroundwater, "init_d2H_groundwater");
-      //ConfigTrck.readInto(fn_d2Hchannel, "init_d2H_channel");
+      // 2H ?
+      if(AllTrc[k] == "2H" && sw_2H){
+        // Precipitation input
+        ConfigTrck.readInto(fn_d2H_precip, "d2H_precip");
+        // Initial values
+        //ConfigTrck.readInto(fn_d2Hcanopy, "init_d2H_canopy");
+        ConfigTrck.readInto(fn_d2H_snowpack, "init_d2H_snowpack");
+        ConfigTrck.readInto(fn_d2H_surface, "init_d2H_surface");
+        ConfigTrck.readInto(fn_d2H_soilL1, "init_d2H_soil1");
+        ConfigTrck.readInto(fn_d2H_soilL2, "init_d2H_soil2");
+        ConfigTrck.readInto(fn_d2H_soilL3, "init_d2H_soil3");
+        //ConfigTrck.readInto(fn_d2Hgroundwater, "init_d2H_groundwater");
+        //ConfigTrck.readInto(fn_d2Hchannel, "init_d2H_channel");
+        read = true ;
+        nameTrc = "d2H" ;
+      }
 
-      // Report maps
-      Rep_d2H_precip = ConfigTrck.read<bool>("Rep_d2H_precip");
-      Rep_d2H_canopy = ConfigTrck.read<bool>("Rep_d2H_canopy");
-      Rep_d2H_canopy_sum = ConfigTrck.read<bool>("Rep_d2H_canopy_sum");
-      Rep_d2H_snowpack = ConfigTrck.read<bool>("Rep_d2H_snowpack");
-      Rep_d2H_snowmelt = ConfigTrck.read<bool>("Rep_d2H_snowmelt");
-      Rep_d2H_ponding = ConfigTrck.read<bool>("Rep_d2H_ponding");
-      Rep_d2H_channel = ConfigTrck.read<bool>("Rep_d2H_channel");
-      Rep_d2H_infilt = ConfigTrck.read<bool>("Rep_d2H_infilt");
-      Rep_d2H_soil1 = ConfigTrck.read<bool>("Rep_d2H_soil1");
-      Rep_d2H_soil2 = ConfigTrck.read<bool>("Rep_d2H_soil2");
-      Rep_d2H_soilUp = ConfigTrck.read<bool>("Rep_d2H_soilUp");
-      Rep_d2H_soil3 = ConfigTrck.read<bool>("Rep_d2H_soil3");
-      Rep_d2H_soilAv = ConfigTrck.read<bool>("Rep_d2H_soilAv");
-      Rep_d2H_GWall = ConfigTrck.read<bool>("Rep_d2H_groundwater");
-      Rep_d2H_GWtop = ConfigTrck.read<bool>("Rep_d2H_watertable");
-      Rep_d2H_evapS = ConfigTrck.read<bool>("Rep_d2H_evapS");
-      Rep_d2H_evapS_sum = ConfigTrck.read<bool>("Rep_d2H_evapS_sum");
-      Rep_d2H_evapI = ConfigTrck.read<bool>("Rep_d2H_evapI");
-      Rep_d2H_evapI_sum = ConfigTrck.read<bool>("Rep_d2H_evapI_sum");
-      Rep_d2H_evapT = ConfigTrck.read<bool>("Rep_d2H_evapT");
-      Rep_d2H_evapT_sum = ConfigTrck.read<bool>("Rep_d2H_evapT_sum");
-      Rep_d2H_GW1toChn = ConfigTrck.read<bool>("Rep_d2H_GWseepageL1toChn");
-      Rep_d2H_GW2toChn = ConfigTrck.read<bool>("Rep_d2H_GWseepageL2toChn");
-      Rep_d2H_GW3toChn = ConfigTrck.read<bool>("Rep_d2H_GWseepageL3toChn");
-      Rep_d2H_SrftoChn = ConfigTrck.read<bool>("Rep_d2H_SrftoChn");
-      Rep_d2H_MW1 = ConfigTrck.read<bool>("Rep_d2H_soil1_MobileWater");
-      Rep_d2H_MW2 = ConfigTrck.read<bool>("Rep_d2H_soil2_MobileWater");
-      Rep_d2H_TB1 = ConfigTrck.read<bool>("Rep_d2H_soil1_TightlyBound");
-      Rep_d2H_TB2 = ConfigTrck.read<bool>("Rep_d2H_soil2_TightlyBound");
-      // Report time series
-      RepTs_d2H_precip = ConfigTrck.read<bool>("Ts_d2H_precip");
-      RepTs_d2H_canopy = ConfigTrck.read<bool>("Ts_d2H_canopy");
-      RepTs_d2H_canopy_sum = ConfigTrck.read<bool>("Ts_d2H_canopy_sum");
-      RepTs_d2H_snowpack = ConfigTrck.read<bool>("Ts_d2H_snowpack");
-      RepTs_d2H_snowmelt = ConfigTrck.read<bool>("Ts_d2H_snowmelt");
-      RepTs_d2H_ponding = ConfigTrck.read<bool>("Ts_d2H_ponding");
-      RepTs_d2H_channel = ConfigTrck.read<bool>("Ts_d2H_channel");
-      RepTs_d2H_infilt = ConfigTrck.read<bool>("Ts_d2H_infilt");
-      RepTs_d2H_soil1 = ConfigTrck.read<bool>("Ts_d2H_soil1");
-      RepTs_d2H_soil2 = ConfigTrck.read<bool>("Ts_d2H_soil2");
-      RepTs_d2H_soilUp = ConfigTrck.read<bool>("Ts_d2H_soilUp");
-      RepTs_d2H_soil3 = ConfigTrck.read<bool>("Ts_d2H_soil3");
-      RepTs_d2H_soilAv = ConfigTrck.read<bool>("Ts_d2H_soilAv");
-      RepTs_d2H_GWall = ConfigTrck.read<bool>("Ts_d2H_groundwater");
-      RepTs_d2H_GWtop = ConfigTrck.read<bool>("Ts_d2H_watertable");
-      RepTs_d2H_evapS = ConfigTrck.read<bool>("Ts_d2H_evapS");
-      RepTs_d2H_evapS_sum = ConfigTrck.read<bool>("Ts_d2H_evapS_sum");
-      RepTs_d2H_evapI = ConfigTrck.read<bool>("Ts_d2H_evapI");
-      RepTs_d2H_evapI_sum = ConfigTrck.read<bool>("Ts_d2H_evapI_sum");
-      RepTs_d2H_evapT = ConfigTrck.read<bool>("Ts_d2H_evapT");
-      RepTs_d2H_evapT_sum = ConfigTrck.read<bool>("Ts_d2H_evapT_sum");
-      RepTs_d2H_GW1toChn = ConfigTrck.read<bool>("Ts_d2H_GWseepageL1toChn");
-      RepTs_d2H_GW2toChn = ConfigTrck.read<bool>("Ts_d2H_GWseepageL2toChn");
-      RepTs_d2H_GW3toChn = ConfigTrck.read<bool>("Ts_d2H_GWseepageL3toChn");
-      RepTs_d2H_SrftoChn = ConfigTrck.read<bool>("Ts_d2H_SrftoChn");
-      RepTs_d2H_MW1 = ConfigTrck.read<bool>("Ts_d2H_soil1_MobileWater");
-      RepTs_d2H_MW2 = ConfigTrck.read<bool>("Ts_d2H_soil2_MobileWater");
-      RepTs_d2H_TB1 = ConfigTrck.read<bool>("Ts_d2H_soil1_TightlyBound");
-      RepTs_d2H_TB2 = ConfigTrck.read<bool>("Ts_d2H_soil2_TightlyBound");
-    }
+      // 18O ?
+      if(AllTrc[k] == "18O" && sw_18O){
+        // Precipitation input
+        ConfigTrck.readInto(fn_d18O_precip, "d18O_precip");
+        // Initial values
+        //ConfigTrck.readInto(fn_d18Ocanopy, "init_d18O_canopy");
+        ConfigTrck.readInto(fn_d18O_snowpack, "init_d18O_snowpack");
+        ConfigTrck.readInto(fn_d18O_surface, "init_d18O_surface");
+        ConfigTrck.readInto(fn_d18O_soilL1, "init_d18O_soil1");
+        ConfigTrck.readInto(fn_d18O_soilL2, "init_d18O_soil2");
+        ConfigTrck.readInto(fn_d18O_soilL3, "init_d18O_soil3");
+        //ConfigTrck.readInto(fn_d18Ogroundwater, "init_d18O_groundwater");
+        //ConfigTrck.readInto(fn_d18Ochannel, "init_d18O_channel");
+        read = true ;
+        nameTrc = "d18O" ;
+      }
 
-    if(sw_18O){
-      // Precipitation input
-      ConfigTrck.readInto(fn_d18O_precip, "d18O_precip");
-      // Initial values
-      //ConfigTrck.readInto(fn_d18O_canopy, "init_d18O_canopy");
-      ConfigTrck.readInto(fn_d18O_snowpack, "init_d18O_snowpack");
-      ConfigTrck.readInto(fn_d18O_surface, "init_d18O_surface");
-      ConfigTrck.readInto(fn_d18O_soilL1, "init_d18O_soil1");
-      ConfigTrck.readInto(fn_d18O_soilL2, "init_d18O_soil2");
-      ConfigTrck.readInto(fn_d18O_soilL3, "init_d18O_soil3");
-      //ConfigTrck.readInto(fn_d18O_groundwater, "init_d18O_groundwater");
-      //ConfigTrck.readInto(fn_d18O_channel, "init_d18O_channel");
+      // Cl ?
+      if(AllTrc[k] == "Cl" && sw_Cl){
+        // Precipitation input
+        ConfigTrck.readInto(fn_cCl_precip, "cCl_precip");
+        // Initial values
+        //ConfigTrck.readInto(fn_cClcanopy, "init_cCl_canopy");
+        ConfigTrck.readInto(fn_cCl_snowpack, "init_cCl_snowpack");
+        ConfigTrck.readInto(fn_cCl_surface, "init_cCl_surface");
+        ConfigTrck.readInto(fn_cCl_soilL1, "init_cCl_soil1");
+        ConfigTrck.readInto(fn_cCl_soilL2, "init_cCl_soil2");
+        ConfigTrck.readInto(fn_cCl_soilL3, "init_cCl_soil3");
+        //ConfigTrck.readInto(fn_cClgroundwater, "init_cCl_groundwater");
+        //ConfigTrck.readInto(fn_cClchannel, "init_cCl_channel");
+        read = true ;
+        nameTrc = "cCl" ;
+      }
 
-      // Report maps
-      Rep_d18O_precip = ConfigTrck.read<bool>("Rep_d18O_precip");
-      Rep_d18O_canopy = ConfigTrck.read<bool>("Rep_d18O_canopy");
-      Rep_d18O_canopy_sum = ConfigTrck.read<bool>("Rep_d18O_canopy_sum");
-      Rep_d18O_snowpack = ConfigTrck.read<bool>("Rep_d18O_snowpack");
-      Rep_d18O_snowmelt = ConfigTrck.read<bool>("Rep_d18O_snowmelt");
-      Rep_d18O_ponding = ConfigTrck.read<bool>("Rep_d18O_ponding");
-      Rep_d18O_channel = ConfigTrck.read<bool>("Rep_d18O_channel");
-      Rep_d18O_infilt = ConfigTrck.read<bool>("Rep_d18O_infilt");
-      Rep_d18O_soil1 = ConfigTrck.read<bool>("Rep_d18O_soil1");
-      Rep_d18O_soil2 = ConfigTrck.read<bool>("Rep_d18O_soil2");
-      Rep_d18O_soilUp = ConfigTrck.read<bool>("Rep_d18O_soilUp");
-      Rep_d18O_soil3 = ConfigTrck.read<bool>("Rep_d18O_soil3");
-      Rep_d18O_soilAv = ConfigTrck.read<bool>("Rep_d18O_soilAv");
-      Rep_d18O_GWall = ConfigTrck.read<bool>("Rep_d18O_groundwater");
-      Rep_d18O_GWtop = ConfigTrck.read<bool>("Rep_d18O_watertable");
-      Rep_d18O_evapS = ConfigTrck.read<bool>("Rep_d18O_evapS");
-      Rep_d18O_evapS_sum = ConfigTrck.read<bool>("Rep_d18O_evapS_sum");
-      Rep_d18O_evapI = ConfigTrck.read<bool>("Rep_d18O_evapI");
-      Rep_d18O_evapI_sum = ConfigTrck.read<bool>("Rep_d18O_evapI_sum");
-      Rep_d18O_evapT = ConfigTrck.read<bool>("Rep_d18O_evapT");
-      Rep_d18O_evapT_sum = ConfigTrck.read<bool>("Rep_d18O_evapT_sum");
-      Rep_d18O_GW1toChn = ConfigTrck.read<bool>("Rep_d18O_GWseepageL1toChn");
-      Rep_d18O_GW2toChn = ConfigTrck.read<bool>("Rep_d18O_GWseepageL2toChn");
-      Rep_d18O_GW3toChn = ConfigTrck.read<bool>("Rep_d18O_GWseepageL3toChn");
-      Rep_d18O_SrftoChn = ConfigTrck.read<bool>("Rep_d18O_SrftoChn");
-      Rep_d18O_MW1 = ConfigTrck.read<bool>("Rep_d18O_soil1_MobileWater");
-      Rep_d18O_MW2 = ConfigTrck.read<bool>("Rep_d18O_soil2_MobileWater");
-      Rep_d18O_TB1 = ConfigTrck.read<bool>("Rep_d18O_soil1_TightlyBound");
-      Rep_d18O_TB2 = ConfigTrck.read<bool>("Rep_d18O_soil2_TightlyBound");
-      // Report time series
-      RepTs_d18O_precip = ConfigTrck.read<bool>("Ts_d18O_precip");
-      RepTs_d18O_canopy = ConfigTrck.read<bool>("Ts_d18O_canopy");
-      RepTs_d18O_canopy_sum = ConfigTrck.read<bool>("Ts_d18O_canopy_sum");
-      RepTs_d18O_snowpack = ConfigTrck.read<bool>("Ts_d18O_snowpack");
-      RepTs_d18O_snowmelt = ConfigTrck.read<bool>("Ts_d18O_snowmelt");
-      RepTs_d18O_ponding = ConfigTrck.read<bool>("Ts_d18O_ponding");
-      RepTs_d18O_channel = ConfigTrck.read<bool>("Ts_d18O_channel");
-      RepTs_d18O_infilt = ConfigTrck.read<bool>("Ts_d18O_infilt");
-      RepTs_d18O_soil1 = ConfigTrck.read<bool>("Ts_d18O_soil1");
-      RepTs_d18O_soil2 = ConfigTrck.read<bool>("Ts_d18O_soil2");
-      RepTs_d18O_soilUp = ConfigTrck.read<bool>("Ts_d18O_soilUp");
-      RepTs_d18O_soil3 = ConfigTrck.read<bool>("Ts_d18O_soil3");
-      RepTs_d18O_soilAv = ConfigTrck.read<bool>("Ts_d18O_soilAv");
-      RepTs_d18O_GWall = ConfigTrck.read<bool>("Ts_d18O_groundwater");
-      RepTs_d18O_GWtop = ConfigTrck.read<bool>("Ts_d18O_watertable");
-      RepTs_d18O_evapS = ConfigTrck.read<bool>("Ts_d18O_evapS");
-      RepTs_d18O_evapS_sum = ConfigTrck.read<bool>("Ts_d18O_evapS_sum");
-      RepTs_d18O_evapI = ConfigTrck.read<bool>("Ts_d18O_evapI");
-      RepTs_d18O_evapI_sum = ConfigTrck.read<bool>("Ts_d18O_evapI_sum");
-      RepTs_d18O_evapT = ConfigTrck.read<bool>("Ts_d18O_evapT");
-      RepTs_d18O_evapT_sum = ConfigTrck.read<bool>("Ts_d18O_evapT_sum");
-      RepTs_d18O_GW1toChn = ConfigTrck.read<bool>("Ts_d18O_GWseepageL1toChn");
-      RepTs_d18O_GW2toChn = ConfigTrck.read<bool>("Ts_d18O_GWseepageL2toChn");
-      RepTs_d18O_GW3toChn = ConfigTrck.read<bool>("Ts_d18O_GWseepageL3toChn");
-      RepTs_d18O_SrftoChn = ConfigTrck.read<bool>("Ts_d18O_SrftoChn");
-      RepTs_d18O_MW1 = ConfigTrck.read<bool>("Ts_d18O_soil1_MobileWater");
-      RepTs_d18O_MW2 = ConfigTrck.read<bool>("Ts_d18O_soil2_MobileWater");
-      RepTs_d18O_TB1 = ConfigTrck.read<bool>("Ts_d18O_soil1_TightlyBound");
-      RepTs_d18O_TB2 = ConfigTrck.read<bool>("Ts_d18O_soil2_TightlyBound");
-    }
+      // Age ?
+      if(AllTrc[k] == "Age" && sw_Age){
+        // Aging domain, where ALL inputs arrive with age 0 (including lateral inputs)
+        ConfigTrck.readInto(fn_AgeDomain, "Age_Domain");
+        // Initial values
+        //ConfigTrck.readInto(fn_Age_canopy, "init_Age_canopy");
+        ConfigTrck.readInto(fn_Age_snowpack, "init_Age_snowpack");
+        ConfigTrck.readInto(fn_Age_surface, "init_Age_surface");
+        ConfigTrck.readInto(fn_Age_soilL1, "init_Age_soil1");
+        ConfigTrck.readInto(fn_Age_soilL2, "init_Age_soil2");
+        ConfigTrck.readInto(fn_Age_soilL3, "init_Age_soil3");
+        //ConfigTrck.readInto(fn_Age_groundwater, "init_Age_groundwater");
+        //ConfigTrck.readInto(fn_Age_channel, "init_Age_channel");
+        read = true ;
+        nameTrc = "Age" ;
+      }
 
-    if(sw_Cl){
+      if((AllTrc[k] == "fMelt" && sw_fMelt) ||
+        (AllTrc[k] == "fGWlat" && sw_fGWlat) ||
+        (AllTrc[k] == "fGWlat1" && sw_fGWlat1) ||
+        (AllTrc[k] == "fGWlat2" && sw_fGWlat2) ||
+        (AllTrc[k] == "fGWlat3" && sw_fGWlat3) ||
+        (AllTrc[k] == "fGWseep" && sw_fGWseep) ||
+        (AllTrc[k] == "fGWseep1" && sw_fGWseep1) ||
+        (AllTrc[k] == "fGWseep2" && sw_fGWseep2) ||
+        (AllTrc[k] == "fGWseep3" && sw_fGWseep3)){
 
-      // Precipitation input
-      ConfigTrck.readInto(fn_cCl_precip, "cCl_precip");
-      // Initial values
-      //ConfigTrck.readInto(fn_cCl_canopy, "init_cCl_canopy");
-      ConfigTrck.readInto(fn_cCl_snowpack, "init_cCl_snowpack");
-      ConfigTrck.readInto(fn_cCl_surface, "init_cCl_surface");
-      ConfigTrck.readInto(fn_cCl_soilL1, "init_cCl_soil1");
-      ConfigTrck.readInto(fn_cCl_soilL2, "init_cCl_soil2");
-      ConfigTrck.readInto(fn_cCl_soilL3, "init_cCl_soil3");
-      //ConfigTrck.readInto(fn_cCl_groundwater, "init_cCl_groundwater");
-      //ConfigTrck.readInto(fn_cCl_channel, "init_cCl_channel");
-
-      // Report maps
-      Rep_cCl_precip = ConfigTrck.read<bool>("Rep_cCl_precip");
-      Rep_cCl_canopy = ConfigTrck.read<bool>("Rep_cCl_canopy");
-      Rep_cCl_canopy_sum = ConfigTrck.read<bool>("Rep_cCl_canopy_sum");
-      Rep_cCl_snowpack = ConfigTrck.read<bool>("Rep_cCl_snowpack");
-      Rep_cCl_snowmelt = ConfigTrck.read<bool>("Rep_cCl_snowmelt");
-      Rep_cCl_ponding = ConfigTrck.read<bool>("Rep_cCl_ponding");
-      Rep_cCl_channel = ConfigTrck.read<bool>("Rep_cCl_channel");
-      Rep_cCl_infilt = ConfigTrck.read<bool>("Rep_cCl_infilt");
-      Rep_cCl_soil1 = ConfigTrck.read<bool>("Rep_cCl_soil1");
-      Rep_cCl_soil2 = ConfigTrck.read<bool>("Rep_cCl_soil2");
-      Rep_cCl_soilUp = ConfigTrck.read<bool>("Rep_cCl_soilUp");
-      Rep_cCl_soil3 = ConfigTrck.read<bool>("Rep_cCl_soil3");
-      Rep_cCl_soilAv = ConfigTrck.read<bool>("Rep_cCl_soilAv");
-      Rep_cCl_GWall = ConfigTrck.read<bool>("Rep_cCl_groundwater");
-      Rep_cCl_GWtop = ConfigTrck.read<bool>("Rep_cCl_watertable");
-      Rep_cCl_GW1toChn = ConfigTrck.read<bool>("Rep_cCl_GWseepageL1toChn");
-      Rep_cCl_GW2toChn = ConfigTrck.read<bool>("Rep_cCl_GWseepageL2toChn");
-      Rep_cCl_GW3toChn = ConfigTrck.read<bool>("Rep_cCl_GWseepageL3toChn");
-      Rep_cCl_SrftoChn = ConfigTrck.read<bool>("Rep_cCl_SrftoChn");
-      Rep_cCl_MW1 = ConfigTrck.read<bool>("Rep_cCl_soil1_MobileWater");
-      Rep_cCl_MW2 = ConfigTrck.read<bool>("Rep_cCl_soil2_MobileWater");
-      Rep_cCl_TB1 = ConfigTrck.read<bool>("Rep_cCl_soil1_TightlyBound");
-      Rep_cCl_TB2 = ConfigTrck.read<bool>("Rep_cCl_soil2_TightlyBound");
-      // Report time series
-      RepTs_cCl_precip = ConfigTrck.read<bool>("Ts_cCl_precip");
-      RepTs_cCl_canopy = ConfigTrck.read<bool>("Ts_cCl_canopy");
-      RepTs_cCl_canopy_sum = ConfigTrck.read<bool>("Ts_cCl_canopy_sum");
-      RepTs_cCl_snowpack = ConfigTrck.read<bool>("Ts_cCl_snowpack");
-      RepTs_cCl_snowmelt = ConfigTrck.read<bool>("Ts_cCl_snowmelt");
-      RepTs_cCl_ponding = ConfigTrck.read<bool>("Ts_cCl_ponding");
-      RepTs_cCl_channel = ConfigTrck.read<bool>("Ts_cCl_channel");
-      RepTs_cCl_infilt = ConfigTrck.read<bool>("Ts_cCl_infilt");
-      RepTs_cCl_soil1 = ConfigTrck.read<bool>("Ts_cCl_soil1");
-      RepTs_cCl_soil2 = ConfigTrck.read<bool>("Ts_cCl_soil2");
-      RepTs_cCl_soilUp = ConfigTrck.read<bool>("Ts_cCl_soilUp");
-      RepTs_cCl_soil3 = ConfigTrck.read<bool>("Ts_cCl_soil3");
-      RepTs_cCl_soilAv = ConfigTrck.read<bool>("Ts_cCl_soilAv");
-      RepTs_cCl_GWall = ConfigTrck.read<bool>("Ts_cCl_groundwater");
-      RepTs_cCl_GWtop = ConfigTrck.read<bool>("Ts_cCl_watertable");
-      RepTs_cCl_GW1toChn = ConfigTrck.read<bool>("Ts_cCl_GWseepageL1toChn");
-      RepTs_cCl_GW2toChn = ConfigTrck.read<bool>("Ts_cCl_GWseepageL2toChn");
-      RepTs_cCl_GW3toChn = ConfigTrck.read<bool>("Ts_cCl_GWseepageL3toChn");
-      RepTs_cCl_SrftoChn = ConfigTrck.read<bool>("Ts_cCl_SrftoChn");
-      RepTs_cCl_MW1 = ConfigTrck.read<bool>("Ts_cCl_soil1_MobileWater");
-      RepTs_cCl_MW2 = ConfigTrck.read<bool>("Ts_cCl_soil2_MobileWater");
-      RepTs_cCl_TB1 = ConfigTrck.read<bool>("Ts_cCl_soil1_TightlyBound");
-      RepTs_cCl_TB2 = ConfigTrck.read<bool>("Ts_cCl_soil2_TightlyBound");
-    }
+        read = true ;
+        nameTrc = AllTrc[k] ;
+      }
 
 
-    if(sw_Age){
+      if(read){
 
-      // Aging domain, where ALL inputs arrive with age 0 (including lateral inputs)
-      ConfigTrck.readInto(fn_AgeDomain, "Age_Domain");
-      // Initial values
-      //ConfigTrck.readInto(fn_Age_canopy, "init_Age_canopy");
-      ConfigTrck.readInto(fn_Age_snowpack, "init_Age_snowpack");
-      ConfigTrck.readInto(fn_Age_surface, "init_Age_surface");
-      ConfigTrck.readInto(fn_Age_soilL1, "init_Age_soil1");
-      ConfigTrck.readInto(fn_Age_soilL2, "init_Age_soil2");
-      ConfigTrck.readInto(fn_Age_soilL3, "init_Age_soil3");
-      //ConfigTrck.readInto(fn_Age_groundwater, "init_Age_groundwater");
-      //ConfigTrck.readInto(fn_Age_channel, "init_Age_channel");
+        // ------------------ Report maps
 
-      // Report maps
-      Rep_Age_canopy = ConfigTrck.read<bool>("Rep_Age_canopy");
-      Rep_Age_canopy_sum = ConfigTrck.read<bool>("Rep_Age_canopy_sum");
-      Rep_Age_snowpack = ConfigTrck.read<bool>("Rep_Age_snowpack");
-      Rep_Age_snowmelt = ConfigTrck.read<bool>("Rep_Age_snowmelt");
-      Rep_Age_ponding = ConfigTrck.read<bool>("Rep_Age_ponding");
-      Rep_Age_channel = ConfigTrck.read<bool>("Rep_Age_channel");
-      Rep_Age_infilt = ConfigTrck.read<bool>("Rep_Age_infilt");
-      Rep_Age_soil1 = ConfigTrck.read<bool>("Rep_Age_soil1");
-      Rep_Age_soil2 = ConfigTrck.read<bool>("Rep_Age_soil2");
-      Rep_Age_soilUp = ConfigTrck.read<bool>("Rep_Age_soilUp");
-      Rep_Age_soil3 = ConfigTrck.read<bool>("Rep_Age_soil3");
-      Rep_Age_soilAv = ConfigTrck.read<bool>("Rep_Age_soilAv");
-      Rep_Age_GWall = ConfigTrck.read<bool>("Rep_Age_groundwater");
-      Rep_Age_GWtop = ConfigTrck.read<bool>("Rep_Age_watertable");
-      Rep_Age_evapS = ConfigTrck.read<bool>("Rep_Age_evapS");
-      Rep_Age_evapS_sum = ConfigTrck.read<bool>("Rep_Age_evapS_sum");
-      Rep_Age_evapI = ConfigTrck.read<bool>("Rep_Age_evapI");
-      Rep_Age_evapI_sum = ConfigTrck.read<bool>("Rep_Age_evapI_sum");
-      Rep_Age_evapT = ConfigTrck.read<bool>("Rep_Age_evapT");
-      Rep_Age_evapT_sum = ConfigTrck.read<bool>("Rep_Age_evapT_sum");
-      Rep_Age_GW1toChn = ConfigTrck.read<bool>("Rep_Age_GWseepageL1toChn");
-      Rep_Age_GW2toChn = ConfigTrck.read<bool>("Rep_Age_GWseepageL2toChn");
-      Rep_Age_GW3toChn = ConfigTrck.read<bool>("Rep_Age_GWseepageL3toChn");
-      Rep_Age_SrftoChn = ConfigTrck.read<bool>("Rep_Age_SrftoChn");
-      Rep_Age_recharge = ConfigTrck.read<bool>("Rep_Age_Recharge");
-      Rep_Age_MW1 = ConfigTrck.read<bool>("Rep_Age_soil1_MobileWater");
-      Rep_Age_MW2 = ConfigTrck.read<bool>("Rep_Age_soil2_MobileWater");
-      //Rep_Age_MWUp = ConfigTrck.read<bool>("Rep_Age_soilUp_MobileWater");
-      //Rep_Age_MWav = ConfigTrck.read<bool>("Rep_Age_soilAv_MobileWater");
-      Rep_Age_TB1 = ConfigTrck.read<bool>("Rep_Age_soil1_TightlyBound");
-      Rep_Age_TB2 = ConfigTrck.read<bool>("Rep_Age_soil2_TightlyBound");
-      //Rep_Age_TBUp = ConfigTrck.read<bool>("Rep_Age_soilUp_TightlyBound");
-      //Rep_Age_TBav = ConfigTrck.read<bool>("Rep_Age_soilAv_TightlyBound");
-      // Report time series
-      RepTs_Age_canopy = ConfigTrck.read<bool>("Ts_Age_canopy");
-      RepTs_Age_canopy_sum = ConfigTrck.read<bool>("Ts_Age_canopy_sum");
-      RepTs_Age_snowpack = ConfigTrck.read<bool>("Ts_Age_snowpack");
-      RepTs_Age_snowmelt = ConfigTrck.read<bool>("Ts_Age_snowmelt");
-      RepTs_Age_ponding = ConfigTrck.read<bool>("Ts_Age_ponding");
-      RepTs_Age_channel = ConfigTrck.read<bool>("Ts_Age_channel");
-      RepTs_Age_infilt = ConfigTrck.read<bool>("Ts_Age_infilt");
-      RepTs_Age_soil1 = ConfigTrck.read<bool>("Ts_Age_soil1");
-      RepTs_Age_soil2 = ConfigTrck.read<bool>("Ts_Age_soil2");
-      RepTs_Age_soilUp = ConfigTrck.read<bool>("Ts_Age_soilUp");
-      RepTs_Age_soil3 = ConfigTrck.read<bool>("Ts_Age_soil3");
-      RepTs_Age_soilAv = ConfigTrck.read<bool>("Ts_Age_soilAv");
-      RepTs_Age_GWall = ConfigTrck.read<bool>("Ts_Age_groundwater");
-      RepTs_Age_GWtop = ConfigTrck.read<bool>("Ts_Age_watertable");
-      RepTs_Age_evapS = ConfigTrck.read<bool>("Ts_Age_evapS");
-      RepTs_Age_evapS_sum = ConfigTrck.read<bool>("Ts_Age_evapS_sum");
-      RepTs_Age_evapI = ConfigTrck.read<bool>("Ts_Age_evapI");
-      RepTs_Age_evapI_sum = ConfigTrck.read<bool>("Ts_Age_evapI_sum");
-      RepTs_Age_evapT = ConfigTrck.read<bool>("Ts_Age_evapT");
-      RepTs_Age_evapT_sum = ConfigTrck.read<bool>("Ts_Age_evapT_sum");
-      RepTs_Age_GW1toChn = ConfigTrck.read<bool>("Ts_Age_GWseepageL1toChn");
-      RepTs_Age_GW2toChn = ConfigTrck.read<bool>("Ts_Age_GWseepageL2toChn");
-      RepTs_Age_GW3toChn = ConfigTrck.read<bool>("Ts_Age_GWseepageL3toChn");
-      RepTs_Age_SrftoChn = ConfigTrck.read<bool>("Ts_Age_SrftoChn");
-      RepTs_Age_recharge = ConfigTrck.read<bool>("Ts_Age_Recharge");
-      RepTs_Age_MW1 = ConfigTrck.read<bool>("Ts_Age_soil1_MobileWater");
-      RepTs_Age_MW2 = ConfigTrck.read<bool>("Ts_Age_soil2_MobileWater");
-      //RepTs_Age_MWUp = ConfigTrck.read<bool>("Ts_Age_soilUp_MobileWater");
-      RepTs_Age_TB1 = ConfigTrck.read<bool>("Ts_Age_soil1_TightlyBound");
-      RepTs_Age_TB2 = ConfigTrck.read<bool>("Ts_Age_soil2_TightlyBound");
-      //RepTs_Age_TBUp = ConfigTrck.read<bool>("Ts_Age_soilUp_TightlyBound");
-    }
+        // Precip: only relevant for isotopes and Cl
+        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl")
+          Rep_Trc_precip.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_precip"));
+        else
+          Rep_Trc_precip.push_back(false);
 
-    if(sw_fMelt){
+        // canopy /snow : only relevant for isotopes, Cl and age
+        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl" || nameTrc == "Age"){
+          Rep_Trc_canopy.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_canopy"));
+          Rep_Trc_canopy_sum.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_canopy_sum"));
+          Rep_Trc_snowpack.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_snowpack"));
+          Rep_Trc_snowmelt.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_snowmelt"));
+          // evap I not relevant for Cl
+          if(nameTrc != "cCl"){
+            Rep_Trc_evapI.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_evapI"));
+            Rep_Trc_evapI_sum.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_evapI_sum"));
+          } else {
+            Rep_Trc_evapI.push_back(false);
+            Rep_Trc_evapI_sum.push_back(false);
+          }
+        } else {
+          Rep_Trc_canopy.push_back(false);
+          Rep_Trc_canopy_sum.push_back(false);
+          Rep_Trc_snowpack.push_back(false);
+          Rep_Trc_snowmelt.push_back(false);
+          Rep_Trc_evapI.push_back(false);
+          Rep_Trc_evapI_sum.push_back(false);
+        }
 
-      // Report maps
-      Rep_fMelt_ponding = ConfigTrck.read<bool>("Rep_fMelt_ponding");
-      Rep_fMelt_channel = ConfigTrck.read<bool>("Rep_fMelt_channel");
-      Rep_fMelt_infilt = ConfigTrck.read<bool>("Rep_fMelt_infilt");
-      Rep_fMelt_soil1 = ConfigTrck.read<bool>("Rep_fMelt_soil1");
-      Rep_fMelt_soil2 = ConfigTrck.read<bool>("Rep_fMelt_soil2");
-      Rep_fMelt_soilUp = ConfigTrck.read<bool>("Rep_fMelt_soilUp");
-      Rep_fMelt_soil3 = ConfigTrck.read<bool>("Rep_fMelt_soil3");
-      Rep_fMelt_soilAv = ConfigTrck.read<bool>("Rep_fMelt_soilAv");
-      Rep_fMelt_GWall = ConfigTrck.read<bool>("Rep_fMelt_groundwater");
-      Rep_fMelt_GWtop = ConfigTrck.read<bool>("Rep_fMelt_watertable");
-      Rep_fMelt_evapS = ConfigTrck.read<bool>("Rep_fMelt_evapS");
-      Rep_fMelt_evapS_sum = ConfigTrck.read<bool>("Rep_fMelt_evapS_sum");
-      Rep_fMelt_evapT = ConfigTrck.read<bool>("Rep_fMelt_evapT");
-      Rep_fMelt_evapT_sum = ConfigTrck.read<bool>("Rep_fMelt_evapT_sum");
-      Rep_fMelt_GW1toChn = ConfigTrck.read<bool>("Rep_fMelt_GWseepageL1toChn");
-      Rep_fMelt_GW2toChn = ConfigTrck.read<bool>("Rep_fMelt_GWseepageL2toChn");
-      Rep_fMelt_GW3toChn = ConfigTrck.read<bool>("Rep_fMelt_GWseepageL3toChn");
-      Rep_fMelt_SrftoChn = ConfigTrck.read<bool>("Rep_fMelt_SrftoChn");
-      Rep_fMelt_MW1 = ConfigTrck.read<bool>("Rep_fMelt_soil1_MobileWater");
-      Rep_fMelt_MW2 = ConfigTrck.read<bool>("Rep_fMelt_soil2_MobileWater");
-      Rep_fMelt_TB1 = ConfigTrck.read<bool>("Rep_fMelt_soil1_TightlyBound");
-      Rep_fMelt_TB2 = ConfigTrck.read<bool>("Rep_fMelt_soil2_TightlyBound");
-      // Report time series
-      RepTs_fMelt_ponding = ConfigTrck.read<bool>("Ts_fMelt_ponding");
-      RepTs_fMelt_channel = ConfigTrck.read<bool>("Ts_fMelt_channel");
-      RepTs_fMelt_infilt = ConfigTrck.read<bool>("Ts_fMelt_infilt");
-      RepTs_fMelt_soil1 = ConfigTrck.read<bool>("Ts_fMelt_soil1");
-      RepTs_fMelt_soil2 = ConfigTrck.read<bool>("Ts_fMelt_soil2");
-      RepTs_fMelt_soilUp = ConfigTrck.read<bool>("Ts_fMelt_soilUp");
-      RepTs_fMelt_soil3 = ConfigTrck.read<bool>("Ts_fMelt_soil3");
-      RepTs_fMelt_soilAv = ConfigTrck.read<bool>("Ts_fMelt_soilAv");
-      RepTs_fMelt_GWall = ConfigTrck.read<bool>("Ts_fMelt_groundwater");
-      RepTs_fMelt_GWtop = ConfigTrck.read<bool>("Ts_fMelt_watertable");
-      RepTs_fMelt_evapS = ConfigTrck.read<bool>("Ts_fMelt_evapS");
-      RepTs_fMelt_evapS_sum = ConfigTrck.read<bool>("Ts_fMelt_evapS_sum");
-      RepTs_fMelt_evapT = ConfigTrck.read<bool>("Ts_fMelt_evapT");
-      RepTs_fMelt_evapT_sum = ConfigTrck.read<bool>("Ts_fMelt_evapT_sum");
-      RepTs_fMelt_GW1toChn = ConfigTrck.read<bool>("Ts_fMelt_GWseepageL1toChn");
-      RepTs_fMelt_GW2toChn = ConfigTrck.read<bool>("Ts_fMelt_GWseepageL2toChn");
-      RepTs_fMelt_GW3toChn = ConfigTrck.read<bool>("Ts_fMelt_GWseepageL3toChn");
-      RepTs_fMelt_SrftoChn = ConfigTrck.read<bool>("Ts_fMelt_SrftoChn");
-      RepTs_fMelt_MW1 = ConfigTrck.read<bool>("Ts_fMelt_soil1_MobileWater");
-      RepTs_fMelt_MW2 = ConfigTrck.read<bool>("Ts_fMelt_soil2_MobileWater");
-      RepTs_fMelt_TB1 = ConfigTrck.read<bool>("Ts_fMelt_soil1_TightlyBound");
-      RepTs_fMelt_TB2 = ConfigTrck.read<bool>("Ts_fMelt_soil2_TightlyBound");
-    }
+        // Channel : all tracers
+        Rep_Trc_channel.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_channel"));
+        Rep_Trc_GW1toChn.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_GWseepageL1toChn"));
+        Rep_Trc_GW2toChn.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_GWseepageL2toChn"));
+        Rep_Trc_GW3toChn.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_GWseepageL3toChn"));
 
-    if(sw_fGWlat){
+        // Most of it: irrelevant for seeping tags
+        if(nameTrc != "fGWseep" && nameTrc != "fGWseep1" &&
+          nameTrc != "fGWseep2" && nameTrc != "fGWseep3"){
 
-      // Report maps
-      Rep_fGWlat_ponding = ConfigTrck.read<bool>("Rep_fGWlat_ponding");
-      Rep_fGWlat_channel = ConfigTrck.read<bool>("Rep_fGWlat_channel");
-      Rep_fGWlat_infilt = ConfigTrck.read<bool>("Rep_fGWlat_infilt");
-      Rep_fGWlat_soil1 = ConfigTrck.read<bool>("Rep_fGWlat_soil1");
-      Rep_fGWlat_soil2 = ConfigTrck.read<bool>("Rep_fGWlat_soil2");
-      Rep_fGWlat_soilUp = ConfigTrck.read<bool>("Rep_fGWlat_soilUp");
-      Rep_fGWlat_soil3 = ConfigTrck.read<bool>("Rep_fGWlat_soil3");
-      Rep_fGWlat_soilAv = ConfigTrck.read<bool>("Rep_fGWlat_soilAv");
-      Rep_fGWlat_GWall = ConfigTrck.read<bool>("Rep_fGWlat_groundwater");
-      Rep_fGWlat_GWtop = ConfigTrck.read<bool>("Rep_fGWlat_watertable");
-      Rep_fGWlat_evapS = ConfigTrck.read<bool>("Rep_fGWlat_evapS");
-      Rep_fGWlat_evapS_sum = ConfigTrck.read<bool>("Rep_fGWlat_evapS_sum");
-      Rep_fGWlat_evapT = ConfigTrck.read<bool>("Rep_fGWlat_evapT");
-      Rep_fGWlat_evapT_sum = ConfigTrck.read<bool>("Rep_fGWlat_evapT_sum");
-      Rep_fGWlat_GW1toChn = ConfigTrck.read<bool>("Rep_fGWlat_GWseepageL1toChn");
-      Rep_fGWlat_GW2toChn = ConfigTrck.read<bool>("Rep_fGWlat_GWseepageL2toChn");
-      Rep_fGWlat_GW3toChn = ConfigTrck.read<bool>("Rep_fGWlat_GWseepageL3toChn");
-      Rep_fGWlat_SrftoChn = ConfigTrck.read<bool>("Rep_fGWlat_SrftoChn");
-      Rep_fGWlat_MW1 = ConfigTrck.read<bool>("Rep_fGWlat_soil1_MobileWater");
-      Rep_fGWlat_MW2 = ConfigTrck.read<bool>("Rep_fGWlat_soil2_MobileWater");
-      Rep_fGWlat_TB1 = ConfigTrck.read<bool>("Rep_fGWlat_soil1_TightlyBound");
-      Rep_fGWlat_TB2 = ConfigTrck.read<bool>("Rep_fGWlat_soil2_TightlyBound");
-      // Report time series
-      RepTs_fGWlat_ponding = ConfigTrck.read<bool>("Ts_fGWlat_ponding");
-      RepTs_fGWlat_channel = ConfigTrck.read<bool>("Ts_fGWlat_channel");
-      RepTs_fGWlat_infilt = ConfigTrck.read<bool>("Ts_fGWlat_infilt");
-      RepTs_fGWlat_soil1 = ConfigTrck.read<bool>("Ts_fGWlat_soil1");
-      RepTs_fGWlat_soil2 = ConfigTrck.read<bool>("Ts_fGWlat_soil2");
-      RepTs_fGWlat_soilUp = ConfigTrck.read<bool>("Ts_fGWlat_soilUp");
-      RepTs_fGWlat_soil3 = ConfigTrck.read<bool>("Ts_fGWlat_soil3");
-      RepTs_fGWlat_soilAv = ConfigTrck.read<bool>("Ts_fGWlat_soilAv");
-      RepTs_fGWlat_GWall = ConfigTrck.read<bool>("Ts_fGWlat_groundwater");
-      RepTs_fGWlat_GWtop = ConfigTrck.read<bool>("Ts_fGWlat_watertable");
-      RepTs_fGWlat_evapS = ConfigTrck.read<bool>("Ts_fGWlat_evapS");
-      RepTs_fGWlat_evapS_sum = ConfigTrck.read<bool>("Ts_fGWlat_evapS_sum");
-      RepTs_fGWlat_evapT = ConfigTrck.read<bool>("Ts_fGWlat_evapT");
-      RepTs_fGWlat_evapT_sum = ConfigTrck.read<bool>("Ts_fGWlat_evapT_sum");
-      RepTs_fGWlat_GW1toChn = ConfigTrck.read<bool>("Ts_fGWlat_GWseepageL1toChn");
-      RepTs_fGWlat_GW2toChn = ConfigTrck.read<bool>("Ts_fGWlat_GWseepageL2toChn");
-      RepTs_fGWlat_GW3toChn = ConfigTrck.read<bool>("Ts_fGWlat_GWseepageL3toChn");
-      RepTs_fGWlat1_SrftoChn = ConfigTrck.read<bool>("Ts_fGWlat_SrftoChn");
-      RepTs_fGWlat_MW1 = ConfigTrck.read<bool>("Ts_fGWlat_soil1_MobileWater");
-      RepTs_fGWlat_MW2 = ConfigTrck.read<bool>("Ts_fGWlat_soil2_MobileWater");
-      RepTs_fGWlat_TB1 = ConfigTrck.read<bool>("Ts_fGWlat_soil1_TightlyBound");
-      RepTs_fGWlat_TB2 = ConfigTrck.read<bool>("Ts_fGWlat_soil2_TightlyBound");
-    }
+          Rep_Trc_ponding.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_ponding"));
+          Rep_Trc_infilt.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_infilt"));
+          Rep_Trc_soil1.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil1"));
+          Rep_Trc_soil2.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil2"));
+          Rep_Trc_soilUp.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soilUp"));
+          Rep_Trc_soil3.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil3"));
+          Rep_Trc_soilAv.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soilAv"));
+          Rep_Trc_GWall.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_groundwater"));
+          Rep_Trc_GWtop.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_watertable"));
 
-    if(sw_fGWlat1){
+          Rep_Trc_SrftoChn.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_SrftoChn"));
+          Rep_Trc_MW1.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil1_MobileWater"));
+          Rep_Trc_MW2.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil2_MobileWater"));
+          Rep_Trc_TB1.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil1_TightlyBound"));
+          Rep_Trc_TB2.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_soil2_TightlyBound"));
 
-      // Report maps
-      Rep_fGWlat1_ponding = ConfigTrck.read<bool>("Rep_fGWlat1_ponding");
-      Rep_fGWlat1_channel = ConfigTrck.read<bool>("Rep_fGWlat1_channel");
-      Rep_fGWlat1_infilt = ConfigTrck.read<bool>("Rep_fGWlat1_infilt");
-      Rep_fGWlat1_soil1 = ConfigTrck.read<bool>("Rep_fGWlat1_soil1");
-      Rep_fGWlat1_soil2 = ConfigTrck.read<bool>("Rep_fGWlat1_soil2");
-      Rep_fGWlat1_soilUp = ConfigTrck.read<bool>("Rep_fGWlat1_soilUp");
-      Rep_fGWlat1_soil3 = ConfigTrck.read<bool>("Rep_fGWlat1_soil3");
-      Rep_fGWlat1_soilAv = ConfigTrck.read<bool>("Rep_fGWlat1_soilAv");
-      Rep_fGWlat1_GWall = ConfigTrck.read<bool>("Rep_fGWlat1_groundwater");
-      Rep_fGWlat1_GWtop = ConfigTrck.read<bool>("Rep_fGWlat1_watertable");
-      Rep_fGWlat1_evapS = ConfigTrck.read<bool>("Rep_fGWlat1_evapS");
-      Rep_fGWlat1_evapS_sum = ConfigTrck.read<bool>("Rep_fGWlat1_evapS_sum");
-      Rep_fGWlat1_evapT = ConfigTrck.read<bool>("Rep_fGWlat1_evapT");
-      Rep_fGWlat1_evapT_sum = ConfigTrck.read<bool>("Rep_fGWlat1_evapT_sum");
-      Rep_fGWlat1_GW1toChn = ConfigTrck.read<bool>("Rep_fGWlat1_GWseepageL1toChn");
-      Rep_fGWlat1_GW2toChn = ConfigTrck.read<bool>("Rep_fGWlat1_GWseepageL2toChn");
-      Rep_fGWlat1_GW3toChn = ConfigTrck.read<bool>("Rep_fGWlat1_GWseepageL3toChn");
-      Rep_fGWlat1_SrftoChn = ConfigTrck.read<bool>("Rep_fGWlat1_SrftoChn");
-      Rep_fGWlat1_MW1 = ConfigTrck.read<bool>("Rep_fGWlat1_soil1_MobileWater");
-      Rep_fGWlat1_MW2 = ConfigTrck.read<bool>("Rep_fGWlat1_soil2_MobileWater");
-      Rep_fGWlat1_TB1 = ConfigTrck.read<bool>("Rep_fGWlat1_soil1_TightlyBound");
-      Rep_fGWlat1_TB2 = ConfigTrck.read<bool>("Rep_fGWlat1_soil2_TightlyBound");
-      // Report time series
-      RepTs_fGWlat1_ponding = ConfigTrck.read<bool>("Ts_fGWlat1_ponding");
-      RepTs_fGWlat1_channel = ConfigTrck.read<bool>("Ts_fGWlat1_channel");
-      RepTs_fGWlat1_infilt = ConfigTrck.read<bool>("Ts_fGWlat1_infilt");
-      RepTs_fGWlat1_soil1 = ConfigTrck.read<bool>("Ts_fGWlat1_soil1");
-      RepTs_fGWlat1_soil2 = ConfigTrck.read<bool>("Ts_fGWlat1_soil2");
-      RepTs_fGWlat1_soilUp = ConfigTrck.read<bool>("Ts_fGWlat1_soilUp");
-      RepTs_fGWlat1_soil3 = ConfigTrck.read<bool>("Ts_fGWlat1_soil3");
-      RepTs_fGWlat1_soilAv = ConfigTrck.read<bool>("Ts_fGWlat1_soilAv");
-      RepTs_fGWlat1_GWall = ConfigTrck.read<bool>("Ts_fGWlat1_groundwater");
-      RepTs_fGWlat1_GWtop = ConfigTrck.read<bool>("Ts_fGWlat1_watertable");
-      RepTs_fGWlat1_evapS = ConfigTrck.read<bool>("Ts_fGWlat1_evapS");
-      RepTs_fGWlat1_evapS_sum = ConfigTrck.read<bool>("Ts_fGWlat1_evapS_sum");
-      RepTs_fGWlat1_evapT = ConfigTrck.read<bool>("Ts_fGWlat1_evapT");
-      RepTs_fGWlat1_evapT_sum = ConfigTrck.read<bool>("Ts_fGWlat1_evapT_sum");
-      RepTs_fGWlat1_GW1toChn = ConfigTrck.read<bool>("Ts_fGWlat1_GWseepageL1toChn");
-      RepTs_fGWlat1_GW2toChn = ConfigTrck.read<bool>("Ts_fGWlat1_GWseepageL2toChn");
-      RepTs_fGWlat1_GW3toChn = ConfigTrck.read<bool>("Ts_fGWlat1_GWseepageL3toChn");
-      RepTs_fGWlat1_SrftoChn = ConfigTrck.read<bool>("Ts_fGWlat1_SrftoChn");
-      RepTs_fGWlat1_MW1 = ConfigTrck.read<bool>("Ts_fGWlat1_soil1_MobileWater");
-      RepTs_fGWlat1_MW2 = ConfigTrck.read<bool>("Ts_fGWlat1_soil2_MobileWater");
-      RepTs_fGWlat1_TB1 = ConfigTrck.read<bool>("Ts_fGWlat1_soil1_TightlyBound");
-      RepTs_fGWlat1_TB2 = ConfigTrck.read<bool>("Ts_fGWlat1_soil2_TightlyBound");
-    }
+          // evap S and transpiration: irrelevant for cl
+          if(nameTrc != "cCl" ){
+            Rep_Trc_evapS.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_evapS"));
+            Rep_Trc_evapS_sum.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_evapS_sum"));
+            Rep_Trc_evapT.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_evapT"));
+            Rep_Trc_evapT_sum.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_evapT_sum"));
+          } else {
+            Rep_Trc_evapS.push_back(false);
+            Rep_Trc_evapS_sum.push_back(false);
+            Rep_Trc_evapT.push_back(false);
+            Rep_Trc_evapT_sum.push_back(false);
+          }
 
-    if(sw_fGWlat2){
+        } else {
 
-      // Report maps
-      Rep_fGWlat2_ponding = ConfigTrck.read<bool>("Rep_fGWlat2_ponding");
-      Rep_fGWlat2_channel = ConfigTrck.read<bool>("Rep_fGWlat2_channel");
-      Rep_fGWlat2_infilt = ConfigTrck.read<bool>("Rep_fGWlat2_infilt");
-      Rep_fGWlat2_soil1 = ConfigTrck.read<bool>("Rep_fGWlat2_soil1");
-      Rep_fGWlat2_soil2 = ConfigTrck.read<bool>("Rep_fGWlat2_soil2");
-      Rep_fGWlat2_soilUp = ConfigTrck.read<bool>("Rep_fGWlat2_soilUp");
-      Rep_fGWlat2_soil3 = ConfigTrck.read<bool>("Rep_fGWlat2_soil3");
-      Rep_fGWlat2_soilAv = ConfigTrck.read<bool>("Rep_fGWlat2_soilAv");
-      Rep_fGWlat2_GWall = ConfigTrck.read<bool>("Rep_fGWlat2_groundwater");
-      Rep_fGWlat2_GWtop = ConfigTrck.read<bool>("Rep_fGWlat2_watertable");
-      Rep_fGWlat2_evapS = ConfigTrck.read<bool>("Rep_fGWlat2_evapS");
-      Rep_fGWlat2_evapS_sum = ConfigTrck.read<bool>("Rep_fGWlat2_evapS_sum");
-      Rep_fGWlat2_evapT = ConfigTrck.read<bool>("Rep_fGWlat2_evapT");
-      Rep_fGWlat2_evapT_sum = ConfigTrck.read<bool>("Rep_fGWlat2_evapT_sum");
-      Rep_fGWlat2_GW1toChn = ConfigTrck.read<bool>("Rep_fGWlat2_GWseepageL1toChn");
-      Rep_fGWlat2_GW2toChn = ConfigTrck.read<bool>("Rep_fGWlat2_GWseepageL2toChn");
-      Rep_fGWlat2_GW3toChn = ConfigTrck.read<bool>("Rep_fGWlat2_GWseepageL3toChn");
-      Rep_fGWlat2_SrftoChn = ConfigTrck.read<bool>("Rep_fGWlat2_SrftoChn");
-      Rep_fGWlat2_MW1 = ConfigTrck.read<bool>("Rep_fGWlat2_soil1_MobileWater");
-      Rep_fGWlat2_MW2 = ConfigTrck.read<bool>("Rep_fGWlat2_soil2_MobileWater");
-      Rep_fGWlat2_TB1 = ConfigTrck.read<bool>("Rep_fGWlat2_soil1_TightlyBound");
-      Rep_fGWlat2_TB2 = ConfigTrck.read<bool>("Rep_fGWlat2_soil2_TightlyBound");
-      // Report time series
-      RepTs_fGWlat2_ponding = ConfigTrck.read<bool>("Ts_fGWlat2_ponding");
-      RepTs_fGWlat2_channel = ConfigTrck.read<bool>("Ts_fGWlat2_channel");
-      RepTs_fGWlat2_infilt = ConfigTrck.read<bool>("Ts_fGWlat2_infilt");
-      RepTs_fGWlat2_soil1 = ConfigTrck.read<bool>("Ts_fGWlat2_soil1");
-      RepTs_fGWlat2_soil2 = ConfigTrck.read<bool>("Ts_fGWlat2_soil2");
-      RepTs_fGWlat2_soilUp = ConfigTrck.read<bool>("Ts_fGWlat2_soilUp");
-      RepTs_fGWlat2_soil3 = ConfigTrck.read<bool>("Ts_fGWlat2_soil3");
-      RepTs_fGWlat2_soilAv = ConfigTrck.read<bool>("Ts_fGWlat2_soilAv");
-      RepTs_fGWlat2_GWall = ConfigTrck.read<bool>("Ts_fGWlat2_groundwater");
-      RepTs_fGWlat2_GWtop = ConfigTrck.read<bool>("Ts_fGWlat2_watertable");
-      RepTs_fGWlat2_evapS = ConfigTrck.read<bool>("Ts_fGWlat2_evapS");
-      RepTs_fGWlat2_evapS_sum = ConfigTrck.read<bool>("Ts_fGWlat2_evapS_sum");
-      RepTs_fGWlat2_evapT = ConfigTrck.read<bool>("Ts_fGWlat2_evapT");
-      RepTs_fGWlat2_evapT_sum = ConfigTrck.read<bool>("Ts_fGWlat2_evapT_sum");
-      RepTs_fGWlat2_GW1toChn = ConfigTrck.read<bool>("Ts_fGWlat2_GWseepageL1toChn");
-      RepTs_fGWlat2_GW2toChn = ConfigTrck.read<bool>("Ts_fGWlat2_GWseepageL2toChn");
-      RepTs_fGWlat2_GW3toChn = ConfigTrck.read<bool>("Ts_fGWlat2_GWseepageL3toChn");
-      RepTs_fGWlat2_SrftoChn = ConfigTrck.read<bool>("Ts_fGWlat2_SrftoChn");
-      RepTs_fGWlat2_MW1 = ConfigTrck.read<bool>("Ts_fGWlat2_soil1_MobileWater");
-      RepTs_fGWlat2_MW2 = ConfigTrck.read<bool>("Ts_fGWlat2_soil2_MobileWater");
-      RepTs_fGWlat2_TB1 = ConfigTrck.read<bool>("Ts_fGWlat2_soil1_TightlyBound");
-      RepTs_fGWlat2_TB2 = ConfigTrck.read<bool>("Ts_fGWlat2_soil2_TightlyBound");
-    }
+          // For seep-tagging tracers
+          Rep_Trc_ponding.push_back(false);
+          Rep_Trc_infilt.push_back(false);
+          Rep_Trc_soil1.push_back(false);
+          Rep_Trc_soil2.push_back(false);
+          Rep_Trc_soilUp.push_back(false);
+          Rep_Trc_soil3.push_back(false);
+          Rep_Trc_soilAv.push_back(false);
+          Rep_Trc_GWall.push_back(false);
+          Rep_Trc_GWtop.push_back(false);
+          Rep_Trc_evapS.push_back(false);
+          Rep_Trc_evapS_sum.push_back(false);
+          Rep_Trc_evapI.push_back(false);
+          Rep_Trc_evapI_sum.push_back(false);
+          Rep_Trc_evapT.push_back(false);
+          Rep_Trc_evapT_sum.push_back(false);
+          Rep_Trc_SrftoChn.push_back(false);
+          Rep_Trc_MW1.push_back(false);
+          Rep_Trc_MW2.push_back(false);
+          Rep_Trc_TB1.push_back(false);
+          Rep_Trc_TB2.push_back(false);
+        }
 
-    if(sw_fGWlat3){
+        // ------------------ Report time series
 
-      // Report maps
-      Rep_fGWlat3_ponding = ConfigTrck.read<bool>("Rep_fGWlat3_ponding");
-      Rep_fGWlat3_channel = ConfigTrck.read<bool>("Rep_fGWlat3_channel");
-      Rep_fGWlat3_infilt = ConfigTrck.read<bool>("Rep_fGWlat3_infilt");
-      Rep_fGWlat3_soil1 = ConfigTrck.read<bool>("Rep_fGWlat3_soil1");
-      Rep_fGWlat3_soil2 = ConfigTrck.read<bool>("Rep_fGWlat3_soil2");
-      Rep_fGWlat3_soilUp = ConfigTrck.read<bool>("Rep_fGWlat3_soilUp");
-      Rep_fGWlat3_soil3 = ConfigTrck.read<bool>("Rep_fGWlat3_soil3");
-      Rep_fGWlat3_soilAv = ConfigTrck.read<bool>("Rep_fGWlat3_soilAv");
-      Rep_fGWlat3_GWall = ConfigTrck.read<bool>("Rep_fGWlat3_groundwater");
-      Rep_fGWlat3_GWtop = ConfigTrck.read<bool>("Rep_fGWlat3_watertable");
-      Rep_fGWlat3_evapS = ConfigTrck.read<bool>("Rep_fGWlat3_evapS");
-      Rep_fGWlat3_evapS_sum = ConfigTrck.read<bool>("Rep_fGWlat3_evapS_sum");
-      Rep_fGWlat3_evapT = ConfigTrck.read<bool>("Rep_fGWlat3_evapT");
-      Rep_fGWlat3_evapT_sum = ConfigTrck.read<bool>("Rep_fGWlat3_evapT_sum");
-      Rep_fGWlat3_GW1toChn = ConfigTrck.read<bool>("Rep_fGWlat3_GWseepageL1toChn");
-      Rep_fGWlat3_GW2toChn = ConfigTrck.read<bool>("Rep_fGWlat3_GWseepageL2toChn");
-      Rep_fGWlat3_GW3toChn = ConfigTrck.read<bool>("Rep_fGWlat3_GWseepageL3toChn");
-      Rep_fGWlat3_SrftoChn = ConfigTrck.read<bool>("Rep_fGWlat3_SrftoChn");
-      Rep_fGWlat3_MW1 = ConfigTrck.read<bool>("Rep_fGWlat3_soil1_MobileWater");
-      Rep_fGWlat3_MW2 = ConfigTrck.read<bool>("Rep_fGWlat3_soil2_MobileWater");
-      Rep_fGWlat3_TB1 = ConfigTrck.read<bool>("Rep_fGWlat3_soil1_TightlyBound");
-      Rep_fGWlat3_TB2 = ConfigTrck.read<bool>("Rep_fGWlat3_soil2_TightlyBound");
-      // Report time series
-      RepTs_fGWlat3_ponding = ConfigTrck.read<bool>("Ts_fGWlat3_ponding");
-      RepTs_fGWlat3_channel = ConfigTrck.read<bool>("Ts_fGWlat3_channel");
-      RepTs_fGWlat3_infilt = ConfigTrck.read<bool>("Ts_fGWlat3_infilt");
-      RepTs_fGWlat3_soil1 = ConfigTrck.read<bool>("Ts_fGWlat3_soil1");
-      RepTs_fGWlat3_soil2 = ConfigTrck.read<bool>("Ts_fGWlat3_soil2");
-      RepTs_fGWlat3_soilUp = ConfigTrck.read<bool>("Ts_fGWlat3_soilUp");
-      RepTs_fGWlat3_soil3 = ConfigTrck.read<bool>("Ts_fGWlat3_soil3");
-      RepTs_fGWlat3_soilAv = ConfigTrck.read<bool>("Ts_fGWlat3_soilAv");
-      RepTs_fGWlat3_GWall = ConfigTrck.read<bool>("Ts_fGWlat3_groundwater");
-      RepTs_fGWlat3_GWtop = ConfigTrck.read<bool>("Ts_fGWlat3_watertable");
-      RepTs_fGWlat3_evapS = ConfigTrck.read<bool>("Ts_fGWlat3_evapS");
-      RepTs_fGWlat3_evapS_sum = ConfigTrck.read<bool>("Ts_fGWlat3_evapS_sum");
-      RepTs_fGWlat3_evapT = ConfigTrck.read<bool>("Ts_fGWlat3_evapT");
-      RepTs_fGWlat3_evapT_sum = ConfigTrck.read<bool>("Ts_fGWlat3_evapT_sum");
-      RepTs_fGWlat3_GW1toChn = ConfigTrck.read<bool>("Ts_fGWlat3_GWseepageL1toChn");
-      RepTs_fGWlat3_GW2toChn = ConfigTrck.read<bool>("Ts_fGWlat3_GWseepageL2toChn");
-      RepTs_fGWlat3_GW3toChn = ConfigTrck.read<bool>("Ts_fGWlat3_GWseepageL3toChn");
-      RepTs_fGWlat3_SrftoChn = ConfigTrck.read<bool>("Ts_fGWlat3_SrftoChn");
-      RepTs_fGWlat3_MW1 = ConfigTrck.read<bool>("Ts_fGWlat3_soil1_MobileWater");
-      RepTs_fGWlat3_MW2 = ConfigTrck.read<bool>("Ts_fGWlat3_soil2_MobileWater");
-      RepTs_fGWlat3_TB1 = ConfigTrck.read<bool>("Ts_fGWlat3_soil1_TightlyBound");
-      RepTs_fGWlat3_TB2 = ConfigTrck.read<bool>("Ts_fGWlat3_soil2_TightlyBound");
-    }
+        // Precip: only relevant for isotopes and Cl
+        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl")
+          RepTs_Trc_precip.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_precip"));
+        else
+          RepTs_Trc_precip.push_back(false);
 
-    if(sw_fGWseep){
+        // canopy /snow : only relevant for isotopes, Cl and age
+        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl" || nameTrc == "Age"){
+          RepTs_Trc_canopy.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_canopy"));
+          RepTs_Trc_canopy_sum.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_canopy_sum"));
+          RepTs_Trc_snowpack.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_snowpack"));
+          RepTs_Trc_snowmelt.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_snowmelt"));
+          // evap I not relevant for Cl
+          if(nameTrc != "cCl"){
+            RepTs_Trc_evapI.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_evapI"));
+            RepTs_Trc_evapI_sum.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_evapI_sum"));
+          } else {
+            RepTs_Trc_evapI.push_back(false);
+            RepTs_Trc_evapI_sum.push_back(false);
+          }
+        } else {
+          RepTs_Trc_canopy.push_back(false);
+          RepTs_Trc_canopy_sum.push_back(false);
+          RepTs_Trc_snowpack.push_back(false);
+          RepTs_Trc_snowmelt.push_back(false);
+          RepTs_Trc_evapI.push_back(false);
+          RepTs_Trc_evapI_sum.push_back(false);
+        }
 
-      // Report maps
-      Rep_fGWseep_channel = ConfigTrck.read<bool>("Rep_fGWseep_channel");
-      Rep_fGWseep_GW1toChn = ConfigTrck.read<bool>("Rep_fGWseep_GWseepageL1toChn");
-      Rep_fGWseep_GW2toChn = ConfigTrck.read<bool>("Rep_fGWseep_GWseepageL2toChn");
-      Rep_fGWseep_GW3toChn = ConfigTrck.read<bool>("Rep_fGWseep_GWseepageL3toChn");
-      // Report time series
-      RepTs_fGWseep_channel = ConfigTrck.read<bool>("Ts_fGWseep_channel");
-      RepTs_fGWseep_GW1toChn = ConfigTrck.read<bool>("Ts_fGWseep_GWseepageL1toChn");
-      RepTs_fGWseep_GW2toChn = ConfigTrck.read<bool>("Ts_fGWseep_GWseepageL2toChn");
-      RepTs_fGWseep_GW3toChn = ConfigTrck.read<bool>("Ts_fGWseep_GWseepageL3toChn");
+        // Channel : all tracers
+        RepTs_Trc_channel.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_channel"));
+        RepTs_Trc_GW1toChn.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_GWseepageL1toChn"));
+        RepTs_Trc_GW2toChn.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_GWseepageL2toChn"));
+        RepTs_Trc_GW3toChn.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_GWseepageL3toChn"));
 
-    }
+        // Most of it: irrelevant for seeping tags
+        if(nameTrc != "fGWseep" && nameTrc != "fGWseep1" &&
+          nameTrc != "fGWseep2" && nameTrc != "fGWseep3"){
 
-    if(sw_fGWseep1){
+          RepTs_Trc_ponding.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_ponding"));
+          RepTs_Trc_infilt.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_infilt"));
+          RepTs_Trc_soil1.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil1"));
+          RepTs_Trc_soil2.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil2"));
+          RepTs_Trc_soilUp.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soilUp"));
+          RepTs_Trc_soil3.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil3"));
+          RepTs_Trc_soilAv.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soilAv"));
+          RepTs_Trc_GWall.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_groundwater"));
+          RepTs_Trc_GWtop.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_watertable"));
 
-      // Report maps
-      Rep_fGWseep1_channel = ConfigTrck.read<bool>("Rep_fGWseep1_channel");
-      Rep_fGWseep1_GW1toChn = ConfigTrck.read<bool>("Rep_fGWseep1_GWseepageL1toChn");
-      Rep_fGWseep1_GW2toChn = ConfigTrck.read<bool>("Rep_fGWseep1_GWseepageL2toChn");
-      Rep_fGWseep1_GW3toChn = ConfigTrck.read<bool>("Rep_fGWseep1_GWseepageL3toChn");
+          RepTs_Trc_SrftoChn.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_SrftoChn"));
+          RepTs_Trc_MW1.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil1_MobileWater"));
+          RepTs_Trc_MW2.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil2_MobileWater"));
+          RepTs_Trc_TB1.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil1_TightlyBound"));
+          RepTs_Trc_TB2.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_soil2_TightlyBound"));
 
-      // Report time series
-      RepTs_fGWseep1_channel = ConfigTrck.read<bool>("Ts_fGWseep1_channel");
-      RepTs_fGWseep1_GW1toChn = ConfigTrck.read<bool>("Ts_fGWseep1_GWseepageL1toChn");
-      RepTs_fGWseep1_GW2toChn = ConfigTrck.read<bool>("Ts_fGWseep1_GWseepageL2toChn");
-      RepTs_fGWseep1_GW3toChn = ConfigTrck.read<bool>("Ts_fGWseep1_GWseepageL3toChn");
+          // evap: irrevlant for cl
+          if(nameTrc != "cCl" ){
+            RepTs_Trc_evapS.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_evapS"));
+            RepTs_Trc_evapS_sum.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_evapS_sum"));
+            RepTs_Trc_evapT.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_evapT"));
+            RepTs_Trc_evapT_sum.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_evapT_sum"));
+          } else {
+            RepTs_Trc_evapS.push_back(false);
+            RepTs_Trc_evapS_sum.push_back(false);
+            RepTs_Trc_evapT.push_back(false);
+            RepTs_Trc_evapT_sum.push_back(false);
+          }
+        } else {
 
-    }
+          // For seep-tagging tracers
+          RepTs_Trc_ponding.push_back(false);
+          RepTs_Trc_infilt.push_back(false);
+          RepTs_Trc_soil1.push_back(false);
+          RepTs_Trc_soil2.push_back(false);
+          RepTs_Trc_soilUp.push_back(false);
+          RepTs_Trc_soil3.push_back(false);
+          RepTs_Trc_soilAv.push_back(false);
+          RepTs_Trc_GWall.push_back(false);
+          RepTs_Trc_GWtop.push_back(false);
+          RepTs_Trc_evapS.push_back(false);
+          RepTs_Trc_evapS_sum.push_back(false);
+          RepTs_Trc_evapI.push_back(false);
+          RepTs_Trc_evapI_sum.push_back(false);
+          RepTs_Trc_evapT.push_back(false);
+          RepTs_Trc_evapT_sum.push_back(false);
+          RepTs_Trc_SrftoChn.push_back(false);
+          RepTs_Trc_MW1.push_back(false);
+          RepTs_Trc_MW2.push_back(false);
+          RepTs_Trc_TB1.push_back(false);
+          RepTs_Trc_TB2.push_back(false);
+        }
 
-    if(sw_fGWseep2){
+      } // end if(read)
 
-      // Report maps
-      Rep_fGWseep2_channel = ConfigTrck.read<bool>("Rep_fGWseep2_channel");
-      Rep_fGWseep2_GW1toChn = ConfigTrck.read<bool>("Rep_fGWseep2_GWseepageL1toChn");
-      Rep_fGWseep2_GW2toChn = ConfigTrck.read<bool>("Rep_fGWseep2_GWseepageL2toChn");
-      Rep_fGWseep2_GW3toChn = ConfigTrck.read<bool>("Rep_fGWseep2_GWseepageL3toChn");
+    } // end loop on tracers
 
-      // Report time series
-      RepTs_fGWseep2_channel = ConfigTrck.read<bool>("Ts_fGWseep2_channel");
-      RepTs_fGWseep2_GW1toChn = ConfigTrck.read<bool>("Ts_fGWseep2_GWseepageL1toChn");
-      RepTs_fGWseep2_GW2toChn = ConfigTrck.read<bool>("Ts_fGWseep2_GWseepageL2toChn");
-      RepTs_fGWseep2_GW3toChn = ConfigTrck.read<bool>("Ts_fGWseep2_GWseepageL3toChn");
-
-    }
-
-    if(sw_fGWseep3){
-
-      // Report maps
-      Rep_fGWseep3_channel = ConfigTrck.read<bool>("Rep_fGWseep3_channel");
-      Rep_fGWseep3_GW1toChn = ConfigTrck.read<bool>("Rep_fGWseep3_GWseepageL1toChn");
-      Rep_fGWseep3_GW2toChn = ConfigTrck.read<bool>("Rep_fGWseep3_GWseepageL2toChn");
-      Rep_fGWseep3_GW3toChn = ConfigTrck.read<bool>("Rep_fGWseep3_GWseepageL3toChn");
-
-      // Report time series
-      RepTs_fGWseep3_channel = ConfigTrck.read<bool>("Ts_fGWseep3_channel");
-      RepTs_fGWseep3_GW1toChn = ConfigTrck.read<bool>("Ts_fGWseep3_GWseepageL1toChn");
-      RepTs_fGWseep3_GW2toChn = ConfigTrck.read<bool>("Ts_fGWseep3_GWseepageL2toChn");
-      RepTs_fGWseep3_GW3toChn = ConfigTrck.read<bool>("Ts_fGWseep3_GWseepageL3toChn");
-
-    }
-
-  }
+  } // end try
   catch(ConfigFile::file_not_found &fn){
     cout << "Tracking file " << fn.filename << " not found\n";
     exit(EXIT_SUCCESS);
