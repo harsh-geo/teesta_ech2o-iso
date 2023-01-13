@@ -65,6 +65,7 @@ class Atmosphere{
   grid *_d2Hprecip; //Isotopic signature of precipitation (2H per mil)
   grid *_d18Oprecip; //Isotopic signature of precipitation (18O per mil)
   grid *_cClprecip; // Chloride concentration in precipitation (mg L-1)
+  //grid *_Vrtprecip; // Virtual tracer in precipitation (0-1)
 
   void CountNumZones();
   vectCells SortGrid(int zoneId);
@@ -85,6 +86,7 @@ class Atmosphere{
   ifstream ifd2Hprecip;
   ifstream ifd18Oprecip;
   ifstream ifcClprecip;
+  //ifstream ifVrtprecip;
 
  public:
 
@@ -161,6 +163,10 @@ class Atmosphere{
   {
     return _cClprecip;
   }
+  // grid *getVrtprecip() const
+  // {
+  //   return _Vrtprecip;
+  // }
 
   //setter
   void setPrecip(UINT4 row, UINT4 col, REAL8 value)

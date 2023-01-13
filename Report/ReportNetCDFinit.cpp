@@ -2,7 +2,7 @@
 * Ech2o, a spatially-distributed, ecohydrologic simulator
 * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
 *
-*     This file is part of ech2o, a hydrologic model developed at the 
+*     This file is part of ech2o, a hydrologic model developed at the
 *     University of Montana.
 *
 *     Ech2o is free software: you can redistribute it and/or modify
@@ -44,7 +44,7 @@
 using namespace netCDF;
 using namespace netCDF::exceptions;
 
-// Names of things. 
+// Names of things.
 #define LAT_NAME "latitude"
 #define LON_NAME "longitude"
 #define VEG_NAME "species"
@@ -53,7 +53,7 @@ using namespace netCDF::exceptions;
 
 string MV = "_Fill_Value_" ;
 string  UNITS = "units";
-// For the units attributes. 
+// For the units attributes.
 string LAT_UNITS = "meters";
 string LON_UNITS = "meters";
 string TIME_UNITS = "seconds since the simulation started";
@@ -70,7 +70,7 @@ int Report::ReportMapsNCinit(string filepath, string filename, string group){
 REAL8 D_XY; // lateral resolution
 UINT4 N_X, N_Y, N_V; // dimension lon, lat, species
 REAL8 START_X,START_Y; // west and south corner coordinates
-// REAL8 NODATA = -9999. ; 
+// REAL8 NODATA = -9999. ;
 // units of variables
 vector<string> RepUnits_hydroS, RepUnits_hydroQ, RepUnits_hydroQacc ;
 vector<string> RepUnits_clim, RepUnits_energy, RepUnits_vegetation ;
@@ -89,11 +89,11 @@ outunits.clear();
 outveg.clear();
 
 // For each group / variables, see which variables
-// are to be reported ; in each case, add to the 
-// corresponding name vector (oControl->RepNC_*) 
+// are to be reported ; in each case, add to the
+// corresponding name vector (oControl->RepNC_*)
 // and local unit vector (RepUnits_*)
 
-// cout << group << endl; 
+// cout << group << endl;
 
 // Climate variables (except tracers) = forcings
 if(group == "Climate"){
@@ -365,8 +365,18 @@ if(oControl->Rep_Recharge){
   RepUnits_hydroQ.push_back("mm d-1");
   oControl->RepVEGmaps_hydroQ.push_back(0);
 }
-if(oControl->Rep_GWtoChn){
-  oControl->RepNCmaps_hydroQ.push_back("GW_to_Stream") ;
+if(oControl->Rep_GW1toChn){
+  oControl->RepNCmaps_hydroQ.push_back("SeepL1_to_Stream") ;
+  RepUnits_hydroQ.push_back("mm d-1");
+  oControl->RepVEGmaps_hydroQ.push_back(0);
+}
+if(oControl->Rep_GW2toChn){
+  oControl->RepNCmaps_hydroQ.push_back("SeepL2_to_Stream") ;
+  RepUnits_hydroQ.push_back("mm d-1");
+  oControl->RepVEGmaps_hydroQ.push_back(0);
+}
+if(oControl->Rep_GW3toChn){
+  oControl->RepNCmaps_hydroQ.push_back("SeepL3_to_Stream") ;
   RepUnits_hydroQ.push_back("mm d-1");
   oControl->RepVEGmaps_hydroQ.push_back(0);
 }
@@ -401,8 +411,18 @@ if(oControl->Rep_LattoSrf){
   RepUnits_hydroQ.push_back("mm d-1");
   oControl->RepVEGmaps_hydroQ.push_back(0);
 }
-if(oControl->Rep_LattoGW){
-  oControl->RepNCmaps_hydroQ.push_back("GWflow_from_upstream") ;
+if(oControl->Rep_LattoGW1){
+  oControl->RepNCmaps_hydroQ.push_back("GWflowL1_from_upstream") ;
+  RepUnits_hydroQ.push_back("mm d-1");
+  oControl->RepVEGmaps_hydroQ.push_back(0);
+}
+if(oControl->Rep_LattoGW2){
+  oControl->RepNCmaps_hydroQ.push_back("GWflowL2_from_upstream") ;
+  RepUnits_hydroQ.push_back("mm d-1");
+  oControl->RepVEGmaps_hydroQ.push_back(0);
+}
+if(oControl->Rep_LattoGW3){
+  oControl->RepNCmaps_hydroQ.push_back("GWflowL3_from_upstream") ;
   RepUnits_hydroQ.push_back("mm d-1");
   oControl->RepVEGmaps_hydroQ.push_back(0);
 }
@@ -416,8 +436,18 @@ if(oControl->Rep_ChntoLat){
   RepUnits_hydroQ.push_back("mm d-1");
   oControl->RepVEGmaps_hydroQ.push_back(0);
 }
-if(oControl->Rep_GWtoLat){
-  oControl->RepNCmaps_hydroQ.push_back("GWflow_to_downstream") ;
+if(oControl->Rep_GW1toLat){
+  oControl->RepNCmaps_hydroQ.push_back("GWflowL1_to_downstream") ;
+  RepUnits_hydroQ.push_back("mmm d-1");
+  oControl->RepVEGmaps_hydroQ.push_back(0);
+}
+if(oControl->Rep_GW2toLat){
+  oControl->RepNCmaps_hydroQ.push_back("GWflowL2_to_downstream") ;
+  RepUnits_hydroQ.push_back("mmm d-1");
+  oControl->RepVEGmaps_hydroQ.push_back(0);
+}
+if(oControl->Rep_GW3toLat){
+  oControl->RepNCmaps_hydroQ.push_back("GWflowL3_to_downstream") ;
   RepUnits_hydroQ.push_back("mmm d-1");
   oControl->RepVEGmaps_hydroQ.push_back(0);
 }
@@ -470,8 +500,16 @@ if(group == "HydroQacc"){
     oControl->RepNCmaps_hydroQacc.push_back("Recharge_acc") ;
     RepUnits_hydroQacc.push_back("m");
   }
-  if(oControl->Rep_GWtoChnacc){
-    oControl->RepNCmaps_hydroQacc.push_back("GW_to_Stream_acc") ;
+  if(oControl->Rep_GW1toChnacc){
+    oControl->RepNCmaps_hydroQacc.push_back("SeepL1_to_Stream_acc") ;
+    RepUnits_hydroQacc.push_back("m");
+  }
+	if(oControl->Rep_GW2toChnacc){
+    oControl->RepNCmaps_hydroQacc.push_back("SeepL2_to_Stream_acc") ;
+    RepUnits_hydroQacc.push_back("m");
+  }
+	if(oControl->Rep_GW3toChnacc){
+    oControl->RepNCmaps_hydroQacc.push_back("SeepL3_to_Stream_acc") ;
     RepUnits_hydroQacc.push_back("m");
   }
   if(oControl->Rep_SrftoChnacc){
@@ -498,8 +536,16 @@ if(group == "HydroQacc"){
     oControl->RepNCmaps_hydroQacc.push_back("Stream_from_upstream_acc") ;
     RepUnits_hydroQacc.push_back("m");
   }
-  if(oControl->Rep_LattoGWacc){
-    oControl->RepNCmaps_hydroQacc.push_back("GWflow_from_upstream_acc") ;
+  if(oControl->Rep_LattoGW1acc){
+    oControl->RepNCmaps_hydroQacc.push_back("GWflowL1_from_upstream_acc") ;
+    RepUnits_hydroQacc.push_back("m");
+  }
+	if(oControl->Rep_LattoGW2acc){
+    oControl->RepNCmaps_hydroQacc.push_back("GWflowL2_from_upstream_acc") ;
+    RepUnits_hydroQacc.push_back("m");
+  }
+	if(oControl->Rep_LattoGW3acc){
+    oControl->RepNCmaps_hydroQacc.push_back("GWflowL3_from_upstream_acc") ;
     RepUnits_hydroQacc.push_back("m");
   }
   if(oControl->Rep_SrftoLatacc){
@@ -510,10 +556,18 @@ if(group == "HydroQacc"){
     oControl->RepNCmaps_hydroQacc.push_back("Stream_to_downstream_acc") ;
     RepUnits_hydroQacc.push_back("m");
   }
-  if(oControl->Rep_GWtoLatacc){
-    oControl->RepNCmaps_hydroQacc.push_back("GWflow_to_downstream_acc") ;
+  if(oControl->Rep_GW1toLatacc){
+    oControl->RepNCmaps_hydroQacc.push_back("GWflowL1_to_downstream_acc") ;
     RepUnits_hydroQacc.push_back("m");
   }
+	if(oControl->Rep_GW2toLatacc){
+		oControl->RepNCmaps_hydroQacc.push_back("GWflowL2_to_downstream_acc") ;
+		RepUnits_hydroQacc.push_back("m");
+	}
+	if(oControl->Rep_GW3toLatacc){
+		oControl->RepNCmaps_hydroQacc.push_back("GWflowL3_to_downstream_acc") ;
+		RepUnits_hydroQacc.push_back("m");
+	}
 }
 
 if(group == "Energy"){
@@ -769,7 +823,7 @@ if(group == "Vegetation"){
 
 }
 
-// Deuterium 
+// Deuterium
 if(group == "d2H"){
 
   if (oControl->Rep_d2Hprecip){
@@ -1226,8 +1280,18 @@ if(group == "Age"){
     RepUnits_age.push_back("days");
     oControl->RepVEGmaps_age.push_back(0);
   }
-  if(oControl->Rep_AgeGWtoChn){
-    oControl->RepNCmaps_age.push_back("Age_GW_to_Stream") ;
+  if(oControl->Rep_AgeGW1toChn){
+    oControl->RepNCmaps_age.push_back("Age_SeepL1_to_Stream") ;
+    RepUnits_age.push_back("days");
+    oControl->RepVEGmaps_age.push_back(0);
+  }
+	if(oControl->Rep_AgeGW2toChn){
+    oControl->RepNCmaps_age.push_back("Age_SeepL2_to_Stream") ;
+    RepUnits_age.push_back("days");
+    oControl->RepVEGmaps_age.push_back(0);
+  }
+	if(oControl->Rep_AgeGW3toChn){
+    oControl->RepNCmaps_age.push_back("Age_SeepL3_to_Stream") ;
     RepUnits_age.push_back("days");
     oControl->RepVEGmaps_age.push_back(0);
   }
@@ -1284,7 +1348,7 @@ if(group == "Age"){
   }
 }
 
-// ---- Create nc files per  group 
+// ---- Create nc files per  group
 // only create those with output variables
 if(group == "Climate" and !(oControl->RepNCmaps_clim.empty())) {
   for (unsigned int i=0; i<oControl->RepNCmaps_clim.size(); i++){
@@ -1407,7 +1471,7 @@ for(unsigned j = 0; j < N_Y; j++){
 
 //CREATE OUTPUTFILES
 try
-{      
+{
 
   if (!outvars.empty()){
 
@@ -1423,7 +1487,7 @@ try
 
     if(outVEG == 0){ // No vegetation dimension
 
-      //create the file      
+      //create the file
       NcFile fileOut(filepath + filename, NcFile::replace);
 
     // Define the dimensions. NetCDF will hand back an ncDim object for
@@ -1491,11 +1555,11 @@ try
       fileOut.putAtt("source", "EcH2O-iso simulation outputs");
 
     //created nc file
-      cout << "** Successfully created file " << filename << endl;  
+      cout << "** Successfully created file " << filename << endl;
 
     } else if(outVEG > 0){ // with vegetation dimension
 
-      //create the file      
+      //create the file
       NcFile fileOut(filepath + filename, NcFile::replace);
 
     // Define the dimensions. NetCDF will hand back an ncDim object for
@@ -1585,7 +1649,7 @@ try
           } else {
             NcVar rec = fileOut.addVar(outvars[var], ncDouble, dimVector_veg);
             rec.putAtt(UNITS, outunits[var]);
-            rec.putVar(begV_p,cntV_p,varout_veg);  
+            rec.putVar(begV_p,cntV_p,varout_veg);
           }
         } else {
           if(outcst[var] == 1){
@@ -1622,7 +1686,7 @@ try
 	// return 0;
 
   }	catch(NcException& e)	{
-    cout << e.what() << endl; 
+    cout << e.what() << endl;
     return NC_ERR;
   }
 
@@ -1638,13 +1702,13 @@ int Report::ReportTsNCinit(string filepath, string filename, string group){
 REAL8 D_XY; // lateral resolution
 REAL8 START_X,START_Y; // west and south corner coordinates
 UINT4 N_C, N_V; // dimension cells, species
-// REAL8 NODATA = -9999. ; 
+// REAL8 NODATA = -9999. ;
 // units of variables
 vector<string> RepUnits_base, RepUnits_trck ;
 
 int outVEG = 0 ;
 // names of variables, units in netCDF output
-vector<string> outvars, outunits; 
+vector<string> outvars, outunits;
 vector<int> outveg, outcst;
 //
 stringstream name;
@@ -1655,11 +1719,11 @@ outveg.clear();
 outcst.clear();
 
 // For each group / variables, see which variables
-// are to be reported ; in each case, add to the 
-// corresponding name vector (oControl->RepNC_*) 
+// are to be reported ; in each case, add to the
+// corresponding name vector (oControl->RepNC_*)
 // and local unit vector (RepUnits_*)
 
-//cout << group << endl; 
+//cout << group << endl;
 
 // All non-tracking variables (except tracers)
 if(group == "base"){
@@ -1943,8 +2007,20 @@ if(group == "base"){
     oControl->RepVEGts_base.push_back(0);
     oControl->RepCSTts_base.push_back(0);
   }
-  if(oControl->RepTs_GWtoChn){
-    oControl->RepNCts_base.push_back("GW_to_Stream") ;
+  if(oControl->RepTs_GW1toChn){
+    oControl->RepNCts_base.push_back("SeepL1_to_Stream") ;
+    RepUnits_base.push_back("mm d-1");
+    oControl->RepVEGts_base.push_back(0);
+    oControl->RepCSTts_base.push_back(0);
+  }
+	if(oControl->RepTs_GW2toChn){
+    oControl->RepNCts_base.push_back("SeepL2_to_Stream") ;
+    RepUnits_base.push_back("mm d-1");
+    oControl->RepVEGts_base.push_back(0);
+    oControl->RepCSTts_base.push_back(0);
+  }
+	if(oControl->RepTs_GW3toChn){
+    oControl->RepNCts_base.push_back("SeepL3_to_Stream") ;
     RepUnits_base.push_back("mm d-1");
     oControl->RepVEGts_base.push_back(0);
     oControl->RepCSTts_base.push_back(0);
@@ -1986,8 +2062,20 @@ if(group == "base"){
     oControl->RepVEGts_base.push_back(0);
     oControl->RepCSTts_base.push_back(0);
   }
-  if(oControl->RepTs_LattoGW){
-    oControl->RepNCts_base.push_back("GWflow_from_upstream") ;
+  if(oControl->RepTs_LattoGW1){
+    oControl->RepNCts_base.push_back("GWflowL1_from_upstream") ;
+    RepUnits_base.push_back("mm d-1");
+    oControl->RepVEGts_base.push_back(0);
+    oControl->RepCSTts_base.push_back(0);
+  }
+	if(oControl->RepTs_LattoGW2){
+    oControl->RepNCts_base.push_back("GWflowL2_from_upstream") ;
+    RepUnits_base.push_back("mm d-1");
+    oControl->RepVEGts_base.push_back(0);
+    oControl->RepCSTts_base.push_back(0);
+  }
+	if(oControl->RepTs_LattoGW3){
+    oControl->RepNCts_base.push_back("GWflowL3_from_upstream") ;
     RepUnits_base.push_back("mm d-1");
     oControl->RepVEGts_base.push_back(0);
     oControl->RepCSTts_base.push_back(0);
@@ -2004,12 +2092,24 @@ if(group == "base"){
     oControl->RepVEGts_base.push_back(0);
     oControl->RepCSTts_base.push_back(0);
   }
-  if(oControl->RepTs_GWtoLat){
-    oControl->RepNCts_base.push_back("GWflow_to_downstream") ;
+  if(oControl->RepTs_GW1toLat){
+    oControl->RepNCts_base.push_back("GWflowL1_to_downstream") ;
     RepUnits_base.push_back("mmm d-1");
     oControl->RepVEGts_base.push_back(0);
     oControl->RepCSTts_base.push_back(0);
   }
+	if(oControl->RepTs_GW2toLat){
+		oControl->RepNCts_base.push_back("GWflowL2_to_downstream") ;
+		RepUnits_base.push_back("mmm d-1");
+		oControl->RepVEGts_base.push_back(0);
+		oControl->RepCSTts_base.push_back(0);
+	}
+	if(oControl->RepTs_GW3toLat){
+		oControl->RepNCts_base.push_back("GWflowL3_to_downstream") ;
+		RepUnits_base.push_back("mmm d-1");
+		oControl->RepVEGts_base.push_back(0);
+		oControl->RepCSTts_base.push_back(0);
+	}
 //}
 
 //if(group == "Energy"){
@@ -2405,7 +2505,7 @@ if(group == "trck"){
       RepUnits_trck.push_back("permil");
       oControl->RepVEGts_trck.push_back(1);
       oControl->RepCSTts_trck.push_back(0);
-    } 
+    }
 
   // Two-pores tracking case
     if(oControl->sw_TPD){
@@ -2564,7 +2664,7 @@ if(group == "trck"){
       RepUnits_trck.push_back("permil");
       oControl->RepVEGts_trck.push_back(1);
       oControl->RepCSTts_trck.push_back(0);
-    } 
+    }
 
   // Two-pores tracking case
     if(oControl->sw_TPD){
@@ -2688,7 +2788,7 @@ if(group == "trck"){
       oControl->RepVEGts_trck.push_back(1);
       oControl->RepCSTts_trck.push_back(0);
     }
-    
+
   // Two-pores tracking case
     if(oControl->sw_TPD){
       if (oControl->RepTs_cCl_MW1){
@@ -2840,7 +2940,7 @@ if(group == "trck"){
       RepUnits_trck.push_back("days");
       oControl->RepVEGts_trck.push_back(1);
       oControl->RepCSTts_trck.push_back(0);
-    } 
+    }
 
   // Two-pores tracking case
     if(oControl->sw_TPD){
@@ -2872,7 +2972,7 @@ if(group == "trck"){
   }
 }
 
-// ---- Create nc files per  group 
+// ---- Create nc files per  group
 // only create those with output variables
 if(group == "base" and !(oControl->RepNCts_base.empty())) {
   for (unsigned int i=0; i<oControl->RepNCts_base.size(); i++){
@@ -2901,7 +3001,7 @@ if(group == "trck" and !(oControl->RepNCts_trck.empty())) {
   }
 }
 
-// Get domain info 
+// Get domain info
 D_XY = oBasin->getCellSize(); // lateral resolution
 START_X = oBasin->getWestCoord();
 START_Y = oBasin->getSouthCoord();
@@ -2940,7 +3040,7 @@ for(unsigned i = 0; i < N_C; i++){
 
 //CREATE OUTPUTFILES
 try
-{      
+{
 
   if (!outvars.empty()){
 
@@ -2948,7 +3048,7 @@ try
 
     if(outVEG == 0){ // No vegetation dimension
 
-      //create the file      
+      //create the file
       NcFile fileOut(filepath + filename, NcFile::replace);
 
     // Define the dimensions. NetCDF will hand back an ncDim object for
@@ -3017,7 +3117,7 @@ try
 
     } else if(outVEG > 0){ // with vegetation dimension
 
-      //create the file      
+      //create the file
       NcFile fileOut(filepath + filename, NcFile::replace);
 
     // Define the dimensions. NetCDF will hand back an ncDim object for
@@ -3049,7 +3149,7 @@ try
       latVar.putVar(lats);
       lonVar.putVar(lons);
       //timeVar.putVar(0);
-      
+
 
     // Define the netCDF variables should be reported
     // data.
@@ -3068,7 +3168,7 @@ try
       vector<NcDim> dimVector_vegcst;
       dimVector_vegcst.push_back(vegDim);
       dimVector_vegcst.push_back(cellDim);
-    
+
       vector<size_t> beg_p,cnt_p;
       beg_p.push_back(0);
       beg_p.push_back(0);
@@ -3141,7 +3241,7 @@ try
   // return 0;
 
   } catch(NcException& e) {
-    cout << e.what() << endl; 
+    cout << e.what() << endl;
     return NC_ERR;
   }
 

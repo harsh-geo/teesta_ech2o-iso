@@ -263,7 +263,7 @@ double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells 
       }
     }
   }
-  result = denom > RNDOFFERR ? numer / denom : -1000. ;
+  result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
 
   return result;
 }
@@ -315,7 +315,9 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
 			      const grid* evapT, const grid* CevapT,
 			      const grid* leakage, const grid* Cleakage,
 			      const vectCells *OvlndOut, const vectCells *COvlndOut,
-			      const vectCells *GWOut, const vectCells *CGWOut,
+            const vectCells *GW1Out, const vectCells *CGW1Out,
+            const vectCells *GW2Out, const vectCells *CGW2Out,
+            const vectCells *GW3Out, const vectCells *CGW3Out,
 			      const Basin *b)
 {
 
@@ -355,7 +357,7 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
         numer1 += leakage->matrix[r][c]* Cleakage->matrix[r][c] *dx*dx;
         denom1 += leakage->matrix[r][c] *dx*dx;
       }
-      
+
     }
 
     //cout << numer1 << " " << denom1 << endl;
@@ -368,17 +370,25 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
         numer2 +=  OvlndOut->cells[j].val * COvlndOut->cells[j].val ;
         denom2 +=  OvlndOut->cells[j].val ;
       }
-      if(GWOut->cells[j].val > RNDOFFERR){
-        numer2 +=  GWOut->cells[j].val * CGWOut->cells[j].val;
-        denom2 +=  GWOut->cells[j].val ;
+      if(GW1Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW1Out->cells[j].val * CGW1Out->cells[j].val;
+        denom2 +=  GW1Out->cells[j].val ;
+      }
+      if(GW2Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW2Out->cells[j].val * CGW2Out->cells[j].val;
+        denom2 +=  GW2Out->cells[j].val ;
+      }
+      if(GW3Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW3Out->cells[j].val * CGW3Out->cells[j].val;
+        denom2 +=  GW3Out->cells[j].val ;
       }
     }
   }
   //cout << numer1 << " " << denom1 << endl;
   //cout << numer2 << " " << denom2 << endl;
 
-  result = (denom1 + denom2) > RNDOFFERR ? 
-    (numer1 + numer2) / (denom1 + denom2) : -1000.;
+  result = (denom1 + denom2) > RNDOFFERR ?
+    (numer1 + numer2) / (denom1 + denom2) : sqrt(-1);
 
   //cout << result << endl;
 
@@ -388,7 +398,9 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
 // -- Flux-weighted average across outputs (for Cl)
 double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
 			      const vectCells *OvlndOut, const vectCells *COvlndOut,
-			      const vectCells *GWOut, const vectCells *CGWOut,
+            const vectCells *GW1Out, const vectCells *CGW1Out,
+            const vectCells *GW2Out, const vectCells *CGW2Out,
+            const vectCells *GW3Out, const vectCells *CGW3Out,
 			      const Basin *b)
 {
 
@@ -415,7 +427,7 @@ double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
       if(leakage->matrix[r][c] > RNDOFFERR){
         numer1 += leakage->matrix[r][c]* Cleakage->matrix[r][c] *dx*dx ;
         denom1 += leakage->matrix[r][c] * dx * dx ;
-      } 
+      }
     }
 
 #pragma omp for reduction (+:numer2, denom2)
@@ -425,16 +437,24 @@ double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
         numer2 +=  OvlndOut->cells[j].val * COvlndOut->cells[j].val ;
         denom2 +=  OvlndOut->cells[j].val ;
       }
-      if(GWOut->cells[j].val > RNDOFFERR){
-        numer2 +=  GWOut->cells[j].val * CGWOut->cells[j].val;
-        denom2 +=  GWOut->cells[j].val ;
+      if(GW1Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW1Out->cells[j].val * CGW1Out->cells[j].val;
+        denom2 +=  GW1Out->cells[j].val ;
+      }
+      if(GW2Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW2Out->cells[j].val * CGW2Out->cells[j].val;
+        denom2 +=  GW2Out->cells[j].val ;
+      }
+      if(GW3Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW3Out->cells[j].val * CGW3Out->cells[j].val;
+        denom2 +=  GW3Out->cells[j].val ;
       }
 
     }
   }
 
-  result = (denom1 + denom2) > RNDOFFERR ? 
-    (numer1 + numer2) / (denom1 + denom2) : -1000.;
+  result = (denom1 + denom2) > RNDOFFERR ?
+    (numer1 + numer2) / (denom1 + denom2) : sqrt(-1);
 
   return result;
 }

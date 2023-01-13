@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -33,38 +33,31 @@
 void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			    double &rain, double &p, int r, int c) //time step
 {
-  
+
   double dt = ctrl.dt;
   double pond_old = bsn.getPondingWater()->matrix[r][c];
+	double C_in = 0 ;
 
   // This assumes that throughfall is the same as the same-day water
-  // (= excess from storage capacity), i.e., there is no spill-over 
+  // (= excess from storage capacity), i.e., there is no spill-over
   // from previously stored intercepted water
-  
-  // Deuterium
-  if(ctrl.sw_2H)
-    _d2Hponding->matrix[r][c] = pond_old > RNDOFFERR ? 
-      InputMix(pond_old, _d2Hponding->matrix[r][c],
-        rain*p*dt,atm.getd2Hprecip()->matrix[r][c]) : atm.getd2Hprecip()->matrix[r][c] ;
-  
-  // Oxygen 18
-  if(ctrl.sw_18O)
-    _d18Oponding->matrix[r][c] = pond_old > RNDOFFERR ? 
-      InputMix(pond_old, _d18Oponding->matrix[r][c],
-					  rain*p*dt,atm.getd18Oprecip()->matrix[r][c]) : atm.getd18Oprecip()->matrix[r][c];
 
-  // Chloride
-  if(ctrl.sw_Cl)
-    _cClponding->matrix[r][c] = pond_old > RNDOFFERR ? 
-      InputMix(pond_old, _cClponding->matrix[r][c],
-					  rain*p*dt,atm.getcClprecip()->matrix[r][c]) : atm.getcClprecip()->matrix[r][c];
+	// loop on _tracers --------------------------------------------
+	for (unsigned int k = 0; k < _Ntrc; k++){
 
-  // Water age
-  if(ctrl.sw_Age)
-    _Ageponding->matrix[r][c] = pond_old > RNDOFFERR ? 
-      InputMix(pond_old, _Ageponding->matrix[r][c],
-					 rain*p*dt,0.0) : 0.0 ;
+		C_in = 0.0 ;
+
+  	if(_TracerList[k] == "2H") // Deuterium
+			C_in = atm.getd2Hprecip()->matrix[r][c] ;
+		if(_TracerList[k] == "18O") // Oxygen 18
+			C_in = atm.getd18Oprecip()->matrix[r][c] ;
+		if(_TracerList[k] == "Cl") // Chloride
+			C_in = atm.getcClprecip()->matrix[r][c] ;
+
+    _tracers[k]._ponding->matrix[r][c] = pond_old > RNDOFFERR ?
+      	InputMix(pond_old, _tracers[k]._ponding->matrix[r][c],
+        	rain*p*dt, C_in) : C_in ;
+
+	} // end loop trcers
 
 }
-
-

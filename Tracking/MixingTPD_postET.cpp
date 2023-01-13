@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -35,7 +35,7 @@ void Tracking::MixingTPD_postET(Basin &bsn, Control &ctrl,
 				double &kTB_L1, double &kTB_L2,
 				double &kMW_L1, double &kMW_L2,
 				int r, int c)
-{  
+{
 
   double theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
   double theta_MW2 = bsn.getMoistureMW2()->matrix[r][c];
@@ -45,50 +45,24 @@ void Tracking::MixingTPD_postET(Basin &bsn, Control &ctrl,
   // Mobile water "content" after root water uptake
   double MW1_new = max<double>(0,bsn.getSoilMoist1()->matrix[r][c] - theta_MW1 - kMW_L1*dth1);
   double MW2_new = max<double>(0,bsn.getSoilMoist2()->matrix[r][c] - theta_MW2 - kMW_L2*dth2);
-    
-  // Layer 1 ----------------------------------------------------------------------------------
-  if(kTB_L1 > RNDOFFERR and MW1_new > RNDOFFERR) {
 
-    if(ctrl.sw_2H)
-      _d2H_TB1->matrix[r][c] = InputMix(TB1_new, _d2H_TB1->matrix[r][c],
-					min<double>(theta_MW1 - TB1_new,MW1_new), 
-					_d2H_MW1->matrix[r][c]) ;
-    if(ctrl.sw_18O)
-      _d18O_TB1->matrix[r][c] = InputMix(TB1_new, _d18O_TB1->matrix[r][c],
-					 min<double>(theta_MW1-TB1_new,MW1_new), 
-					 _d18O_MW1->matrix[r][c]) ;
-    if(ctrl.sw_Cl)
-      _cCl_TB1->matrix[r][c] = InputMix(TB1_new, _cCl_TB1->matrix[r][c],
-					min<double>(theta_MW1-TB1_new,MW1_new), 
-					 _cCl_MW1->matrix[r][c]) ;
 
-    if(ctrl.sw_Age)
-      _Age_TB1->matrix[r][c] = InputMix(TB1_new, _Age_TB1->matrix[r][c],
-					min<double>(theta_MW1-TB1_new,MW1_new), 
-					_Age_MW1->matrix[r][c]) ;
-  }
- 
-  // Layer 2 ----------------------------------------------------------------------------------
-  if(kTB_L2 > RNDOFFERR and MW2_new > RNDOFFERR) {
+	for (unsigned int k = 0; k < _Ntrc ; k++){
 
-    if(ctrl.sw_2H)
-      _d2H_TB2->matrix[r][c] = InputMix(TB2_new, _d2H_TB2->matrix[r][c],
-					min<double>(theta_MW2-TB2_new,MW2_new), 
-					_d2H_MW2->matrix[r][c]) ;
+  	// Layer 1 ----------------------------------------------------------------------------------
+  	if(kTB_L1 > RNDOFFERR and MW1_new > RNDOFFERR)
+    	_tracers[k]._soilTB1->matrix[r][c] = \
+				InputMix(TB1_new, _tracers[k]._soilTB1->matrix[r][c],
+					min<double>(theta_MW1 - TB1_new,MW1_new),
+					_tracers[k]._soilMW1->matrix[r][c]) ;
 
-    if(ctrl.sw_18O)
-      _d18O_TB2->matrix[r][c] = InputMix(TB2_new, _d18O_TB2->matrix[r][c],
-					 min<double>(theta_MW2-TB2_new,MW2_new), 
-					 _d18O_MW2->matrix[r][c]) ;
-    if(ctrl.sw_Cl)
-      _cCl_TB2->matrix[r][c] = InputMix(TB2_new, _cCl_TB2->matrix[r][c],
-					min<double>(theta_MW2-TB2_new,MW2_new), 
-					 _cCl_MW2->matrix[r][c]) ;
+  	// Layer 2 ----------------------------------------------------------------------------------
+  	if(kTB_L2 > RNDOFFERR and MW2_new > RNDOFFERR)
+      _tracers[k]._soilTB2->matrix[r][c] = \
+			 InputMix(TB2_new, _tracers[k]._soilTB2->matrix[r][c],
+					min<double>(theta_MW2-TB2_new,MW2_new),
+					_tracers[k]._soilMW2->matrix[r][c]) ;
 
-    if(ctrl.sw_Age)
-      _Age_TB2->matrix[r][c] = InputMix(TB2_new, _Age_TB2->matrix[r][c],
-					min<double>(theta_MW2-TB2_new,MW2_new), 
-					_Age_MW2->matrix[r][c]) ;
-  }
+	}
+
 }
-  

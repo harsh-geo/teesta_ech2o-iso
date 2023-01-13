@@ -70,7 +70,7 @@ int Grove::CreateGrids(grid *base){
   		_theta_wp2 = new grid (*base);
   		_theta_wp3 = new grid (*base);
 
-  		// Temporary grid for veg-dependent netcdf 
+  		// Temporary grid for veg-dependent netcdf
   		// output writing
   		_outNC = new grid(*base);
 
@@ -84,65 +84,25 @@ int Grove::CreateGrids(grid *base){
 }
 
 
-int Grove::CreateGridsd2H(grid *base){
+int Grove::CreateGridsTracers(grid *base, UINT4 Ntrc){
 
 	try{
-		_d2Hcanopy = new grid (*base);
-		_d2HevapI = new grid (*base);
-		_d2HevapT = new grid (*base);
-		_d2HevapS = new grid (*base);
+
+		_Trccanopy.clear() ;
+		_TrcevapS.clear() ;
+		_TrcevapI.clear() ;
+		_TrcevapT.clear() ;
+
+			for (unsigned int k = 0; k < Ntrc; k++){
+				_Trccanopy.push_back(new grid (*base)) ;
+				_TrcevapS.push_back(new grid (*base)) ;
+				_TrcevapI.push_back(new grid (*base)) ;
+				_TrcevapT.push_back(new grid (*base)) ;
+			}
 
 	}catch(const exception& e){
 
-		cerr << "Failed allocate memory for Grove grid (2H) object \n" << e.what() << endl;
-		exit(EXIT_FAILURE);
-	}
-
-	return EXIT_SUCCESS;
-}
-
-int Grove::CreateGridsd18O(grid *base){
-
-	try{
-		_d18Ocanopy = new grid (*base);
-		_d18OevapI = new grid (*base);
-		_d18OevapT = new grid (*base);
-		_d18OevapS = new grid (*base);
-
-	}catch(const exception& e){
-
-		cerr << "Failed allocate memory for Grove grid (18O) object \n" << e.what() << endl;
-		exit(EXIT_FAILURE);
-	}
-
-	return EXIT_SUCCESS;
-}
-
-int Grove::CreateGridscCl(grid *base){
-
-	try{
-		_cClcanopy = new grid (*base);
-
-	}catch(const exception& e){
-
-		cerr << "Failed allocate memory for Grove grid (Cl) object \n" << e.what() << endl;
-		exit(EXIT_FAILURE);
-	}
-
-	return EXIT_SUCCESS;
-}
-
-int Grove::CreateGridsAge(grid *base){
-
-	try{
-		_Agecanopy = new grid (*base);
-		_AgeevapI = new grid (*base);
-		_AgeevapT = new grid (*base);
-		_AgeevapS = new grid (*base);
-
-	}catch(const exception& e){
-
-		cerr << "Failed allocate memory for Grove grid (Age) object \n" << e.what() << endl;
+		cerr << "Failed allocate memory for Grove grid (tracer) object \n" << e.what() << endl;
 		exit(EXIT_FAILURE);
 	}
 

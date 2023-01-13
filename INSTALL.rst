@@ -8,7 +8,11 @@ Instructions to install pre-compiled Linux and Windows version will be available
 
 |ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <http://pcraster.geo.uu.nl/downloads/latest-release/>`_.
 Note that PCRaster is not natively supported on Mac architectures, but can (theoretically) be built from source, see `here <http://pcraster.geo.uu.nl/pcraster/4.1.0/doc/pcraster/build.html>`_.
-   
+
+|ech2o|-iso also uses the netCDF format for output, if activated
+(optional). Please install the netCDF-4 C++ library from `here
+<https://github.com/Unidata/netcdf-cxx4>`_.
+
 
 1. Compilation instructions for |ech2o|-iso using gcc
 -----------------------------------------------------
@@ -48,11 +52,15 @@ and compile from source. Then replace the old libcsf64 library in the ``lib`` di
 2.2 Making ``ech2o_iso``
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-*  Change to the ``Release-*`` folder within the source folder, where ``*`` is your OS type: Linux, Mac or Windows.
+* Change to the ``Release-*`` folder within the source folder, where ``*`` is your OS type: Linux, Mac or Windows.
 
-* If compiling for Windows, edit the objects.mk file and substitute item ``-lcsf64`` for ``-llibcsf64`` so that ``make`` will link against the correct static library. Save and close the editor
+* Currently the ``objets.mk`` contains the necessary calls to the needed librairies.
+   
+* If compiling for Windows, in the objects.mk file the item
+  ``-lcsf64`` (as present in Release-Linux) must be substituted for ``-llibcsf64`` so that ``make`` will link against the correct static library.
 
-* If compiling for Mac, edit the objects.mk file and substitute item ``-lcsf64`` for ``-lcsfosx`` so that ``make`` will link against the correct static library. Save and close the editor
+* If compiling for Mac, in the objects.mk file the item ``-lcsf64`` (as
+  present in Release-Linux) must be substituted for ``-lcsfosx`` so that ``make`` will link against the correct static library.
 
 * from the command line type ``make`` to make the source.
 
@@ -85,7 +93,7 @@ Coming soon...
 4. Contact
 ----------
 
-If you need assistance compiling the source, contact marco.maneta@umontana.edu or sylvain.kuppel@inrae.fr
+If you need assistance compiling the source, contact sylvain |dot| kuppel |at| ird.fr
 
 If you find this documentation to be incomplete, please file a ticket in the appropriate issue tracker:
 

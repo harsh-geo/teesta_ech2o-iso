@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -40,8 +40,6 @@
 float report_time = 0; //resets to zero when Report_interval time interval passes
 float reportMap_time = 0; //resets to zero when ReportMap_interval time interval passes
 float map_era = 0; //flag when maps starts to be reported
-int ncTs_init = 1 ; // to indicate NetCDF initialization
-int ncMaps_init = 1 ; // to indicate NetCDF initialization
 float advance_climate = 0; // resets to zero when Clim_input_tstep passess
 
 time_t start, theend;
@@ -75,38 +73,26 @@ int main(int argc, char* argv[]) {
     // (only from a certain time step, e.g. to avoid spinup reporting)
        report_time += oControl->dt;
        //if report time overdue
-      if (report_time >= oControl->report_times) { 
+      if (report_time >= oControl->report_times) {
        	  //Report2Ts(); //report results*/
-      if(oControl->TsOutputType == "netcdf"){
-        Report2ncTs(ncTs_init); //report results arrays in in nc
-        ncTs_init = 0 ;
-      }
-      if(oControl->TsOutputType == "pcraster")
         Report2Ts(); //report results
-      report_time = 0; //reset the counter
+	report_time = 0; //reset the counter
     }
 
-	// Report maps 
+	// Report maps
   // (only from a certain time step, e.g. to avoid spinup map reporting)
-    if (oControl->current_t_step >= oControl->reportMap_start) {
-	  if(map_era == 0){ // starts the first map report
-      if(oControl->MapOutputType == "netcdf")
-        Report2ncMaps(ncMaps_init); //report results arrays in in nc
-      if(oControl->MapOutputType == "pcraster")      
-	      Report2Maps(); //report results
-	    map_era = 1;
-	  } else { // next map reports at reportMap_times intervals
-     reportMap_time += oControl->dt;
-	    if (reportMap_time >= oControl->reportMap_times) { //if report time overdue
-       if(oControl->MapOutputType == "netcdf")
-          Report2ncMaps(ncMaps_init); //report results in nc
-        if(oControl->MapOutputType == "pcraster") 
-          Report2Maps(); //report results
-	      reportMap_time = 0; //reset the counter
-	    }
+      if (oControl->current_t_step >= oControl->reportMap_start) {
+	if(map_era == 0){ // starts the first map report
+	  Report2Maps(); //report results
+	  map_era = 1;
+	} else { // next map reports at reportMap_times intervals
+	  reportMap_time += oControl->dt;
+	  if (reportMap_time >= oControl->reportMap_times) { //if report time overdue
+	    Report2Maps(); //report results
+	    reportMap_time = 0; //reset the counter
 	  }
-    ncMaps_init = 0 ;
 	}
+      }
 
 	cout << "\nEnd time step " << oControl->current_ts_count;
 	cout << "\nSimulation time " << oControl->current_t_step

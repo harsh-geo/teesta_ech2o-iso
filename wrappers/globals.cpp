@@ -29,6 +29,7 @@
  */
 
 #include "Sativa.h"
+#include <vector>
 
 Basin *oBasin  = NULL;
 Atmosphere *oAtmosphere  = NULL;
@@ -39,7 +40,4 @@ Tracking *oTracking  = NULL;
 
 ofstream ofSummary;
 ofstream ofVegSummary;
-ofstream ofd2HSummary;
-ofstream ofd18OSummary;
-ofstream ofcClSummary;
-ofstream ofAgeSummary;
+vector<shared_ptr<ofstream>> ofTrcSummary;

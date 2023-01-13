@@ -2,19 +2,21 @@
 # Automatically-generated file. Do not edit!
 ################################################################################
 
-# Add inputs and outputs from these tool invocations to the build variables 
+# Add inputs and outputs from these tool invocations to the build variables
 CPP_SRCS += \
 ../Destructors/AtmosphDesctruct.cpp \
 ../Destructors/BasinDestruct.cpp \
 ../Destructors/ForestDestruct.cpp \
 ../Destructors/GroveDestruct.cpp \
-../Destructors/TrackingDestruct.cpp 
+../Destructors/TracerDestruct.cpp \
+../Destructors/TrackingDestruct.cpp
 
 OBJS += \
 ./Destructors/AtmosphDesctruct.o \
 ./Destructors/BasinDestruct.o \
 ./Destructors/ForestDestruct.o \
 ./Destructors/GroveDestruct.o \
+./Destructors/TracerDestruct.o \
 ./Destructors/TrackingDestruct.o
 
 CPP_DEPS += \
@@ -22,6 +24,7 @@ CPP_DEPS += \
 ./Destructors/BasinDestruct.d \
 ./Destructors/ForestDestruct.d \
 ./Destructors/GroveDestruct.d \
+./Destructors/TracerDestruct.d \
 ./Destructors/TrackingDestruct.d
 
 
@@ -32,5 +35,3 @@ Destructors/%.o: ../Destructors/%.cpp
 	g++ -DCPU_LITTLE_ENDIAN -I"../includes" -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
-
-

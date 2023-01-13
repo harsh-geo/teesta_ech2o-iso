@@ -48,10 +48,9 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double poros1 = _porosityL1->matrix[r][c];
 	double poros2 = _porosityL2->matrix[r][c];
 	double poros3 = _porosityL3->matrix[r][c];
-	double KvKh = _KvKs->matrix[r][c];
-	double Ks1 = _KsatL1->matrix[r][c] * KvKh;
-	double Ks2 = _KsatL2->matrix[r][c] * KvKh;
-	double Ks3 = _KsatL3->matrix[r][c] * KvKh;
+	double Ks1 = _KsatL1->matrix[r][c] * _KvKsL1->matrix[r][c];
+	double Ks2 = _KsatL2->matrix[r][c] * _KvKsL2->matrix[r][c];
+	double Ks3 = _KsatL3->matrix[r][c] * _KvKsL3->matrix[r][c];
 	double L = _bedrock_leak->matrix[r][c];
 
 	//depth of soil layers

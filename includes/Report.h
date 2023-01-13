@@ -34,8 +34,6 @@
 #include "SortGrid.h"
 #include "InitConf.h"
 #include "Grid.h"
-#include <netcdf>
-using namespace netCDF;
 
 //Map write defines
 #define WriteMapSeries(_var, _s, _tscount)  \

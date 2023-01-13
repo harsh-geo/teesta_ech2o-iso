@@ -85,9 +85,13 @@ int CreateWorld(char* argv[]){
   ofSummary << "Rchrge\t";
   ofSummary << "Leakage\t";
   ofSummary << "SrftoCh\t";
-  ofSummary << "GWtoCh\t";
+  ofSummary << "GW1toCh\t";
+  ofSummary << "GW2toCh\t";
+  ofSummary << "GW3toCh\t";
   ofSummary << "SrfOut\t";
-  ofSummary << "GWOut\t";
+  ofSummary << "GW1Out\t";
+  ofSummary << "GW2Out\t";
+  ofSummary << "GW3Out\t";
   ofSummary << "SatExt\t";
   ofSummary << "MBErr\n";
 
@@ -119,157 +123,66 @@ int CreateWorld(char* argv[]){
     ofVegSummary << "\n";
   }
 
-  // == d2H Summary ==========================================================
+  // == Tracking Reports and Summaries =========================================
   // ---
-  if(oControl->sw_trck and oControl->sw_2H){
-    try{
-      ofd2HSummary.open((oControl->path_ResultsFolder + "Basind2HSummary.txt").c_str());
-      if(!ofd2HSummary)
-	throw std::ios::failure("Error opening Basind2HSummary.txt buffer\n");
+  if(oControl->sw_trck){
 
-    }catch(const std::exception &e){
-      cout << e.what() << endl;
-      throw;
+    ofTrcSummary.clear() ;
+    string nameTrc ;
+
+    for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
+
+      try{
+        if(oTracking->getTracerList()[k] == "2H")
+          nameTrc = "d2H" ;
+        else if(oTracking->getTracerList()[k] == "18O")
+          nameTrc = "d18O" ;
+        else if(oTracking->getTracerList()[k] == "Cl")
+          nameTrc = "cCl" ;
+        else
+          nameTrc = oTracking->getTracerList()[k] ;
+
+        ofTrcSummary.push_back(make_shared<ofstream>((oControl->path_ResultsFolder +
+          "Basin"+nameTrc+"Summary.txt").c_str()));
+        if(!(*ofTrcSummary[k]))
+        	throw std::ios::failure("Error opening Basin"+nameTrc+"Summary.txt buffer\n");
+
+      }catch(const std::exception &e){
+        cout << e.what() << endl;
+        throw;
+      }
+      // Headers for Basin*Summary
+      *ofTrcSummary[k] << "Precip\t";
+      *ofTrcSummary[k] << "Intrcp\t";
+      *ofTrcSummary[k] << "Snpack\t";
+      *ofTrcSummary[k] << "Snmelt\t";
+      *ofTrcSummary[k] << "Surface\t";
+      *ofTrcSummary[k] << "Infilt\t";
+      *ofTrcSummary[k] << "Soil\t";
+      *ofTrcSummary[k] << "SoilL1\t";
+      *ofTrcSummary[k] << "SoilL2\t";
+      *ofTrcSummary[k] << "SoilL3\t";
+      *ofTrcSummary[k] << "RootW\t";
+      *ofTrcSummary[k] << "GrndW\t";
+      *ofTrcSummary[k] << "ET\t";
+      *ofTrcSummary[k] << "EvapI\t";
+      *ofTrcSummary[k] << "EvapS\t";
+      *ofTrcSummary[k] << "EvapT\t";
+      *ofTrcSummary[k] << "Rchrge\t";
+      *ofTrcSummary[k] << "Leakage\t";
+      *ofTrcSummary[k] << "SrftoCh\t";
+      *ofTrcSummary[k] << "GW1toCh\t";
+      *ofTrcSummary[k] << "GW2toCh\t";
+      *ofTrcSummary[k] << "GW3toCh\t";
+      *ofTrcSummary[k] << "SrfOut\t";
+      *ofTrcSummary[k] << "GW1Out\t";
+      *ofTrcSummary[k] << "GW2Out\t";
+      *ofTrcSummary[k] << "GW3Out\t";
+      *ofTrcSummary[k] << "MBErr\n";
     }
-    // Headers for Basind2HSummary
-    ofd2HSummary << "Precip\t";
-    ofd2HSummary << "Intrcp\t";
-    ofd2HSummary << "Snpack\t";
-    ofd2HSummary << "Snmelt\t";
-    ofd2HSummary << "Surface\t";
-    ofd2HSummary << "Infilt\t";
-    ofd2HSummary << "Soil\t";
-    ofd2HSummary << "SoilL1\t";
-    ofd2HSummary << "SoilL2\t";
-    ofd2HSummary << "SoilL3\t";
-    ofd2HSummary << "RootW\t";
-    ofd2HSummary << "GrndW\t";
-    ofd2HSummary << "ET\t";
-    ofd2HSummary << "EvapI\t";
-    ofd2HSummary << "EvapS\t";
-    ofd2HSummary << "EvapT\t";
-    ofd2HSummary << "Rchrge\t";
-    ofd2HSummary << "Leakage\t";
-    ofd2HSummary << "SrftoCh\t";
-    ofd2HSummary << "GWtoCh\t";
-    ofd2HSummary << "SrfOut\t";
-    ofd2HSummary << "GWOut\t";
-    ofd2HSummary << "MBErr\n";
   }
 
-  // == d18O Summary ==========================================================
-  // ---
-  if(oControl->sw_trck and oControl->sw_18O){
-    try{
-      ofd18OSummary.open((oControl->path_ResultsFolder + "Basind18OSummary.txt").c_str());
-      if(!ofd18OSummary)
-	throw std::ios::failure("Error opening Basind18OSummary.txt buffer\n");
-
-    }catch(const std::exception &e){
-      cout << e.what() << endl;
-      throw;
-    }
-    // Headers for Basind18OSummary
-    ofd18OSummary << "Precip\t";
-    ofd18OSummary << "Intrcp\t";
-    ofd18OSummary << "Snpack\t";
-    ofd18OSummary << "Snmelt\t";
-    ofd18OSummary << "Surface\t";
-    ofd18OSummary << "Infilt\t";
-    ofd18OSummary << "Soil\t";
-    ofd18OSummary << "SoilL1\t";
-    ofd18OSummary << "SoilL2\t";
-    ofd18OSummary << "SoilL3\t";
-    ofd18OSummary << "RootW\t";
-    ofd18OSummary << "GrndW\t";
-    ofd18OSummary << "ET\t";
-    ofd18OSummary << "EvapI\t";
-    ofd18OSummary << "EvapS\t";
-    ofd18OSummary << "EvapT\t";
-    ofd18OSummary << "Rchrge\t";
-    ofd18OSummary << "Leakage\t";
-    ofd18OSummary << "SrftoCh\t";
-    ofd18OSummary << "GWtoCh\t";
-    ofd18OSummary << "SrfOut\t";
-    ofd18OSummary << "GWOut\t";
-    ofd18OSummary << "MBErr\n";
-  }
-
-  // == cCl Summary ==========================================================
-  // ---
-  if(oControl->sw_trck and oControl->sw_Cl){
-    try{
-      ofcClSummary.open((oControl->path_ResultsFolder + "BasincClSummary.txt").c_str());
-      if(!ofcClSummary)
-	throw std::ios::failure("Error opening BasincClSummary.txt buffer\n");
-
-    }catch(const std::exception &e){
-      cout << e.what() << endl;
-      throw;
-    }
-    // Headers for BasincClSummary
-    ofcClSummary << "Precip\t";
-    ofcClSummary << "Intrcp\t";
-    ofcClSummary << "Snpack\t";
-    ofcClSummary << "Snmelt\t";
-    ofcClSummary << "Surface\t";
-    ofcClSummary << "Infilt\t";
-    ofcClSummary << "Soil\t";
-    ofcClSummary << "SoilL1\t";
-    ofcClSummary << "SoilL2\t";
-    ofcClSummary << "SoilL3\t";
-    ofcClSummary << "RootW\t";
-    ofcClSummary << "GrndW\t";
-    ofcClSummary << "ET\t";
-    ofcClSummary << "EvapI\t";
-    ofcClSummary << "EvapS\t";
-    ofcClSummary << "EvapT\t";
-    ofcClSummary << "Rchrge\t";
-    ofcClSummary << "Leakage\t";
-    ofcClSummary << "SrftoCh\t";
-    ofcClSummary << "GWtoCh\t";
-    ofcClSummary << "SrfOut\t";
-    ofcClSummary << "GWOut\t";
-    ofcClSummary << "MBErr\n";
-  }
-
-  // == Age Summary ==========================================================
-  // ---
-  if(oControl->sw_trck and oControl->sw_Age){
-    try{
-      ofAgeSummary.open((oControl->path_ResultsFolder + "BasinAgeSummary.txt").c_str());
-      if(!ofAgeSummary)
-	throw std::ios::failure("Error opening BasinAgeSummary.txt buffer\n");
-
-    }catch(const std::exception &e){
-      cout << e.what() << endl;
-      throw;
-    }
-    // Headers for BasinAgeSummary
-    ofAgeSummary << "Precip\t";
-    ofAgeSummary << "Intrcp\t";
-    ofAgeSummary << "Snpack\t";
-    ofAgeSummary << "Snmelt\t";
-    ofAgeSummary << "Surface\t";
-    ofAgeSummary << "Infilt\t";
-    ofAgeSummary << "Soil\t";
-    ofAgeSummary << "SoilL1\t";
-    ofAgeSummary << "SoilL2\t";
-    ofAgeSummary << "SoilL3\t";
-    ofAgeSummary << "RootW\t";
-    ofAgeSummary << "GrndW\t";
-    ofAgeSummary << "ET\t";
-    ofAgeSummary << "EvapI\t";
-    ofAgeSummary << "EvapS\t";
-    ofAgeSummary << "EvapT\t";
-    ofAgeSummary << "Rchrge\t";
-    ofAgeSummary << "Leakage\t";
-    ofAgeSummary << "SrftoCh\t";
-    ofAgeSummary << "GWtoCh\t";
-    ofAgeSummary << "SrfOut\t";
-    ofAgeSummary << "GWOut\t";
-    ofAgeSummary << "MBErr\n";
-  }
+  // ----------------------------------------------------
 
   return EXIT_SUCCESS;
 }

@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -42,90 +42,31 @@ void Tracking::CheckMapsTrck(Control &ctrl, Basin &bsn) {
     r = bsn.getSortedGrid().cells[j].row;
     c = bsn.getSortedGrid().cells[j].col;
     try {
-      if(ctrl.sw_trck && ctrl.sw_2H){
-	if (getd2Hsnowpack()->matrix[r][c] == getd2Hsnowpack()->nodata) {
-	  string e("Initial d2H map in snowpack contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getd2Hponding()->matrix[r][c] == getd2Hponding()->nodata) {
-	  string e("Initial d2H map in ponding contains no data values inside the valid ponding domain...\n");
-	  throw e;}
-	if (getd2Hsoil1()->matrix[r][c] ==getd2Hsoil1()->nodata) {
-	  string e("Initial d2H map in layer 1 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getd2Hsoil2()->matrix[r][c] ==getd2Hsoil2()->nodata) {
-	  string e("Initial d2H map in layer 2 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getd2Hsoil3()->matrix[r][c] == getd2Hsoil3()->nodata) {
-	  string e("Initial d2H map in layer 3 contains no data values inside the valid domain...\n");
-	  throw e;}
+      if(ctrl.sw_trck)
+        for (unsigned int k = 0; k < _Ntrc; k++){
+	          if (getsnowpackTracers(k)->matrix[r][c] == getsnowpackTracers(k)->nodata) {
+	             string e("Initial "+_TracerList[k]+" map in snowpack contains no data values inside the valid domain...\n");
+	             throw e;
+             }
+	           if (getpondingTracers(k)->matrix[r][c] == getpondingTracers(k)->nodata) {
+	              string e("Initial "+_TracerList[k]+" map in ponding contains no data values inside the valid ponding domain...\n");
+	               throw e;
+               }
+	           if (getsoilTracersL1(k)->matrix[r][c] ==getsoilTracersL1(k)->nodata) {
+	              string e("Initial "+_TracerList[k]+" map in layer 1 contains no data values inside the valid domain...\n");
+	               throw e;
+              }
+	           if (getsoilTracersL2(k)->matrix[r][c] ==getsoilTracersL2(k)->nodata) {
+	              string e("Initial "+_TracerList[k]+" map in layer 2 contains no data values inside the valid domain...\n");
+	              throw e;
+              }
+	            if (getsoilTracersL3(k)->matrix[r][c] == getsoilTracersL3(k)->nodata) {
+	               string e("Initial "+_TracerList[k]+" map in layer 3 contains no data values inside the valid domain...\n");
+	                throw e;
+              }
 	/*if (getd2Hgroundwater()->matrix[r][c] == getd2Hgroundwater()->nodata) {
 	  string e("Initial d2H map in groundwater contains no data values inside the valid domain...\n");
 	  throw e;}*/
-      }
-
-      if(ctrl.sw_trck && ctrl.sw_18O){
-	if (getd18Osnowpack()->matrix[r][c] == getd18Osnowpack()->nodata) {
-	  string e("Initial d18O map in snowpack contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getd18Oponding()->matrix[r][c] == getd18Oponding()->nodata) {
-	  string e("Initial d18O map in ponding contains no data values inside the valid ponding domain...\n");
-	  throw e;}
-	if (getd18Osoil1()->matrix[r][c] == getd18Osoil1()->nodata) {
-	  string e("Initial d18O map in layer 1 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getd18Osoil2()->matrix[r][c] == getd18Osoil2()->nodata) {
-	  string e("Initial d18O map in layer 2 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getd18Osoil3()->matrix[r][c] == getd18Osoil3()->nodata) {
-	  string e("Initial d18O map in layer 3 contains no data values inside the valid domain...\n");
-	  throw e;}
-	/*if (getd18Ogroundwater()->matrix[r][c] == getd18Ogroundwater()->nodata) {
-	  string e("Initial d18O map in groundwater contains no data values inside the valid domain...\n");
-	  throw e;}*/
-      }
-      
-      if(ctrl.sw_trck && ctrl.sw_Cl){
-	if (getcClsnowpack()->matrix[r][c] == getcClsnowpack()->nodata) {
-	  string e("Initial cCl map in snowpack contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getcClponding()->matrix[r][c] == getcClponding()->nodata) {
-	  string e("Initial cCl map in ponding contains no data values inside the valid ponding domain...\n");
-	  throw e;}
-	if (getcClsoil1()->matrix[r][c] == getcClsoil1()->nodata) {
-	  string e("Initial cCl map in layer 1 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getcClsoil2()->matrix[r][c] == getcClsoil2()->nodata) {
-	  string e("Initial cCl map in layer 2 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getcClsoil3()->matrix[r][c] == getcClsoil3()->nodata) {
-	  string e("Initial cCl map in layer 3 contains no data values inside the valid domain...\n");
-	  throw e;}
-	/*if (getcClgroundwater()->matrix[r][c] == getcClgroundwater()->nodata) {
-	  string e("Initial cCl map in groundwater contains no data values inside the valid domain...\n");
-	  throw e;}*/
-      }
-
-      if(ctrl.sw_trck && ctrl.sw_Age){
-	if (getAgesnowpack()->matrix[r][c] == getAgesnowpack()->nodata) {
-	  string e("Initial Age map in snowpack contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getAgeponding()->matrix[r][c] == getAgeponding()->nodata) {
-	  string e("Initial Age map in ponding contains no data values inside the valid ponding domain...\n");
-	  throw e;}
-	if (getAgesoil1()->matrix[r][c] == getAgesoil1()->nodata) {
-	  string e("Initial Age map in layer 1 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getAgesoil2()->matrix[r][c] == getAgesoil2()->nodata) {
-	  string e("Initial Age map in layer 2 contains no data values inside the valid domain...\n");
-	  throw e;}
-	if (getAgesoil3()->matrix[r][c] == getAgesoil3()->nodata) {
-	  string e("Initial Age map in layer 3 contains no data values inside the valid domain...\n");
-	  throw e;}
-	/*
-	  if (getAgegroundwater()->matrix[r][c] == getAgegroundwater()->nodata) {
-	  string e("Initial Age map in groundwater contains no data values inside the valid domain...\n");
-	  throw e;}
-	*/
       }
 
     } catch (string &e) {
