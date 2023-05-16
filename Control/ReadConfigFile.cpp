@@ -69,6 +69,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_channel = Config.read<bool>("Channel");
     sw_channel_infilt = Config.read<bool>("Channel_Infiltration");
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
+    sw_irrig = Config.read<bool>("Irrigation");
     sw_dyn_RWU = Config.read<bool>("Root_Uptake_Redistribution");
 
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
@@ -162,6 +163,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_maxTemp, "MaxAirTemp");
     Config.readInto(fn_minTemp, "MinAirTemp");
     Config.readInto(fn_precip, "Precipitation");
+    if(sw_irrig)
+      Config.readInto(fn_irrig, "Irrigation");
     Config.readInto(fn_rel_humid, "RelativeHumidity");
     Config.readInto(fn_wind_speed, "WindSpeed");
 

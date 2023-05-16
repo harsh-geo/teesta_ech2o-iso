@@ -53,7 +53,6 @@ struct Control{
   float current_t_step; //current time step (seconds)
   unsigned int current_ts_count; //current count of time step
 
-
   /*Control switches*/
   string MapType; //indicates if the maps to be read are ASCII (grass) or PCRASTER (csf)
   string ForestStateVarsInputType; //indicates if the forest state variables are input as tables (tables) or maps (maps)
@@ -63,6 +62,7 @@ struct Control{
   bool sw_channel; //switch to turn on and off the channel option
   bool sw_channel_infilt; //switch to turn on and off the channel infiltration option
   bool sw_lat_exit; //switch to turn on and off the lateral outputs at the outlets
+  bool sw_irrig; //switch to turn on and off the irrigation input
   bool sw_dyn_RWU; // switch for indenpendently considering the layers'
   // in the root water uptake calculation, enabling compensation between layers
   bool sw_zPTF; // switch for depth-dependent pedotransfer function
@@ -141,7 +141,8 @@ struct Control{
   string fn_temp; //average air temperature C
   string fn_maxTemp; //max air temp C
   string fn_minTemp; //min air temp C
-  string fn_precip; //
+  string fn_precip; // precipitation in m s-1
+  string fn_irrig; // irrigation in m s-1
   string fn_rel_humid; //relative humidity
   string fn_wind_speed; //wind speed ms-1
 
@@ -395,6 +396,7 @@ struct Control{
 
   /* input maps for initial values*/
   string fn_d2Hprecip; // deuterium signature in precipitations (d2H, per mil)
+  string fn_d2Hirrig; // deuterium signature in irrigation (d2H, per mil)
   //string fn_d2Hcanopy;
   string fn_d2Hsnowpack;
   string fn_d2Hsurface;
@@ -404,6 +406,7 @@ struct Control{
   //string fn_d2Hgroundwater;
 
   string fn_d18Oprecip; // O eighteen signature in precipitations (d18O, per mil)
+  string fn_d18Oirrig; // O eighteen signature in irrigation (d18O, per mil)
   //string fn_d18Ocanopy;
   string fn_d18Osnowpack;
   string fn_d18Osurface;
@@ -413,6 +416,7 @@ struct Control{
   //string fn_d18Ogroundwater;
 
   string fn_cClprecip; // Chloride concentration in precipitations (cCl, mg L-1)
+  string fn_cClirrig; // Chloride concentration in irrigation (cCl, mg L-1)
   //string fn_cClcanopy;
   string fn_cClsnowpack;
   string fn_cClsurface;

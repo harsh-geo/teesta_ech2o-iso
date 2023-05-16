@@ -48,6 +48,8 @@ class Tracking {
 
   //Spatial distribution of tracked signatures (d2H, d18O, age) in the compartments
   grid *_d2Hprecip, *_d18Oprecip, *_cClprecip;
+  //Spatial distribution of tracked signatures (d2H, d18O, age) in the compartments
+  grid *_d2Hirrig, *_d18Oirrig, *_cClirrig;
   // Canopy (avg over veg fractions)
   grid *_d2Hcanopy_sum, *_d18Ocanopy_sum, *_cClcanopy_sum, *_Agecanopy_sum;
   // Snowpack
@@ -137,7 +139,8 @@ class Tracking {
 
   void MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl, double &h, double &dh, int r, int c);
 
-  void MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl, double &rain, double &p, int r, int c);
+  void MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
+        double &rain, double &irrig, double &p, int r, int c);
 
   void FCdownstream(Basin &bsn, Control &ctrl,
 		    //double &Qk1, double &dtdx, double &dx,

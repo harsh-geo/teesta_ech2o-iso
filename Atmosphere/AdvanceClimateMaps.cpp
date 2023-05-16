@@ -61,34 +61,51 @@ size_t errCount = 0;
 //       {
        if(UpdateClimateMap(ifMinTp, *_MinTp)!=_vSsortedGridTotalCellNumber)
  	throw string("error advancing min air temp time step");
-//       // Tracking
-       if(ctrl.sw_trck && ctrl.sw_2H)
- 	if(UpdateClimateMap(ifd2Hprecip, *_d2Hprecip)!=_vSsortedGridTotalCellNumber)
- 	  throw string("error advancing input d2H time step");
+
 //       }
 // #pragma omp section
 //       {
  	if(UpdateClimateMap(ifPrecip, *_Precip)!=_vSsortedGridTotalCellNumber)
- 	  throw string("error advancing precipitaiton time step");
+ 	  throw string("error advancing precipitation time step");
  	AdjustPrecip(); // adjust precipitation with the isohyet map
 //       }
 // #pragma omp section
 //       {
-       if(UpdateClimateMap(ifRelHumid, *_Rel_humid)!=_vSsortedGridTotalCellNumber)
- 	throw string("error advancing RH time step");
-//       // Tracking
-       if(ctrl.sw_trck && ctrl.sw_18O)
- 	if(UpdateClimateMap(ifd18Oprecip, *_d18Oprecip)!=_vSsortedGridTotalCellNumber)
- 	  throw string("error advancing input d18O time step");
+ if(UpdateClimateMap(ifRelHumid, *_Rel_humid)!=_vSsortedGridTotalCellNumber)
+ 	  throw string("error advancing RH time step");
 //       }
 // #pragma omp section
 //       {
-       if(UpdateClimateMap(ifWindSpeed, *_Wind_speed)!=_vSsortedGridTotalCellNumber)
- 	throw string("error advancing wind speed time step");
-//       // Tracking
-       if(ctrl.sw_trck && ctrl.sw_Cl)
- 	if(UpdateClimateMap(ifcClprecip, *_cClprecip)!=_vSsortedGridTotalCellNumber)
- 	  throw string("error advancing input chloride time step");
+  if(UpdateClimateMap(ifWindSpeed, *_Wind_speed)!=_vSsortedGridTotalCellNumber)
+ 	  throw string("error advancing wind speed time step");
+
+  // Tracking
+  if(ctrl.sw_trck && ctrl.sw_2H)
+    if(UpdateClimateMap(ifd2Hprecip, *_d2Hprecip)!=_vSsortedGridTotalCellNumber)
+      throw string("error advancing input d2H time step");
+  if(ctrl.sw_trck && ctrl.sw_18O)
+    if(UpdateClimateMap(ifd18Oprecip, *_d18Oprecip)!=_vSsortedGridTotalCellNumber)
+      throw string("error advancing input d18O time step");
+  if(ctrl.sw_trck && ctrl.sw_Cl)
+ 	  if(UpdateClimateMap(ifcClprecip, *_cClprecip)!=_vSsortedGridTotalCellNumber)
+ 	    throw string("error advancing input chloride time step");
+
+
+  if(ctrl.sw_irrig){
+    if(UpdateClimateMap(ifIrrig, *_Irrig)!=_vSsortedGridTotalCellNumber)
+      throw string("error advancing irrigation time step");
+    // Tracking
+    if(ctrl.sw_trck && ctrl.sw_2H)
+      if(UpdateClimateMap(ifd2Hirrig, *_d2Hirrig)!=_vSsortedGridTotalCellNumber)
+        throw string("error advancing irrigation d2H time step");
+    if(ctrl.sw_trck && ctrl.sw_18O)
+      if(UpdateClimateMap(ifd18Oirrig, *_d18Oirrig)!=_vSsortedGridTotalCellNumber)
+        throw string("error advancing irrigation d18O time step");
+    if(ctrl.sw_trck && ctrl.sw_Cl)
+      if(UpdateClimateMap(ifcClirrig, *_cClirrig)!=_vSsortedGridTotalCellNumber)
+        throw string("error advancing irrigation chloride time step");
+  }
+
 //       }
 //     }//omp sections
   }catch(string &s){

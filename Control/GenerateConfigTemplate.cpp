@@ -88,6 +88,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Channel_Infiltration = 1" << endl ;
     ofOut << "# Are there lateral outputs (surface and saturated subsurface) from the domain ?" << endl ;
     ofOut << "Lateral_Exit = 1" << endl ;
+    ofOut << "# Irrigation inputs ? Requires a separate forcings (+tracking if applicable)" << endl ;
+    ofOut << "Irrigation = 0" << endl ;
     ofOut << "# Experimental feature (may make the model unstable if activated): " << endl ;
     ofOut << "Root_Uptake_Redistribution = 0" << endl << endl << endl;
 
@@ -200,7 +202,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map" << endl;
     ofOut << "Residual_soil_moisture_Layer2 = theta_r.map" << endl;
     ofOut << "Residual_soil_moisture_Layer3 = theta_r.map" << endl << endl ;
-    
+
     ofOut << "Soil_depth = soildepth.map " << endl;
     ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
     ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;

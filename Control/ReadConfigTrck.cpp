@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -43,14 +43,14 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
 
   try{
     ConfigFile ConfigTrck(confilename);
-    
+
     sw_2H = ConfigTrck.read<bool>("water_2H");
     sw_18O = ConfigTrck.read<bool>("water_18O");
     sw_Cl = ConfigTrck.read<bool>("water_Cl");
     sw_Age = ConfigTrck.read<bool>("water_Age");
     sw_frac = ConfigTrck.read<bool>("water_frac");
     sw_TPD = ConfigTrck.read<bool>("water_two-pore_domain");
-    
+
     if(sw_frac){
       toggle_hs = ConfigTrck.read<bool>("Fractionation_surface_relhum");
       toggle_n = ConfigTrck.read<bool>("Fractionation_turbulent_factor");
@@ -60,7 +60,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
     if(sw_TPD)
       ConfigTrck.readInto(fn_psi_MW, "MobileWater_Transition_Head");
     //psiMW = ConfigTrck.read<float>("MobileWater_Transition_Head");
-		
+
     toggle_mix = ConfigTrck.read<int>("Mixing_mode");
 
 
@@ -80,9 +80,11 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
     }
 
     if(sw_2H){
-      
+
       // Precipitation input
       ConfigTrck.readInto(fn_d2Hprecip, "d2H_precip");
+      if(sw_irrig)
+        ConfigTrck.readInto(fn_d2Hirrig, "d2H_irrig");
       // Initial values
       //ConfigTrck.readInto(fn_d2Hcanopy, "init_d2H_canopy");
       ConfigTrck.readInto(fn_d2Hsnowpack, "init_d2H_snowpack");
@@ -142,10 +144,12 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_d2H_TB1 = ConfigTrck.read<bool>("Ts_d2Hsoil1_TightlyBound");
       RepTs_d2H_TB2 = ConfigTrck.read<bool>("Ts_d2Hsoil2_TightlyBound");
     }
-    
+
     if(sw_18O){
       // Precipitation input
       ConfigTrck.readInto(fn_d18Oprecip, "d18O_precip");
+      if(sw_irrig)
+        ConfigTrck.readInto(fn_d18Oirrig, "d18O_irrig");
       // Initial values
       //ConfigTrck.readInto(fn_d18Ocanopy, "init_d18O_canopy");
       ConfigTrck.readInto(fn_d18Osnowpack, "init_d18O_snowpack");
@@ -206,9 +210,11 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
     }
 
     if(sw_Cl){
-      
+
       // Precipitation input
       ConfigTrck.readInto(fn_cClprecip, "cCl_precip");
+      if(sw_irrig)
+        ConfigTrck.readInto(fn_cClirrig, "cCl_irrig");
       // Initial values
       //ConfigTrck.readInto(fn_cClcanopy, "init_cCl_canopy");
       ConfigTrck.readInto(fn_cClsnowpack, "init_cCl_snowpack");
@@ -257,7 +263,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       RepTs_cCl_TB2 = ConfigTrck.read<bool>("Ts_cClsoil2_TightlyBound");
     }
 
-    
+
     if(sw_Age){
 
       // Aging domain, where ALL inputs arrive with age 0 (including lateral inputs)

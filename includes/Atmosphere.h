@@ -66,6 +66,11 @@ class Atmosphere{
   grid *_d18Oprecip; //Isotopic signature of precipitation (18O per mil)
   grid *_cClprecip; // Chloride concentration in precipitation (mg L-1)
 
+  grid *_Irrig ; // Irrigation intensity in m.s-1
+  grid *_d2Hirrig; //Isotopic signature of precipitation (2H per mil)
+  grid *_d18Oirrig; //Isotopic signature of precipitation (18O per mil)
+  grid *_cClirrig; // Chloride concentration in precipitation (mg L-1)
+
   void CountNumZones();
   vectCells SortGrid(int zoneId);
   UINT4 InitiateClimateMap(ifstream & ifHandle, grid & ClimMap);
@@ -85,6 +90,11 @@ class Atmosphere{
   ifstream ifd2Hprecip;
   ifstream ifd18Oprecip;
   ifstream ifcClprecip;
+
+  ifstream ifIrrig ;
+  ifstream ifd2Hirrig;
+  ifstream ifd18Oirrig;
+  ifstream ifcClirrig;
 
  public:
 
@@ -137,7 +147,10 @@ class Atmosphere{
   {
     return _Precip;
   }
-
+  grid *getIrrigation() const
+  {
+    return _Irrig;
+  }
   grid *getRelativeHumidty() const
   {
     return _Rel_humid;
@@ -160,6 +173,18 @@ class Atmosphere{
   grid *getcClprecip() const
   {
     return _cClprecip;
+  }
+  grid *getd2Hirrig() const
+  {
+    return _d2Hirrig;
+  }
+  grid *getd18Oirrig() const
+  {
+    return _d18Oirrig;
+  }
+  grid *getcClirrig() const
+  {
+    return _cClirrig;
   }
 
   //setter

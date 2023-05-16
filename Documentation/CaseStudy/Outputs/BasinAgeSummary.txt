@@ -1,0 +1,2 @@
+StorAll	Snow	Intercp	Stream	Soil	SoilL1	SoilL2	SoilL3	RZW	GW	ET	EvapS	EvapI	EvapT	Leakage	SrfOut	GWOut	AllOut	SrftoCh	GWtoCh	Rchrge
+1	-nan	-nan	1	1	1	1	1	1	1	1	1	-nan	1	-nan	1	1	1	0	0	-nan
