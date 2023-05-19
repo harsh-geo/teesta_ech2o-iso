@@ -64,6 +64,7 @@ struct Budget {
   //water inputs
   double precipitation;
   double snowfall;
+  double irrigation;
 
 
   //water outputs
@@ -92,6 +93,7 @@ struct Budget {
   double AccountRelArea(const grid *map, const Basin *b);
 
   void TotalPrecipitation(const grid* map, const Atmosphere *b);
+  void TotalIrrigation(const grid* map, const Atmosphere *b);
   void TotalEvaporation(const grid* map, const Basin *b);
   void TotalEvaporationS(const grid* map, const Basin *b);
   void TotalEvaporationI(const grid* map, const Basin *b);
@@ -166,6 +168,7 @@ struct Budget {
 			const Basin *b);
 
   void TotalPrecipitation_d2H(const grid* map1, const grid* map2, const Atmosphere *b);
+  void TotalIrrigation_d2H(const grid* map1, const grid* map2, const Atmosphere *b);
   void TotalEvaporationS_d2H(const grid* map1, const grid* map2, const Basin *b);
   void TotalEvaporationI_d2H(const grid* map1, const grid* map2, const Basin *b);
   void TotalTranspiration_d2H(const grid* map1, const grid* map2, const Basin *b);
@@ -186,6 +189,8 @@ struct Budget {
 			const Basin *b);//, const Control *ctrl);
   void InstPrecipitation_d2H(const grid* precip, const grid* Cprecip,
 			     const Basin *b);
+  void InstIrrigation_d2H(const grid* precip, const grid* Cprecip,
+  		     const Basin *b);
   void InstEvaporation_d2H(const grid* evapS, const grid* CevapS,
 			    const grid* evapI, const grid* CevapI,
 			    const grid* evapT, const grid* CevapT,
@@ -208,6 +213,7 @@ struct Budget {
   void InstRecharge_d2H(const grid* map1, const grid* map2, const Basin*b);
 
   void TotalPrecipitation_d18O(const grid* map1, const grid* map2, const Atmosphere *b);
+  void TotalIrrigation_d18O(const grid* map1, const grid* map2, const Atmosphere *b);
   void TotalEvaporationS_d18O(const grid* map1, const grid* map2, const Basin *b);
   void TotalEvaporationI_d18O(const grid* map1, const grid* map2, const Basin *b);
   void TotalTranspiration_d18O(const grid* map1, const grid* map2, const Basin *b);
@@ -228,6 +234,8 @@ struct Budget {
 			  const Basin *b);//, const Control *ctrl);
   void InstPrecipitation_d18O(const grid* precip, const grid* Cprecip,
 			      const Basin *b);
+  void InstIrrigation_d18O(const grid* precip, const grid* Cprecip,
+  		      const Basin *b);
   void InstEvaporation_d18O(const grid* evapS, const grid* CevapS,
 			    const grid* evapI, const grid* CevapI,
 			    const grid* evapT, const grid* CevapT,
@@ -250,6 +258,7 @@ struct Budget {
   void InstRecharge_d18O(const grid* map1, const grid* map2, const Basin*b);
 
   void TotalPrecipitation_cCl(const grid* map1, const grid* map2, const Atmosphere *b);
+  void TotalIrrigation_cCl(const grid* map1, const grid* map2, const Atmosphere *b);
   void TotalBedrockLeakage_cCl(const grid* map1, const grid* map2, const Basin*b);
   void TotalOvlndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
   void TotalGrndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
@@ -267,6 +276,8 @@ struct Budget {
 			  const Basin *b);//, const Control *ctrl);
   void InstPrecipitation_cCl(const grid* precip, const grid* Cprecip,
 			      const Basin *b);
+  void InstIrrigation_cCl(const grid* precip, const grid* Cprecip,
+  		      const Basin *b);
   void InstBedrockLeakage_cCl(const grid* map1, const grid* map2, const Basin*b);
   void InstOvlndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
   void InstGrndFlow_cCl(const vectCells *timeseries1, const vectCells *timeseries2);
@@ -279,6 +290,7 @@ struct Budget {
   void InstRecharge_cCl(const grid* map1, const grid* map2, const Basin*b);
 
   void TotalPrecipitation_Age();//const grid* map, const Atmosphere *b);//, const Control *ctrl);
+  void TotalIrrigation_Age();//const grid* map, const Atmosphere *b);//, const Control *ctrl);
   void TotalEvaporationS_Age(const grid* map1, const grid* map2, const Basin *b);
   void TotalEvaporationI_Age(const grid* map1, const grid* map2, const Basin *b);
   void TotalTranspiration_Age(const grid* map1, const grid* map2, const Basin *b);
@@ -338,6 +350,7 @@ struct Budget {
   double grndwater_d2H, grndwater_d18O, grndwater_cCl, grndwater_Age; //m3.'tracer-unit'
   //water inputs
   double precipitation_d2H, precipitation_d18O, precipitation_cCl, precipitation_Age;
+  double irrigation_d2H, irrigation_d18O, irrigation_cCl, irrigation_Age;
   //water outputs
   double evaporationS_d2H, evaporationS_d18O, evaporationS_Age; //m3
   double evaporationI_d2H, evaporationI_d18O, evaporationI_Age; //m3
@@ -347,7 +360,7 @@ struct Budget {
   double gwtrflow_d2H, gwtrflow_d18O, gwtrflow_cCl, gwtrflow_Age; //m3
 
   // Values specificially for Basind2HSummary.txt
-  double d2Hprecip, d2HTot, d2Hvadose, d2Hrootzone;
+  double d2Hprecip, d2Hirrig, d2HTot, d2Hvadose, d2Hrootzone;
   double d2Hcanopy, d2Hsnowpack, d2Hponding, d2Hchannel;
   double d2HsoilL1, d2HsoilL2, d2HsoilL3, d2Hgrndwater;
   // "instantaneous" output ages
@@ -356,7 +369,7 @@ struct Budget {
   double d2Hleakage, d2HOvlndOut, d2HGWOut, d2HOut;
 
   // Values specificially for Basind18OSummary.txt
-  double d18Oprecip, d18OTot, d18Ovadose, d18Orootzone;
+  double d18Oprecip, d18Oirrig, d18OTot, d18Ovadose, d18Orootzone;
   double d18Ocanopy, d18Osnowpack, d18Oponding, d18Ochannel;
   double d18OsoilL1, d18OsoilL2, d18OsoilL3, d18Ogrndwater;
   // "instantaneous" output ages
@@ -365,7 +378,7 @@ struct Budget {
   double d18Oleakage, d18OOvlndOut, d18OGWOut, d18OOut;
 
   // Values specificially for BasincClSummary.txt
-  double cClprecip, cClTot, cClvadose, cClrootzone;
+  double cClprecip, cClirrig, cClTot, cClvadose, cClrootzone;
   double cClcanopy, cClsnowpack, cClponding, cClchannel;
   double cClsoilL1, cClsoilL2, cClsoilL3, cClgrndwater;
   // "instantaneous" output ages
@@ -402,6 +415,7 @@ struct Budget {
     //gravwater = 0;
     grndwater = 0;
     precipitation = 0;
+    irrigation = 0;
     snowfall = 0;
 
     evaporation = 0;
@@ -441,6 +455,7 @@ struct Budget {
       soilL3_d2H = 0;
       grndwater_d2H = 0;
       precipitation_d2H = 0;
+      irrigation_d2H = 0;
       evaporationS_d2H = 0;
       evaporationI_d2H = 0;
       transpiration_d2H = 0;
@@ -449,6 +464,7 @@ struct Budget {
       gwtrflow_d2H = 0;
       // Values for Basind2HSummary.txt
       d2Hprecip = 0;
+      d2Hirrig = 0;
       d2Hcanopy = 0 ;
       d2Hsnowpack = 0;
       d2Hponding = 0;
@@ -492,6 +508,7 @@ struct Budget {
       soilL3_d18O = 0;
       grndwater_d18O = 0;
       precipitation_d18O = 0;
+      irrigation_d18O = 0;
       evaporationS_d18O = 0;
       evaporationI_d18O = 0;
       transpiration_d18O = 0;
@@ -500,6 +517,7 @@ struct Budget {
       gwtrflow_d18O = 0;
       // Values for Basind18OSummary.txt
       d18Oprecip = 0;
+      d18Oirrig = 0;
       d18Ocanopy = 0 ;
       d18Osnowpack = 0;
       d18Oponding = 0;
@@ -543,11 +561,13 @@ struct Budget {
       soilL3_cCl = 0;
       grndwater_cCl = 0;
       precipitation_cCl = 0;
+      irrigation_cCl = 0;
       leakage_cCl = 0;
       ovlndflow_cCl = 0;
       gwtrflow_cCl = 0;
       // Values for BasincClSummary.txt
       cClprecip = 0;
+      cClirrig = 0;
       cClcanopy = 0 ;
       cClsnowpack = 0;
       cClponding = 0;
@@ -579,6 +599,7 @@ struct Budget {
 
     if(ctrl->sw_trck && ctrl->sw_Age){
       precipitation_Age = 0;
+      irrigation_Age = 0;
       canopy_Age = 0 ;
       snowpack_Age = 0;
       ponding_Age = 0;

@@ -66,6 +66,8 @@ int CreateWorld(char* argv[]){
   }
   // Headers for BasinSummary
   ofSummary << "Precip\t";
+  if(oControl->sw_irrig)
+    ofSummary << "Irrig\t";
   ofSummary << "SWE\t";
   ofSummary << "Intrcp\t";
   ofSummary << "Surface\t";

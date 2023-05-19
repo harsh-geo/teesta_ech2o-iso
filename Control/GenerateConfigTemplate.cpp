@@ -89,7 +89,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Are there lateral outputs (surface and saturated subsurface) from the domain ?" << endl ;
     ofOut << "Lateral_Exit = 1" << endl ;
     ofOut << "# Irrigation inputs ? Requires a separate forcings (+tracking if applicable)" << endl ;
-    ofOut << "Irrigation = 0" << endl ;
+    ofOut << "Irrigation_Input = 0" << endl ;
     ofOut << "# Experimental feature (may make the model unstable if activated): " << endl ;
     ofOut << "Root_Uptake_Redistribution = 0" << endl << endl << endl;
 
@@ -146,7 +146,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "RelativeHumidity = RH.bin " << " # air relative humidity in kPa/kPa"<< endl;
     ofOut << "WindSpeed = windspeed.bin " << " # Wind speed in meters/second" << endl;
     ofOut << "IncomingLongWave = Ldown.bin " << " # Downwelling longwave radiation in W/sq.meter" << endl;
-    ofOut << "IncomingShortWave = Sdown.bin " << " # Solar radiation in W/sq.meter" << endl << endl;
+    ofOut << "IncomingShortWave = Sdown.bin " << " # Solar radiation in W/sq.meter" << endl ;
+    ofOut << "Irrigation = Irrig.bin " << " # (if activated) irrigation rate in meters/second"<< endl << endl;
 
     ofOut << "#" << endl;
     ofOut << "# Spatial input information" << endl;
@@ -245,7 +246,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Wind_Speed = 0 " << endl;
     ofOut << "Report_AvgAir_Temperature = 0 " << endl;
     ofOut << "Report_MinAir_Temperature = 0 " << endl;
-    ofOut << "Report_MaxAir_Temperature = 0 " << endl << endl;
+    ofOut << "Report_MaxAir_Temperature = 0 " << endl ;
+    ofOut << "Report_Irrig = 0 " << endl << endl;
 
     ofOut << "Report_SWE = 0 " << endl;
     ofOut << "Report_Infilt_Cap = 0 " << endl;
@@ -370,6 +372,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_AvgAir_Temperature = 0 " << endl;
     ofOut << "Ts_MinAir_Temperature = 0 " << endl;
     ofOut << "Ts_MaxAir_Temperature = 0 " << endl;
+    ofOut << "Ts_Irrig = 0 " << endl << endl ;
     ofOut << "Ts_SWE = 1 " << endl;
     ofOut << "Ts_Infilt_Cap = 0 " << endl;
     ofOut << "Ts_Streamflow = 1 " << endl;

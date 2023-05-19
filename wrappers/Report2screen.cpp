@@ -47,6 +47,11 @@ int Report2Screen(){
   printf("\nTotal Precipitation (mm):  %.2f \t", 1000 * oBudget->precipitation / area);
   ofSummary << oBudget->precipitation << "\t";
 
+  if(oControl->sw_irrig){
+    printf("\nTotal Irrigation (mm):  %.2f \n", 1000 * oBudget->irrigation / area);
+    ofSummary << oBudget->irrigation << "\t";
+  }
+
   //printf("SWE (m3): %.2f \n", oBudget->snowpack);
   printf("SWE (mm): %.2f \n", 1000 * oBudget->snowpack / area);
   ofSummary << oBudget->snowpack << "\t";
@@ -173,6 +178,8 @@ int Report2Screen(){
     ofd2HSummary << oBudget->d2Hgwtochn << "\t";
     ofd2HSummary << oBudget->d2Hrecharge << "\t";
     ofd2HSummary << oBudget->d2Hprecip << "\n";
+    if(oControl->sw_irrig)
+      ofd2HSummary << oBudget->d2Hirrig << "\n";
 
   }
 
@@ -201,6 +208,8 @@ int Report2Screen(){
     ofd18OSummary << oBudget->d18Ogwtochn << "\t";
     ofd18OSummary << oBudget->d18Orecharge << "\t";
     ofd18OSummary << oBudget->d18Oprecip << "\n";
+    if(oControl->sw_irrig)
+      ofd18OSummary << oBudget->d18Oirrig << "\n";
 
   }
 
@@ -225,7 +234,8 @@ int Report2Screen(){
     ofcClSummary << oBudget->cClgwtochn << "\t";
     ofcClSummary << oBudget->cClrecharge << "\t";
     ofcClSummary << oBudget->cClprecip << "\n";
-
+    if(oControl->sw_irrig)
+      ofcClSummary << oBudget->cClirrig << "\n";
   }
 
   // ==== BasinAgeSummary.txt --------------------------------------------------------

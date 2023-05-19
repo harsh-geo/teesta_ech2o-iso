@@ -38,6 +38,9 @@ void Budget::MassBalanceError(const Control *ctrl)
 
   inputs = precipitation + initsnowpack + initponding + initchannel +
     initL1 + initL2 + initL3 ; //+ initGW;
+  if(ctrl->sw_irrig)
+    inputs += irrigation ;
+
   outputs = evaporationS + evaporationI + transpiration +
     ovlndflow + gwtrflow + leakage;
   ds = canopy + snowpack + ponding + channel +
@@ -59,6 +62,8 @@ void Budget::MassBalanceError(const Control *ctrl)
 
     inputs_d2H = precipitation_d2H + initsnowpack_d2H + initponding_d2H +
       initchannel_d2H + initL1_d2H + initL2_d2H + initL3_d2H ; //+ initGW_d2H;
+    if(ctrl->sw_irrig)
+      inputs_d2H += irrigation_d2H ;
 
     outputs_d2H = evaporationS_d2H + evaporationI_d2H + transpiration_d2H +
       ovlndflow_d2H + gwtrflow_d2H + leakage_d2H;
@@ -82,6 +87,8 @@ void Budget::MassBalanceError(const Control *ctrl)
 
     inputs_d18O = precipitation_d18O + initsnowpack_d18O + initponding_d18O +
       initchannel_d18O + initL1_d18O + initL2_d18O + initL3_d18O ; //+ initGW_d18O;
+    if(ctrl->sw_irrig)
+      inputs_d18O += irrigation_d18O ;
 
     outputs_d18O = evaporationS_d18O + evaporationI_d18O + transpiration_d18O +
       ovlndflow_d18O + gwtrflow_d18O + leakage_d18O;
@@ -104,6 +111,9 @@ void Budget::MassBalanceError(const Control *ctrl)
 
     inputs_cCl = precipitation_cCl + initsnowpack_cCl + initponding_cCl +
       initchannel_cCl + initL1_cCl + initL2_cCl + initL3_cCl ; //+ initGW_cCl;
+
+    if(ctrl->sw_irrig)
+      inputs_cCl += irrigation_cCl ;
 
     outputs_cCl = ovlndflow_cCl + gwtrflow_cCl + leakage_cCl;
 
@@ -135,6 +145,8 @@ void Budget::MassBalanceError(const Control *ctrl)
     inputs_Age = precipitation_Age + // gradually aging precip (incremented in TotalPrecipitation.cpp)
       initsnowpack_Age + initponding_Age + initchannel_Age +
       initL1_Age + initL2_Age + initL3_Age ; //+ initGW_Age;
+    if(ctrl->sw_irrig)
+      inputs_Age += irrigation_Age ;
 
     outputs_Age = evaporationS_Age + evaporationI_Age + transpiration_Age +
       ovlndflow_Age + gwtrflow_Age + leakage_Age;

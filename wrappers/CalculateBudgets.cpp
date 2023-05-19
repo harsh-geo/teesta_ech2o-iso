@@ -33,6 +33,8 @@
 int CalculateBudgets(){
 
   oBudget->TotalPrecipitation(oAtmosphere->getPrecipitation(), oAtmosphere);
+  if(oControl->sw_irrig)
+    oBudget->TotalIrrigation(oAtmosphere->getIrrigation(), oAtmosphere);
   oBudget->TotalEvaporation(oBasin->getEvaporation(), oBasin);
   oBudget->TotalEvaporationS(oBasin->getEvaporationS_all(), oBasin);
   oBudget->TotalEvaporationI(oBasin->getEvaporationI_all(), oBasin);
@@ -69,6 +71,9 @@ int CalculateBudgets(){
     if (oControl->sw_2H){
       oBudget->TotalPrecipitation_d2H(oAtmosphere->getPrecipitation(), oAtmosphere->getd2Hprecip(),
 				     oAtmosphere);
+      if(oControl->sw_irrig)
+         oBudget->TotalIrrigation_d2H(oAtmosphere->getIrrigation(), oAtmosphere->getd2Hirrig(),
+            oAtmosphere);
       oBudget->TotalEvaporationS_d2H(oBasin->getEvaporationS_all(), oTracking->getd2HevapS_sum(),
 				    oBasin);
       oBudget->TotalEvaporationI_d2H(oBasin->getEvaporationI_all(), oTracking->getd2HevapI_sum(),
@@ -127,6 +132,9 @@ int CalculateBudgets(){
     if (oControl->sw_18O){
       oBudget->TotalPrecipitation_d18O(oAtmosphere->getPrecipitation(), oAtmosphere->getd18Oprecip(),
 				       oAtmosphere);
+      if(oControl->sw_irrig)
+          oBudget->TotalIrrigation_d18O(oAtmosphere->getIrrigation(), oAtmosphere->getd18Oirrig(),
+                oAtmosphere);
       oBudget->TotalEvaporationS_d18O(oBasin->getEvaporationS_all(), oTracking->getd18OevapS_sum(),
 					oBasin);
       oBudget->TotalEvaporationI_d18O(oBasin->getEvaporationI_all(), oTracking->getd18OevapI_sum(),
@@ -185,6 +193,9 @@ int CalculateBudgets(){
     if (oControl->sw_Cl){
       oBudget->TotalPrecipitation_cCl(oAtmosphere->getPrecipitation(), oAtmosphere->getcClprecip(),
 				       oAtmosphere);
+      if(oControl->sw_irrig)
+          oBudget->TotalIrrigation_cCl(oAtmosphere->getIrrigation(), oAtmosphere->getcClirrig(),
+                 oAtmosphere);
       oBudget->TotalBedrockLeakage_cCl(oBasin->getFluxLeakage(), oTracking->getcClleakage(),
 					oBasin);
       oBudget->TotalOvlndFlow_cCl(oBasin->getDailyOvlndOutput(), oTracking->getcClOvlndOutput());
@@ -224,6 +235,8 @@ int CalculateBudgets(){
     if (oControl->sw_Age){
      // Age for mass balance calculation
       oBudget->TotalPrecipitation_Age();
+      if(oControl->sw_irrig)
+         oBudget->TotalIrrigation_Age();
       //oAtmosphere->getPrecipitation(), oAtmosphere);//, oControl);
       //oBudget->precipitation_Age += oBudget
       oBudget->TotalEvaporationS_Age(oBasin->getEvaporationS_all(), oTracking->getAgeevapS_sum(),

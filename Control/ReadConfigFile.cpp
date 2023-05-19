@@ -69,7 +69,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_channel = Config.read<bool>("Channel");
     sw_channel_infilt = Config.read<bool>("Channel_Infiltration");
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
-    sw_irrig = Config.read<bool>("Irrigation");
+    sw_irrig = Config.read<bool>("Irrigation_Input");
     sw_dyn_RWU = Config.read<bool>("Root_Uptake_Redistribution");
 
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
@@ -217,6 +217,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_AvgAir_Temperature = Config.read<bool>("Report_AvgAir_Temperature");
     Rep_MinAir_Temperature = Config.read<bool>("Report_MinAir_Temperature");
     Rep_MaxAir_Temperature = Config.read<bool>("Report_MaxAir_Temperature");
+    Rep_Irrig = Config.read<bool>("Report_Irrig");
+
     Rep_SWE = Config.read<bool>("Report_SWE");
     Rep_Infilt_Cap = Config.read<bool>("Report_Infilt_Cap");
     Rep_Streamflow = Config.read<bool>("Report_Streamflow");
@@ -336,6 +338,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_AvgAir_Temperature = Config.read<bool>("Ts_AvgAir_Temperature");
     RepTs_MinAir_Temperature = Config.read<bool>("Ts_MinAir_Temperature");
     RepTs_MaxAir_Temperature = Config.read<bool>("Ts_MaxAir_Temperature");
+    RepTs_Irrig = Config.read<bool>("Ts_Irrig");
+
     RepTs_SWE = Config.read<bool>("Ts_SWE");
     RepTs_Infilt_Cap = Config.read<bool>("Ts_Infilt_Cap");
     RepTs_Streamflow = Config.read<bool>("Ts_Streamflow");

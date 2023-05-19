@@ -162,6 +162,7 @@ struct Control{
   bool Rep_Long_Rad_Down;
   bool Rep_Short_Rad_Down;
   bool Rep_Precip;
+  bool Rep_Irrig;
   bool Rep_Rel_Humidity;
   bool Rep_Wind_Speed;
   bool Rep_AvgAir_Temperature;
@@ -281,6 +282,7 @@ struct Control{
   bool RepTs_Long_Rad_Down;
   bool RepTs_Short_Rad_Down;
   bool RepTs_Precip;
+  bool RepTs_Irrig;
   bool RepTs_Rel_Humidity;
   bool RepTs_Wind_Speed;
   bool RepTs_AvgAir_Temperature;
@@ -441,6 +443,7 @@ struct Control{
   bool Rep_Frac_MW12;
 
   bool Rep_d2Hprecip;
+  bool Rep_d2Hirrig;
   bool Rep_d2Hcanopy;
   bool Rep_d2Hcanopy_sum;
   bool Rep_d2Hsnowpack;
@@ -465,6 +468,7 @@ struct Control{
   bool Rep_d2H_TB2;
 
   bool Rep_d18Oprecip;
+  bool Rep_d18Oirrig;
   bool Rep_d18Ocanopy;
   bool Rep_d18Ocanopy_sum;
   bool Rep_d18Osnowpack;
@@ -489,6 +493,7 @@ struct Control{
   bool Rep_d18O_TB2;
 
   bool Rep_cClprecip;
+  bool Rep_cClirrig;
   bool Rep_cClcanopy;
   bool Rep_cClcanopy_sum;
   bool Rep_cClsnowpack;
@@ -542,6 +547,7 @@ struct Control{
   bool RepTs_Frac_MW12;
 
   bool RepTs_d2Hprecip;
+  bool RepTs_d2Hirrig;
   bool RepTs_d2Hcanopy;
   bool RepTs_d2Hcanopy_sum;
   bool RepTs_d2Hsnowpack;
@@ -566,6 +572,7 @@ struct Control{
   bool RepTs_d2H_TB2;
 
   bool RepTs_d18Oprecip;
+  bool RepTs_d18Oirrig;
   bool RepTs_d18Ocanopy;
   bool RepTs_d18Ocanopy_sum;
   bool RepTs_d18Osnowpack;
@@ -590,6 +597,7 @@ struct Control{
   bool RepTs_d18O_TB2;
 
   bool RepTs_cClprecip;
+  bool RepTs_cClirrig;
   bool RepTs_cClcanopy;
   bool RepTs_cClcanopy_sum;
   bool RepTs_cClsnowpack;

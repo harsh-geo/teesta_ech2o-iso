@@ -97,6 +97,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
 
       // Report maps
       Rep_d2Hprecip = ConfigTrck.read<bool>("Rep_d2Hprecip");
+      Rep_d2Hirrig = ConfigTrck.read<bool>("Rep_d2Hirrig");
       Rep_d2Hcanopy = ConfigTrck.read<bool>("Rep_d2Hcanopy");
       Rep_d2Hcanopy_sum = ConfigTrck.read<bool>("Rep_d2Hcanopy_sum");
       Rep_d2Hsnowpack = ConfigTrck.read<bool>("Rep_d2Hsnowpack");
@@ -121,6 +122,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       Rep_d2H_TB2 = ConfigTrck.read<bool>("Rep_d2Hsoil2_TightlyBound");
       // Report time series
       RepTs_d2Hprecip = ConfigTrck.read<bool>("Ts_d2Hprecip");
+      RepTs_d2Hirrig = ConfigTrck.read<bool>("Ts_d2Hirrig");
       RepTs_d2Hcanopy = ConfigTrck.read<bool>("Ts_d2Hcanopy");
       RepTs_d2Hcanopy_sum = ConfigTrck.read<bool>("Ts_d2Hcanopy_sum");
       RepTs_d2Hsnowpack = ConfigTrck.read<bool>("Ts_d2Hsnowpack");
@@ -161,6 +163,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       //ConfigTrck.readInto(fn_d18Ochannel, "init_d18O_channel");
       // Report maps
       Rep_d18Oprecip = ConfigTrck.read<bool>("Rep_d18Oprecip");
+      Rep_d18Oirrig = ConfigTrck.read<bool>("Rep_d18Oirrig");
       Rep_d18Ocanopy = ConfigTrck.read<bool>("Rep_d18Ocanopy");
       Rep_d18Ocanopy_sum = ConfigTrck.read<bool>("Rep_d18Ocanopy_sum");
       Rep_d18Osnowpack = ConfigTrck.read<bool>("Rep_d18Osnowpack");
@@ -185,6 +188,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       Rep_d18O_TB2 = ConfigTrck.read<bool>("Rep_d18Osoil2_TightlyBound");
       // Report time series
       RepTs_d18Oprecip = ConfigTrck.read<bool>("Ts_d18Oprecip");
+      RepTs_d18Oirrig = ConfigTrck.read<bool>("Ts_d18Oirrig");
       RepTs_d18Ocanopy = ConfigTrck.read<bool>("Ts_d18Ocanopy");
       RepTs_d18Ocanopy_sum = ConfigTrck.read<bool>("Ts_d18Ocanopy_sum");
       RepTs_d18Osnowpack = ConfigTrck.read<bool>("Ts_d18Osnowpack");
@@ -227,6 +231,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
 
       // Report maps
       Rep_cClprecip = ConfigTrck.read<bool>("Rep_cClprecip");
+      Rep_cClirrig = ConfigTrck.read<bool>("Rep_cClirrig");
       Rep_cClcanopy = ConfigTrck.read<bool>("Rep_cClcanopy");
       Rep_cClcanopy_sum = ConfigTrck.read<bool>("Rep_cClcanopy_sum");
       Rep_cClsnowpack = ConfigTrck.read<bool>("Rep_cClsnowpack");
@@ -245,6 +250,7 @@ int Control::ReadConfigTrck(string confilename /*= "configTrck.ini"*/)
       Rep_cCl_TB2 = ConfigTrck.read<bool>("Rep_cClsoil2_TightlyBound");
       // Report time series
       RepTs_cClprecip = ConfigTrck.read<bool>("Ts_cClprecip");
+      RepTs_cClirrig = ConfigTrck.read<bool>("Ts_cClirrig");
       RepTs_cClcanopy = ConfigTrck.read<bool>("Ts_cClcanopy");
       RepTs_cClcanopy_sum = ConfigTrck.read<bool>("Ts_cClcanopy_sum");
       RepTs_cClsnowpack = ConfigTrck.read<bool>("Ts_cClsnowpack");

@@ -148,6 +148,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_Frac_MobileWater_Up = 0" << endl << endl ;
 
     ofOut << "Rep_d2Hprecip = 0" << endl;
+    ofOut << "Rep_d2Hirrig = 0" << endl;
     ofOut << "Rep_d2Hcanopy = 0" << endl;
     ofOut << "Rep_d2Hcanopy_sum = 0" << endl;
     ofOut << "Rep_d2Hsnowpack = 0" << endl;
@@ -172,6 +173,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d2Hsoil2_TightlyBound = 0" << endl << endl ;
 
     ofOut << "Rep_d18Oprecip = 0" << endl;
+    ofOut << "Rep_d18Oirrig = 0" << endl;
     ofOut << "Rep_d18Ocanopy = 0" << endl;
     ofOut << "Rep_d18Ocanopy_sum = 0" << endl;
     ofOut << "Rep_d18Osnowpack = 0" << endl;
@@ -196,6 +198,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d18Osoil2_TightlyBound = 0" << endl << endl;
 
     ofOut << "Rep_cClprecip = 0" << endl;
+    ofOut << "Rep_cClirrig = 0" << endl;
     ofOut << "Rep_cClcanopy = 0" << endl;
     ofOut << "Rep_cClcanopy_sum = 0" << endl;
     ofOut << "Rep_cClsnowpack = 0" << endl;
@@ -255,6 +258,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_Frac_MobileWater_Up = 0" << endl << endl;
 
     ofOut << "Ts_d2Hprecip = 0" << endl;
+    ofOut << "Ts_d2Hirrig = 0" << endl;
     ofOut << "Ts_d2Hcanopy = 0" << endl;
     ofOut << "Ts_d2Hcanopy_sum = 0" << endl;
     ofOut << "Ts_d2Hsnowpack = 0" << endl;
@@ -279,6 +283,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d2Hsoil2_TightlyBound = 0" << endl << endl;
 
     ofOut << "Ts_d18Oprecip = 0" << endl;
+    ofOut << "Ts_d18Oirrig = 0" << endl;
     ofOut << "Ts_d18Ocanopy = 0" << endl;
     ofOut << "Ts_d18Ocanopy_sum = 0" << endl;
     ofOut << "Ts_d18Osnowpack = 0 " << endl;
@@ -303,6 +308,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d18Osoil2_TightlyBound = 0" << endl << endl;
 
     ofOut << "Ts_cClprecip = 0" << endl;
+    ofOut << "Ts_cClirrig = 0" << endl;
     ofOut << "Ts_cClcanopy = 0" << endl;
     ofOut << "Ts_cClcanopy_sum = 0" << endl;
     ofOut << "Ts_cClsnowpack = 0 " << endl;

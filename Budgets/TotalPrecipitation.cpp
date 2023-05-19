@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -60,6 +60,37 @@ void Budget::TotalPrecipitation_Age()
   //precipitation_Age = 0;
 }
 
+void Budget::TotalIrrigation(const grid* map, const Atmosphere *b)
+{
+  irrigation += AccountFluxes(map, b);
+}
+
+void Budget::TotalIrrigation_d2H(const grid* map1, const grid* map2, const Atmosphere *atm)
+{
+  irrigation_d2H += AccountTrckFluxes(map1, map2, atm);
+  //irrigation_d2H = AccountTrckFluxes(map1, map2, atm);
+}
+
+void Budget::TotalIrrigation_d18O(const grid* map1, const grid* map2, const Atmosphere *atm)
+{
+  irrigation_d18O += AccountTrckFluxes(map1, map2, atm);
+  //irrigation_d18O = AccountTrckFluxes(map1, map2, atm);
+}
+
+void Budget::TotalIrrigation_cCl(const grid* map1, const grid* map2, const Atmosphere *atm)
+{
+  irrigation_cCl += AccountTrckFluxes(map1, map2, atm);
+  //irrigation_cCl = AccountTrckFluxes(map1, map2, atm);
+}
+
+// the water that already entered is kept in the balance and "aging" as well
+void Budget::TotalIrrigation_Age()
+{
+  irrigation_Age += irrigation * dt / 86400;
+  //irrigation_Age = 0;
+}
+
+
 // For Basin*Summary.txt
 void Budget::InstPrecipitation_d2H(const grid* map1, const grid* map2, const Basin *b)
 {
@@ -72,4 +103,17 @@ void Budget::InstPrecipitation_d18O(const grid* map1, const grid* map2, const Ba
 void Budget::InstPrecipitation_cCl(const grid* map1, const grid* map2, const Basin *b)
 {
   cClprecip = AccountTrckFluxes2(map1, map2, b);
+}
+
+void Budget::InstIrrigation_d2H(const grid* map1, const grid* map2, const Basin *b)
+{
+  d2Hirrig = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstIrrigation_d18O(const grid* map1, const grid* map2, const Basin *b)
+{
+  d18Oirrig = AccountTrckFluxes2(map1, map2, b);
+}
+void Budget::InstIrrigation_cCl(const grid* map1, const grid* map2, const Basin *b)
+{
+  cClirrig = AccountTrckFluxes2(map1, map2, b);
 }
