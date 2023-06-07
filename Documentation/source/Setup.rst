@@ -362,6 +362,19 @@ the configuration file.
 1. vegetation parameters,
 2. initial condition of the state variables tracked.
 
+If forced vegetation foliar dynamics are activated (i.e.``Number_of_Species`` 
+set to 2 in the configuration file), then forcing files with time series of 
+leaf area index (LAI) must be provided in the ``Clim_Maps_Folder`` directory, one
+for each species up the number given by the ``Number_of_Species`` keyword.
+The format of the LAI forcing files is the same as the climate files (see above),
+with one time series per climate zone (the columns can be identical).
+The names of the LAI forcing files should shared a common prefix, only 
+differenciated with a suffix indicating the species number - 1, e.g.
+prefix_0.bin,...,prefix_NumSpecies-1.bin (similarly the the vegetation 
+initialization maps, see below). This prefix is used in the configuration file 
+for the keyword ``TimeSeries\_LAI`` ; here ``TimeSeries\_LAI = prefix``.
+In this case, the initial lai tables or maps (see below) are not needed.
+
 Vegetation Parameters file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
