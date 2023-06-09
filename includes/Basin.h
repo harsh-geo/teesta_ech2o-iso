@@ -272,7 +272,7 @@ class Basin {
   int CalcPorosLayers(Control &ctrl);
   int CalcFieldCapacity();
   int CalcWiltingPoint();
-  int CalcInitialStreamStorage();
+  int CalcInitialStreamStorage(Control &ctrl);
   int CalcInitialVegetationState();
   int CalcRootDistrib();
   int CalcTPDMoisture(Control &ctrl);

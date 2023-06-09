@@ -316,6 +316,10 @@ if(oControl->Rep_TranspiL3acc)
         nameTrc = "d18O" ;
       if(nameTrc == "Cl")
         nameTrc = "cCl" ;
+      if(nameTrc == "fMelt")
+	nameTrc = "fM" ;
+      if(nameTrc == "fGWlat")
+	nameTrc = "fG";
 
       if(oControl->Rep_Trc_precip[k]){
         if(nameTrc == "d2H")

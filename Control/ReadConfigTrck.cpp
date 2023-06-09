@@ -175,21 +175,142 @@ int Control::ReadConfigTrck(string confilename,
         nameTrc = "Age" ;
       }
 
-      if((AllTrc[k] == "fMelt" && sw_fMelt) ||
-        (AllTrc[k] == "fGWlat" && sw_fGWlat) ||
-        (AllTrc[k] == "fGWlat1" && sw_fGWlat1) ||
-        (AllTrc[k] == "fGWlat2" && sw_fGWlat2) ||
-        (AllTrc[k] == "fGWlat3" && sw_fGWlat3) ||
-        (AllTrc[k] == "fGWseep" && sw_fGWseep) ||
-        (AllTrc[k] == "fGWseep1" && sw_fGWseep1) ||
-        (AllTrc[k] == "fGWseep2" && sw_fGWseep2) ||
-        (AllTrc[k] == "fGWseep3" && sw_fGWseep3)){
 
+      // fMelt ?
+      if(AllTrc[k] == "fMelt" && sw_fMelt){
+        // Initial values
+        //ConfigTrck.readInto(fn_fMelt_canopy, "init_fMelt_canopy");
+        ConfigTrck.readInto(fn_fMelt_snowpack, "init_fMelt_snowpack");
+        ConfigTrck.readInto(fn_fMelt_surface, "init_fMelt_surface");
+        ConfigTrck.readInto(fn_fMelt_soilL1, "init_fMelt_soil1");
+        ConfigTrck.readInto(fn_fMelt_soilL2, "init_fMelt_soil2");
+        ConfigTrck.readInto(fn_fMelt_soilL3, "init_fMelt_soil3");
+        //ConfigTrck.readInto(fn_fMelt_groundwater, "init_fMelt_groundwater");
+        //ConfigTrck.readInto(fn_fMelt_channel, "init_fMelt_channel");
         read = true ;
-        nameTrc = AllTrc[k] ;
+        nameTrc = "fMelt" ;
       }
 
-
+      // fGWlat ?
+      if(AllTrc[k] == "fGWlat" && sw_fGWlat){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWlat_canopy, "init_fGWlat_canopy");
+        ConfigTrck.readInto(fn_fGWlat_snowpack, "init_fGWlat_snowpack");
+        ConfigTrck.readInto(fn_fGWlat_surface, "init_fGWlat_surface");
+        ConfigTrck.readInto(fn_fGWlat_soilL1, "init_fGWlat_soil1");
+        ConfigTrck.readInto(fn_fGWlat_soilL2, "init_fGWlat_soil2");
+        ConfigTrck.readInto(fn_fGWlat_soilL3, "init_fGWlat_soil3");
+        //ConfigTrck.readInto(fn_fGWlat_groundwater, "init_fGWlat_groundwater");
+        //ConfigTrck.readInto(fn_fGWlat_channel, "init_fGWlat_channel");
+        read = true ;
+        nameTrc = "fGWlat" ;
+      }
+      
+      // fGWlat1 ?
+      if(AllTrc[k] == "fGWlat1" && sw_fGWlat1){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWlat1_canopy, "init_fGWlat1_canopy");
+        ConfigTrck.readInto(fn_fGWlat1_snowpack, "init_fGWlat1_snowpack");
+        ConfigTrck.readInto(fn_fGWlat1_surface, "init_fGWlat1_surface");
+        ConfigTrck.readInto(fn_fGWlat1_soilL1, "init_fGWlat1_soil1");
+        ConfigTrck.readInto(fn_fGWlat1_soilL2, "init_fGWlat1_soil2");
+        ConfigTrck.readInto(fn_fGWlat1_soilL3, "init_fGWlat1_soil3");
+        //ConfigTrck.readInto(fn_fGWlat1_groundwater, "init_fGWlat1_groundwater");
+        //ConfigTrck.readInto(fn_fGWlat1_channel, "init_fGWlat1_channel");
+        read = true ;
+        nameTrc = "fGWlat1" ;
+      }
+      
+      // fGWlat2 ?
+      if(AllTrc[k] == "fGWlat2" && sw_fGWlat2){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWlat2_canopy, "init_fGWlat2_canopy");
+        ConfigTrck.readInto(fn_fGWlat2_snowpack, "init_fGWlat2_snowpack");
+        ConfigTrck.readInto(fn_fGWlat2_surface, "init_fGWlat2_surface");
+        ConfigTrck.readInto(fn_fGWlat2_soilL1, "init_fGWlat2_soil1");
+        ConfigTrck.readInto(fn_fGWlat2_soilL2, "init_fGWlat2_soil2");
+        ConfigTrck.readInto(fn_fGWlat2_soilL3, "init_fGWlat2_soil3");
+        //ConfigTrck.readInto(fn_fGWlat2_groundwater, "init_fGWlat2_groundwater");
+        //ConfigTrck.readInto(fn_fGWlat2_channel, "init_fGWlat2_channel");
+        read = true ;
+        nameTrc = "fGWlat2" ;
+      }
+      
+      // fGWlat3 ?
+      if(AllTrc[k] == "fGWlat3" && sw_fGWlat3){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWlat3_canopy, "init_fGWlat3_canopy");
+        ConfigTrck.readInto(fn_fGWlat3_snowpack, "init_fGWlat3_snowpack");
+        ConfigTrck.readInto(fn_fGWlat3_surface, "init_fGWlat3_surface");
+        ConfigTrck.readInto(fn_fGWlat3_soilL1, "init_fGWlat3_soil1");
+        ConfigTrck.readInto(fn_fGWlat3_soilL2, "init_fGWlat3_soil2");
+        ConfigTrck.readInto(fn_fGWlat3_soilL3, "init_fGWlat3_soil3");
+        //ConfigTrck.readInto(fn_fGWlat3_groundwater, "init_fGWlat3_groundwater");
+        //ConfigTrck.readInto(fn_fGWlat3_channel, "init_fGWlat3_channel");
+        read = true ;
+        nameTrc = "fGWlat3" ;
+      }
+      
+      // fGWseep ?
+      if(AllTrc[k] == "fGWseep" && sw_fGWseep){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWseep_canopy, "init_fGWseep_canopy");
+        ConfigTrck.readInto(fn_fGWseep_snowpack, "init_fGWseep_snowpack");
+        ConfigTrck.readInto(fn_fGWseep_surface, "init_fGWseep_surface");
+        ConfigTrck.readInto(fn_fGWseep_soilL1, "init_fGWseep_soil1");
+        ConfigTrck.readInto(fn_fGWseep_soilL2, "init_fGWseep_soil2");
+        ConfigTrck.readInto(fn_fGWseep_soilL3, "init_fGWseep_soil3");
+        //ConfigTrck.readInto(fn_fGWseep_groundwater, "init_fGWseep_groundwater");
+        //ConfigTrck.readInto(fn_fGWseep_channel, "init_fGWseep_channel");
+        read = true ;
+        nameTrc = "fGWseep" ;
+      }
+      
+      // fGWseep1 ?
+      if(AllTrc[k] == "fGWseep1" && sw_fGWseep1){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWseep1_canopy, "init_fGWseep1_canopy");
+        ConfigTrck.readInto(fn_fGWseep1_snowpack, "init_fGWseep1_snowpack");
+        ConfigTrck.readInto(fn_fGWseep1_surface, "init_fGWseep1_surface");
+        ConfigTrck.readInto(fn_fGWseep1_soilL1, "init_fGWseep1_soil1");
+        ConfigTrck.readInto(fn_fGWseep1_soilL2, "init_fGWseep1_soil2");
+        ConfigTrck.readInto(fn_fGWseep1_soilL3, "init_fGWseep1_soil3");
+        //ConfigTrck.readInto(fn_fGWseep1_groundwater, "init_fGWseep1_groundwater");
+        //ConfigTrck.readInto(fn_fGWseep1_channel, "init_fGWseep1_channel");
+        read = true ;
+        nameTrc = "fGWseep1" ;
+      }
+      
+      // fGWseep2 ?
+      if(AllTrc[k] == "fGWseep2" && sw_fGWseep2){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWseep2_canopy, "init_fGWseep2_canopy");
+        ConfigTrck.readInto(fn_fGWseep2_snowpack, "init_fGWseep2_snowpack");
+        ConfigTrck.readInto(fn_fGWseep2_surface, "init_fGWseep2_surface");
+        ConfigTrck.readInto(fn_fGWseep2_soilL1, "init_fGWseep2_soil1");
+        ConfigTrck.readInto(fn_fGWseep2_soilL2, "init_fGWseep2_soil2");
+        ConfigTrck.readInto(fn_fGWseep2_soilL3, "init_fGWseep2_soil3");
+        //ConfigTrck.readInto(fn_fGWseep2_groundwater, "init_fGWseep2_groundwater");
+        //ConfigTrck.readInto(fn_fGWseep2_channel, "init_fGWseep2_channel");
+        read = true ;
+        nameTrc = "fGWseep2" ;
+      }
+      
+      // fGWseep3 ?
+      if(AllTrc[k] == "fGWseep3" && sw_fGWseep3){
+        // Initial values
+        //ConfigTrck.readInto(fn_fGWseep3_canopy, "init_fGWseep3_canopy");
+        ConfigTrck.readInto(fn_fGWseep3_snowpack, "init_fGWseep3_snowpack");
+        ConfigTrck.readInto(fn_fGWseep3_surface, "init_fGWseep3_surface");
+        ConfigTrck.readInto(fn_fGWseep3_soilL1, "init_fGWseep3_soil1");
+        ConfigTrck.readInto(fn_fGWseep3_soilL2, "init_fGWseep3_soil2");
+        ConfigTrck.readInto(fn_fGWseep3_soilL3, "init_fGWseep3_soil3");
+        //ConfigTrck.readInto(fn_fGWseep3_groundwater, "init_fGWseep3_groundwater");
+        //ConfigTrck.readInto(fn_fGWseep3_channel, "init_fGWseep3_channel");
+        read = true ;
+        nameTrc = "fGWseep3" ;
+      }
+      
       if(read){
 
         // ------------------ Report maps

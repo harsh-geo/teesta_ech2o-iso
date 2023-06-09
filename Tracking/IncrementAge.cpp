@@ -83,9 +83,11 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl, int k){
 	_tracers[k]._evapI_sum->matrix[r][c] += dt;
 	_tracers[k]._evapT_sum->matrix[r][c] += dt;
 	_tracers[k]._leakage->matrix[r][c] += dt;
-  _tracers[k]._GW1toChn->matrix[r][c] += dt;
-  _tracers[k]._GW2toChn->matrix[r][c] += dt;
-  _tracers[k]._GW3toChn->matrix[r][c] += dt;
+	_tracers[k]._GW1toChn->matrix[r][c] += dt;
+	_tracers[k]._GW2toChn->matrix[r][c] += dt;
+	_tracers[k]._GW3toChn->matrix[r][c] += dt;
+	_tracers[k]._infilt->matrix[r][c] += dt;
+	_tracers[k]._recharge->matrix[r][c] += dt;
 	for (s = 0; s < nsp - 1; s++){
 	  bsn.setevapSTracers(s, k, r, c, bsn.getevapSTracers(s, k)->matrix[r][c] + dt);
 	  bsn.setevapITracers(s, k, r, c, bsn.getevapITracers(s, k)->matrix[r][c] + dt);

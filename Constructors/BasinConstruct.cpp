@@ -400,6 +400,7 @@ Basin::Basin(Control &ctrl)
 	cout << "Error creating catchment area: " << strerror(errno) << endl;
 	throw string(" ");
       }
+
       // Calculate the value of field capacity using the Brooks and Corey Formula
       CalcFieldCapacity();
       if(errno!=0){
@@ -408,12 +409,11 @@ Basin::Basin(Control &ctrl)
       }
 
       //Reads initial streamflow map and populate _ponding variable with initial storage in stream
-      CalcInitialStreamStorage();
+      CalcInitialStreamStorage(ctrl);
       if(errno!=0){
 	cout << "Error creating stream storage maps: " << endl;
 	throw string("slope, chanmask, chanmann, chanwidth ");
       }
-
 
       // From the species root profile and layer depth --> root frac in each layer
       CalcInitialVegetationState();

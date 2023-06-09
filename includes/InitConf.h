@@ -518,6 +518,60 @@ struct Control{
   string fn_Age_soilL3;
   //string fn_Agegroundwater;
 
+  string fn_fMelt_snowpack;
+  string fn_fMelt_surface;
+  string fn_fMelt_soilL1;
+  string fn_fMelt_soilL2;
+  string fn_fMelt_soilL3;
+
+  string fn_fGWlat_snowpack;
+  string fn_fGWlat_surface;
+  string fn_fGWlat_soilL1;
+  string fn_fGWlat_soilL2;
+  string fn_fGWlat_soilL3;
+
+  string fn_fGWlat1_snowpack;
+  string fn_fGWlat1_surface;
+  string fn_fGWlat1_soilL1;
+  string fn_fGWlat1_soilL2;
+  string fn_fGWlat1_soilL3;
+
+  string fn_fGWlat2_snowpack;
+  string fn_fGWlat2_surface;
+  string fn_fGWlat2_soilL1;
+  string fn_fGWlat2_soilL2;
+  string fn_fGWlat2_soilL3;
+
+  string fn_fGWlat3_snowpack;
+  string fn_fGWlat3_surface;
+  string fn_fGWlat3_soilL1;
+  string fn_fGWlat3_soilL2;
+  string fn_fGWlat3_soilL3;
+
+  string fn_fGWseep_snowpack;
+  string fn_fGWseep_surface;
+  string fn_fGWseep_soilL1;
+  string fn_fGWseep_soilL2;
+  string fn_fGWseep_soilL3;
+
+  string fn_fGWseep1_snowpack;
+  string fn_fGWseep1_surface;
+  string fn_fGWseep1_soilL1;
+  string fn_fGWseep1_soilL2;
+  string fn_fGWseep1_soilL3;
+
+  string fn_fGWseep2_snowpack;
+  string fn_fGWseep2_surface;
+  string fn_fGWseep2_soilL1;
+  string fn_fGWseep2_soilL2;
+  string fn_fGWseep2_soilL3;
+
+  string fn_fGWseep3_snowpack;
+  string fn_fGWseep3_surface;
+  string fn_fGWseep3_soilL1;
+  string fn_fGWseep3_soilL2;
+  string fn_fGWseep3_soilL3;
+
   /* maps report */
   bool Rep_Moist_MW1;
   bool Rep_Moist_MW2;

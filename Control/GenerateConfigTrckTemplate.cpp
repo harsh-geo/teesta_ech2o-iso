@@ -140,6 +140,60 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "init_Age_soil3 = Age_soilL3.map" << endl << endl ;
     //ofOut << "init_Age_groundwater = Age_groundwater.map" << endl << endl;
 
+    ofOut << "init_fMelt_snowpack = fMelt_snowpack.map" << endl;
+    ofOut << "init_fMelt_surface = fMelt_surface.map" << endl;
+    ofOut << "init_fMelt_soil1 = fMelt_soilL1.map" << endl;
+    ofOut << "init_fMelt_soil2 = fMelt_soilL2.map" << endl;
+    ofOut << "init_fMelt_soil3 = fMelt_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWlat_snowpack = fGWlat_snowpack.map" << endl;
+    ofOut << "init_fGWlat_surface = fGWlat_surface.map" << endl;
+    ofOut << "init_fGWlat_soil1 = fGWlat_soilL1.map" << endl;
+    ofOut << "init_fGWlat_soil2 = fGWlat_soilL2.map" << endl;
+    ofOut << "init_fGWlat_soil3 = fGWlat_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWlat1_snowpack = fGWlat1_snowpack.map" << endl;
+    ofOut << "init_fGWlat1_surface = fGWlat1_surface.map" << endl;
+    ofOut << "init_fGWlat1_soil1 = fGWlat1_soilL1.map" << endl;
+    ofOut << "init_fGWlat1_soil2 = fGWlat1_soilL2.map" << endl;
+    ofOut << "init_fGWlat1_soil3 = fGWlat1_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWlat2_snowpack = fGWlat2_snowpack.map" << endl;
+    ofOut << "init_fGWlat2_surface = fGWlat2_surface.map" << endl;
+    ofOut << "init_fGWlat2_soil1 = fGWlat2_soilL1.map" << endl;
+    ofOut << "init_fGWlat2_soil2 = fGWlat2_soilL2.map" << endl;
+    ofOut << "init_fGWlat2_soil3 = fGWlat2_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWlat3_snowpack = fGWlat3_snowpack.map" << endl;
+    ofOut << "init_fGWlat3_surface = fGWlat3_surface.map" << endl;
+    ofOut << "init_fGWlat3_soil1 = fGWlat3_soilL1.map" << endl;
+    ofOut << "init_fGWlat3_soil2 = fGWlat3_soilL2.map" << endl;
+    ofOut << "init_fGWlat3_soil3 = fGWlat3_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWseep_snowpack = fGWseep_snowpack.map" << endl;
+    ofOut << "init_fGWseep_surface = fGWseep_surface.map" << endl;
+    ofOut << "init_fGWseep_soil1 = fGWseep_soilL1.map" << endl;
+    ofOut << "init_fGWseep_soil2 = fGWseep_soilL2.map" << endl;
+    ofOut << "init_fGWseep_soil3 = fGWseep_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWseep1_snowpack = fGWseep1_snowpack.map" << endl;
+    ofOut << "init_fGWseep1_surface = fGWseep1_surface.map" << endl;
+    ofOut << "init_fGWseep1_soil1 = fGWseep1_soilL1.map" << endl;
+    ofOut << "init_fGWseep1_soil2 = fGWseep1_soilL2.map" << endl;
+    ofOut << "init_fGWseep1_soil3 = fGWseep1_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWseep2_snowpack = fGWseep2_snowpack.map" << endl;
+    ofOut << "init_fGWseep2_surface = fGWseep2_surface.map" << endl;
+    ofOut << "init_fGWseep2_soil1 = fGWseep2_soilL1.map" << endl;
+    ofOut << "init_fGWseep2_soil2 = fGWseep2_soilL2.map" << endl;
+    ofOut << "init_fGWseep2_soil3 = fGWseep2_soilL3.map" << endl << endl ;
+
+    ofOut << "init_fGWseep3_snowpack = fGWseep3_snowpack.map" << endl;
+    ofOut << "init_fGWseep3_surface = fGWseep3_surface.map" << endl;
+    ofOut << "init_fGWseep3_soil1 = fGWseep3_soilL1.map" << endl;
+    ofOut << "init_fGWseep3_soil2 = fGWseep3_soilL2.map" << endl;
+    ofOut << "init_fGWseep3_soil3 = fGWseep3_soilL3.map" << endl << endl ;
+
     ofOut << "# Two-pores domain:" << endl;
     ofOut << "# if activated, map of pressure head delimiting the two domains" << endl ;
     ofOut << "MobileWater_Transition_Head = TPD_transition_head.map # in meters of head" << endl << endl ;

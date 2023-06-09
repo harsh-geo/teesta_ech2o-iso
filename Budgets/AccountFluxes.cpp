@@ -47,7 +47,7 @@ double Budget::AccountFluxes(const grid *map, const Basin *b) {
 
     result += (map->matrix[r][c] * dx * dx * dt);
   }
-
+  
   return result;
 }
 
