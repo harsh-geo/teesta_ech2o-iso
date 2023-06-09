@@ -144,6 +144,7 @@ Basin::~Basin(){
   //      delete _rootfrac2;
   //if(_Kroot)
   //	delete _Kroot;
+
   if(_Zroot95)
     delete _Zroot95;
   if(_ProotzoneL1)
@@ -196,6 +197,7 @@ Basin::~Basin(){
     delete _GravityWater;
   if(_GrndWater2)
     delete _GrndWater2;
+
   if(_GrndWater)
     delete _GrndWater;
         if(_GW1upstreamBC)
@@ -204,16 +206,18 @@ Basin::~Basin(){
 	delete _GW2upstreamBC;
       if(_GW3upstreamBC)
 	delete _GW3upstreamBC;
-      if(_channelwidth)
-	delete _channelwidth;
-      if(_chGW1param)
-	delete _chGW1param;
-      if(_chGW2param)
-	delete _chGW2param;
-      if(_chGW3param)
-	delete _chGW3param;
-      if(_Manningn)
-	delete _Manningn;
+
+  if(_channelwidth)
+	 delete _channelwidth;
+  if(_chGW1param)
+	 delete _chGW1param;
+  if(_chGW2param)
+	 delete _chGW2param;
+  if(_chGW3param)
+	 delete _chGW3param;
+  if(_Manningn)
+	 delete _Manningn;
+
       if(_soilmoist_av)
 	delete _soilmoist_av;
       if(_soilmoist_12)
@@ -318,7 +322,7 @@ Basin::~Basin(){
       if(_FluxSrftoChn)
 	delete _FluxSrftoChn;
 
-      if(_AccInfilt)
+    if(_AccInfilt)
 	delete _AccInfilt;
       if(_AccExfilt)
 	delete _AccExfilt;

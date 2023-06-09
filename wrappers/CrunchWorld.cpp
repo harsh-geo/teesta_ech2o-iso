@@ -32,6 +32,7 @@
 
 int CrunchWorld(){
 
+
 	if(oControl)
 		delete oControl;
 	if(oBasin)
@@ -54,6 +55,6 @@ int CrunchWorld(){
 		if(ofTrcSummary[k]->is_open())
 	  	ofTrcSummary[k]->close();
 	}
-	
+
 	return EXIT_SUCCESS;
 }

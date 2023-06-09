@@ -108,7 +108,7 @@ Basin::Basin(Control &ctrl)
       _KvKsL2 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkhL2, ctrl.MapType);
       _KvKsL3 = new grid(ctrl.path_BasinFolder + ctrl.fn_kvkhL3, ctrl.MapType);
     }
-    
+
     // Porosity and residual soil moisture (i.e. available content)
     _porosity0 = NULL;
     _kporos = NULL;
@@ -181,6 +181,10 @@ Basin::Basin(Control &ctrl)
     _Temp_d = new grid(ctrl.path_BasinFolder + ctrl.fn_tempdamp, ctrl.MapType);
 
     _channelwidth = new grid(ctrl.path_BasinFolder + ctrl.fn_chwidth, ctrl.MapType);
+    _chGW1param = NULL ;
+    _chGW2param = NULL ;
+    _chGW3param = NULL ;
+    _Manningn = NULL ;
     if(ctrl.sw_channel){
       _chGW1param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw1param, ctrl.MapType);
       _chGW2param = new grid(ctrl.path_BasinFolder + ctrl.fn_chgw2param, ctrl.MapType);
