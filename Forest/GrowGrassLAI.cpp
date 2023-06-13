@@ -46,16 +46,15 @@ int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn
 
 	// Update vegetation status only in fully dynamics mode
 	if(veg_dyn == 1){
-		// Green leaf decay cannot result in more than 95% net loss of LAI_g in one go
-		REAL8 GreenLaiDecay = min<REAL8>(0.95*_species[spec]._grassLAI_g->matrix[row][col] +
-			GreenLaiAlloc,
-			_species[spec].LeafTurnover * dt * _species[spec]._grassLAI_g->matrix[row][col]);
 
-		_species[spec]._grassLAI_g->matrix[row][col] +=
-				_species[spec]._Del_LeafMass->matrix[row][col] * SLA_g - GreenLaiDecay;
+		REAL8 GreenLaiDecay = _species[spec].LeafTurnover * dt *_species[spec]._grassLAI_g->matrix[row][col];
+
+		// Green leaf decay cannot result in more than 95% net loss of LAI_g in one go
+		_species[spec]._grassLAI_g->matrix[row][col] += max<REAL8>(-0.95*_species[spec]._grassLAI_g->matrix[row][col],
+						GreenLaiAlloc - GreenLaiDecay);
 
 	  _species[spec]._grassLAI_d->matrix[row][col] +=
-				GreenLaiDecay - _species[spec]._LeafFall->matrix[row][col] * dt;
+				GreenLaiDecay - _species[spec]._LeafFall->matrix[row][col] * SLA_g * dt;
 
 		_species[spec]._LAI->matrix[row][col] =
 				_species[spec]._grassLAI_g->matrix[row][col] +
