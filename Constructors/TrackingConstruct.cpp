@@ -117,7 +117,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
 
     //creates tracers structure with default constructor
     _tracers = new Tracer[_Ntrc];
-
+    
     if(ctrl.sw_Age){
       // Age domain
       std::ifstream file((ctrl.path_BasinFolder + ctrl.fn_AgeDomain).c_str());
@@ -129,8 +129,11 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
         printf("Age domain file not found! Using the whole simulation domain as 'control volume'...\n");
         _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
       }
-    }
+    } else
+      _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
 
+    // 
+    
     // Create grids in each _tracers instance
     for (unsigned int k = 0; k < _Ntrc; k++){
       _tracers[k].CreateGrids(_AgeDomain) ;
