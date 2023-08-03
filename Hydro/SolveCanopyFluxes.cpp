@@ -109,7 +109,6 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   _FluxTranspiL1->reset();
   _FluxTranspiL2->reset();
   _FluxTranspiL3->reset();
-  _FluxSnowtoSrf->reset(); // snowmelt flux
   if(ctrl.sw_trck){
     //For tracking
     _FluxCnptoSrf->reset(); // canopy/sky to surface
@@ -247,9 +246,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 				 atm.getTemperature()->matrix[r][c], ctrl.toggle_ra,
 				 false);
 
-	  // Canopy interception and throughfall
-	  fForest->CanopyInterception(atm, ctrl, DelCanStor, D, s, r, c);
-
+	  fForest->CanopyInterception(atm, ctrl, DelCanStor, D, s, r, c); //calculates canopy interception and trascolation
+       
 	  // Tracking: canopy storage
 	  if (ctrl.sw_trck and DelCanStor > RNDOFFERR){
 	    if(ctrl.sw_2H)
@@ -401,9 +399,10 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      ///// TO BE UPDATED ===================================================
 	      // Assuming chloride is not taken up by roots -> concentration in soils
 	      if(ctrl.sw_Cl){
-		if(dth1 > RNDOFFERR)
+		if(dth1 > RNDOFFERR){
 		  trck.setcClsoil1(r, c,
 				   trck.getcClsoil1()->matrix[r][c] * (1+ dth1/theta));
+		}
 		if(dth2 > RNDOFFERR)
 		  trck.setcClsoil2(r, c,
 				   trck.getcClsoil2()->matrix[r][c] * (1+ dth2/theta2));
@@ -504,8 +503,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  _FluxCnptoSnow->matrix[r][c] += snow * p * dt;
        
 	  // Mix in surface pool from rain throughfall
-	  if(rain > RNDOFFERR)
-	    trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
+	  trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
 	}
      
 	_snow->matrix[r][c] +=  snow * dt * p;
