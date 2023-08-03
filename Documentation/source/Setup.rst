@@ -369,10 +369,8 @@ If forced vegetation foliar dynamics are activated (i.e. ``Vegetation_dynamics``
 set to 2 in the configuration file), then forcing files with time series of 
 leaf area index (LAI) must be provided in the ``Clim_Maps_Folder`` directory, one
 for each species up the number given by the ``Number_of_Species`` keyword.
-The format of the LAI forcing files is similar to that of the climate files 
-(see above section), except that it has only one 'climate zone' and thus one 
-column -- meaning that the LAI time series will be the same for one vegetation type
-across the simulated domain.
+The format of the LAI forcing files is the same as the climate files (see above
+section), with one LAI time series per climate zone (the columns can be identical).
 The names of the LAI forcing files should shared a common prefix across species, 
 only differenciated with a suffix indicating the species number - 1, e.g.
 prefix_0.bin,...,prefix_NumSpecies-1.bin (similarly the the vegetation 
