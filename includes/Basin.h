@@ -125,10 +125,13 @@ class Basin {
   grid *_SoilWaterDepthL1; //soil moisture depth (m) for the first layer
   grid *_SoilWaterDepthL2; //soil moisture depth (m) for the second layer
   grid *_SoilWaterDepthL3; //soil moisture depth (m) non-gravitational in the third layer
-  grid *_WaterTableDepth; //reconstructed WTD (ignoring perched aquifers)
-  grid *_WaterTableDepth2; //reconstructed WTD (including perched aquifers)
-  grid *_WaterTableDepth_int; //reconstructed WTD (ignoring perched aquifers)
-  grid *_WaterTableDepth2_int; //reconstructed WTD (including perched aquifers)
+  grid *_WaterTableDepth; //reconstructed WTD (ignoring, blending perched aquifers) - m 
+  grid *_WaterTableDepth_p; //reconstructed WTD (including perched aquifers) - m
+  grid *_WaterTableDepth_L1; //reconstructed WTD in L1 - m
+  grid *_WaterTableDepth_L2; //reconstructed WTD in L2 - m
+  grid *_WaterTableDepth_L3; //reconstructed WTD in L3 - m
+  // grid *_WaterTableDepth_int; //reconstructed WTD (ignoring perched aquifers)
+  // grid *_WaterTableDepth2_int; //reconstructed WTD (including perched aquifers)
   grid *_SoilSatDeficit; //soil saturation deficit (1 full deficit - 0 saturation)
 
   grid *_Evaporation; //actual evaporation and transpiration in m s-1
@@ -370,6 +373,7 @@ public:
   int LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck);
   int CalculateGrndWaterVol();
   int CalculateWaterTableDepth(Control &ctrl);
+  int CalculateWaterTableDepth_layer(Control &ctrl, int layer);
   int CalculateSatArea(Control &ctrl);
 
   int CalcFracMobileWater();
@@ -870,15 +874,24 @@ public:
   grid *getWaterTableDepth() const {
     return _WaterTableDepth;
   }
-  grid *getWaterTableDepth2() const {
-    return _WaterTableDepth2;
+  grid *getWaterTableDepth_p() const {
+    return _WaterTableDepth_p;
   }
-  grid *getWaterTableDepth_int() const {
-    return _WaterTableDepth_int;
+  grid *getWaterTableDepth_L1() const {
+    return _WaterTableDepth_L1;
   }
-  grid *getWaterTableDepth2_int() const {
-    return _WaterTableDepth2_int;
+  grid *getWaterTableDepth_L2() const {
+    return _WaterTableDepth_L2;
   }
+  grid *getWaterTableDepth_L3() const {
+    return _WaterTableDepth_L3;
+  }
+  /* grid *getWaterTableDepth_int() const { */
+  /*   return _WaterTableDepth_int; */
+  /* } */
+  /* grid *getWaterTableDepth2_int() const { */
+  /*   return _WaterTableDepth2_int; */
+  /* } */
 
 
   grid *getGrndWater() const {

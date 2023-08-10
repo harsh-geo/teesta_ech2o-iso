@@ -207,7 +207,10 @@ struct Control{
   bool Rep_Soil_Water_Content_L2;
   bool Rep_Soil_Water_Content_L3;
   bool Rep_WaterTableDepth;
-  bool Rep_WaterTableDepth2;
+  bool Rep_WaterTableDepth_p;
+  bool Rep_WaterTableDepth_L1;
+  bool Rep_WaterTableDepth_L2;
+  bool Rep_WaterTableDepth_L3;
   bool Rep_RootZone_in_L1;
   bool Rep_RootZone_in_L2;
   bool Rep_RootZone_in_L3;
@@ -356,7 +359,10 @@ struct Control{
   bool RepTs_Soil_Water_Content_L2;
   bool RepTs_Soil_Water_Content_L3;
   bool RepTs_WaterTableDepth;
-  bool RepTs_WaterTableDepth2;
+  bool RepTs_WaterTableDepth_p;
+  bool RepTs_WaterTableDepth_L1;
+  bool RepTs_WaterTableDepth_L2;
+  bool RepTs_WaterTableDepth_L3;
   bool RepTs_Field_Capacity_L1;
   bool RepTs_Field_Capacity_L2;
   bool RepTs_Field_Capacity_L3;

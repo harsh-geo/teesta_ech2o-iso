@@ -121,6 +121,9 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     poros1 = _porosityL1->matrix[r][c];
     poros2 = _porosityL2->matrix[r][c];
     poros3 = _porosityL3->matrix[r][c];
+    // alpha1 = _KsatL1->matrix[r][c] * sin(atan(_slope->matrix[r][c]));
+    // alpha2 = _KsatL2->matrix[r][c] * sin(atan(_slope->matrix[r][c]));
+    // alpha3 = _KsatL3->matrix[r][c] * sin(atan(_slope->matrix[r][c]));
     alpha1 = _KsatL1->matrix[r][c] * sin(atan(_slope->matrix[r][c]));
     alpha2 = _KsatL2->matrix[r][c] * sin(atan(_slope->matrix[r][c]));
     alpha3 = _KsatL3->matrix[r][c] * sin(atan(_slope->matrix[r][c]));

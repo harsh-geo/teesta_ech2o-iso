@@ -43,8 +43,8 @@ int SolveTimeStep(){
   oBasin->SolveCanopyFluxes(*oAtmosphere, *oControl, *oTracking);
   // Intermediate calculation of WTD (for test)
 
-  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
-    oBasin->CalculateWaterTableDepth(*oControl);
+  // if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
+  //   oBasin->CalculateWaterTableDepth(*oControl);
 
   /* DEBUG
   chrono::duration<double> elapsed_time = chrono::system_clock::now() - t0;
@@ -87,17 +87,25 @@ int SolveTimeStep(){
   t0 = chrono::system_clock::now();
   */
 
-  // Groundwater volume and table depth (if necessary)
+  // Groundwater volume
   oBasin->CalculateGrndWaterVol();
-  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
+  // Water table depth (only if reported)
+  // "aggregated"
+  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth ||
+     oControl->Rep_WaterTableDepth_p || oControl->RepTs_WaterTableDepth_p)
     oBasin->CalculateWaterTableDepth(*oControl);
-
-
+  // depth within each layer
+  if(oControl->Rep_WaterTableDepth_L1 || oControl->RepTs_WaterTableDepth_L1)
+    oBasin->CalculateWaterTableDepth_layer(*oControl, 1);
+  if(oControl->Rep_WaterTableDepth_L2 || oControl->RepTs_WaterTableDepth_L2)
+    oBasin->CalculateWaterTableDepth_layer(*oControl, 2);
+  if(oControl->Rep_WaterTableDepth_L3 || oControl->RepTs_WaterTableDepth_L3)
+    oBasin->CalculateWaterTableDepth_layer(*oControl, 3);
 
   // Saturated area
   oBasin->CalculateSatArea(*oControl);
 
- // Tracking
+  // Tracking
   if(oControl->sw_trck){
     // If Two-pore...
     if(oControl->sw_TPD){
@@ -106,30 +114,30 @@ int SolveTimeStep(){
       // Calculate the relative fraction of tightly-bound domain
       oBasin->CalcFracMobileWater();
     }
-
+    
     vector<string> TracerNames = oTracking->getTracerList() ;
-
+    
     for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
-
+      
       // Increment age by one time step duration
       if(TracerNames[k]=="Age")
         oTracking->IncrementAge(*oBasin, *oControl, k);
-        
+      
       // In except for seepage tracers, get the groundwater signature
       // and (if reported) L1L2 or whole subsurface averages
       if(TracerNames[k]=="2H" || TracerNames[k]=="18O" ||
-        TracerNames[k]=="Cl" || TracerNames[k]=="Age" ||
-        TracerNames[k]=="fMelt" || TracerNames[k]=="fGWlat" ||
-        TracerNames[k]=="fGWlat1" || TracerNames[k]=="fGWlat2" ||
-        TracerNames[k]=="fGWlat3"){
-          oTracking->CalcTrcksoil_GW(*oBasin, k);
-          if(oControl->Rep_Trc_soilUp[k] || oControl->RepTs_Trc_soilUp[k])
-	          oTracking->CalcTrcksoil_12(*oBasin, k);
-          if(oControl->Rep_Trc_soilAv[k] || oControl->RepTs_Trc_soilAv[k])
-	         oTracking->CalcTrcksoil_Av(*oBasin, k);
-         } // end if
-      } // end loop on species
-    } // end trck
-
+	 TracerNames[k]=="Cl" || TracerNames[k]=="Age" ||
+	 TracerNames[k]=="fMelt" || TracerNames[k]=="fGWlat" ||
+	 TracerNames[k]=="fGWlat1" || TracerNames[k]=="fGWlat2" ||
+	 TracerNames[k]=="fGWlat3"){
+	oTracking->CalcTrcksoil_GW(*oBasin, k);
+	if(oControl->Rep_Trc_soilUp[k] || oControl->RepTs_Trc_soilUp[k])
+	  oTracking->CalcTrcksoil_12(*oBasin, k);
+	if(oControl->Rep_Trc_soilAv[k] || oControl->RepTs_Trc_soilAv[k])
+	  oTracking->CalcTrcksoil_Av(*oBasin, k);
+      } // end if
+    } // end loop on species
+  } // end trck
+  
   return EXIT_SUCCESS;
 }
