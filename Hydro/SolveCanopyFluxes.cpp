@@ -252,7 +252,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  if (ctrl.sw_trck and DelCanStor > RNDOFFERR){
 	    if(ctrl.sw_2H)
 	      fForest->setd2Hcanopy(s, r, c, 
-				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? -1000 :
+				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? sqrt(-1) :
 				    trck.InputMix(fForest->getIntercWater(s, r, c) - DelCanStor,
 						  fForest->getd2Hcanopy(s)->matrix[r][c],
 						  DelCanStor, 
@@ -260,7 +260,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	 
 	    if(ctrl.sw_18O)
 	      fForest->setd18Ocanopy(s, r, c, 
-				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? -1000 :
+				     fForest->getIntercWater(s, r, c) <= RNDOFFERR ? sqrt(-1) :
 				     trck.InputMix(fForest->getIntercWater(s, r, c) - DelCanStor,
 						   fForest->getd18Ocanopy(s)->matrix[r][c],
 						   DelCanStor, 
@@ -268,7 +268,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	    if(ctrl.sw_Cl)
 	      fForest->setcClcanopy(s, r, c, 
-				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? -1000 :
+				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? sqrt(-1) :
 				    trck.InputMix(fForest->getIntercWater(s, r, c) - DelCanStor,
 						  fForest->getcClcanopy(s)->matrix[r][c],
 						  DelCanStor, 
@@ -276,7 +276,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	    if(ctrl.sw_Age)
 	      fForest->setAgecanopy(s, r, c, 
-				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? 0 :
+				    fForest->getIntercWater(s, r, c) <= RNDOFFERR ? sqrt(-1) :
 				    trck.InputMix(fForest->getIntercWater(s, r, c) - DelCanStor,
 						  fForest->getAgecanopy(s)->matrix[r][c],
 						  DelCanStor,0));
@@ -320,17 +320,17 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  if(ctrl.sw_trck){
 	    if(ctrl.sw_2H){
 	      fForest->setd2HevapI(s, r, c, 
-				   evap <= RNDOFFERR ? -1000 : fForest->getd2Hcanopy(s)->matrix[r][c]);
+				   evap <= RNDOFFERR ? sqrt(-1) : fForest->getd2Hcanopy(s)->matrix[r][c]);
 	      d2HevapI_f += fForest->getd2HevapI(s)->matrix[r][c] * p * evap ;
 	    }
 	    if(ctrl.sw_18O){
 	      fForest->setd18OevapI(s, r, c, 
-				    evap <= RNDOFFERR ? -1000 : fForest->getd18Ocanopy(s)->matrix[r][c]);
+				    evap <= RNDOFFERR ? sqrt(-1) : fForest->getd18Ocanopy(s)->matrix[r][c]);
 	      d18OevapI_f += fForest->getd18OevapI(s)->matrix[r][c] * p * evap ;
 	    }
 	    if(ctrl.sw_Age){
 	      fForest->setAgeevapI(s, r, c, 
-				   evap <= RNDOFFERR ? 0 : fForest->getAgecanopy(s)->matrix[r][c]);
+				   evap <= RNDOFFERR ? sqrt(-1) : fForest->getAgecanopy(s)->matrix[r][c]);
 	      AgeevapI_f += fForest->getAgeevapI(s)->matrix[r][c] * p * evap ;
 	    }
 	  }
@@ -378,7 +378,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      }
 	      if(ctrl.sw_2H){
 		fForest->setd2HevapT(s, r, c,
-				     transp <= RNDOFFERR ? -1000 :
+				     transp <= RNDOFFERR ? sqrt(-1) :
 				     pTrp1*(kTB_L1*trck.getd2H_TB1()->matrix[r][c]+
 					    kMW_L1*trck.getd2H_MW1()->matrix[r][c])+
 				     pTrp2*(kTB_L2*trck.getd2H_TB2()->matrix[r][c]+
@@ -388,7 +388,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      }
 	      if(ctrl.sw_18O){
 		fForest->setd18OevapT(s, r, c,
-				      transp <= RNDOFFERR ? -1000 :
+				      transp <= RNDOFFERR ? sqrt(-1) :
 				      pTrp1*(kTB_L1*trck.getd18O_TB1()->matrix[r][c]+
 					     kMW_L1*trck.getd18O_MW1()->matrix[r][c])+
 				      pTrp2*(kTB_L2*trck.getd18O_TB2()->matrix[r][c]+
@@ -415,7 +415,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      //////////// ===========================================================
 	      if(ctrl.sw_Age){
 		fForest->setAgeevapT(s, r, c,
-				     transp <= RNDOFFERR ? 0 :
+				     transp <= RNDOFFERR ? sqrt(-1) :
 				     pTrp1*(kTB_L1*trck.getAge_TB1()->matrix[r][c]+
 					    kMW_L1*trck.getAge_MW1()->matrix[r][c])+
 				     pTrp2*(kTB_L2*trck.getAge_TB2()->matrix[r][c]+
@@ -433,7 +433,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      // Else, it assumes total mixing of the water pulled from each soil layer	   
 	      if(ctrl.sw_2H){
 		fForest->setd2HevapT(s, r, c,
-				     transp <= RNDOFFERR ? -1000 :
+				     transp <= RNDOFFERR ? sqrt(-1) :
 				     pTrp1*trck.getd2Hsoil1()->matrix[r][c]+
 				     pTrp2*trck.getd2Hsoil2()->matrix[r][c]+
 				     pTrp3*trck.getd2Hsoil3()->matrix[r][c]);
@@ -441,7 +441,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      }
 	      if(ctrl.sw_18O){
 		fForest->setd18OevapT(s, r, c,
-				      transp <= RNDOFFERR ? -1000 :
+				      transp <= RNDOFFERR ? sqrt(-1) :
 				      pTrp1*trck.getd18Osoil1()->matrix[r][c]+
 				      pTrp2*trck.getd18Osoil2()->matrix[r][c]+
 				      pTrp3*trck.getd18Osoil3()->matrix[r][c]);
@@ -463,7 +463,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      }
 	      if(ctrl.sw_Age){
 		fForest->setAgeevapT(s, r, c,
-				     transp <= RNDOFFERR ? 0 :
+				     transp <= RNDOFFERR ? sqrt(-1) :
 				     pTrp1*trck.getAgesoil1()->matrix[r][c]+
 				     pTrp2*trck.getAgesoil2()->matrix[r][c]+
 				     pTrp3*trck.getAgesoil3()->matrix[r][c]);
@@ -524,25 +524,25 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       // summed evapT 2H, 18O and Age weighted by flux magnitude and cover ONLY over vegetated fraction
       // (otherwise results makes no sense whre bare frac is significant)
       if(ctrl.sw_trck && ctrl.sw_2H){
-	trck.setd2HevapT_sum(r, c, transp_f > RNDOFFERR ? d2HevapT_f / transp_f : -1000); 
-	trck.setd2HevapI_sum(r, c, evap_f > RNDOFFERR ? d2HevapI_f / evap_f : -1000); 
+	trck.setd2HevapT_sum(r, c, transp_f > RNDOFFERR ? d2HevapT_f / transp_f : sqrt(-1)); 
+	trck.setd2HevapI_sum(r, c, evap_f > RNDOFFERR ? d2HevapI_f / evap_f : sqrt(-1)); 
 	trck.setd2Hcanopy_sum(r, c,_CanopyStorage->matrix[r][c] > RNDOFFERR ? 
-			      d2Hcanopy_f / _CanopyStorage->matrix[r][c] : -1000); 
+			      d2Hcanopy_f / _CanopyStorage->matrix[r][c] : sqrt(-1)); 
       }
       if(ctrl.sw_trck && ctrl.sw_18O){
-	trck.setd18OevapT_sum(r, c, transp_f > RNDOFFERR ? d18OevapT_f / transp_f : -1000);
-	trck.setd18OevapI_sum(r, c, evap_f > RNDOFFERR ? d18OevapI_f / evap_f : -1000); 
+	trck.setd18OevapT_sum(r, c, transp_f > RNDOFFERR ? d18OevapT_f / transp_f : sqrt(-1));
+	trck.setd18OevapI_sum(r, c, evap_f > RNDOFFERR ? d18OevapI_f / evap_f : sqrt(-1)); 
 	trck.setd18Ocanopy_sum(r, c, _CanopyStorage->matrix[r][c] > RNDOFFERR ? 
-			       d18Ocanopy_f / _CanopyStorage->matrix[r][c] : -1000); 
+			       d18Ocanopy_f / _CanopyStorage->matrix[r][c] : sqrt(-1)); 
       }
       if(ctrl.sw_trck && ctrl.sw_Cl)
 	trck.setcClcanopy_sum(r, c, _CanopyStorage->matrix[r][c] > RNDOFFERR ? 
-			      cClcanopy_f / _CanopyStorage->matrix[r][c] : 0); 
+			      cClcanopy_f / _CanopyStorage->matrix[r][c] : sqrt(-1)); 
       if(ctrl.sw_trck && ctrl.sw_Age){
-	trck.setAgeevapT_sum(r, c, transp_f > RNDOFFERR ? AgeevapT_f / transp_f : 0);
-	trck.setAgeevapI_sum(r, c, evap_f > RNDOFFERR ? AgeevapI_f / evap_f : 0); 
+	trck.setAgeevapT_sum(r, c, transp_f > RNDOFFERR ? AgeevapT_f / transp_f : sqrt(-1));
+	trck.setAgeevapI_sum(r, c, evap_f > RNDOFFERR ? AgeevapI_f / evap_f : sqrt(-1)); 
 	trck.setAgecanopy_sum(r, c, _CanopyStorage->matrix[r][c] > RNDOFFERR ? 
-			      Agecanopy_f / _CanopyStorage->matrix[r][c] : 0); 
+			      Agecanopy_f / _CanopyStorage->matrix[r][c] : sqrt(-1)); 
       }
    
     }//end for

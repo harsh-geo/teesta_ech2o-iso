@@ -68,6 +68,7 @@ double Budget::AccountStorages(const grid *map1, const grid *map2, const Basin *
     r = b->getSortedGrid().cells[i].row;
     c = b->getSortedGrid().cells[i].col;
 
+    if(map1->matrix[r][c] > RNDOFFERR)
     result += (map1->matrix[r][c]*map2->matrix[r][c]*dx*dx);
   }
 
@@ -94,6 +95,7 @@ double Budget::AccountTrckStorages(const grid *map1, const grid *map2, const Bas
     r = b->getSortedGrid().cells[i].row;
     c = b->getSortedGrid().cells[i].col;
 
+    if(map1->matrix[r][c] > RNDOFFERR)
     result += (map1->matrix[r][c]* map2->matrix[r][c] *dx*dx);
 
   }
@@ -120,12 +122,14 @@ double Budget::AccountTrckStorages2(const grid *map1, const grid *map2, const Ba
       r = b->getSortedGrid().cells[i].row;
       c = b->getSortedGrid().cells[i].col;
     
+      if(map1->matrix[r][c] > RNDOFFERR){
       numer += map1->matrix[r][c]* map2->matrix[r][c];
       denom += map1->matrix[r][c];
+      }
     
     }
   }
-  result = numer / denom;
+  result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
   
   return result;
 }
@@ -156,18 +160,25 @@ double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
     
     r = b->getSortedGrid().cells[i].row;
     c = b->getSortedGrid().cells[i].col;
-
-    numer += mapCanopy->matrix[r][c]* mapCCanopy->matrix[r][c] +
-      mapSnow->matrix[r][c]* mapCSnow->matrix[r][c] +
-      mapSurface->matrix[r][c]* mapCSurface->matrix[r][c] +
-      mapL1->matrix[r][c]* mapCL1->matrix[r][c] +
+    
+    if(mapCanopy->matrix[r][c] > RNDOFFERR){
+      numer += mapCanopy->matrix[r][c]* mapCCanopy->matrix[r][c] ;
+      denom += mapCanopy->matrix[r][c] ;
+    }
+    if(mapSnow->matrix[r][c] > RNDOFFERR){
+      numer += mapSnow->matrix[r][c]* mapCSnow->matrix[r][c] ;
+      denom += mapSnow->matrix[r][c] ;
+    }
+    if(mapSurface->matrix[r][c] > RNDOFFERR){
+      numer += mapSurface->matrix[r][c]* mapCSurface->matrix[r][c] ;
+      denom += mapSurface->matrix[r][c] ;
+    }
+    // There's always water in L1, L2 and L3    
+    numer += mapL1->matrix[r][c]* mapCL1->matrix[r][c] +
       mapL2->matrix[r][c]* mapCL2->matrix[r][c] +
       mapL3->matrix[r][c]* mapCL3->matrix[r][c] ; //+
-      //mapGW->matrix[r][c]* mapCGW->matrix[r][c] ;
-    
-    denom += mapCanopy->matrix[r][c] + mapSnow->matrix[r][c] + mapSurface->matrix[r][c] + 
-      mapL1->matrix[r][c] + mapL2->matrix[r][c] + 
-      mapL3->matrix[r][c] ; //+ mapGW->matrix[r][c] ;
+    denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] + 
+      mapL3->matrix[r][c] ;
     
   }
     }

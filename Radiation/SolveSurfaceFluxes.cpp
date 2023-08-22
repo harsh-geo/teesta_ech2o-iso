@@ -113,11 +113,11 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	// Initialize Age of evapS to zero, 
 	if(ctrl.sw_trck && ctrl.sw_2H)
-	  trck.setd2HevapS_sum(r, c, -1000); 
+	  trck.setd2HevapS_sum(r, c, sqrt(-1)); 
 	if(ctrl.sw_trck && ctrl.sw_18O)
-	  trck.setd18OevapS_sum(r, c, -1000);
+	  trck.setd18OevapS_sum(r, c, sqrt(-1));
 	if(ctrl.sw_trck && ctrl.sw_Age)
-	  trck.setAgeevapS_sum(r, c, 0);
+	  trck.setAgeevapS_sum(r, c, sqrt(-1));
 	
 	wind = atm.getWindSpeed()->matrix[r][c];
 

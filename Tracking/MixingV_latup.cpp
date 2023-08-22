@@ -293,11 +293,11 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
 	// inputs ultimately feed the channel
 	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){	  
-	  //_d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hgroundwater->matrix[r][c] : -1000;
-	  _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : -1000;
+	  //_d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hgroundwater->matrix[r][c] : sqrt(-1);
+	  _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
 	  _d2HSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_d2H_MW1->matrix[r][c] + _Fd2HLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_d2Hsnowmelt->matrix[r][c]) / FinSrf2 : -1000;
+	     SnowtoSrf*_d2Hsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
 
 	/* if(abs(_d2Hsurface->matrix[r][c])>100 or abs(d_old)>100 )
@@ -325,11 +325,11 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
 	// inputs ultimately feed the channel
 	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){	  
-	  //_d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Ogroundwater->matrix[r][c] : -1000;
-	  _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : -1000;
+	  //_d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Ogroundwater->matrix[r][c] : sqrt(-1);
+	  _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
 	  _d18OSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_d18O_MW1->matrix[r][c] + _Fd18OLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_d18Osnowmelt->matrix[r][c]) / FinSrf2 : -1000;
+	     SnowtoSrf*_d18Osnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
 
 	/* if(abs(_d18Osurface->matrix[r][c])>100 or abs(d_old)>100 )
@@ -361,7 +361,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	  _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : 0;
 	  _cClSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_cCl_MW1->matrix[r][c] + _FcClLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_cClsnowmelt->matrix[r][c]) / FinSrf2 : 0;
+	     SnowtoSrf*_cClsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
       }
       
@@ -381,7 +381,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	  _AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : 0.0;
 	  _AgeSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_Age_MW1->matrix[r][c] + _FAgeLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_Agesnowmelt->matrix[r][c]) / FinSrf2 : 0.0;
+	     SnowtoSrf*_Agesnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
       }
       
@@ -397,11 +397,11 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
 	// inputs ultimately feed the channel
 	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){	  
-	  //_d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hgroundwater->matrix[r][c] : -1000;
-	  _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : -1000;
+	  //_d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hgroundwater->matrix[r][c] : sqrt(-1);
+	  _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
 	  _d2HSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_d2Hsoil1->matrix[r][c] + _Fd2HLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_d2Hsnowmelt->matrix[r][c]) / FinSrf2 : -1000;
+	     SnowtoSrf*_d2Hsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
 
       }
@@ -417,11 +417,11 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
 	// inputs ultimately feed the channel
 	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){	  
-	  //_d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Ogroundwater->matrix[r][c] : -1000;
-	  _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : -1000;
+	  //_d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Ogroundwater->matrix[r][c] : sqrt(-1);
+	  _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
 	  _d18OSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_d18Osoil1->matrix[r][c] + _Fd18OLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_d18Osnowmelt->matrix[r][c]) / FinSrf2 : -1000;
+	     SnowtoSrf*_d18Osnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
 
       }
@@ -438,10 +438,10 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	// inputs ultimately feed the channel
 	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){	  
 	  //_cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClgroundwater->matrix[r][c] : 0;
-	  _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : 0;
+	  _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : sqrt(-1);
 	  _cClSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_cClsoil1->matrix[r][c] + _FcClLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_cClsnowmelt->matrix[r][c]) / FinSrf2 : 0;
+	     SnowtoSrf*_cClsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
 
       }
@@ -461,7 +461,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	  _AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : 0.0;
 	  _AgeSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ? 
 	    (L1toSrf*_Agesoil1->matrix[r][c] + _FAgeLattoSrf->matrix[r][c] + 
-	     SnowtoSrf*_Agesnowmelt->matrix[r][c]) / FinSrf2 : 0.0;
+	     SnowtoSrf*_Agesnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
 	}
       }
     }
