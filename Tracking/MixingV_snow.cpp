@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -33,39 +33,39 @@
 void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			    double &h, double &dh, int r, int c) //time step
 {
-  
+
   double h_eff; // Effective snowpack (before snowfall) SWE used for mixing
   double dh_eff; // Effective snowfall-to-snowpack used for mixing
-  double snow_in = bsn.getFluxCnptoSnow()->matrix[r][c];
+  double snow_in = bsn.getFluxCnptoSnow()->matrix[r][c] * ctrl.dt ;
 
   h_eff = h - snow_in + dh ;
 
   // - in snowpack (snowfall in + snowmelt out),
   // considering that snowmelt "flushes" the most recent snowfall first, without mixing
-  
+
   //  No initial snow - no need to mix
   if(h_eff < RNDOFFERR){
-    
+
     if(ctrl.sw_2H){
-      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
+      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : -1000;
       if(snow_in > RNDOFFERR)
-	_d2Hsnowpack->matrix[r][c] = atm.getd2Hprecip()->matrix[r][c] ;
+				_d2Hsnowpack->matrix[r][c] = atm.getd2Hprecip()->matrix[r][c] ;
     }
 
     if(ctrl.sw_18O){
-      _d18Osnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : sqrt(-1);
+      _d18Osnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : -1000;
       if(snow_in > RNDOFFERR)
 	_d18Osnowpack->matrix[r][c] = atm.getd18Oprecip()->matrix[r][c];
     }
 
     if(ctrl.sw_Cl){
-      _cClsnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : sqrt(-1);
+      _cClsnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : 0;
       if(snow_in > RNDOFFERR)
 	_cClsnowpack->matrix[r][c] = atm.getcClprecip()->matrix[r][c];
     }
-   
+
     if(ctrl.sw_Age){
-      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
+      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : 0;
       if(snow_in > RNDOFFERR)
 	_Agesnowpack->matrix[r][c] = 0.0;
     }
@@ -95,14 +95,14 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
       _cClsnowpack->matrix[r][c] = InputMix(h_eff, _cClsnowpack->matrix[r][c],
 					     dh_eff, atm.getcClprecip()->matrix[r][c]);
     }
-   
+
     if(ctrl.sw_Age){
       _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
       _Agesnowpack->matrix[r][c] = InputMix(h_eff, _Agesnowpack->matrix[r][c], dh_eff, 0.0);
-    }    
+    }
 
   } else { // snow_in < dh
-    
+
     // Case where there is more snowmelt than snowfall:
     // --> no mixing in snowpack, snowmelt has mixed signature
     dh_eff = dh - snow_in;
@@ -120,7 +120,7 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 					    snow_in, atm.getcClprecip()->matrix[r][c]);
     if(ctrl.sw_Age)
       _Agesnowmelt->matrix[r][c] = InputMix(dh_eff, _Agesnowpack->matrix[r][c], snow_in, 0.0);
-    
+
   }
 
   // If no snowpack, nan values for tracers
@@ -134,7 +134,5 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
     if(ctrl.sw_Age)
       _Agesnowpack->matrix[r][c] = sqrt(-1);
   }
-  
+
 }
-
-

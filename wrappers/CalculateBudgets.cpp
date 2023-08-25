@@ -90,6 +90,8 @@ int CalculateBudgets(){
 
 
       // d2H for Basind2HSummary.txt
+      oBudget->InstPrecipitation_d2H(oAtmosphere->getPrecipitation(),
+					 oAtmosphere->getd2Hprecip(), oAtmosphere);
       oBudget->InstEvaporation_d2H(oBasin->getEvaporationS_all(), oTracking->getd2HevapS_sum(), 
 				   oBasin->getEvaporationI_all(), oTracking->getd2HevapI_sum(), 
 				   oBasin->getTranspiration_all(), oTracking->getd2HevapT_sum(), 
@@ -147,6 +149,8 @@ int CalculateBudgets(){
 				 oBasin);//, oControl);
 
       // d18O for Basind18OSummary.txt
+      oBudget->InstPrecipitation_d18O(oAtmosphere->getPrecipitation(),
+				      oAtmosphere->getd18Oprecip(), oAtmosphere);
       oBudget->InstEvaporation_d18O(oBasin->getEvaporationS_all(), oTracking->getd18OevapS_sum(), 
 				   oBasin->getEvaporationI_all(), oTracking->getd18OevapI_sum(), 
 				   oBasin->getTranspiration_all(), oTracking->getd18OevapT_sum(), 
@@ -198,6 +202,8 @@ int CalculateBudgets(){
 				 oBasin);//, oControl);
 
       // cCl for BasincClSummary.txt
+      oBudget->InstPrecipitation_cCl(oAtmosphere->getPrecipitation(),
+				     oAtmosphere->getcClprecip(), oAtmosphere);
       oBudget->InstBedrockLeakage_cCl(oBasin->getFluxLeakage(), oTracking->getcClleakage(), 
 				       oBasin);
 

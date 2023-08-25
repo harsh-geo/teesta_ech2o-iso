@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -42,7 +42,7 @@ int Report2Screen(){
   // For the splash screen, using mm for flux and stores
   // makes things more obvious than m3 (to check quickly)!
   // m3 is kept for BasinSummary.txt
-  
+
   //printf("\nTotal Precipitation (m3):  %.2f \t", oBudget->precipitation);
   printf("\nTotal Precipitation (mm):  %.2f \t", 1000 * oBudget->precipitation / area);
   ofSummary << oBudget->precipitation << "\t";
@@ -67,11 +67,11 @@ int Report2Screen(){
   ofSummary << oBudget->soilL1 << "\t";
   ofSummary << oBudget->soilL2 << "\t";
   ofSummary << oBudget->soilL3 << "\t";
-  
+
   //printf("of which Groundwater (m3): %.2f \n", oBudget->grndwater);
   printf("of which RootZone water (mm): %.2f \t", 1000 * oBudget->rootzone / area);
   ofSummary << oBudget->rootzone << "\t";
-  
+
   //printf("of which Groundwater (m3): %.2f \n", oBudget->grndwater);
   printf(", and Groundwater (mm): %.2f \n", 1000 * oBudget->grndwater / area);
   ofSummary << oBudget->grndwater << "\t";
@@ -167,10 +167,9 @@ int Report2Screen(){
     ofd2HSummary << oBudget->d2HGWOut << "\t";
     ofd2HSummary << oBudget->d2HOut << "\t";
     ofd2HSummary << oBudget->d2Hsrftochn << "\t";
-    ofd2HSummary << oBudget->d2Hgwtochn << "\t";   
+    ofd2HSummary << oBudget->d2Hgwtochn << "\t";
     ofd2HSummary << oBudget->d2Hrecharge << "\t";
     ofd2HSummary << oBudget->d2Hprecip << "\n";
-
   }
 
   // ==== Basind18OSummary.txt --------------------------------------------------------
@@ -195,7 +194,7 @@ int Report2Screen(){
     ofd18OSummary << oBudget->d18OGWOut << "\t";
     ofd18OSummary << oBudget->d18OOut << "\t";
     ofd18OSummary << oBudget->d18Osrftochn << "\t";
-    ofd18OSummary << oBudget->d18Ogwtochn << "\t";   
+    ofd18OSummary << oBudget->d18Ogwtochn << "\t";
     ofd18OSummary << oBudget->d18Orecharge << "\t";
     ofd18OSummary << oBudget->d18Oprecip << "\n";
 
@@ -219,7 +218,7 @@ int Report2Screen(){
     ofcClSummary << oBudget->cClGWOut << "\t";
     ofcClSummary << oBudget->cClOut << "\t";
     ofcClSummary << oBudget->cClsrftochn << "\t";
-    ofcClSummary << oBudget->cClgwtochn << "\t";   
+    ofcClSummary << oBudget->cClgwtochn << "\t";
     ofcClSummary << oBudget->cClrecharge << "\t";
     ofcClSummary << oBudget->cClprecip << "\n";
 
@@ -247,7 +246,7 @@ int Report2Screen(){
     ofAgeSummary << oBudget->AgeGWOut << "\t";
     ofAgeSummary << oBudget->AgeOut << "\t";
     ofAgeSummary << oBudget->Agesrftochn << "\t";
-    ofAgeSummary << oBudget->Agegwtochn << "\t";   
+    ofAgeSummary << oBudget->Agegwtochn << "\t";
     ofAgeSummary << oBudget->Agerecharge << "\n";
   }
 

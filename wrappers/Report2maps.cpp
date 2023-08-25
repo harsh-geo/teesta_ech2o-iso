@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -55,17 +55,17 @@ int Report2Maps(){
 
     // Whether each pixel-layer is in the root zone
     // 0 and 1, can be in between when averaging over veg fractions
-    if (oControl->Rep_RootZone_in_L1) 
+    if (oControl->Rep_RootZone_in_L1)
       WriteMap(oBasin->getProotzoneL1(), "RootZone_kL1");
     if (oControl->Rep_RootZone_in_L2)
       WriteMap(oBasin->getProotzoneL2(), "RootZone_kL2");
     if (oControl->Rep_RootZone_in_L3)
       WriteMap(oBasin->getProotzoneL3(), "RootZone_kL3");
-    
+
     // If exponential porosity profile, give field capacity for each.
     // Else, it's the same across the profile
     if(oControl->toggle_Poros>0){
-      if (oControl->Rep_Field_Capacity_L1) 
+      if (oControl->Rep_Field_Capacity_L1)
 	WriteMap(oBasin->getFieldCapacityL1(), "FCap1");
       if (oControl->Rep_Field_Capacity_L2)
 	WriteMap(oBasin->getFieldCapacityL2(), "FCap2");
@@ -76,7 +76,7 @@ int Report2Maps(){
 	  oControl->Rep_Field_Capacity_L3)
 	WriteMap(oBasin->getFieldCapacityL1(), "FCap");
   }
-  
+
   if (oControl->Rep_Canopy_Water_Stor_sum)
     WriteMapSeries(oBasin->getCanopyStorage(), "Cs", oControl->current_ts_count);
   if (oControl->Rep_SWE)
@@ -146,7 +146,7 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getEvaporationI_all(), "EvapI", oControl->current_ts_count);
   if (oControl->Rep_Esoil_sum)
     WriteMapSeries(oBasin->getEvaporationS_all(), "EvapS", oControl->current_ts_count);
- 
+
   // Internal vertical fluxes
   if (oControl->Rep_GWtoChn)
     WriteMapSeries(oBasin->getFluxGWtoChn(), "GWChn", oControl->current_ts_count);
@@ -540,19 +540,19 @@ if (oControl->Rep_TranspiL3acc)
 	WriteMapSeries(oBasin->getd2Hcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_18O && oControl->Rep_d18Ocanopy) {
 	name << "dOCs" << i << "_";
 	WriteMapSeries(oBasin->getd18Ocanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Cl && oControl->Rep_cClcanopy) {
 	name << "ClCs" << i << "_";
 	WriteMapSeries(oBasin->getcClcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Age && oControl->Rep_Agecanopy) {
 	name << "AgeCs" << i << "_";
 	WriteMapSeries(oBasin->getAgecanopy(i), name.str() , oControl->current_ts_count);
@@ -718,7 +718,7 @@ int Report2Ts(){
 				oControl->current_ts_count);
     }
 
-  
+
   if (oControl->RepTs_Canopy_Water_Stor_sum){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "CanopyWaterSotr.tab");
@@ -877,7 +877,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SensHeat_tot.tab",
 			      oControl->current_ts_count);
   }
-  
+
   if (oControl->RepTs_Grnd_Heat){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "GrndHeat.tab");
@@ -899,7 +899,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SoilTemp.tab",
 			      oControl->current_ts_count);
   }
-	
+
   if (oControl->RepTs_Skin_Temperature){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "SkinTemp.tab");
@@ -972,7 +972,7 @@ int Report2Ts(){
     oReport->ReportTimeSeries(oBasin->getFluxSrftoChn(),
 			      oControl->path_ResultsFolder + "SrftoChn.tab",
 			      oControl->current_ts_count);
-  }	
+  }
   if (oControl->RepTs_Infilt){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Infilt.tab");
@@ -1072,7 +1072,7 @@ int Report2Ts(){
 			      oControl->current_ts_count);
   }
 
-  // Tracking	
+  // Tracking
   // two-pore domain
   if(oControl->sw_trck and oControl->sw_TPD){
     if (oControl->RepTs_Moist_MW1){
@@ -1308,7 +1308,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_soilL3.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_d18OsoilAv){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_soilAv.tab");
@@ -1316,7 +1316,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_soilAv.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_d18Ogroundwater){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "d18O_groundwater.tab");
@@ -1346,7 +1346,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "d18O_evapT.tab",
 				oControl->current_ts_count);
     }
-		
+
     if(oControl->sw_TPD){
       if (oControl->RepTs_d18O_MW1){
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1440,7 +1440,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "cCl_soilL3.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_cClsoilAv){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_soilAv.tab");
@@ -1448,7 +1448,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "cCl_soilAv.tab",
 				oControl->current_ts_count);
     }
-		
+
     if (oControl->RepTs_cClgroundwater){
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(oControl->path_ResultsFolder + "cCl_groundwater.tab");
@@ -1456,7 +1456,7 @@ int Report2Ts(){
 				oControl->path_ResultsFolder + "cCl_groundwater.tab",
 				oControl->current_ts_count);
     }
-		
+
     if(oControl->sw_TPD){
       if (oControl->RepTs_cCl_MW1){
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1829,7 +1829,7 @@ int Report2Ts(){
 	oReport->ReportTimeSeries(oBasin->getd2Hcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_18O && oControl->RepTs_d18Ocanopy) {
 	name << oControl->path_ResultsFolder << "d18Ocanopy_" << i << ".tab";
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1837,7 +1837,7 @@ int Report2Ts(){
 	oReport->ReportTimeSeries(oBasin->getd18Ocanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Cl && oControl->RepTs_cClcanopy) {
 	name << oControl->path_ResultsFolder << "cClcanopy_" << i << ".tab";
 	if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1845,7 +1845,7 @@ int Report2Ts(){
 	oReport->ReportTimeSeries(oBasin->getcClcanopy(i), name.str() , oControl->current_ts_count);
 	name.str("");
       }
-      
+
       if (oControl->sw_Age && oControl->RepTs_Agecanopy) {
 	name << oControl->path_ResultsFolder << "Agecanopy_" << i << ".tab";
 	if(oControl->GetTimeStep() <= oControl->report_times)
