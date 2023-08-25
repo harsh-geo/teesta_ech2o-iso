@@ -243,7 +243,7 @@ Basin::Basin(Control &ctrl)
     _WaterTableDepth = new grid(*_DEM); //reconstructed WTD - m
     _WaterTableDepth_p = new grid(*_DEM); //reconstructed WTD (considering perched WT in layers) - m
     _WaterTableDepth_L1 = new grid(*_DEM); //reconstructed WTD in L1 - m
-    _WaterTableDepth_L2 = new grid(*_DEM); //reconstructed WTD in L2 - m 
+    _WaterTableDepth_L2 = new grid(*_DEM); //reconstructed WTD in L2 - m
     _WaterTableDepth_L3 = new grid(*_DEM); //reconstructed WTD in L3 - m
     // _WaterTableDepth_int = new grid(*_DEM); //reconstructed WTD in meters
     // _WaterTableDepth2_int = new grid(*_DEM); //reconstructed WTD in meters

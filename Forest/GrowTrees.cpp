@@ -47,11 +47,11 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
     Fpra = _species[j].Fpra;
     Sprn = _species[j].Sprn;
     Spra = _species[j].Spra;
-    
+
     DBH = 2 * powl(_species[j]._BasalArea->matrix[r][c] / PI, 0.5);
-    
+
     pfs = ( (Fprn*Fpra) / (Sprn*Spra) ) * powl( DBH ,(Fprn - Sprn) );
-    
+
     nr = 0.5 / (1 + 2.5 * fa * ft * fw);
     ns = (1 - nr) / (1 + pfs);
     nf = 1 - nr - ns;
@@ -72,7 +72,7 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
       ns /= omega ;
       nr /= omega ;
     }
-      
+
     nf = std::max<double>(0,1 - nr - ns);
 
   }
