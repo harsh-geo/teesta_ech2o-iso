@@ -119,10 +119,15 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       pond_old = bsn.getPondingWater()->matrix[r][c] - FinSrf;
 
       if(ctrl.sw_2H){
-	d_old = _d2Hsurface->matrix[r][c];
-	d2Hin = (_Fd2HLattoSrf->matrix[r][c] + SnowtoSrf*_d2Hsnowmelt->matrix[r][c])/ FinSrf ;
-	_d2Hsurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d2Hsurface->matrix[r][c], FinSrf, d2Hin, SrftoL1, mixmod) : d2Hin ;
+				d_old = _d2Hsurface->matrix[r][c];
+				d2Hin = 0 ; // add component only if flux > 0 (to avoid nan propagation)
+				if(LattoSrf > RNDOFFERR)
+					d2Hin += _Fd2HLattoSrf->matrix[r][c] / FinSrf ;
+				if(SnowtoSrf > RNDOFFERR)
+					d2Hin += SnowtoSrf*_d2Hsnowmelt->matrix[r][c] / FinSrf ;
+
+				_d2Hsurface->matrix[r][c] = pond_old > RNDOFFERR ?
+	  			InOutMix(pond_old, _d2Hsurface->matrix[r][c], FinSrf, d2Hin, SrftoL1, mixmod) : d2Hin ;
 
 	/*if(abs(_d2Hsurface->matrix[r][c])>100)
 	  cout << r << " " << c << "| d2H-MixingRouting1 " <<
@@ -133,7 +138,12 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       if(ctrl.sw_18O){
 	// Update surface
 	d_old = _d18Osurface->matrix[r][c];
-	d18Oin = (_Fd18OLattoSrf->matrix[r][c] + SnowtoSrf*_d18Osnowmelt->matrix[r][c])/ FinSrf ;
+	d18Oin = 0 ; // add component only if flux > 0 (to avoid nan propagation)
+	if(LattoSrf > RNDOFFERR)
+		d18Oin += _Fd18OLattoSrf->matrix[r][c] / FinSrf ;
+	if(SnowtoSrf > RNDOFFERR)
+		d18Oin += SnowtoSrf*_d18Osnowmelt->matrix[r][c] / FinSrf ;
+
 	_d18Osurface->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _d18Osurface->matrix[r][c], FinSrf, d18Oin, SrftoL1, mixmod) : d18Oin;
 	/*if(abs(_d18Osurface->matrix[r][c]>100))
@@ -144,13 +154,23 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
       if(ctrl.sw_Cl){
 	// Update surface
-	cClin = (_FcClLattoSrf->matrix[r][c] + SnowtoSrf*_cClsnowmelt->matrix[r][c])/ FinSrf ;
+	cClin = 0 ; // add component only if flux > 0 (to avoid nan propagation)
+	if(LattoSrf > RNDOFFERR)
+		cClin += _FcClLattoSrf->matrix[r][c] / FinSrf ;
+	if(SnowtoSrf > RNDOFFERR)
+		cClin += SnowtoSrf*_cClsnowmelt->matrix[r][c] / FinSrf ;
+
 	_cClsurface->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _cClsurface->matrix[r][c], FinSrf, cClin, SrftoL1, mixmod) : cClin;
       }
 
       if(ctrl.sw_Age){
-	Agein = (_FAgeLattoSrf->matrix[r][c] + SnowtoSrf*_Agesnowmelt->matrix[r][c])/ FinSrf ;
+				Agein = 0 ; // add component only if flux > 0 (to avoid nan propagation)
+				if(LattoSrf > RNDOFFERR)
+					Agein += _FAgeLattoSrf->matrix[r][c] / FinSrf ;
+				if(SnowtoSrf > RNDOFFERR)
+					Agein += SnowtoSrf*_Agesnowmelt->matrix[r][c] / FinSrf ;
+
 	_Agesurface->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _Agesurface->matrix[r][c], FinSrf, Agein, SrftoL1, mixmod) : Agein ;
       }

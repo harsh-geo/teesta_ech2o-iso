@@ -47,25 +47,25 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
   if(h_eff < RNDOFFERR){
 
     if(ctrl.sw_2H){
-      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : -1000;
+      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
       if(snow_in > RNDOFFERR)
 				_d2Hsnowpack->matrix[r][c] = atm.getd2Hprecip()->matrix[r][c] ;
     }
 
     if(ctrl.sw_18O){
-      _d18Osnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : -1000;
+      _d18Osnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : sqrt(-1);
       if(snow_in > RNDOFFERR)
 	_d18Osnowpack->matrix[r][c] = atm.getd18Oprecip()->matrix[r][c];
     }
 
     if(ctrl.sw_Cl){
-      _cClsnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : 0;
+      _cClsnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : sqrt(-1);
       if(snow_in > RNDOFFERR)
 	_cClsnowpack->matrix[r][c] = atm.getcClprecip()->matrix[r][c];
     }
 
     if(ctrl.sw_Age){
-      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : 0;
+      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
       if(snow_in > RNDOFFERR)
 	_Agesnowpack->matrix[r][c] = 0.0;
     }
