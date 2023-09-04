@@ -78,6 +78,10 @@ Basin::~Basin(){
     delete _Temp_d;
   if(_ponding)
     delete _ponding;
+  if(_Schannel)
+    delete _Schannel;
+  if(_Ssurface)
+    delete _Ssurface; 
   if(_Ksat0)
     delete _Ksat0;
   if(_kKsat)

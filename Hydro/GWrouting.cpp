@@ -49,6 +49,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	//surface routing parameters
 	REAL8 ponding = 0;
+	REAL8 Schannel = 0;
 	REAL8 theta1 = 0;
 	REAL8 theta2 = 0;
 	REAL8 theta3 = 0;
@@ -118,7 +119,7 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		gw = std::max<double>(0, (theta3-fc)*d3);
 
 		//if reinfiltration switch is on is not a channel cell or the channel switch is off
-		if (ctrl.sw_reinfilt && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)) 
+		if (ctrl.sw_reinfilt) // && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)) 
 		  Infilt_GreenAmpt(ctrl, f, F, theta1, theta2, theta3, ponding, gw, dt, r, c);
 
 		// Tracking
@@ -212,27 +213,30 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		//channel routing
 		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0) {
 
-			ponding += qc * dtdx;
+		  Schannel = _Schannel->matrix[r][c] ;
 
-			qall = ponding * _dx / dt;
+		  Schannel += ponding + qc * dtdx;
 
-			KinematicWave(Qk1, Si1j1, Qij1, qall, dt, r, c);
-
-			//Qk1 = ponding * _dx*_dx/dt  + Qij1 ;// oooold (before kinematic wave)
-
-			// Not all ponding water get routed once in the channel..
-			// what is the actual amount of run-off that contributes to streamflow then?
-			// For lack of a better solution, it is the amount of ponding that is effectively
-			// routed AFTER all groundwater and upstream streamflow has been used
-			// (since groundwater effectively enters the stream)
-			_FluxGWtoChn->matrix[r][c] = qc*dtdx ;	    
-			_FluxSrftoChn->matrix[r][c] = std::max<double>(0.0,(Qk1 - (Qij1 + qc*_dx))*dtdx/_dx);
-			// Accumulated fluxes
-			_AccGWtoChn->matrix[r][c] += _FluxGWtoChn->matrix[r][c];
-			_AccSrftoChn->matrix[r][c] += _FluxSrftoChn->matrix[r][c];
-			
-			ponding = 0;
-
+		  qall = Schannel * _dx / dt;
+		  
+		  KinematicWave(Qk1, Si1j1, Qij1, qall, dt, r, c);
+		  
+		  //Qk1 = ponding * _dx*_dx/dt  + Qij1 ;// oooold (before kinematic wave)
+		  
+		  // Not all ponding water get routed once in the channel..
+		  // what is the actual amount of run-off that contributes to streamflow then?
+		  // For lack of a better solution, it is the amount of ponding that is effectively
+		  // routed AFTER all groundwater and upstream streamflow has been used
+		  // (since groundwater effectively enters the stream)
+		  _FluxGWtoChn->matrix[r][c] = qc*dtdx ;	    
+		  _FluxSrftoChn->matrix[r][c] = ponding ; //std::max<double>(0.0,(Qk1 - (Qij1 + qc*_dx))*dtdx/_dx);
+		  // Accumulated fluxes
+		  _AccGWtoChn->matrix[r][c] += _FluxGWtoChn->matrix[r][c];
+		  _AccSrftoChn->matrix[r][c] += _FluxSrftoChn->matrix[r][c];
+		  
+		  ponding = 0 ;
+		  Schannel = 0 ;
+		  
 		}
 
 		// Locate downstream cell (if it exists)
@@ -327,11 +331,15 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		}
     
 		// Update ponding and water contents
-		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)
-			_ponding->matrix[r][c] = Si1j1 / (_dx * _dx);
-		else
-			_ponding->matrix[r][c] = 0.0;
-
+		if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0){
+		  _Schannel->matrix[r][c] = Si1j1 / (_dx * _dx);
+		  _ponding->matrix[r][c] = 0.0 ; //Si1j1 / (_dx * _dx);
+		}else{
+		  _Schannel->matrix[r][c] = 0.0;
+		  _ponding->matrix[r][c] = 0.0;
+		}
+		_Ssurface->matrix[r][c] = _Schannel->matrix[r][c] + _ponding->matrix[r][c] ;
+		
 		_soilmoist1->matrix[r][c] = theta1;
 		_soilmoist2->matrix[r][c] = theta2;
 		_soilmoist3->matrix[r][c] = theta3 + hj1i1 / d3;

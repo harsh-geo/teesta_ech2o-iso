@@ -58,6 +58,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 theta2 = 0; //for second and third soil moisture
   REAL8 theta3 = 0; //layers in case Richard's equation is chosen
   REAL8 ponding = 0;
+  REAL8 fSchan ; //fraction of initial surface storage in channel
   REAL8 gw = 0; //gravitational water
   REAL8 leak = 0; //bedrock leakage flux;
 
@@ -97,7 +98,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 #pragma omp parallel default(shared) \
   private(r, c, ra, rs, Ts, Tsold, Tdold, LAI, BeersK, Temp_can, emis_can, \
-	  evap, infcap, accinf, theta, theta2, theta3, ponding,leak,	\
+	  evap, infcap, accinf, theta, theta2, theta3, ponding, fSchan, leak, \
 	  gw, za, z0u, zdu, z0o, zdo, wind, treeheight,			\
 	  nr, le, sens, grndh, snowh, mltht, p, etc,			\
 	  d1, d2, d3, fc) //shared(ctrl, atm, nsp, dt)
@@ -121,12 +122,14 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	wind = atm.getWindSpeed()->matrix[r][c];
 
-	theta = _soilmoist1->matrix[r][c]; //soil moisture at time t
+        // Soil moisture at time t
+        theta = _soilmoist1->matrix[r][c];
 	theta2 = _soilmoist2->matrix[r][c];
 	theta3 = _soilmoist3->matrix[r][c];
-	ponding = _ponding->matrix[r][c]; //surface ponding at time t
+	//ponding = _ponding->matrix[r][c]; //surface ponding at time t
 	//gw = _GravityWater->matrix[r][c]; //gravity water at time t
 	leak = 0;
+        fSchan = 0 ;
 
 	fc = _fieldcapL3->matrix[r][c];
 	d1 = _depth_layer1->matrix[r][c];
@@ -147,19 +150,39 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	Tdold = 0;
 	BeersK = 0;
 
-	// Infiltration + percolation if exceeds porosity
+        // Infiltration (+ percolation if exceeds porosity)
+        //surface water at time t
+        if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
+          ctrl.sw_channel_infilt){
+            // Channel: infiltrate channel + troughfall (ponding)
+            ponding = _Schannel->matrix[r][c] + _ponding->matrix[r][c];
+	    if(ponding > RNDOFFERR)
+              fSchan = _Schannel->matrix[r][c] / ponding ;
+        } else
+	  ponding = _ponding->matrix[r][c];
+
 	Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw,
 			 dt, r, c);
+
 	// Percolation if exceeding field capacity (L1 and L2),
 	// goes to GW in L3 (and bedrock leakage if activated)
-	SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding, gw, leak, dt, r, c);
+	// run in all cases, even if there is no ponding or channel infiltration
+        SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding,
+				gw, leak, dt, r, c);
 
 	// Tracking
 	if(ctrl.sw_trck)
 	  trck.MixingV_down(*this, ctrl, d1, d2, d3, fc, r, c, 0);
 
 	// Update global objects
-	_ponding->matrix[r][c] = ponding;
+        if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
+          ctrl.sw_channel_infilt){
+          // Assumes proportional infiltration between channel and ponding storage
+          _Schannel->matrix[r][c] = fSchan * ponding ;
+          _ponding->matrix[r][c] = (1-fSchan) * ponding ;
+        } else
+          _ponding->matrix[r][c] = ponding;
+
 	//_GravityWater->matrix[r][c] = gw;
 	//_GrndWater->matrix[r][c] = gw;
 	_Leakage->matrix[r][c] = leak;

@@ -61,7 +61,8 @@ struct Control{
   /*Option switches*/
   bool sw_reinfilt; //switch to turn on and off the reinfiltration option
   bool sw_channel; //switch to turn on and off the channel option
-
+  bool sw_channel_infilt; //switch on/off: channel infiltration option
+  
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer

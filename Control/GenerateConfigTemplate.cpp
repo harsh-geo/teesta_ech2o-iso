@@ -84,7 +84,8 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "# -- Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
-    ofOut << "Channel = 1" << endl << endl ;
+    ofOut << "Channel = 1" << endl ;
+    ofOut << "Channel_Infiltration = 1" << endl << endl ;
 
     ofOut << "# -- Toggle switches" << endl << endl ;
     ofOut << "# Hydraulic conductivity and porosity profiles --> 3 options each: " << endl ;

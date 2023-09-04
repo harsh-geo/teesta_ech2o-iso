@@ -194,6 +194,8 @@ Basin::Basin(Control &ctrl)
     _soilmoist_av = new grid(*_DEM); //average volumetric soil moisture of the first 10 cm of the soil as calculated using a hydrstatic equilibrium moisture profile
     _soilmoist_12 = new grid(*_DEM); //average volumetric soil moisture of the upper two layers
     _ponding = new grid(*_DEM);
+    _Schannel = new grid(*_DEM);
+    _Ssurface = new grid(*_DEM);
     _infilt_cap = new grid(*_DEM); //infilt cap m h-1
     _SoilWaterDepth = new grid(*_DEM); //soil moisture depth m
     _SoilWaterDepthL1 = new grid(*_DEM); //soil moisture depth L1 m
@@ -340,7 +342,7 @@ Basin::Basin(Control &ctrl)
       }
 	
       //Reads initial streamflow map and populate _ponding variable with initial storage in stream
-      CalcInitialStreamStorage();
+      CalcInitialStreamStorage(ctrl);
       if(errno!=0){
 	cout << "Error creating stream storage maps: " << endl;
 	throw string("slope, chanmask, chanmann, chanwidth ");
@@ -415,6 +417,10 @@ Basin::Basin(Control &ctrl)
 	delete _Temp_d;
       if(_ponding)
 	delete _ponding;
+      if(_Schannel)
+	delete _Schannel;
+      if(_Ssurface)
+	delete _Ssurface;
       if(_Ksat0)
 	delete _Ksat0;
       if(_kKsat)

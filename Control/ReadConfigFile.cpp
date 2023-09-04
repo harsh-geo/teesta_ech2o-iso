@@ -67,6 +67,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     sw_reinfilt = Config.read<bool>("Reinfiltration");
     sw_channel = Config.read<bool>("Channel");
+    sw_channel_infilt = Config.read<bool>("Channel_Infiltration");
+    
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
 

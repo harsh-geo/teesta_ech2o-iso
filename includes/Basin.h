@@ -108,7 +108,9 @@ class Basin {
   grid *_soil_dry_heatcap; //dry soil heat capacity Jm-3C-1
   grid *_soil_dry_thermcond; //dry soil thermal conductivity Wm-1C-1
   grid *_snow; //snow water equivalent in m
-  grid *_ponding; // water ponding on the soil surface in m
+  grid *_ponding; // non-channel water ponding on the soil surface in m
+  grid *_Schannel; // channel storage in m
+  grid *_Ssurface ; // sum of ponding  and channel storages
   grid *_infilt_cap; //infilt capacity m s-1
   grid *_IsSaturated; // Saturated locations
   grid *_soilmoist1; // average volumetric soil moisture over layer 1 or over entire soil profile
@@ -229,7 +231,7 @@ class Basin {
   int CalcKsatLayers(Control &ctrl);
   int CalcPorosLayers(Control &ctrl);
   int CalcFieldCapacity();
-  int CalcInitialStreamStorage();
+  int CalcInitialStreamStorage(Control &ctrl);
   int CalcRootDistrib();
   int CalcTPDMoisture(Control &ctrl);
 
@@ -423,7 +425,7 @@ public:
   }
 
   grid *getPondingWater() const {
-    return _ponding;
+    return _Ssurface ;
   }
   grid *getPonding_old() const {
     return _ponding_old;
