@@ -71,10 +71,10 @@ int Forest::GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt,
 
 	_species[spec]._LeafMass->matrix[row][col] = lai_new / SLA ;
 
-	// Finally, pdate vegetation state object only in fully dynamic mode
-	if(veg_dyn == 1)
-	   _species[spec]._LAI->matrix[row][col] = lai_new ;
-
+	// Finally, pdate vegetation state object only in fully dynamic mode,
+	// or in "partially"-dynamics mode (i.e. if not evergreen)
+	if(veg_dyn == 1 or (veg_dyn == 3 && _species[spec].vegtype != 0)) // -- TEMPORARY TEST (all dynamic except evergreen species)!!
+	  _species[spec]._LAI->matrix[row][col] = lai_new ;
 
 	return EXIT_SUCCESS;
 

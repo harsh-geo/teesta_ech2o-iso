@@ -71,15 +71,14 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
 
 	// Update *theoretical* stem Biomass (regardless if BasalArea/Height are updated)
 	_species[spec]._StemMass->matrix[row][col] += _species[spec]._Del_StemMass->matrix[row][col] * dt ;
-	// Update tree basal area; only in fully dynamic mode, or else if
-	// veg_type !=0, otherwise it loops back: DBH is used for allocation calculation
-	if(veg_dyn == 1 || _species[spec].vegtype != 0)
-		_species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
+	// Update tree basal area; only in fully dynamic mode
+	if(veg_dyn == 1 || (veg_dyn == 3 && _species[spec].vegtype != 0)){
+	  _species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
 	// Update tree height: only in fully dynamic mode, as it impacts energy balance
 	// and root water uptake if toggle_fRWU = 1
-	if(veg_dyn == 1)
-		_species[spec]._Height->matrix[row][col] += Fhd * delD;
-
+	//if(veg_dyn == 1)
+	  _species[spec]._Height->matrix[row][col] += Fhd * delD;
+	}
 
 	return EXIT_SUCCESS;
 }

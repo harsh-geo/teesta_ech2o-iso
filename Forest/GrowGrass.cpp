@@ -60,7 +60,7 @@ int Forest::GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, int veg_dyn){
 				// Update LAI of species j in r,c cell
 		   	GrowGrassLAI(j, r, c, dt, veg_dyn);
 				// Update root biomass density of species j in r,c cell
-		   	GrowRoots(j, r, c, dt, veg_dyn);
+		   	GrowRoots(j, r, c, dt);
 
 	return EXIT_SUCCESS;
 }

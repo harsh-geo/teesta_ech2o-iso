@@ -89,8 +89,8 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
     // Update stem biomass and geometry
     GrowStem(j, r, c, dt, veg_dyn);
     // Update root density of species j in r,c cell
-    // In all cases, no impact on other flux calculation
-		GrowRoots(j, r, c, dt, veg_dyn);
+    // connected in all cases, without feedback on other flux calculation
+    GrowRoots(j, r, c, dt);
 
 	return EXIT_SUCCESS;
 }

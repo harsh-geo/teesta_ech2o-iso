@@ -30,7 +30,7 @@
 
 #include "Forest.h"
 
-int Forest::GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
+int Forest::GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt){
 
 	// Root decay cannot result in more than 95% loss of root mass in one go
 	_species[spec]._RootDecay->matrix[row][col] = min<REAL8>(

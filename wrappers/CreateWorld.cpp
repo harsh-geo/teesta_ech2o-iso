@@ -118,7 +118,7 @@ int CreateWorld(char* argv[]){
     ofVegSummary << "LeafMass\t";
     ofVegSummary << "RootLoss\t";
     ofVegSummary << "LeafLoss";
-    if(oControl->toggle_veg_dyn==1)
+    if(oControl->toggle_veg_dyn==1 or oControl->toggle_veg_dyn==3)
       ofVegSummary << "\tMBErr";
     ofVegSummary << "\n";
   }

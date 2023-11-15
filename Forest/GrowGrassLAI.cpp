@@ -45,7 +45,7 @@ int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn
 				DryDecayAdjustment * _species[spec]._grassLAI_d->matrix[row][col] / SLA_g ;
 
 	// Update vegetation status only in fully dynamics mode
-	if(veg_dyn == 1){
+	if(veg_dyn == 1 or veg_dyn == 3){
 
 		REAL8 GreenLaiDecay = _species[spec].LeafTurnover * dt *_species[spec]._grassLAI_g->matrix[row][col];
 

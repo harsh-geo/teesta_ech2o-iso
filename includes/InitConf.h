@@ -82,7 +82,14 @@ struct Control{
   int toggle_fRWU; // handle for fractional contribution of each layer to RWU: 0=root-profile-based, 1=potential/depth-based
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer
   int toggle_Poros; // handle for porosity profile: 0=constant, 1:exponential, 2:layer by layer
-  int toggle_veg_dyn; //switch on/off: dynamic vegetation module (allocation and lai calculation)
+  // veg_dyn : handle for vegetation dynamics (allocation scheme, biomass increment &
+  // resulting lai calculation)
+  // 0 = disconnected (biomass increment reported but not updating vegetation state), constant LAI
+  // 1 = fully connected
+  // 2 = disconnected + forced LAI dynamics from input time series (one per veg type)
+  // 3 = connected for grass/deciduous trees (veg_type=1 or 2) , disconnected (constant LAI) for evergreen-like species (veg_type=0)
+  int toggle_veg_dyn; 
+
   int toggle_ra; //toggle between aerodynamic resistance options
   int toggle_rs; //toggle between different soil resistance option
 

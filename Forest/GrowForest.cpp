@@ -160,6 +160,7 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
 
           // Dynamic allocation:
           // calculated in all cases, but only used if veg_dyn = 1
+	  // (or veg_dyn == 3 and vegtype != 0)
           if(_species[j].vegtype == 1)
             GrowGrass(j, r, c, dt, ctrl.toggle_veg_dyn);
           else
