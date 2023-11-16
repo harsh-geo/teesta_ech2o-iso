@@ -37,7 +37,8 @@ Configuration (main) file keywords
 | Vegetation\_dynamics                    | | Switches between different approaches to vegetation         |
 |                                         | | dynamics: 0 assumes constant LAI (equal to initial value),  |
 |                                         | | 1 turns on vegetation allocation and growth module to       |
-|                                         | | calculate LAI, and 2 allows for externally forcing LAI.     |
+|                                         | | calculate LAI, 2 allows for externally forcing LAI,         |
+|                                         | | and 3 is like =1 for veg_type 1 and 2, like =0 otherwise    |
 +-----------------------------------------+---------------------------------------------------------------+
 | TimeSeries\_LAI                         | | if Vegetation\_dynamics = 2, template name of binary files  |
 |                                         | | giving LAI dynamics, one for each species.                  |
