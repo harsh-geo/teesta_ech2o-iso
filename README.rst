@@ -111,8 +111,9 @@ Further references documenting previous/specific developments and/or application
 - Smith, A, et al. (2022). Critical Zone Response Times and Water Age Relationships Under Variable Catchment Wetness States: Insights Using a Tracer‐Aided Ecohydrological Model. Water Resources Research, 58(4), e2021WR030584 [`link <https://doi.org/10.1029/2021WR030584>`_]..
 - Smith, A., et al. (2022). Modelling temporal variability of in situ soil water and vegetation isotopes reveals ecohydrological couplings in a riparian willow plot. Biogeosciences, 19(9), 2465-2485, [`link <https://doi.org/10.5194/bg-19-2465-2022>`_].
 |
-- Li, K., Kuppel, S. & Knighton, J. (2023). Parameterizing Vegetation Traits with a Process‐Based Ecohydrological Model and Xylem Water Isotopic Observations. Journal of Advances in Modeling Earth Systems, e2022MS003263 [`link <https://doi.org/10.1029/2022MS003263>`_].
-
+- Li, K., et al. (2023). Parameterizing Vegetation Traits with a Process‐Based Ecohydrological Model and Xylem Water Isotopic Observations. Journal of Advances in Modeling Earth Systems, e2022MS003263 [`link <https://doi.org/10.1029/2022MS003263>`_].
+- Yang, X., et al. (2023). Upscaling tracer-aided ecohydrological modeling to larger catchments: Implications for process representation and heterogeneity in landscape organization. Water Resources Research, 59, e2022WR033033. https://doi.org/10.1029/2022WR033033 
+- Wu, S., et al. (2023). Integrating tracers and soft data into multi-criteria calibration: Implications from distributed modeling in a riparian wetland. Water Resources Research, 59, e2023WR035509. https://doi.org/10.1029/2023WR035509 
 
 **Contacts**
 
