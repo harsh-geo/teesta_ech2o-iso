@@ -116,6 +116,7 @@ class Basin {
   grid *_Schannel; // channel storage in m
   grid *_infilt_cap; //infilt capacity m s-1
   grid *_IsSaturated; // Saturated locations
+  grid *_IsSnow; // Snow-covered pixels
   grid *_soilmoist1; // average volumetric soil moisture over layer 1 or over entire soil profile
   grid *_soilmoist2; //average volumetric soil moisture of the second soil layer
   grid *_soilmoist3; //average volumetric soil moisture of the bottom soil layer
@@ -125,7 +126,7 @@ class Basin {
   grid *_SoilWaterDepthL1; //soil moisture depth (m) for the first layer
   grid *_SoilWaterDepthL2; //soil moisture depth (m) for the second layer
   grid *_SoilWaterDepthL3; //soil moisture depth (m) non-gravitational in the third layer
-  grid *_WaterTableDepth; //reconstructed WTD (ignoring, blending perched aquifers) - m 
+  grid *_WaterTableDepth; //reconstructed WTD (ignoring, blending perched aquifers) - m
   grid *_WaterTableDepth_p; //reconstructed WTD (including perched aquifers) - m
   grid *_WaterTableDepth_L1; //reconstructed WTD in L1 - m
   grid *_WaterTableDepth_L2; //reconstructed WTD in L2 - m
@@ -374,7 +375,6 @@ public:
   int CalculateGrndWaterVol();
   int CalculateWaterTableDepth(Control &ctrl);
   int CalculateWaterTableDepth_layer(Control &ctrl, int layer);
-  int CalculateSatArea(Control &ctrl);
 
   int CalcFracMobileWater();
 
@@ -516,6 +516,9 @@ public:
   }
   grid *getSatArea() const {
     return _IsSaturated;
+  }
+  grid *getSnowArea() const {
+    return _IsSnow;
   }
   grid *getSoilMoist1() const {
     return _soilmoist1;

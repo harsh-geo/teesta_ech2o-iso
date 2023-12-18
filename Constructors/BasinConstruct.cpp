@@ -231,6 +231,7 @@ Basin::Basin(Control &ctrl)
     _ProotzoneL3 = new grid(*_DEM);
 
     _IsSaturated = new grid(*_DEM);  //saturation map
+    _IsSnow = new grid(*_DEM);  // snow cover (0 or 1) map
     _soilmoist_av = new grid(*_DEM); //average volumetric soil moisture of the first 10 cm of the soil as calculated using a hydrstatic equilibrium moisture profile
     _soilmoist_12 = new grid(*_DEM); //average volumetric soil moisture of the upper two layers
     _ponding = new grid(*_DEM);
@@ -658,6 +659,8 @@ if(_BClambdaL3)
 	delete _bedrock_leak;
       if(_IsSaturated)
 	delete _IsSaturated;
+    if(_IsSnow)
+delete _IsSnow;
       if(_EvaporationS_all)
 	delete _EvaporationS_all;
       if(_EvaporationI_all)

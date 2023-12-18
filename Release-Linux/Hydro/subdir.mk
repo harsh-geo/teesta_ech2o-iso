@@ -15,7 +15,6 @@ CPP_SRCS += \
 ../Hydro/CalcTPDMoisture.cpp \
 ../Hydro/CalculateForestGrowth.cpp \
 ../Hydro/CalculateGroundwater.cpp \
-../Hydro/CalculateSatArea.cpp \
 ../Hydro/CanopyInterception.cpp \
 ../Hydro/LateralRouting.cpp \
 ../Hydro/Infilt_GreenAmpt.cpp \
@@ -39,7 +38,6 @@ OBJS += \
 ./Hydro/CalcTPDMoisture.o \
 ./Hydro/CalculateForestGrowth.o \
 ./Hydro/CalculateGroundwater.o \
-./Hydro/CalculateSatArea.o \
 ./Hydro/CanopyInterception.o \
 ./Hydro/LateralRouting.o \
 ./Hydro/Infilt_GreenAmpt.o \
@@ -62,7 +60,6 @@ CPP_DEPS += \
 ./Hydro/CalcPropLayers.d \
 ./Hydro/CalcTPDMoisture.d \
 ./Hydro/CalculateForestGrowth.d \
-./Hydro/CalculateSatArea.d \
 ./Hydro/CalculateGroundwater.d \
 ./Hydro/CanopyInterception.d \
 ./Hydro/LateralRouting.d \

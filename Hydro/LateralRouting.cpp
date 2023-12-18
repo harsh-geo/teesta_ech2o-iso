@@ -480,6 +480,13 @@ int Basin::LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     // L1 and L2 saturated contents
     //_GrndWater->matrix[r][c] = hj1i1;
 
+    // Saturation of L1 ?
+    if (fabs(poros1 - _soilmoist1->matrix[r][c] ) < RNDOFFERR){
+      _IsSaturated->matrix[r][c] = 1 ;
+    } else {
+      _IsSaturated->matrix[r][c] = 0 ;
+    }
+
     // Save river discharge
     _Disch_old->matrix[r][c] = Qk1;
     Qk1 = 0;

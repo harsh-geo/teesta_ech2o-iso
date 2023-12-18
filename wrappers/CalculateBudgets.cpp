@@ -66,6 +66,7 @@ int CalculateBudgets(){
 			oBasin->getProotzoneL3(),
 			oBasin);
   oBudget->TotalSaturationArea(oBasin->getSatArea(), oBasin);
+  oBudget->TotalSnowArea(oBasin->getSnowArea(), oBasin);
 
   // ################################################################################################
   // Vegetation summary ---------------------------------------------------------------------------------------

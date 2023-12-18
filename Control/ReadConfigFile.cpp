@@ -168,8 +168,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
     Config.readInto(fn_paramWp, "Veget_water_use_param2");
     Config.readInto(fn_snowCf, "Snow_Melt_Coeff");
+    Config.readInto(fn_SnowRainTemp, "Snow_rain_temp_threshold");
 
-    snow_rain_temp = Config.read<float>("Snow_rain_temp_threshold");
+    //snow_rain_temp = Config.read<float>("Snow_rain_temp_threshold");
     Config.readInto(fn_isohyet, "Isohyet_map");
     Config.readInto(fn_Ldown, "IncomingLongWave");
     Config.readInto(fn_Sdown, "IncomingShortWave");

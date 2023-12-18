@@ -236,6 +236,8 @@ Basin::~Basin(){
 	delete _bedrock_leak;
       if(_IsSaturated)
 	delete _IsSaturated;
+    if(_IsSnow)
+  delete _IsSnow;
       if(_EvaporationS_all)
 	delete _EvaporationS_all;
       if(_EvaporationI_all)

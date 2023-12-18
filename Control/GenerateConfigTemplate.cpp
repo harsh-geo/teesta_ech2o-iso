@@ -139,7 +139,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Maps in this section to be contained in folder pointed by Clim_Maps_Folder" << endl;
     ofOut << "#" << endl;
     ofOut << "ClimateZones = ClimZones.map" << endl;
-    ofOut << "Snow_rain_temp_threshold = 2 " << " # Snow to rain temperatures threshold in degC" << endl;
+    //ofOut << "Snow_rain_temp_threshold = 2 " << " # Snow to rain temperatures threshold in degC" << endl;
     ofOut << "Isohyet_map = isohyet.map " << " # Precipitation multiplier map"<< endl;
     ofOut << "Precipitation = Precip.bin " << " # Precip rate in meters/second"<< endl;
     ofOut << "AirTemperature = Tavg.bin " << " # Average air temperature in degC" << endl;
@@ -228,6 +228,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Dry_Soil_Therm_Cond = soilthermalK.map" << endl;
     ofOut << "Damping_depth = dampdepth.map" << endl;
     ofOut << "Temp_at_damp_depth = temp_damp.map" << endl;
+    ofOut << "Snow_rain_temp_threshold = SnowRainTemp.map " << endl;
     ofOut << "Snow_Melt_Coeff = snowmeltCoeff.map" << endl << endl;
 
     ofOut << "#   " << endl;

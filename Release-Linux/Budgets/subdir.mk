@@ -10,7 +10,7 @@ CPP_SRCS += \
 ../Budgets/MassBalanceError.cpp \
 ../Budgets/TotalFluxes.cpp \
 ../Budgets/TotalFluxes_tracers.cpp \
-../Budgets/TotalSaturationArea.cpp \
+../Budgets/TotalRelArea.cpp \
 ../Budgets/TotalStorage.cpp \
 ../Budgets/TotalVegetation.cpp
 
@@ -21,7 +21,7 @@ OBJS += \
 ./Budgets/MassBalanceError.o \
 ./Budgets/TotalFluxes.o \
 ./Budgets/TotalFluxes_tracers.o \
-./Budgets/TotalSaturationArea.o \
+./Budgets/TotalRelArea.o \
 ./Budgets/TotalStorage.o \
 ./Budgets/TotalVegetation.o
 
@@ -32,7 +32,7 @@ CPP_DEPS += \
 ./Budgets/MassBalanceError.d \
 ./Budgets/TotalFluxes.d \
 ./Budgets/TotalFluxes_tracers.d \
-./Budgets/TotalSaturationArea.d \
+./Budgets/TotalRelArea.d \
 ./Budgets/TotalStorage.d \
 ./Budgets/TotalVegetation.d
 

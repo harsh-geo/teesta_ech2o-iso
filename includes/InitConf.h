@@ -88,7 +88,7 @@ struct Control{
   // 1 = fully connected
   // 2 = disconnected + forced LAI dynamics from input time series (one per veg type)
   // 3 = connected for grass/deciduous trees (veg_type=1 or 2) , disconnected (constant LAI) for evergreen-like species (veg_type=0)
-  int toggle_veg_dyn; 
+  int toggle_veg_dyn;
 
   int toggle_ra; //toggle between aerodynamic resistance options
   int toggle_rs; //toggle between different soil resistance option
@@ -138,6 +138,7 @@ struct Control{
   string fn_bedrock_leak; //bedrock leakance in s-1
   string fn_paramWc; //empirical parameter in water efficiency function for GPP calculation (see Landsber and Waring, 1997 or TRIPLEX paper
   string fn_paramWp;//empirical parameter in water efficiency function for GPP calculation (see Landsber and Waring, 1997 or TRIPLEX paper
+  string fn_SnowRainTemp; // snow-rain transition temperature (for ponding/snowpack partitioning of throughfall) in °C
   string fn_snowCf; //empirical parameter that controls the snowmelt rates m s-1 C-1
 
   /*Basin state variables*/

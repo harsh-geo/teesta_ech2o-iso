@@ -13,7 +13,7 @@ CPP_SRCS += \
 ../Budgets/TotalFluxes_d18O.cpp \
 ../Budgets/TotalFluxes_cCl.cpp \
 ../Budgets/TotalFluxes_Age.cpp \
-../Budgets/TotalSaturationArea.cpp \
+../Budgets/TotalRelArea.cpp \
 ../Budgets/TotalStorage.cpp \
 ../Budgets/TotalVegetation.cpp 
 
@@ -27,7 +27,7 @@ OBJS += \
 ./Budgets/TotalFluxes_d18O.o \
 ./Budgets/TotalFluxes_cCl.o \
 ./Budgets/TotalFluxes_Age.o \
-./Budgets/TotalSaturationArea.o \
+./Budgets/TotalRelArea.o \
 ./Budgets/TotalStorage.o \
 ./Budgets/TotalVegetation.o 
 
@@ -41,7 +41,7 @@ CPP_DEPS += \
 ./Budgets/TotalFluxes_d18O.d \
 ./Budgets/TotalFluxes_cCl.d \
 ./Budgets/TotalFluxes_Age.d \
-./Budgets/TotalSaturationArea.d \
+./Budgets/TotalRelArea.d \
 ./Budgets/TotalStorage.d \
 ./Budgets/TotalVegetation.d
 

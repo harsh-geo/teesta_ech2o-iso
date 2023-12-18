@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -27,9 +27,13 @@
  *  Created on: Jul 26, 2011
  *      Author: Marco.Maneta
  *
- *      This function derives a soil moisture profile from the average soil moisture assuming the soil is at hydrostatic equilibrium (except when it is raining).
- *      Hydrostatic equilibrium depends on soil characteristics as per the Brooks and Corey Formula. Average soil moisture is calculated by integrating the hydrostatic
- *      moisture profile and solving for the equivalent depth to saturation (H) that corresponds to the calculated average soil moisture content
+ *      This function derives a soil moisture profile from the average soil
+ *      moisture assuming the soil is at hydrostatic equilibrium (except when it is raining).
+ *      Hydrostatic equilibrium depends on soil characteristics as per the
+ *      Brooks and Corey Formula. Average soil moisture is calculated by
+ *      integrating the hydrostatic moisture profile and solving for the
+ *      equivalent depth to saturation (H) that corresponds to the
+ *      calculated average soil moisture content
  *
  *      Returns by reference the equivalent depth to saturation
  *
@@ -65,7 +69,7 @@ void Basin::CalcSoilMoistureProfile(Atmosphere &atm, Control &ctrl, REAL8 theta,
 	  poros = poros0;
 	  theta_r = _theta_rL1->matrix[row][col];
 	}
-	
+
 	//TODO: prepare case of lambda = 1, which results in a different integrated function for soil moisture
 	//for the time being, if lambda =1 change it to 0.95 (lambda shouldnt be that high anyway)
 
@@ -74,7 +78,7 @@ void Basin::CalcSoilMoistureProfile(Atmosphere &atm, Control &ctrl, REAL8 theta,
 
 	//if we have a fully saturated soil, then there is no point in calculating any soil moisture profile
 
-	if (((poros - theta) * d) < (psi + H)) {
+	if (((poros - theta) * d) < psi) {
 	  //_soilmoist10cm->matrix[row][col] = theta;
 	  _WaterTableDepth->matrix[row][col] = (poros - theta) * d;
 	  return;

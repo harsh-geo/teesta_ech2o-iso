@@ -102,9 +102,6 @@ int SolveTimeStep(){
   if(oControl->Rep_WaterTableDepth_L3 || oControl->RepTs_WaterTableDepth_L3)
     oBasin->CalculateWaterTableDepth_layer(*oControl, 3);
 
-  // Saturated area
-  oBasin->CalculateSatArea(*oControl);
-
   // Tracking
   if(oControl->sw_trck){
     // If Two-pore...
@@ -114,15 +111,15 @@ int SolveTimeStep(){
       // Calculate the relative fraction of tightly-bound domain
       oBasin->CalcFracMobileWater();
     }
-    
+
     vector<string> TracerNames = oTracking->getTracerList() ;
-    
+
     for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
-      
+
       // Increment age by one time step duration
       if(TracerNames[k]=="Age")
         oTracking->IncrementAge(*oBasin, *oControl, k);
-      
+
       // In except for seepage tracers, get the groundwater signature
       // and (if reported) L1L2 or whole subsurface averages
       if(TracerNames[k]=="2H" || TracerNames[k]=="18O" ||
@@ -138,6 +135,6 @@ int SolveTimeStep(){
       } // end if
     } // end loop on species
   } // end trck
-  
+
   return EXIT_SUCCESS;
 }

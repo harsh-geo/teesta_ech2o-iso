@@ -93,6 +93,7 @@ int CreateWorld(char* argv[]){
   ofSummary << "GW2Out\t";
   ofSummary << "GW3Out\t";
   ofSummary << "SatExt\t";
+  ofSummary << "SnowFrac\t";
   ofSummary << "MBErr\n";
 
   // == Vegetation Summary ==========================================================

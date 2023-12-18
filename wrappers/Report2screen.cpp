@@ -62,7 +62,8 @@ int Report2Screen(){
   printf("Overland output (mm): %.2f \t", 1000 * oBudget->ovlndflow / area);
   printf("Subsurface (lateral) output (mm): %.2f \n",
     1000 * (oBudget->gw1trflow+oBudget->gw2trflow+oBudget->gw3trflow) / area);
-  printf("Surface saturated areal fraction: %.2f \n", oBudget->satarea);
+  printf("Topsoil saturated area (%): %.2f \t", oBudget->satarea*100);
+  printf("Snow-covered area (%): %.2f \n", oBudget->snowarea*100);
   printf("Water mass Balance Error (%): %e \n", oBudget->MBErr);
   if(oControl->Rep_VegSummary){
     printf("GPP (gC.m-2): %.2f \t", oBudget->gpp/area) ;
@@ -121,6 +122,7 @@ int Report2Screen(){
   ofSummary << oBudget->gw2trflow << "\t";
   ofSummary << oBudget->gw3trflow << "\t";
   ofSummary << oBudget->satarea << "\t";
+  ofSummary << oBudget->snowarea << "\t";
   ofSummary << oBudget->MBErr << "\n";
 
   // ==== BasinVegSummary.txt --------------------------------------------------------
@@ -190,6 +192,6 @@ int Report2Screen(){
   }
 
   // --------------------------------
-  
+
   return EXIT_SUCCESS;
 }

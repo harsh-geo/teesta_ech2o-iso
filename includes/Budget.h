@@ -88,6 +88,7 @@ struct Budget {
 
   //saturation extent
   double satarea; //%
+  double snowarea; //%
 
   double AccountFluxes(const grid *map, const Basin *b);
   double AccountFluxes(const grid *map, const Atmosphere *b);
@@ -131,6 +132,7 @@ struct Budget {
 			const grid *ProotL1, const grid *ProotL2, const grid *ProotL3,
 			const Basin *b);
   void TotalSaturationArea(const grid* map, const Basin*b);
+  void TotalSnowArea(const grid* map, const Basin*b);
 
   void MassBalanceError(const Control *ctrl, const Tracking *trck);
 
@@ -322,6 +324,7 @@ struct Budget {
     gw2tochn = 0;
     gw3tochn = 0;
     satarea = 0;
+    snowarea = 0;
 
     //calculate initial storages
     initsnowpack = AccountStorages(b->getSnowWaterEquiv(), b);

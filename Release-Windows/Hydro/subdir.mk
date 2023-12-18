@@ -2,7 +2,7 @@
 # Automatically-generated file. Do not edit!
 ################################################################################
 
-# Add inputs and outputs from these tool invocations to the build variables 
+# Add inputs and outputs from these tool invocations to the build variables
 CPP_SRCS += \
 ../Hydro/AdvanceLAIMaps.cpp \
 ../Hydro/CalcCatchArea.cpp \
@@ -15,7 +15,6 @@ CPP_SRCS += \
 ../Hydro/CalcTPDMoisture.cpp \
 ../Hydro/CalculateForestGrowth.cpp \
 ../Hydro/CalculateGroundwater.cpp \
-../Hydro/CalculateSatArea.cpp \
 ../Hydro/CanopyInterception.cpp \
 ../Hydro/LateralRouting.cpp \
 ../Hydro/Infilt_GreenAmpt.cpp \
@@ -25,7 +24,7 @@ CPP_SRCS += \
 ../Hydro/SoilWaterRedistribution.cpp \
 ../Hydro/SolveCanopyFluxes.cpp \
 ../Hydro/SolveSurfaceEnergyBalance.cpp \
-../Hydro/UpdateSnowPack.cpp 
+../Hydro/UpdateSnowPack.cpp
 
 OBJS += \
 ./Hydro/AdvanceLAIMaps.o \
@@ -39,7 +38,6 @@ OBJS += \
 ./Hydro/CalcTPDMoisture.o \
 ./Hydro/CalculateForestGrowth.o \
 ./Hydro/CalculateGroundwater.o \
-./Hydro/CalculateSatArea.o \
 ./Hydro/CanopyInterception.o \
 ./Hydro/LateralRouting.o \
 ./Hydro/Infilt_GreenAmpt.o \
@@ -49,7 +47,7 @@ OBJS += \
 ./Hydro/SoilWaterRedistribution.o \
 ./Hydro/SolveCanopyFluxes.o \
 ./Hydro/SolveSurfaceEnergyBalance.o \
-./Hydro/UpdateSnowPack.o 
+./Hydro/UpdateSnowPack.o
 
 CPP_DEPS += \
 ./Hydro/AdvanceLAIMaps.d \
@@ -62,7 +60,6 @@ CPP_DEPS += \
 ./Hydro/CalcPropLayers.d \
 ./Hydro/CalcTPDMoisture.d \
 ./Hydro/CalculateForestGrowth.d \
-./Hydro/CalculateSatArea.d \
 ./Hydro/CalculateGroundwater.d \
 ./Hydro/CanopyInterception.d \
 ./Hydro/LateralRouting.d \
@@ -73,7 +70,7 @@ CPP_DEPS += \
 ./Hydro/SoilWaterRedistribution.d \
 ./Hydro/SolveCanopyFluxes.d \
 ./Hydro/SolveSurfaceEnergyBalance.d \
-./Hydro/UpdateSnowPack.d 
+./Hydro/UpdateSnowPack.d
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -83,5 +80,3 @@ Hydro/%.o: ../Hydro/%.cpp
 	x86_64-w64-mingw32-g++ -DCPU_LITTLE_ENDIAN -I"../includes" -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
-
-

@@ -48,12 +48,18 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 
 	//transform latent heat of melt into snowmelt depth
 	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w));
-
 	//if (dh > h)//if this water energy equivalent is larger than the available snow pack
 	//	dh = h; //the water output equals the water in the remaining snowpack
 
-
+	// Update snow water equivalent
 	_snow->matrix[row][col] -= dh;
+
+	// Report presence / absence of snow
+	if (_snow->matrix[row][col] > 0.005){
+		_IsSnow->matrix[row][col] = 1 ;
+	} else {
+		_IsSnow->matrix[row][col] = 0 ;
+	}
 
 	// Flux tracking after snowmelt
 	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt;
