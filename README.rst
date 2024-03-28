@@ -112,8 +112,9 @@ Further references documenting previous/specific developments and/or application
 - Smith, A., et al. (2022). Modelling temporal variability of in situ soil water and vegetation isotopes reveals ecohydrological couplings in a riparian willow plot. Biogeosciences, 19(9), 2465-2485, [`link <https://doi.org/10.5194/bg-19-2465-2022>`_].
 |
 - Li, K., et al. (2023). Parameterizing Vegetation Traits with a Process‐Based Ecohydrological Model and Xylem Water Isotopic Observations. Journal of Advances in Modeling Earth Systems, e2022MS003263 [`link <https://doi.org/10.1029/2022MS003263>`_].
-- Yang, X., et al. (2023). Upscaling tracer-aided ecohydrological modeling to larger catchments: Implications for process representation and heterogeneity in landscape organization. Water Resources Research, 59, e2022WR033033. https://doi.org/10.1029/2022WR033033 
-- Wu, S., et al. (2023). Integrating tracers and soft data into multi-criteria calibration: Implications from distributed modeling in a riparian wetland. Water Resources Research, 59, e2023WR035509. https://doi.org/10.1029/2023WR035509 
+- Yang, X., et al. (2023). Upscaling tracer-aided ecohydrological modeling to larger catchments: Implications for process representation and heterogeneity in landscape organization. Water Resources Research, 59, e2022WR033033. [`link <https://doi.org/10.1029/2022WR033033>`_].
+- Wu, S., et al. (2023). Integrating tracers and soft data into multi-criteria calibration: Implications from distributed modeling in a riparian wetland. Water Resources Research, 59, e2023WR035509. [`link <https://doi.org/10.1029/2023WR035509>`_].
+- Ackerer, J., et al. (2023).  Exploring the critical zone heterogeneity and the hydrological diversity using an integrated ecohydrological model in three contrasted long-term observatories. Water Resources Research, 59, e2023WR035672. [`link <https://doi.org/10.1029/2023WR035672>`_].
 
 **Contacts**
 
