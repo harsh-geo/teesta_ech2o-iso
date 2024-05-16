@@ -189,7 +189,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   }while(fabs(Ts1 - Ts) > 0.00001 && k < MAX_ITER);
 
   if (k>=MAX_ITER)
-    std::cout << "WARNING: non-convergence in surface energy balance at cell row: " << r << " col: " << c << " closure err: " << (Ts1 - Ts) << endl;
+    std::cout << "WARNING: non-convergence in surface energy balance at cell row: " << r << " col: " << c << " (Ts closure err: " << (Ts1 - Ts) << ")" << endl;
 
   //Td = -G/( C* (d + d0) )* dt + Td;
 
