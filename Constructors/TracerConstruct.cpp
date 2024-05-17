@@ -40,6 +40,7 @@ Tracer::Tracer(){
   _ponding = NULL;
   _channel = NULL;
   _infilt = NULL ;
+  _exfilt = NULL ;
   _soilL1 = NULL;
   _soilL2 = NULL;
   _soilL1L2 = NULL;

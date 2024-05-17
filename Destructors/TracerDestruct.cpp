@@ -72,6 +72,8 @@ Tracer::~Tracer(){
 		delete(_GW3toChn);
   if(_SrftoChn)
 		delete(_SrftoChn);
+	if(_exfilt)
+	 	delete(_exfilt);
   if(_recharge)
 		delete(_recharge);
   if(_leakage)

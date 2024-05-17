@@ -115,6 +115,11 @@ void Budget::InstTranspiration_tracers(UINT4 n, const grid* map1, const grid* ma
   CevapT[n] = AccountTrckFluxes2(map1, map2, b);
 }
 
+void Budget::InstExfiltration_tracers(UINT4 n, const grid* map1, const grid* map2, const Basin *b)
+{
+  Cexfilt[n] = AccountTrckFluxes2(map1, map2, b);
+}
+
 void Budget::InstRecharge_tracers(UINT4 n, const grid *map1, const grid *map2, const Basin *b)
 {
   Crecharge[n] = AccountTrckFluxes2(map1, map2, b);

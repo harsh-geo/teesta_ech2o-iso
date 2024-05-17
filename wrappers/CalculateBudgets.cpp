@@ -41,6 +41,7 @@ int CalculateBudgets(){
   oBudget->TotalEvaporationI(oBasin->getEvaporationI_all(), oBasin);
   oBudget->TotalTranspiration(oBasin->getTranspiration_all(), oBasin);
   oBudget->TotalRecharge(oBasin->getFluxRecharge(), oBasin);
+  oBudget->TotalExfiltration(oBasin->getFluxExfilt(), oBasin);
   oBudget->TotalBedrockLeakage(oBasin->getFluxLeakage(), oBasin);
   oBudget->TotalSrftoChn(oBasin->getFluxSrftoChn(), oBasin);
   oBudget->TotalGW1toChn(oBasin->getFluxGW1toChn(), oBasin);
@@ -139,6 +140,8 @@ int CalculateBudgets(){
       oBudget->InstSnowmelt_tracers(k, oBasin->getFluxSnowmelt(), oTracking->getsnowmeltTracers(k),
                oBasin);
       oBudget->InstInfiltration_tracers(k, oBasin->getFluxInfilt(), oTracking->getinfiltTracers(k),
+               oBasin);
+      oBudget->InstExfiltration_tracers(k, oBasin->getFluxExfilt(), oTracking->getexfiltTracers(k),
                oBasin);
       oBudget->InstBedrockLeakage_tracers(k, oBasin->getFluxLeakage(), oTracking->getleakageTracers(k),
                oBasin);

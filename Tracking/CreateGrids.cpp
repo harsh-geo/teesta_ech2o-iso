@@ -40,6 +40,7 @@
       _ponding = new grid (*base);
       _channel = new grid (*base);
       _infilt = new grid (*base);
+      _exfilt = new grid (*base);
       _soilL1 = new grid (*base);
       _soilL2 = new grid (*base);
       _soilL1L2 = new grid (*base);

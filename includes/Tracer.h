@@ -49,7 +49,7 @@ struct Tracer {
   // Snow
   grid *_snowpack, *_snowmelt ;
   // Surface
-  grid *_ponding, *_channel, *_infilt ;
+  grid *_ponding, *_channel, *_infilt, *_exfilt ;
   // Soil
   grid *_soilL1, *_soilL2,  *_soilL1L2, *_soilL3, *_soilAv ;
   // Mobile and tightly-bound water

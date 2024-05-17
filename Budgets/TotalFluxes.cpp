@@ -75,6 +75,11 @@ void Budget::TotalRecharge(const grid *map, const Basin *b)
   recharge += AccountFluxes(map, b);
 }
 
+void Budget::TotalExfiltration(const grid *map, const Basin *b)
+{
+  exfiltration += AccountFluxes(map, b);
+}
+
 void Budget::TotalBedrockLeakage(const grid* map, const Basin *b)
 {
   leakage += AccountFluxes(map, b);

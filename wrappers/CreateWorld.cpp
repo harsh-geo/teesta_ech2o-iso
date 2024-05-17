@@ -82,7 +82,8 @@ int CreateWorld(char* argv[]){
   ofSummary << "EvapI\t";
   ofSummary << "EvapS\t";
   ofSummary << "EvapT\t";
-  ofSummary << "Rchrge\t";
+  //ofSummary << "Rchrge\t";
+  ofSummary << "Exfilt\t";
   ofSummary << "Leakage\t";
   ofSummary << "SrftoCh\t";
   ofSummary << "GW1toCh\t";
@@ -169,12 +170,16 @@ int CreateWorld(char* argv[]){
       *ofTrcSummary[k] << "EvapI\t";
       *ofTrcSummary[k] << "EvapS\t";
       *ofTrcSummary[k] << "EvapT\t";
-      *ofTrcSummary[k] << "Rchrge\t";
+      //*ofTrcSummary[k] << "Rchrge\t";
+      *ofTrcSummary[k] << "Exfilt\t";
       *ofTrcSummary[k] << "Leakage\t";
       *ofTrcSummary[k] << "SrftoCh\t";
       *ofTrcSummary[k] << "GW1toCh\t";
       *ofTrcSummary[k] << "GW2toCh\t";
       *ofTrcSummary[k] << "GW3toCh\t";
+      *ofTrcSummary[k] << "RetSrf\t";
+      *ofTrcSummary[k] << "RetL1\t";
+      *ofTrcSummary[k] << "RetL2\t";
       *ofTrcSummary[k] << "SrfOut\t";
       *ofTrcSummary[k] << "GW1Out\t";
       *ofTrcSummary[k] << "GW2Out\t";

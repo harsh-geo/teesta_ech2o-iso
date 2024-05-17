@@ -54,7 +54,8 @@ int Report2Screen(){
   printf("Soil evap (mm): %.2f \n", 1000 * oBudget->evaporationS /area);
   printf("Evap. interception (mm): %.2f \t", 1000 * oBudget->evaporationI / area);
   printf("Transpiration (mm): %.2f \n", 1000 * oBudget->transpiration / area);
-  printf("In-domain recharge (mm): %.2f \t", 1000 * oBudget->recharge / area);
+  //printf("In-domain recharge (mm): %.2f \t", 1000 * oBudget->recharge / area);
+  printf("Surface exfiltration (mm): %.2f \t", 1000 * oBudget->exfiltration / area);
   printf("Bottom drainage output (mm): %.2f \n", 1000 * oBudget->leakage /area);
   printf("Runoff to stream (mm): %.2f \t", 1000 * oBudget->srftochn / area);
   printf("GW seepage to stream (mm): %.2f \n",
@@ -111,7 +112,8 @@ int Report2Screen(){
   ofSummary << oBudget->evaporationI << "\t";
   ofSummary << oBudget->evaporationS << "\t";
   ofSummary << oBudget->transpiration << "\t";
-  ofSummary << oBudget->recharge << "\t";
+  //ofSummary << oBudget->recharge << "\t";
+  ofSummary << oBudget->exfiltration << "\t";
   ofSummary << oBudget->leakage << "\t";
   ofSummary << oBudget->srftochn << "\t";
   ofSummary << oBudget->gw1tochn << "\t";
@@ -176,7 +178,8 @@ int Report2Screen(){
       *ofTrcSummary[k] << oBudget->CevapI[k] << "\t";
       *ofTrcSummary[k] << oBudget->CevapS[k] << "\t";
       *ofTrcSummary[k] << oBudget->CevapT[k] << "\t";
-      *ofTrcSummary[k] << oBudget->Crecharge[k] << "\t";
+      //*ofTrcSummary[k] << oBudget->Crecharge[k] << "\t";
+      *ofTrcSummary[k] << oBudget->Cexfilt[k] << "\t";
       *ofTrcSummary[k] << oBudget->Cleakage[k] << "\t";
       *ofTrcSummary[k] << oBudget->Csrftochn[k] << "\t";
       *ofTrcSummary[k] << oBudget->Cgw1tochn[k] << "\t";

@@ -80,6 +80,7 @@ struct Budget {
   double throughfall ; // m3
   double snowmelt ; // m3
   double infiltration; //m3
+  double exfiltration; //m3
   double recharge; //m3
   double gw1tochn; //m3
   double gw2tochn; //m3
@@ -109,6 +110,7 @@ struct Budget {
   void TotalEvaporationI(const grid* map, const Basin *b);
   void TotalTranspiration(const grid* map, const Basin *b);
   void TotalRecharge(const grid* map, const Basin*b);
+  void TotalExfiltration(const grid* map, const Basin*b);
   void TotalBedrockLeakage(const grid* map, const Basin*b);
   void TotalGW1toChn(const grid* map, const Basin*b);
   void TotalGW2toChn(const grid* map, const Basin*b);
@@ -229,6 +231,7 @@ struct Budget {
   void InstPrecipitation_tracers(UINT4 n, const grid* precip, const grid* Cprecip, const Basin *b);
   void InstSnowmelt_tracers(UINT4 n, const grid* snowmelt, const grid* Csnowmelt, const Basin *b);
   void InstInfiltration_tracers(UINT4 n, const grid* infilt, const grid* Cinfilt, const Basin *b);
+  void InstExfiltration_tracers(UINT4 n, const grid* exfilt, const grid* Cexfilt, const Basin *b);
   void InstEvaporation_tracers(UINT4 n, const grid* evapS, const grid* CevapS,
 			    const grid* evapI, const grid* CevapI,
 			    const grid* evapT, const grid* CevapT,
@@ -274,7 +277,7 @@ struct Budget {
   vector<double> gw1trflow_trc, gw2trflow_trc, gw3trflow_trc; //m3
 
   // Values specificially for BasinCSummary.txt
-  vector<double> Cprecip, Csnowmelt, Cinfilt ;
+  vector<double> Cprecip, Csnowmelt, Cinfilt, Cexfilt ;
   vector<double> Cgw1tochn, Cgw2tochn, Cgw3tochn, Csrftochn, Crecharge;
   vector<double> Ccanopy, Csnowpack, Cponding, Cchannel;
   vector<double> CsoilL1, CsoilL2, CsoilL3, Cgrndwater;
@@ -318,6 +321,7 @@ struct Budget {
     gw3trflow = 0;
 
     infiltration = 0;
+    exfiltration = 0;
     recharge = 0;
     srftochn = 0;
     gw1tochn = 0;
@@ -386,6 +390,7 @@ struct Budget {
       Csnowpack.clear();
       Csnowmelt.clear();
       Cinfilt.clear();
+      Cexfilt.clear();
       Cponding.clear();
       Cchannel.clear();
       CsoilL1.clear();
@@ -444,6 +449,7 @@ struct Budget {
         Csnowpack.push_back(0);
         Csnowmelt.push_back(0);
         Cinfilt.push_back(0);
+        Cexfilt.push_back(0);
         Cponding.push_back(0);
         Cchannel.push_back(0);
         CsoilL1.push_back(0);

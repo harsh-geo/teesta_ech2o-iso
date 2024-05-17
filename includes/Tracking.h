@@ -167,6 +167,9 @@ class Tracking {
   grid *getinfiltTracers(UINT4 n) const {
     return _tracers[n]._infilt;
   }
+  grid *getexfiltTracers(UINT4 n) const {
+    return _tracers[n]._exfilt;
+  }
   grid *getsoilTracersL1(UINT4 n) const {
     return _tracers[n]._soilL1;
   }
