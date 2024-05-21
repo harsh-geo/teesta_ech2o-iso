@@ -102,28 +102,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       _tracers[k]._recharge->matrix[r][c] = sqrt(-1) ;
     }
 
-		// Signature of surface water to be used: ponding, except
-		// if channel and channel infiltration allowed
-    if (step == 0 && ctrl.sw_channel_infilt &&
-     ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0)
-      Trc_srf[k] = fSchan * _tracers[k]._channel->matrix[r][c] + \
-				(1-fSchan)*_tracers[k]._ponding->matrix[r][c];
-    else
-      Trc_srf[k] = _tracers[k]._ponding->matrix[r][c];
-
-  	// Infiltration signature: surface value initially
-  	if(step == 0 && SrftoL1 > RNDOFFERR)
-      _tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
-    // Reinfiltration mixing if needed
-  	if(step == 1 && SrftoL1 > RNDOFFERR){
-    	// Reinfiltration signal mixes with previous infiltration
-    	if(Inftot > SrftoL1)
-      	_tracers[k]._infilt->matrix[r][c] = InputMix(Inftot - SrftoL1,
-          _tracers[k]._infilt->matrix[r][c], SrftoL1, Trc_srf[k]) ;
-      else // reinfiltration only (no previous infiltration here)
-        _tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
-
-    }
+		
 
 	}
 
@@ -160,6 +139,32 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	  		"|d2Hin:" << d2Hin << endl;*/
 
 			}
+    }
+  } 
+  	
+  // Signature used for infiltration (local and reported):
+  for (unsigned int k = 0; k < _Ntrc ; k++){
+  
+  	// Signature of surface water to be used for infitlration: 
+  	// ponding, except if channel and channel infiltration allowed
+  	if (step == 0 && ctrl.sw_channel_infilt &&
+	    ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0)
+  	  Trc_srf[k] = fSchan * _tracers[k]._channel->matrix[r][c] + \
+				(1-fSchan)*_tracers[k]._ponding->matrix[r][c];
+  	else
+    	Trc_srf[k] = _tracers[k]._ponding->matrix[r][c];
+
+  	// Infiltration signature: surface value initially
+  	if(step == 0 && SrftoL1 > RNDOFFERR)
+     	_tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
+    // Reinfiltration mixing if needed
+  	if(step == 1 && SrftoL1 > RNDOFFERR){
+    	// Reinfiltration signal mixes with previous infiltration
+    	if(Inftot > SrftoL1)
+     		_tracers[k]._infilt->matrix[r][c] = InputMix(Inftot - SrftoL1,
+         	_tracers[k]._infilt->matrix[r][c], SrftoL1, Trc_srf[k]) ;
+     	else // reinfiltration only (no previous infiltration here)
+       	_tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
     }
   }
 
