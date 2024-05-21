@@ -168,29 +168,30 @@ class Basin {
   grid *_fracMW2; // of _soilmoist2
   grid *_fracMW12; // average over 2 upper layers
 
-  // -- Fluxes !!!!! UNIT = m/timestep !!!!! ----------------
+  // -- Additional fluxes --------------------------------------------------------
   // Vertical (intra-cell) fluxes downwards
-  grid *_FluxCnptoSrf; // canopy/sky to surface
-  grid *_FluxCnptoSnow; // canopy/sky to snowpack
-  grid *_FluxSnowtoSrf; // snowmelt to surface
-  grid *_FluxInfilt; // timestep-cumulated infiltration from first layer
-  grid *_FluxPercolL2; // timestep-cumulated percolation L1 to L2
-  grid *_FluxPercolL3; // timestep-cumulated percolation L2 to L3
-  grid *_FluxRecharge; // timstep-cumulated recharge to L3's GW
+  grid *_FluxThroughfall; // thoughfall (both liquid and snow) -> m s-1
+  grid *_FluxSnowmelt; // snowpack to surface -> m s-1
+  grid *_FluxInfilt; // timestep-cumulated infiltration from first layer -> m s-1
+  grid *_FluxPercolL2; // timestep-cumulated percolation L1 to L2 -> m s-1
+  grid *_FluxPercolL3; // timestep-cumulated percolation L2 to L3 -> m s-1
+  grid *_FluxRecharge; // timstep-cumulated recharge to L3's GW -> m s-1
   // (for tracking/mixing only)
-  grid *_FluxSrftoL1; // infiltration from first layer (changes twice during time step)
-  grid *_FluxL1toL2; // percolation L1 to L2
-  grid *_FluxL2toL3; // percolation L2 to L3
+  grid *_FluxCnptoSrf; // canopy/sky to surface -> m s-1
+  grid *_FluxCnptoSnow; // canopy/sky to snowpack -> m s-1
+  grid *_FluxSrftoL1; // infiltration from first layer (changes twice during time step) -> m s-1
+  grid *_FluxL1toL2; // percolation L1 to L2 -> m s-1
+  grid *_FluxL2toL3; // percolation L2 to L3 -> m s-1
   // Vertical (intra-cell) fluxes upwards
-  grid *_FluxExfilt; // first layer to surface (return flow)
-  grid *_FluxL2toL1; // capillary + return flow, L2 to L1
-  grid *_FluxL3toL2; // capillary + return flow, L2 to L3
-  grid *_FluxTranspiL1; // Transpiration withdrawal from L1
-  grid *_FluxTranspiL2; // Transpiration withdrawal from L2
-  grid *_FluxTranspiL3; // Transpiration withdrawal from L3
+  grid *_FluxExfilt; // first layer to surface (return flow) -> m s-1
+  grid *_FluxL2toL1; // capillary + return flow, L2 to L1 -> m s-1
+  grid *_FluxL3toL2; // capillary + return flow, L2 to L3 -> m s-1
+  grid *_FluxTranspiL1; // Transpiration withdrawal from L1 -> m s-1
+  grid *_FluxTranspiL2; // Transpiration withdrawal from L2 -> m s-1
+  grid *_FluxTranspiL3; // Transpiration withdrawal from L3 -> m s-1
   // Other intra-cell fluxes
-  grid *_FluxGWtoChn; // discharge, groundwater to channel
-  grid *_FluxSrftoChn; // overland flow to channel
+  grid *_FluxGWtoChn; // groundwater seepage to channel -> m s-1
+  grid *_FluxSrftoChn; // overland flow to channel -> m s-1
   // Lateral (inter-cell), for report only
   grid *_FluxLattoChn; //Channel input
   grid *_FluxLattoSrf; //Lateral overland input
@@ -198,7 +199,8 @@ class Basin {
   grid *_FluxChntoLat; //Lateral stream output (m)
   grid *_FluxSrftoLat; //Lateral overland output
   grid *_FluxGWtoLat; //Lateral overland output
-  // Cumulated fluxes, for report only
+
+  // Cumulated fluxes, in meters, for map report only
   grid *_AccInfilt; // Infiltration from surface to first layer
   grid *_AccExfilt; // Exfiltration from first layer to surface
   grid *_AccPercolL2; // timestep-cumulated percolation L1 to L2
@@ -209,18 +211,19 @@ class Basin {
   grid *_AccLeakage; // timstep-cumulated deep drainage out of the system
   grid *_AccLattoChn; //Channel input
   grid *_AccLattoSrf; //Lateral overland input
-  grid *_AccLattoGW; //Lateral GW input 
+  grid *_AccLattoGW; //Lateral GW input
   grid *_AccChntoLat; //Lateral overland output
   grid *_AccSrftoLat; //Lateral overland output
   grid *_AccGWtoLat; //Lateral groundwater output
   grid *_AccGWtoChn; //Groundwater seepage to channel
   grid *_AccSrftoChn; //Overland to channel
+  grid *_AccEvaporationI; // Evaporated interception
   grid *_AccEvaporationS; // Soil evaporation
+  grid *_AccEvaporationT; // Transpiration
   grid *_AccTranspiL1; // Transpiration withdrawal from L1
   grid *_AccTranspiL2; // Transpiration withdrawal from L2
   grid *_AccTranspiL3; // Transpiration withdrawal from L3
-  // --------------------------------------------------------------------------------------
-
+    // --------------------------------------------------------------------------------------
   vectCells SortGridLDD();
 
   void CheckMaps(Control &ctrl); 
@@ -823,7 +826,9 @@ public:
   grid *getFluxL3toL2() const {
     return _FluxL3toL2;
   }
-  
+  grid *getFluxSnowmelt() const {
+    return _FluxSnowmelt;
+  }
   grid *getFluxLattoGW() const {
     return _FluxLattoGW;
   }
@@ -931,9 +936,6 @@ public:
   }
   grid *getFluxCnptoSnow() const {
     return _FluxCnptoSnow;
-  }
-  grid *getFluxSnowtoSrf() const {
-    return _FluxSnowtoSrf;
   }
   grid *getFluxSrftoL1() const {
     return _FluxSrftoL1;

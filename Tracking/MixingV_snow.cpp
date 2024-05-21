@@ -33,24 +33,26 @@
 void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			    double &h, double &dh, int r, int c) //time step
 {
-/*DEBUG  if(r==8 and c==1)
-    cout << endl << "----" ;
-*/
+//DEBUG  if(r==8 and c==1)
+//    cout << endl << "----" ;
+
   double h_eff; // Effective snowpack (before snowfall) SWE used for mixing
   double dh_eff; // Effective snowfall-to-snowpack used for mixing
-  double snow_in = bsn.getFluxCnptoSnow()->matrix[r][c] ;
+  double snow_in = bsn.getFluxCnptoSnow()->matrix[r][c] * ctrl.dt ;
 
   h_eff = h - snow_in + dh ;
 
   // - in snowpack (snowfall in + snowmelt out),
   // considering that snowmelt "flushes" the most recent snowfall first, without mixing
+  /*if(h_eff < 0)
+    cout << "ERROR in snowpack mixing calculation!!" << endl ;*/
 
   //  No initial snow - no need to mix
   if(h_eff < RNDOFFERR){
 
-/*DEBUG    if(r==8 and c==1)
-      cout << "No initial snow (h_eff=0): h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
-*/
+//  if(r==1 and c==1)
+  //    cout << "No initial snow (h_eff=0): h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
+
     if(ctrl.sw_2H){
       _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
       if(snow_in > RNDOFFERR)
@@ -83,9 +85,9 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
     dh_eff = snow_in - dh;
 
-/* DEBUG   if(r==8 and c==1)
-      cout << "Remaining snowpack, snowfall > snowmelt: h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
-*/
+// DEBUG   if(r==8 and c==1)
+  //    cout << "Remaining snowpack, snowfall > snowmelt: h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
+
 
     if(ctrl.sw_2H){
       _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
@@ -116,9 +118,9 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
     // --> no mixing in snowpack, snowmelt has mixed signature
     dh_eff = dh - snow_in;
 
-/* DEBUG    if(r==8 and c==1)
-      cout << "Remaining snowpack, snowfall < snowmelt: h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
-*/
+// DEBUG    if(r==8 and c==1)
+//   cout << "Remaining snowpack, snowfall < snowmelt: h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
+
     // Snowpack: no change (all recent snow has melted)
     // Snowmelt: mix of snowpack and throughfall
     if(ctrl.sw_2H)
@@ -147,14 +149,14 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
       _Agesnowpack->matrix[r][c] = sqrt(-1);
   }
 
-/*DEBUG if(r==8 and c==1){
+/*//DEBUG if(r==8 and c==1){
     if(ctrl.sw_2H)
       cout << "d2H_snowpack=" << _d2Hsnowpack->matrix[r][c] << 
       ", d2H_snowmelt=" << _d2Hsnowmelt->matrix[r][c] << 
       ", d2H_precip=" << atm.getd2Hprecip()->matrix[r][c] << endl ;
     if(ctrl.sw_Age)
         cout << "Age_snowpack=" << _Agesnowpack->matrix[r][c] << 
-      ", Age_snowmelt=" << _Agesnowmelt->matrix[r][c] << endl ;
-    }
-*/
+      ", Age_snowmelt=" << _Agesnowmelt->matrix[r][c] << endl ;*/
+    
+
 }

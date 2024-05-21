@@ -255,6 +255,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_MaxAir_Temperature = 0 " << endl << endl;
 
     ofOut << "Report_SWE = 0 " << endl;
+    ofOut << "Report_Snowmelt = 0 " << endl;
     ofOut << "Report_Infilt_Cap = 0 " << endl;
     ofOut << "Report_Streamflow = 0 " << endl;
     ofOut << "Report_Saturation_Area = 0 " << endl;
@@ -376,6 +377,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_MinAir_Temperature = 0 " << endl;
     ofOut << "Ts_MaxAir_Temperature = 0 " << endl;
     ofOut << "Ts_SWE = 1 " << endl;
+    ofOut << "Ts_Snowmelt = 1 " << endl;
     ofOut << "Ts_Infilt_Cap = 0 " << endl;
     ofOut << "Ts_Streamflow = 0 " << endl;
     ofOut << "Ts_Ponding = 0 " << endl;

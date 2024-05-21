@@ -77,6 +77,7 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl){
 	_Agesoil3->matrix[r][c] += dt; // Vadose layer 3
 	
 	// The outputs as well, for mass balance consistency (notably)
+	_Agesnowmelt->matrix[r][c] += dt;
 	_AgeevapS_sum->matrix[r][c] += dt;
 	_AgeevapI_sum->matrix[r][c] += dt;
 	_AgeevapT_sum->matrix[r][c] += dt;

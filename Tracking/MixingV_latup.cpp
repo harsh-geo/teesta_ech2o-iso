@@ -43,19 +43,19 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   double theta3_old = bsn.getSoilMoist3()->matrix[r][c];
 
   // Vertical fluxes
-  double L1toSrf = bsn.getFluxExfilt()->matrix[r][c];
-  double L2toL1 = bsn.getFluxL2toL1()->matrix[r][c];
-  double L3toL2 = bsn.getFluxL3toL2()->matrix[r][c];
-  double GWtoChn = bsn.getFluxGWtoChn()->matrix[r][c];
-  double SnowtoSrf = bsn.getFluxSnowtoSrf()->matrix[r][c];
+  double L1toSrf = bsn.getFluxExfilt()->matrix[r][c] * ctrl.dt;
+  double L2toL1 = bsn.getFluxL2toL1()->matrix[r][c] * ctrl.dt;
+  double L3toL2 = bsn.getFluxL3toL2()->matrix[r][c] * ctrl.dt;
+  double GWtoChn = bsn.getFluxGWtoChn()->matrix[r][c] * ctrl.dt;
+  double SnowtoSrf = bsn.getFluxSnowmelt()->matrix[r][c] * ctrl.dt;
   // Lateral out
-  double GWtoLat = bsn.getFluxGWtoLat()->matrix[r][c];
+  double GWtoLat = bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt;
   double ChntoLat = Qk1*dtdx/dx;
-  double SrftoLat = bsn.getFluxSrftoLat()->matrix[r][c];
+  double SrftoLat = bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt;
   // Lateral in
-  double LattoGW = bsn.getFluxLattoGW()->matrix[r][c];
-  double LattoChn = bsn.getFluxLattoChn()->matrix[r][c];
-  double LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c];
+  double LattoGW = bsn.getFluxLattoGW()->matrix[r][c] * ctrl.dt;
+  double LattoChn = bsn.getFluxLattoChn()->matrix[r][c] * ctrl.dt;
+  double LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c] * ctrl.dt;
 
   // For GW and surface (pond+channel), equivalent lateral inputs values
   double FinSrf = L1toSrf + GWtoChn + LattoChn;

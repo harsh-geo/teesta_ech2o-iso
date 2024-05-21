@@ -114,23 +114,23 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 		
 		// Internal fluxes
 		if(inp*DT - exc3 > RNDOFFERR){ 
-		  _FluxInfilt->matrix[r][c] += inp*DT - exc3 ;
+		  _FluxInfilt->matrix[r][c] += inp - exc3/DT ;
 		   if(ctrl.sw_trck) // For tracking
-		     _FluxSrftoL1->matrix[r][c] = inp*DT - exc3 ;
+		     _FluxSrftoL1->matrix[r][c] = inp - exc3/DT ;
 		}
 		if(exc1 - exc3 > RNDOFFERR) {
-		  _FluxPercolL2->matrix[r][c] += exc1 - exc3;
+		  _FluxPercolL2->matrix[r][c] += (exc1 - exc3)/DT;
 		  if(ctrl.sw_trck) // For tracking
-		    _FluxL1toL2->matrix[r][c] = exc1 - exc3;
+		    _FluxL1toL2->matrix[r][c] = (exc1 - exc3)/DT;
 		}
 		if(exc2 - exc3 > RNDOFFERR) {
-		  _FluxPercolL3->matrix[r][c] += exc2 - exc3;
+		  _FluxPercolL3->matrix[r][c] += (exc2 - exc3)/DT;
 		  if(ctrl.sw_trck) // For tracking
-		    _FluxL2toL3->matrix[r][c] = exc2 - exc3 ;
+		    _FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT;
 		}
 
 		_FluxRecharge->matrix[r][c] += std::max<double>(0,
-								max<double>(0,(theta3 - fc3) * depth3) - gw);
+								max<double>(0,(theta3 - fc3) * depth3) - gw)/DT;
 		gw = max<double>(0,(theta3 - fc3) * depth3);
 
 
@@ -198,23 +198,23 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 
 	// Internal fluxes
 	if(inp*DT - exc3 > RNDOFFERR) {
-	  _FluxInfilt->matrix[r][c] += deltaF - exc3 ;
+	  _FluxInfilt->matrix[r][c] += (deltaF - exc3)/DT ;
 	  if(ctrl.sw_trck) // For tracking
-	    _FluxSrftoL1->matrix[r][c] = deltaF - exc3 ;
+	    _FluxSrftoL1->matrix[r][c] = (deltaF - exc3)/DT ;
 	}
 	if(exc1 - exc3 > RNDOFFERR) {
-	  _FluxPercolL2->matrix[r][c] += exc1 - exc3;
+	  _FluxPercolL2->matrix[r][c] += (exc1 - exc3)/DT ;
 	  if(ctrl.sw_trck) // For tracking
-	    _FluxL1toL2->matrix[r][c] = exc1 - exc3;
+	    _FluxL1toL2->matrix[r][c] = (exc1 - exc3)/DT ;
 	}
 	if(exc2 - exc3 > RNDOFFERR) {
-	  _FluxPercolL3->matrix[r][c] += exc2 - exc3;
+	  _FluxPercolL3->matrix[r][c] += (exc2 - exc3)/DT ;
 	  if(ctrl.sw_trck) // For tracking
-	    _FluxL2toL3->matrix[r][c] = exc2 - exc3 ;
+	    _FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT ;
 	}
 	
 	_FluxRecharge->matrix[r][c] += max<double>(0,
-						   max<double>(0,(theta3 - fc3) * depth3) - gw);
+						   max<double>(0,(theta3 - fc3) * depth3) - gw)/DT;
 	gw = max<double>(0,(theta3 - fc3) * depth3);
 	
 

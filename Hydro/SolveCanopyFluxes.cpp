@@ -499,8 +499,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	// Water tracking
 	if(ctrl.sw_trck){
 	  // Used later in SolveSurfaceFluxes
-	  _FluxCnptoSrf->matrix[r][c] += rain * p * dt;
-	  _FluxCnptoSnow->matrix[r][c] += snow * p * dt;
+	  _FluxCnptoSrf->matrix[r][c] += rain * p ;
+	  _FluxCnptoSnow->matrix[r][c] += snow * p ;
 
 	  // Mix in surface pool from rain throughfall
 	  trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);

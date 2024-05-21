@@ -86,6 +86,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   _GWupstreamBC->reset();
   _Disch_upstreamBC->reset();
   // Infilt, Percol and Recharge
+  _FluxSnowmelt->reset();
   _FluxInfilt->reset();
   _FluxPercolL2->reset();
   _FluxPercolL3->reset();

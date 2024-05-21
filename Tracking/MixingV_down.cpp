@@ -49,9 +49,9 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double cClin = 0;
   double Agein = 0;
 
-  double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c];
-  double L1toL2 = bsn.getFluxL1toL2()->matrix[r][c];
-  double L2toL3 = bsn.getFluxL2toL3()->matrix[r][c];
+  double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c] * ctrl.dt ;
+  double L1toL2 = bsn.getFluxL1toL2()->matrix[r][c] * ctrl.dt ;
+  double L2toL3 = bsn.getFluxL2toL3()->matrix[r][c] * ctrl.dt ;
   double Leak = bsn.getFluxLeakage()->matrix[r][c] * ctrl.dt ;
 
   int mixmod = ctrl.toggle_mix;
@@ -67,27 +67,35 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
   double d_old = 0;
 
-  if(ctrl.sw_2H and step==0){
-    _d2HGWtoChn->reset();
-    _d2HSrftoChn->reset();
-    _d2HRecharge->reset();
+  // Initialize
+  if(step == 0){
+	  if(ctrl.sw_2H){
+	  	_d2Hsnowmelt->matrix[r][c] = sqrt(-1) ;
+      _d2HGWtoChn->matrix[r][c] = sqrt(-1) ;
+      _d2HSrftoChn->matrix[r][c] = sqrt(-1) ;
+      _d2HRecharge->matrix[r][c] = sqrt(-1) ;
+    }
+  	if(ctrl.sw_18O){
+			_d18Osnowmelt->matrix[r][c] = sqrt(-1) ;
+    	_d18OGWtoChn->matrix[r][c] = sqrt(-1) ;
+    	_d18OSrftoChn->matrix[r][c] = sqrt(-1) ;
+    	_d18ORecharge->matrix[r][c] = sqrt(-1) ;
+  	}
+ 		if(ctrl.sw_Cl){
+			_cClsnowmelt->matrix[r][c] = sqrt(-1) ;
+    	_cClGWtoChn->matrix[r][c] = sqrt(-1) ;
+    	_cClSrftoChn->matrix[r][c] = sqrt(-1) ;
+    	_cClRecharge->matrix[r][c] = sqrt(-1) ;
+  	}
+  	if(ctrl.sw_Age){
+			_Agesnowmelt->matrix[r][c] = sqrt(-1) ;
+    	_AgeGWtoChn->matrix[r][c] = sqrt(-1) ;
+    	_AgeSrftoChn->matrix[r][c] = sqrt(-1) ;
+    	_AgeRecharge->matrix[r][c] = sqrt(-1) ;
+  	}
+	
   }
-  if(ctrl.sw_18O and step==0){
-    _d18OGWtoChn->reset();
-    _d18OSrftoChn->reset();
-    _d18ORecharge->reset();
-  }
-  if(ctrl.sw_Cl and step==0){
-    _cClGWtoChn->reset();
-    _cClSrftoChn->reset();
-    _cClRecharge->reset();
-  }
-  if(ctrl.sw_Age and step==0){
-    _AgeGWtoChn->reset();
-    _AgeSrftoChn->reset();
-    _AgeRecharge->reset();
-  }
-
+  
   if(ctrl.sw_TPD){
     //theta_r = bsn.getSoilMoistR()->matrix[r][c];
     theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
@@ -110,8 +118,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   if(step == 1){
 
     // Fluxes in
-    SnowtoSrf = bsn.getFluxSnowtoSrf()->matrix[r][c];
-    LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c];
+    SnowtoSrf = bsn.getFluxSnowmelt()->matrix[r][c] * ctrl.dt;
+    LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c] * ctrl.dt ;
     FinSrf = SnowtoSrf + LattoSrf;
 
     if(FinSrf > RNDOFFERR) {
@@ -128,6 +136,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
 	_d2Hsurface->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _d2Hsurface->matrix[r][c], FinSrf, d2Hin, SrftoL1, mixmod) : d2Hin ;
+
+	  //cout << "d2Hsurf_t=" << d_old << ", d2Hsurf_t+1=" << _d2Hsurface->matrix[r][c] << endl ;
 
 	/*if(abs(_d2Hsurface->matrix[r][c])>100)
 	  cout << r << " " << c << "| d2H-MixingRouting1 " <<
@@ -166,6 +176,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
       if(ctrl.sw_Age){
 	Agein = 0 ; // add component only if flux > 0 (to avoid nan propagation)
+		d_old = _Agesurface->matrix[r][c];
 	if(LattoSrf > RNDOFFERR)
 	  Agein += _FAgeLattoSrf->matrix[r][c] / FinSrf ;
 	if(SnowtoSrf > RNDOFFERR)
@@ -173,6 +184,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
 	_Agesurface->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _Agesurface->matrix[r][c], FinSrf, Agein, SrftoL1, mixmod) : Agein ;
+
+	  //cout << "Agesurf_t=" << d_old << ", Agesurf_t+1=" << _Agesurface->matrix[r][c] << endl ;
       }
     }
   }
@@ -257,9 +270,14 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
       }
     } else if (SrftoL1>RNDOFFERR){ // Soil-averaged
-      if(ctrl.sw_2H)
+      if(ctrl.sw_2H){
+      	d_old = _d2Hsoil1->matrix[r][c];
 	_d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
 					   SrftoL1, _d2Hsurface->matrix[r][c], L1toL2, mixmod);
+
+	//cout << "d2Hsoil1_t=" << d_old << ", d2Hsoil_t+1=" << _d2Hsoil1->matrix[r][c] <<
+	//			", d2Hsurface=" << _d2Hsurface->matrix[r][c] << ", SrftoL1=" << SrftoL1 << endl ;
+}
 
       if(ctrl.sw_18O)
 	_d18Osoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d18Osoil1->matrix[r][c],
@@ -269,9 +287,14 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_cClsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _cClsoil1->matrix[r][c],
 					   SrftoL1, _cClsurface->matrix[r][c], L1toL2, mixmod);
 
-      if(ctrl.sw_Age)
+      if(ctrl.sw_Age){
+      	d_old = _Agesoil1->matrix[r][c];
 	_Agesoil1->matrix[r][c] = InOutMix(theta1_old*d1, _Agesoil1->matrix[r][c],
 					   SrftoL1, _Agesurface->matrix[r][c], L1toL2, mixmod);
+
+	//cout << "Agesoil1_t=" << d_old << ", Agesoil_t+1=" << _Agesoil1->matrix[r][c] <<
+	//			", Agesurface=" << _Agesurface->matrix[r][c] << ", SrftoL1=" << SrftoL1 << endl ;
+}
 
     }
 
@@ -341,7 +364,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_d2Hsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d2Hsoil3->matrix[r][c],
 					   L2toL3, _d2H_MW2->matrix[r][c], Leak, mixmod);
 	_d2HRecharge->matrix[r][c] = step == 0 ? _d2H_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _d2HRecharge->matrix[r][c], L2toL3, _d2H_MW2->matrix[r][c]);
       }
 
@@ -349,7 +372,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
 					    L2toL3, _d18O_MW2->matrix[r][c], Leak, mixmod);
 	_d18ORecharge->matrix[r][c] = step == 0 ? _d18O_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _d18ORecharge->matrix[r][c], L2toL3, _d18O_MW2->matrix[r][c]);
       }
 
@@ -357,7 +380,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
 					   L2toL3, _cCl_MW2->matrix[r][c], Leak, mixmod);
 	_cClRecharge->matrix[r][c] = step == 0 ? _cCl_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _cClRecharge->matrix[r][c], L2toL3, _cCl_MW2->matrix[r][c]);
       }
 
@@ -365,7 +388,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
 					   L2toL3, _Age_MW2->matrix[r][c], Leak, mixmod);
 	_AgeRecharge->matrix[r][c] = step == 0 ? _Age_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _AgeRecharge->matrix[r][c], L2toL3, _Age_MW2->matrix[r][c]);
       }
 
@@ -376,14 +399,14 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 					   L2toL3, _d2Hsoil2->matrix[r][c], Leak, mixmod);
 
 	_d2HRecharge->matrix[r][c] = step == 0 ? _d2Hsoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _d2HRecharge->matrix[r][c], L2toL3, _d2Hsoil2->matrix[r][c]);
       }
       if(ctrl.sw_18O){
 	_d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
 					    L2toL3, _d18Osoil2->matrix[r][c], Leak, mixmod);
 	_d18ORecharge->matrix[r][c] = step == 0 ? _d18Osoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _d18ORecharge->matrix[r][c], L2toL3, _d18Osoil2->matrix[r][c]);
       }
 
@@ -391,7 +414,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
 					   L2toL3, _cClsoil2->matrix[r][c], Leak, mixmod);
 	_cClRecharge->matrix[r][c] = step == 0 ? _cClsoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _cClRecharge->matrix[r][c], L2toL3, _cClsoil2->matrix[r][c]);
       }
 
@@ -399,7 +422,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
 					   L2toL3, _Agesoil2->matrix[r][c], Leak, mixmod);
 	_AgeRecharge->matrix[r][c] = step == 0 ? _Agesoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c] - L2toL3),
+	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 		   _AgeRecharge->matrix[r][c], L2toL3, _Agesoil2->matrix[r][c]);
       }
     }

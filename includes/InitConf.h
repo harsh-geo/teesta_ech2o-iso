@@ -157,6 +157,7 @@ struct Control{
   bool Rep_MinAir_Temperature;
   bool Rep_MaxAir_Temperature;
   bool Rep_SWE;
+  bool Rep_Melt;
   bool Rep_Infilt_Cap;
   bool Rep_Streamflow;
   bool Rep_Saturation_Area;
@@ -274,6 +275,7 @@ struct Control{
   bool RepTs_MinAir_Temperature;
   bool RepTs_MaxAir_Temperature;
   bool RepTs_SWE;
+  bool RepTs_Melt;
   bool RepTs_Infilt_Cap;
   bool RepTs_Streamflow;
   bool RepTs_Ponding;
@@ -426,6 +428,7 @@ struct Control{
   bool Rep_d2Hcanopy;
   bool Rep_d2Hcanopy_sum;
   bool Rep_d2Hsnowpack;
+  bool Rep_d2Hsnowmelt;
   bool Rep_d2Hsurface;
   bool Rep_d2Hsoil1;
   bool Rep_d2Hsoil2;
@@ -448,6 +451,7 @@ struct Control{
   bool Rep_d18Ocanopy;
   bool Rep_d18Ocanopy_sum;
   bool Rep_d18Osnowpack;
+  bool Rep_d18Osnowmelt;
   bool Rep_d18Osurface;
   bool Rep_d18Osoil1;
   bool Rep_d18Osoil2;
@@ -470,6 +474,7 @@ struct Control{
   bool Rep_cClcanopy;
   bool Rep_cClcanopy_sum;
   bool Rep_cClsnowpack;
+  bool Rep_cClsnowmelt;
   bool Rep_cClsurface;
   bool Rep_cClsoil1;
   bool Rep_cClsoil2;
@@ -485,6 +490,7 @@ struct Control{
   bool Rep_Agecanopy;
   bool Rep_Agecanopy_sum;
   bool Rep_Agesnowpack;
+  bool Rep_Agesnowmelt;
   bool Rep_Agesurface;
   bool Rep_Agesoil1;
   bool Rep_Agesoil2;
@@ -519,6 +525,7 @@ struct Control{
   bool RepTs_d2Hcanopy;
   bool RepTs_d2Hcanopy_sum;
   bool RepTs_d2Hsnowpack;
+  bool RepTs_d2Hsnowmelt;
   bool RepTs_d2Hsurface;
   bool RepTs_d2Hsoil1;
   bool RepTs_d2Hsoil2;
@@ -541,6 +548,7 @@ struct Control{
   bool RepTs_d18Ocanopy;
   bool RepTs_d18Ocanopy_sum;
   bool RepTs_d18Osnowpack;
+  bool RepTs_d18Osnowmelt;
   bool RepTs_d18Osurface;
   bool RepTs_d18Osoil1;
   bool RepTs_d18Osoil2;
@@ -563,6 +571,7 @@ struct Control{
   bool RepTs_cClcanopy;
   bool RepTs_cClcanopy_sum;
   bool RepTs_cClsnowpack;
+  bool RepTs_cClsnowmelt;
   bool RepTs_cClsurface;
   bool RepTs_cClsoil1;
   bool RepTs_cClsoil2;
@@ -578,6 +587,7 @@ struct Control{
   bool RepTs_Agecanopy;
   bool RepTs_Agecanopy_sum;
   bool RepTs_Agesnowpack;
+  bool RepTs_Agesnowmelt;
   bool RepTs_Agesurface;
   bool RepTs_Agesoil1;
   bool RepTs_Agesoil2;
