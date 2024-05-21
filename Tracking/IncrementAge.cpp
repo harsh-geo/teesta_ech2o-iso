@@ -86,6 +86,7 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl, int k){
 	_tracers[k]._GW1toChn->matrix[r][c] += dt;
 	_tracers[k]._GW2toChn->matrix[r][c] += dt;
 	_tracers[k]._GW3toChn->matrix[r][c] += dt;
+	_tracers[k]._snowmelt->matrix[r][c] += dt;
 	_tracers[k]._infilt->matrix[r][c] += dt;
 	_tracers[k]._recharge->matrix[r][c] += dt;
 	for (s = 0; s < nsp - 1; s++){
