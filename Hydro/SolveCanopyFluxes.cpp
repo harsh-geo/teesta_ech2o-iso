@@ -315,9 +315,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 						// Ease function weighting water availability (numerator) against
 						// depth from root to shoot (2/3 plant height + centered layer depth)
 						hgt.clear();
-						hgt.push_back(d1/2);//+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
-						hgt.push_back(d1+d2/2);//+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
-						hgt.push_back(d-d3/2);//+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+						hgt.push_back(d1/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+						hgt.push_back(d1+d2/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+						hgt.push_back(d-d3/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
 						cnd.clear();
 						// Water potential are here positive
 						cnd.push_back(std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[0]));
