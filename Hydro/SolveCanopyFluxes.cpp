@@ -40,7 +40,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 minTp = 0;
   REAL8 snow = 0; //amount of snow reaching the ground ms-1
   REAL8 rain = 0;//amount of rain reaching the ground ms-1
-  REAL8 sno_rain_thres = 0; //temperature threshold for snow rain transition, degC
+  REAL8 snow_rain_thres = 0; //temperature threshold for snow rain transition, degC
 
   REAL8 ra; //soil aerodynamic resistance
 
@@ -109,6 +109,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   _FluxTranspiL1->reset();
   _FluxTranspiL2->reset();
   _FluxTranspiL3->reset();
+  _FluxSnowmelt->reset(); // snowmelt flux
   if(ctrl.sw_trck){
     //For tracking
     _FluxCnptoSrf->reset(); // canopy/sky to surface
@@ -117,7 +118,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 #pragma omp parallel default(none)					\
   private( s, r,c, p,  treeheight, wind, za, z0o, zdo,			\
-	   Tp, maxTp, minTp, snow, rain, sno_rain_thres, evap,		\
+	   Tp, maxTp, minTp, snow, rain, snow_rain_thres, evap,		\
 	   transp, LE, H, netR, evap_f, transp_f, D, DelCanStor, \
 	   theta, theta2, theta3, theta_available, ra,			\
 	   psi_ae, bclambda, rootdepth, froot1, froot2, froot3, d1, d2, d3, \
@@ -481,18 +482,18 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	Tp = atm.getTemperature()->matrix[r][c];
 	maxTp = atm.getMaxTemperature()->matrix[r][c];
 	minTp = atm.getMinTemperature()->matrix[r][c];
-	sno_rain_thres = atm.getRainSnowTempThreshold();
+	snow_rain_thres = atm.getSnowRainTempThreshold()->matrix[r][c];
 
-	if(maxTp <= sno_rain_thres){
+	if(maxTp <= snow_rain_thres){
 	  snow = D;
 	  rain = 0;
 	}
-	else if(minTp > sno_rain_thres){
+	else if(minTp > snow_rain_thres){
 	  rain = D;
 	  snow = 0;
 	}
 	else{
-	  snow = D * max<REAL8>(0.0, (sno_rain_thres - minTp) /(maxTp - minTp));
+	  snow = D * max<REAL8>(0.0, (snow_rain_thres - minTp) /(maxTp - minTp));
 	  rain = D - snow;
 	}
 

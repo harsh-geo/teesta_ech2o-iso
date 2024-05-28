@@ -52,7 +52,8 @@ class Atmosphere{
   grid *_isohyet; //map with rainfall multipliers to spatially distribute precipitation
   UINT4 _vSsortedGridTotalCellNumber;
 
-  REAL8 _rain_snow_temp; //scalar with air temperature threshold for rain-snow partition
+  //REAL8 _rain_snow_temp; //scalar with
+  grid *_snow_rain_temp; // air temperature threshold for rain-snow partition
 
   grid *_Ldown; //longwave downward radiation Wm-2
   grid *_Sdown; //shortwave downward radiation Wm-2
@@ -108,8 +109,9 @@ class Atmosphere{
     return _vSortedGrid;
   }
 
-  REAL8 getRainSnowTempThreshold() const{
-    return _rain_snow_temp;
+  // REAL8 getRainSnowTempThreshold() const{
+  grid *getSnowRainTempThreshold() const{
+    return _snow_rain_temp;
   }
   grid *getIncomingLongWave() const
   {

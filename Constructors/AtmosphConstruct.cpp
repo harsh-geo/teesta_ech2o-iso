@@ -97,7 +97,8 @@ Atmosphere::Atmosphere(Control &ctrl){
     }
 
     _isohyet = new grid(ctrl.path_ClimMapsFolder + ctrl.fn_isohyet, ctrl.MapType);
-    _rain_snow_temp = ctrl.snow_rain_temp;
+    _snow_rain_temp = new grid(ctrl.path_BasinFolder + ctrl.fn_SnowRainTemp, ctrl.MapType);
+    //_rain_snow_temp = ctrl.snow_rain_temp;
 
     /*open climate data files*/
 

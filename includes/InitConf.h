@@ -106,6 +106,7 @@ struct Control{
   string fn_bedrock_leak; //bedrock leakance in s-1
   string fn_paramWc; //empirical parameter in water efficiency function for GPP calculation (see Landsber and Waring, 1997 or TRIPLEX paper
   string fn_paramWp;//empirical parameter in water efficiency function for GPP calculation (see Landsber and Waring, 1997 or TRIPLEX paper
+  string fn_SnowRainTemp; // snow-rain transition temperature (for ponding/snowpack partitioning of throughfall) in °C
   string fn_snowCf; //empirical parameter that controls the snowmelt rates m s-1 C-1
 
   /*Basin state variables*/
