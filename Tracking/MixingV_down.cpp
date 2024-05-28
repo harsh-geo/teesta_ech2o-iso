@@ -89,10 +89,10 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	// 		", channel width = " << bsn.getChannelWidth()->matrix[r][c] << endl ;
 
   //double d_old = 0;
-	for (unsigned int k = 0; k < _Ntrc ; k++){
+	if(step==0){
+		// reinitialize	
 
-		if(step==0){
-			// reinitialize
+		for (unsigned int k = 0; k < _Ntrc ; k++){
     	_tracers[k]._snowmelt->matrix[r][c] = sqrt(-1) ;
     	_tracers[k]._infilt->matrix[r][c] = sqrt(-1) ;
       _tracers[k]._GW1toChn->matrix[r][c] = sqrt(-1) ;
@@ -101,8 +101,6 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       _tracers[k]._SrftoChn->matrix[r][c] = sqrt(-1) ;
       _tracers[k]._recharge->matrix[r][c] = sqrt(-1) ;
     }
-
-		
 
 	}
 
@@ -117,7 +115,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
     if(FinSrf > RNDOFFERR) {
 
-      pond_old = bsn.getPondingWater()->matrix[r][c] - FinSrf;
+    	pond_old = bsn.getPondingWater()->matrix[r][c] - FinSrf;
 
       for (unsigned int k = 0; k < _Ntrc ; k++){
 
@@ -141,8 +139,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 			}
     }
   } 
-  	
-  // Signature used for infiltration (local and reported):
+
+	// Signature used for infiltration (local and reported):
   for (unsigned int k = 0; k < _Ntrc ; k++){
   
   	// Signature of surface water to be used for infitlration: 
@@ -167,7 +165,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
        	_tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
     }
   }
-
+  
   // === Only if initial infitlration or reinfilt + non-channel
   if(step == 0 || (step==1 && ctrl.sw_reinfilt)) { //&&
    //!(ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0))){
