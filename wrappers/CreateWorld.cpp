@@ -177,9 +177,9 @@ int CreateWorld(char* argv[]){
       *ofTrcSummary[k] << "GW1toCh\t";
       *ofTrcSummary[k] << "GW2toCh\t";
       *ofTrcSummary[k] << "GW3toCh\t";
-      *ofTrcSummary[k] << "RetSrf\t";
+/*      *ofTrcSummary[k] << "RetSrf\t";
       *ofTrcSummary[k] << "RetL1\t";
-      *ofTrcSummary[k] << "RetL2\t";
+      *ofTrcSummary[k] << "RetL2\t";*/
       *ofTrcSummary[k] << "SrfOut\t";
       *ofTrcSummary[k] << "GW1Out\t";
       *ofTrcSummary[k] << "GW2Out\t";
