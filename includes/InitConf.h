@@ -77,6 +77,13 @@ struct Control{
   // switch for depth-dependent pedotransfer function
   bool sw_zPTF;
 
+  // switch to avoid overestimating water transfer in vertically-thick domains 
+  // (i.e. where Kh*aniso*dt << layer thickness): when activated, only the water stored
+  // within a thickness=Kh*aniso*dt above the layer's bottom (assuming vertically-uniform
+  // gravitational storage within the layer)
+  // be routed to the the next layer
+  bool sw_vertlim; 
+
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
   int toggle_fRWU; // handle for fractional contribution of each layer to RWU: 0=root-profile-based, 1=potential/depth-based

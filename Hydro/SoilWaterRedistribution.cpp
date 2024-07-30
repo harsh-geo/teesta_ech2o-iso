@@ -51,7 +51,7 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double Ks1 = _KsatL1->matrix[r][c] * _KvKsL1->matrix[r][c];
 	double Ks2 = _KsatL2->matrix[r][c] * _KvKsL2->matrix[r][c];
 	double Ks3 = _KsatL3->matrix[r][c] * _KvKsL3->matrix[r][c];
-	double L = _bedrock_leak->matrix[r][c];
+	double fLeak = _bedrock_leak->matrix[r][c];
 
 	//depth of soil layers
 	double depth = _soildepth->matrix[r][c];
@@ -59,19 +59,26 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double d2 = _depth_layer2->matrix[r][c];
 	double d3 = depth - d1 - d2;
 
-	double  x[3] = {};
+	//double  x[3] = {};
 
-	double L1 = theta1*d1;
-	double L2 = theta2*d2;
-	double L3 = theta3*d3;
-
-	x[0] = L1;
-	x[1] = L2;
-	x[2] = L3;
+	double V1 = theta1*d1;
+	double V2 = theta2*d2;
+	double V3 = theta3*d3;
+	double V1_n, V2_n, V3_n;
+	
+	//x[0] = L1;
+	//x[1] = L2;
+	//x[2] = L3;
 
 	double a1 = dt*Ks1/(poros1-theta_r1);
 	double a2 = dt*Ks2/(poros2-theta_r2);
-	double a3 = dt*Ks3/(poros3-theta_r3);
+	double a3 = dt*Ks3*fLeak/(poros3-theta_r3);
+
+	// for Ks-lim case
+	double h1 = dt*Ks1 ;
+	double h2 = dt*Ks2 ;
+	double h3 = dt*Ks3*fLeak ;
+	double theta1_n, theta2_n, theta3_n ;
 
 	double exc1 = 0;
 	double drg1 = 0;
@@ -81,43 +88,67 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	// == Gravitational drainage -------------------------------------------------
 
 	// -- First layer + updating the layer below
-	if(x[0]/d1>thetafc1){
-	  x[0] =( L1 + a1* theta_r1) / (1 + a1/d1);
-	  //check if too much drainage
-	  if(x[0]/d1 < thetafc1)
-	    x[0] = thetafc1 * d1;
-
-	  drg1 = L1 - x[0];
-	  L2 += drg1;
-	  x[1]=L2;
+	if(V1/d1 > thetafc1){
+		if(ctrl.sw_vertlim and h1 < d1){
+			// in this case, the formula "simplifies"
+			// (Ks disappears here but appears when updating V1, through h1)
+			theta1_n = std::max<double>(thetafc1,
+				((poros1-theta_r1)*theta1+theta_r1)/(poros1-theta_r1+1));
+	    	V1_n = V1 + (theta1_n-theta1)*h1 ; 
+		} else {
+			V1_n =( V1 + a1* theta_r1) / (1 + a1/d1);
+	  		//check if too much drainage
+	  		if(V1_n/d1 < thetafc1)
+	    		V1_n = thetafc1 * d1;		
+		}
+	  
+	  	drg1 = V1 - V1_n;
+	  	V2 += drg1;
+	  	V2_n = V2;
 	}
 
 	// -- Second layer + updating the layer below
-	if(L2/d2>thetafc2){
-	  x[1] =(L2 + a2* theta_r2) / (1 + a2/d2);
-	  //check if too much drainage
-	  if(x[1]/d2 < thetafc2)
-	    x[1] = thetafc2 * d2;
+	if(V2/d2 > thetafc2){
+		if(ctrl.sw_vertlim and h2 < d2){
+			// in this case, the formula "simplifies"
+			// (Ks disappears here but appears when updating V2, through h2)
+			theta2_n = std::max<double>(thetafc2,
+				((poros2-theta_r2)*theta2+theta_r2)/(poros2-theta_r2+1));
+	    	V2_n = V2 + (theta2_n-theta2)*h2 ; 
+		} else {
+	  		V2_n =(V2 + a2* theta_r2) / (1 + a2/d2);
+	  		//check if too much drainage
+	  		if(V2_n/d2 < thetafc2)
+	    		V2_n = thetafc2 * d2;
+	    }
 
-	  drg2 = L2 - x[1];
-	  L3 += drg2;
-	  x[2]=L3;
+	  	drg2 = V2 - V2_n;
+	  	V3 += drg2;
+	  	V3_n = V3;
 	}
 
 	// -- Third layer
-	if(L3/d3>thetafc3){
-	  x[2] =(L3 + L*a3* theta_r3) / (1 +L* a3/d3);
-	  //check if too much drainage
-	  if(x[2]/d3 < thetafc3)
-	    x[2] = thetafc3 * d3;
+	if(V3/d3 > thetafc3){
+		if(ctrl.sw_vertlim and h3 < d3){
+			// in this case, the formula "simplifies"
+			// (Ks disappears here but appears when updating V3, through h3)
+			theta3_n = std::max<double>(thetafc3,
+				((poros3-theta_r3)*theta3+theta_r3)/(poros3-theta_r3+1));
+	    	V3_n = V3 + (theta3_n-theta3)*h3 ; 
+		} else {
+	  		V3_n = (V3 + a3* theta_r3) / (1 + a3/d3);
+	  		//check if too much drainage
+	  		if(V3_n/d3 < thetafc3)
+	    		V3_n = thetafc3 * d3;
+	    }
 
-	  drg3 = L3 - x[2];
+	  	drg3 = V3 - V3_n;
 	}
 
 
-	theta1 = x[0]/d1;
-	theta2 = x[1]/d2;
-	theta3 = x[2]/d3;
+	theta1 = V1_n/d1;
+	theta2 = V2_n/d2;
+	theta3 = V3_n/d3;
 
 	// -- Check if it creates over-filling -> cascading adjustment
 

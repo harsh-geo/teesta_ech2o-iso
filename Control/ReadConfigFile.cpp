@@ -70,6 +70,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_channel_infilt = Config.read<bool>("Channel_Infiltration");
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
 
+    sw_vertlim = Config.read<bool>("Layer_thickness_for_conductivity");
+
     toggle_fRWU = Config.read<bool>("Uptake_Profile_opt");
     sw_dyn_RWU = Config.read<bool>("Root_Uptake_Redistribution");
 

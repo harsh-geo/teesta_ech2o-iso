@@ -88,6 +88,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Channel_Infiltration = 1" << endl ;
     ofOut << "# Are there lateral outputs (surface and saturated subsurface) from the domain ?" << endl ;
     ofOut << "Lateral_Exit = 1" << endl ;
+    ofOut << "# Limiting vertically routed at the the layers bottom to the 'reachable height' storage (Kv*dt)" << endl ;
+    ofOut << "Layer_thickness_for_conductivity = 0" << endl ;
     ofOut << "# Experimental feature (may make the model unstable if activated): " << endl ;
     ofOut << "Root_Uptake_Redistribution = 0" << endl << endl << endl;
 
