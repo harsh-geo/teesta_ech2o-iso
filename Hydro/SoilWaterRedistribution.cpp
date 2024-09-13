@@ -97,11 +97,12 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	    	V1_n = V1 + (theta1_n-theta1)*h1 ; 
 		} else {
 			V1_n =( V1 + a1* theta_r1) / (1 + a1/d1);
-	  		//check if too much drainage
-	  		if(V1_n/d1 < thetafc1)
-	    		V1_n = thetafc1 * d1;		
 		}
-	  
+
+		//check if too much drainage
+		if(V1_n/d1 < thetafc1)
+		  V1_n = thetafc1 * d1;		
+
 	  	drg1 = V1 - V1_n;
 	  	V2 += drg1;
 	  	V2_n = V2;
@@ -117,10 +118,11 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	    	V2_n = V2 + (theta2_n-theta2)*h2 ; 
 		} else {
 	  		V2_n =(V2 + a2* theta_r2) / (1 + a2/d2);
-	  		//check if too much drainage
-	  		if(V2_n/d2 < thetafc2)
-	    		V2_n = thetafc2 * d2;
-	    }
+		}
+
+		//check if too much drainage
+		if(V2_n/d2 < thetafc2)
+		  V2_n = thetafc2 * d2;
 
 	  	drg2 = V2 - V2_n;
 	  	V3 += drg2;
@@ -137,10 +139,11 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	    	V3_n = V3 + (theta3_n-theta3)*h3 ; 
 		} else {
 	  		V3_n = (V3 + a3* theta_r3) / (1 + a3/d3);
-	  		//check if too much drainage
-	  		if(V3_n/d3 < thetafc3)
-	    		V3_n = thetafc3 * d3;
 	    }
+
+		//check if too much drainage
+		if(V3_n/d3 < thetafc3)
+		  V3_n = thetafc3 * d3;
 
 	  	drg3 = V3 - V3_n;
 	}
