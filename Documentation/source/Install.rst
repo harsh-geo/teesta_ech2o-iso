@@ -7,7 +7,7 @@ The following page contains information on how to compile the latest version of 
 Instructions to install pre-compiled Linux and Windows version will be available soon.
 For now, pre-compiled executables are provided in the ``CaseStudy`` folder ; note however that the Linux and Mac executable are platform-dependent and might not run out of the box!
 
-|ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <https://pcraster.geo.uu.nl/pcraster-4-3/index.html>`_.
+|ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <https://pcraster.geo.uu.nl/downloads/latest-release/>`_.
 
 1. Compilation instructions for |ech2o|-iso using gcc
 -----------------------------------------------------
