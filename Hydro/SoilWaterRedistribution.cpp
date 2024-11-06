@@ -59,16 +59,14 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double d2 = _depth_layer2->matrix[r][c];
 	double d3 = depth - d1 - d2;
 
-	//double  x[3] = {};
-
 	double V1 = theta1*d1;
 	double V2 = theta2*d2;
 	double V3 = theta3*d3;
-	double V1_n, V2_n, V3_n;
 	
-	//x[0] = L1;
-	//x[1] = L2;
-	//x[2] = L3;
+	double  V[3] = {};	
+	V[0] = V1;
+	V[1] = V2;
+	V[2] = V3;
 
 	double a1 = dt*Ks1/(poros1-theta_r1);
 	double a2 = dt*Ks2/(poros2-theta_r2);
@@ -94,18 +92,14 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 			// (Ks disappears here but appears when updating V1, through h1)
 			theta1_n = std::max<double>(thetafc1,
 				((poros1-theta_r1)*theta1+theta_r1)/(poros1-theta_r1+1));
-	    	V1_n = V1 + (theta1_n-theta1)*h1 ; 
+	    	V[0] = max<double>(V1 + (theta1_n-theta1)*h1, thetafc1 * d1) ; 
 		} else {
-			V1_n =( V1 + a1* theta_r1) / (1 + a1/d1);
+			V[0] = max<double>((V1+a1*theta_r1) / (1 + a1/d1), thetafc1 * d1);
 		}
 
-		//check if too much drainage
-		if(V1_n/d1 < thetafc1)
-		  V1_n = thetafc1 * d1;		
-
-	  	drg1 = V1 - V1_n;
+	  	drg1 = V1 - V[0];
 	  	V2 += drg1;
-	  	V2_n = V2;
+	  	V[1] = V2;
 	}
 
 	// -- Second layer + updating the layer below
@@ -115,18 +109,14 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 			// (Ks disappears here but appears when updating V2, through h2)
 			theta2_n = std::max<double>(thetafc2,
 				((poros2-theta_r2)*theta2+theta_r2)/(poros2-theta_r2+1));
-	    	V2_n = V2 + (theta2_n-theta2)*h2 ; 
+	    	V[1] = max<double>(V2 + (theta2_n-theta2)*h2, thetafc2 * d2) ; 
 		} else {
-	  		V2_n =(V2 + a2* theta_r2) / (1 + a2/d2);
+	  		V[1] = max<double>((V2 + a2* theta_r2) / (1 + a2/d2), thetafc2 * d2);
 		}
 
-		//check if too much drainage
-		if(V2_n/d2 < thetafc2)
-		  V2_n = thetafc2 * d2;
-
-	  	drg2 = V2 - V2_n;
+	  	drg2 = V2 - V[1];
 	  	V3 += drg2;
-	  	V3_n = V3;
+	  	V[2] = V3;
 	}
 
 	// -- Third layer
@@ -136,22 +126,18 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 			// (Ks disappears here but appears when updating V3, through h3)
 			theta3_n = std::max<double>(thetafc3,
 				((poros3-theta_r3)*theta3+theta_r3)/(poros3-theta_r3+1));
-	    	V3_n = V3 + (theta3_n-theta3)*h3 ; 
+	    	V[2] = max<double>(V3 + (theta3_n-theta3)*h3, thetafc3 * d3) ; 
 		} else {
-	  		V3_n = (V3 + a3* theta_r3) / (1 + a3/d3);
+	  		V[2] = max<double>((V3 + a3* theta_r3) / (1 + a3/d3), thetafc3 * d3);
 	    }
 
-		//check if too much drainage
-		if(V3_n/d3 < thetafc3)
-		  V3_n = thetafc3 * d3;
-
-	  	drg3 = V3 - V3_n;
+	  	drg3 = V3 - V[2];
 	}
 
 
-	theta1 = V1_n/d1;
-	theta2 = V2_n/d2;
-	theta3 = V3_n/d3;
+	theta1 = V[0]/d1;
+	theta2 = V[1]/d2;
+	theta3 = V[2]/d3;
 
 	// -- Check if it creates over-filling -> cascading adjustment
 
