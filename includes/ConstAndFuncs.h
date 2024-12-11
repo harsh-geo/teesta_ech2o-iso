@@ -47,7 +47,7 @@ const double stefboltz = 5.67040040e-8; //stefan-Boltzmann constant in Wm-2K-4
 const double spec_heat_air = 1005; // specific heat of air in Jkg-1C-1
 const double spec_heat_water = 4186; // specific heat of water in Jkg-1C-1
 const double spec_heat_ice = 2050; //specific heat of ice in Jkg-1C-1
-const double lat_heat_vap = 2260000; //latent heat of vaporization J kg-1
+//const double lat_heat_vap = 2260000; //latent heat of vaporization J kg-1
 const double lat_heat_fus = 334000; //latent heat of fussion J kg-1
 const float vonkarman = 0.4;
 const double thermal_conduct_water = 0.58;//thermal conductivity of water Wm-1C-1
@@ -65,6 +65,15 @@ inline double AirDensity(const double &T /*, const double &P*/){ //TODO: include
 	return P/(Ra * (T + 273.2)); // air density in Kgm-3
 };
 
+//Calculates latent heat of vaporization
+inline double LatHeatVap(const double &T){
+
+  return 2501000-2361*T ; // latent heat vaporization in J.kg-1
+  // from Annex 3 equation 3-1 in Allen, R. G., Pereira, L. S., Raes, D., & Smith, M. (1998).
+  // Crop evapotranspiration - Guidelines for computing crop water requirements.
+  // FAO Irrigation and drainage Paper 56. http://www.fao.org/3/x0490e/x0490e00.htm
+};
+
 
 /*Calculates air emissivity using Swinbank(1963) empirical formula with Air Temperature in Celsius*/
 extern double AirEmissivity(const double &AirTemperature);
@@ -72,9 +81,10 @@ extern double AirEmissivity(const double &AirTemperature);
 /*calculates the vapor pressure for a given temperature.
 T in C and returns vapor pressure in kPa*/
 extern double SatVaporPressure(const double &T);
-inline double PsychrometricConst(const double &P, const double &z){ //psychrometric constant air pressure P in Pa
+inline double PsychrometricConst(const double &P, const double &z, const double &T){ //psychrometric constant air pressure P in Pa
 	//adjust P for elevation as per Allen FAO
 	double Pz = P * powl( ( 293-0.0065*z )/293, 5.26 );
+	double lat_heat_vap = LatHeatVap(T);
 	return spec_heat_air * Pz / (lat_heat_vap * 0.622); // P in Pa and psychrometric constant in Pa C-1
 }; //psychrometric constant air pressure P in Pa
 

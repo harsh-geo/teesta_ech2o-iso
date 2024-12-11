@@ -46,7 +46,7 @@ double Forest::LatHeatCanopy(Basin &bas, Atmosphere &atm, double soilrelhumid, d
 	ea = SatVaporPressure(atm.getTemperature()->matrix[row][col]) * atm.getRelativeHumidty()->matrix[row][col]; 
 	
 	z = bas.getDEM()->matrix[row][col];
-	gamma = PsychrometricConst(101325,z); // replace with Pressure when implemented
+	gamma = PsychrometricConst(101325,z,atm.getTemperature()->matrix[row][col]);  // replace with Pressure when implemented
 
 	return (1/(ra * gamma)) * airdens * spec_heat_air *(ea - es);
 
