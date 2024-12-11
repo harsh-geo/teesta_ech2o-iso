@@ -40,7 +40,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 					 REAL8 airTp, REAL8 airRH, REAL8 fA, REAL8 fB, REAL8 fC,
 					 REAL8 LAI, REAL8 albedo, REAL8 emissivity, REAL8 BeerK,
 					 REAL8 lwp_low, REAL8 lwp_high, REAL8 gamma, REAL8 leavesurfRH,
-					 REAL8 &evap_a, REAL8 &transp_a, REAL8 &lambda,
+					 REAL8 &evap_a, REAL8 &transp_a,
 					 REAL8 &LET, REAL8 &LE, REAL8 &H, REAL8 &netR, REAL8 &Tc, REAL8 &gc,
 					 UINT4 l, REAL8 p, UINT4 s, UINT4 r, UINT4 c) {
 
@@ -52,8 +52,10 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
   REAL8 dt = ctrl.dt;
   REAL8 temp = 0;
   REAL8 rho_a; //density of air
+  REAL8 lambda; // latent heat in ET (J.kg-1)
   REAL8 es, ea; // saturated vapor pressure
   REAL8 desdTs; // derivative of saturation vapor pressure function with respect to Ts
+  REAL8 lat_heat_vap ; // latent heat of vaporization (J.kg-1)
 
   REAL8 ra_t; //resistance to transpiration ra_t = ra + 1/gc
 
@@ -73,6 +75,7 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
 
   rho_a = AirDensity(airTp); //kgm-3
   ea = SatVaporPressure(airTp) * airRH;
+  lat_heat_vap = LatHeatVap(airTp); // J.kg-1
 
   // === System to solve the canopy-level energy balance
 

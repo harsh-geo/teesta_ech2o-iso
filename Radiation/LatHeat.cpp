@@ -42,7 +42,7 @@ double Basin::LatHeat(Atmosphere &atm, double beta, double ra, double rs, double
   es = SatVaporPressure(Ts); //vapor pressure at temp Ts in Pa
   ea = SatVaporPressure(atm.getTemperature()->matrix[row][col]) * atm.getRelativeHumidty()->matrix[row][col]; //vapor pressure at air temp in Pa
   z = _DEM->matrix[row][col];
-  gamma = PsychrometricConst(101325, z); //todo: replace with Pressure when implemented
+  gamma = PsychrometricConst(101325, z, atm.getTemperature()->matrix[row][col]); //todo: replace with Pressure when implemented
   
   return
     (1/gamma) * (1/(ra + rs) + rc) * airdens * spec_heat_air * beta *(ea - es);

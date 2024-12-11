@@ -66,7 +66,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
   //REAL8 f1, f2, f3; //root fractions
   //REAL8 f1n ,f2n, f3n;  // "effective" root fraction using 95% rooting depth (rootdepth)
 
-  REAL8 lambda = lat_heat_vap;
+  REAL8 lambda, lat_heat_vap ; // J.kg-1
   REAL8 ra_t; //resistance to transpiration ra_t = ra + 1/gc
   REAL8 LET = 0 ; //latent heat of transpiration from each layer
   REAL8 CanStor = 0;
@@ -119,8 +119,6 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
   REAL8 evap2_a = 0;
   REAL8 evap3_a = 0;
   // (and if f2 and f3 >0)
-  REAL8 lambda2 = lat_heat_vap;
-  REAL8 lambda3 = lat_heat_vap;
   REAL8 LET2 = 0;
   REAL8 LET3 = 0;
   REAL8 LE2 = 0;
@@ -171,8 +169,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
     airTp = atm.getTemperature()->matrix[r][c];
     rho_a = AirDensity(airTp); //kgm-3
+    lat_heat_vap = LatHeatVap(airTp); // J.kg-1
+    
     z = bas.getDEM()->matrix[r][c];
-    gamma = PsychrometricConst(101325, z);
+    gamma = PsychrometricConst(101325, z, airTp);
     airRH = atm.getRelativeHumidty()->matrix[r][c];
 
     ea = SatVaporPressure(airTp) * airRH;
@@ -274,7 +274,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 				   airTp, airRH, fA, fB, fC,
 				   LAI, albedo, emissivity, BeerK,
 				   lwp_low, lwp_high, gamma, leavesurfRH,
-				   evap_a, transp_a, lambda, LET, LE, H_a, netR_a, Tc, gc,
+				   evap_a, transp_a, LET, LE, H_a, netR_a, Tc, gc,
 				   0, p, s, r, c) ;
 
 	//
@@ -312,7 +312,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     				   airTp, airRH, fA, fB, fC,
     				   LAI, albedo, emissivity, BeerK,
     				   lwp_low, lwp_high, gamma, leavesurfRH,
-    				   evap1_a, transp_a, lambda, LET, LE, H, NR, Tc, gc,
+    				   evap1_a, transp_a, LET, LE, H, NR, Tc, gc,
     				   1, p, s, r, c) ;
 
     	if(rootdepth > d1){
@@ -344,7 +344,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     				     airTp, airRH, fA, fB, fC,
     				     LAI, albedo, emissivity, BeerK,
     				     lwp_low, lwp_high, gamma, leavesurfRH,
-    				     evap2_a, transp2_a, lambda2, LET2, LE2, H2, NR2, Tc2, gc2,
+    				     evap2_a, transp2_a, LET2, LE2, H2, NR2, Tc2, gc2,
     				     2, p, s, r, c) ;
     	}
 
@@ -372,11 +372,11 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
     	  NoSperryEnergyWaterBalance(bas, atm, ctrl,
     				     rootdepth, Sold3, denom3, RWUmax,
-    				     psiae2, bclambda2, ra,
+    				     psiae3, bclambda3, ra,
     				     airTp, airRH, fA, fB, fC,
     				     LAI, albedo, emissivity, BeerK,
     				     lwp_low, lwp_high, gamma, leavesurfRH,
-    				     evap3_a, transp3_a, lambda3, LET3, LE3, H3, NR3, Tc3, gc3,
+    				     evap3_a, transp3_a, LET3, LE3, H3, NR3, Tc3, gc3,
     				     3, p, s, r, c) ;
     	}
 
@@ -396,7 +396,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
     	// Evap - Latent heat conversion: weighted average (for lack of
     	// a more consistnet solution)
-    	lambda = f1*lambda + f2*lambda2 + f3*lambda3;
+    	// lambda = f1*lambda + f2*lambda2 + f3*lambda3;
 
     	// Update canopy storage
     	DelCanStor -= evap_a * ctrl.dt; // stored for cross-species update

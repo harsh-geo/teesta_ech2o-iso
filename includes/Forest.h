@@ -107,7 +107,7 @@ public:
 				   REAL8 airTP, REAL8 airRH, REAL8 fA, REAL8 fB, REAL8 fC,
 				   REAL8 LAI, REAL8 albedo, REAL8 emissivity, REAL8 BeerK,
 				   REAL8 lwp_low, REAL8 lwp_high, REAL8 gamma, REAL8 leavesurfRH,
-				   REAL8 &evap_a, REAL8 &transp_a, REAL8 &lambda,
+				   REAL8 &evap_a, REAL8 &transp_a,// REAL8 &lambda,
 				   REAL8 &LET, REAL8 &LE, REAL8 &H, REAL8 &netR, REAL8 &Tc, REAL8 &gc,
 				   UINT4 l, REAL8 p, UINT4 s, UINT4 r, UINT4 c);
   int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor, REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
