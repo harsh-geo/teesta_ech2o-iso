@@ -76,7 +76,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 wind; //wind speed
   REAL8 treeheight;
 
-  REAL8 nr, le, sens, grndh, snowh, mltht, etc;
+  REAL8 nr, le, sens, grndh, snowh, mltht, etc, RHpores;
 
   UINT4 nsp;
   REAL8 p;//fraction of species s
@@ -110,7 +110,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   private(r, c, ra, rs, Ts, Tsold, Tdold, LAI, BeersK, Temp_can, emis_can, \
     evap, infcap, accinf, theta, theta2, theta3, ponding, fSchan, leak, \
     gw1, gw2, gw3, za, z0u, zdu, z0o, zdo, wind, treeheight,			\
-    nr, le, sens, grndh, snowh, mltht, p, etc,			\
+    nr, le, sens, grndh, snowh, mltht, RHpores, p, etc,			\
     d1, d2, d3, fc1, fc2, fc3) //shared(ctrl, atm, nsp, dt)
     {
       //thre = omp_get_num_threads();
@@ -161,6 +161,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         Tsold = 0;
         Tdold = 0;
         BeersK = 0;
+        RHpores = 0 ;
 
         // Infiltration (+ percolation if exceeds porosity)
         //surface water at time t
@@ -255,7 +256,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
           SolveSurfaceEnergyBalance(atm, ctrl, trck, ra, rs, 0.0, BeersK, LAI,
             emis_can, Temp_can, nr, le, sens, grndh, snowh, mltht,
-            Tsold, evap, ponding, theta, Ts, Tdold, p, r, c, s);
+            Tsold, evap, ponding, theta, Ts, Tdold, RHpores, p, r, c, s);
 
           _Evaporation->matrix[r][c] += evap; //evaporation at t=t+1 (weighted by p)
           _EvaporationS_all->matrix[r][c] += evap; //soil evaporation at t=t+1 (weighted by p)
@@ -285,6 +286,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         _Temp_s_old->matrix[r][c] = Tsold;
         _Temp_s->matrix[r][c] = Tsold; //
         _Temp_d->matrix[r][c] = Tdold;
+        _porerelhum1->matrix[r][c] = RHpores;
 
         // Update surface pool
         _ponding->matrix[r][c] += SnowOutput(atm, ctrl, trck, mltht, r, c);

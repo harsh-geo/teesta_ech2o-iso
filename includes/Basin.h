@@ -118,6 +118,7 @@ class Basin {
   grid *_IsSaturated; // Saturated locations
   grid *_IsSnow; // Snow-covered pixels
   grid *_soilmoist1; // average volumetric soil moisture over layer 1 or over entire soil profile
+  grid *_porerelhum1; // average relative humidity in the iar of soil pores (layer 1)
   grid *_soilmoist2; //average volumetric soil moisture of the second soil layer
   grid *_soilmoist3; //average volumetric soil moisture of the bottom soil layer
   grid *_soilmoist_12; //average volumetric soil moisture of the two upper layers
@@ -317,7 +318,7 @@ class Basin {
 				REAL8 ra,	REAL8 rs, REAL8 rc, REAL8 Kbeers, REAL8 lai, REAL8 emis_can,
 				REAL8 Temp_can, REAL8 &nrad, REAL8 &latheat, REAL8 &sensheat,
 				REAL8 &grndheat, REAL8 &snowheat, REAL8 &meltheat, REAL8 &Tsold,
-				REAL8 &etp, REAL8 &pond, REAL8 &theta, REAL8 &Ts1, REAL8 &Tdold,
+				REAL8 &etp, REAL8 &pond, REAL8 &theta, REAL8 &Ts1, REAL8 &Tdold, REAL8 &RHpores,
 				REAL8 p, UINT4 r, UINT4 c, UINT4 s);
 
   //This functions updates soil moisture by solving the local soil water balance
@@ -522,6 +523,9 @@ public:
   }
   grid *getSoilMoist1() const {
     return _soilmoist1;
+  }
+  grid *getPoreRelHum1() const {
+    return _porerelhum1;
   }
   grid *getSoilMoist2() const {
     return _soilmoist2;

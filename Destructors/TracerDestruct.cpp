@@ -32,6 +32,8 @@
 
 Tracer::~Tracer(){
 
+	if(_air)
+		delete(_air);
 	if(_canopy_sum)
 		delete(_canopy_sum);
   if(_snowpack)

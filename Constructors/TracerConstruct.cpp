@@ -34,6 +34,7 @@ Tracer::Tracer(){
 
   // Construct NULL pointer in case the object is not fully constructed
   // (avoids memory leak)
+  _air = NULL ;
   _canopy_sum = NULL;
   _snowpack = NULL;
   _snowmelt = NULL;

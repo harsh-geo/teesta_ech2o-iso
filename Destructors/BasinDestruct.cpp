@@ -132,6 +132,8 @@ Basin::~Basin(){
     delete _infilt_cap;
   if(_soilmoist1)
     delete _soilmoist1;
+  if(_porerelhum1)
+    delete _porerelhum1;
   if(_soildepth)
     delete _soildepth;
   if(_depth_layer1)

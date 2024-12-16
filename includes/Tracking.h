@@ -111,7 +111,7 @@ class Tracking {
   int Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
 		 REAL8 V_old, REAL8 V_new, REAL8 &theta,
 		 REAL8 &di_old, REAL8 &di_new, REAL8 &di_evap,
-		 REAL8 &Ts, int r, int c, int iso);
+		 REAL8 &Ts, int r, int c, int k);
 
   // Age increment at end of time step
   int IncrementAge(Basin &bsn, Control &ctrl, int k);
@@ -149,6 +149,9 @@ class Tracking {
   //grid *getd2Hprecip() const {
   //  return _d2Hprecip;
   //}
+  grid *getairTracers(UINT4 n) const {
+    return _tracers[n]._air;
+  }
   grid *getcanopyTracers_sum(UINT4 n) const {
     return _tracers[n]._canopy_sum;
   }

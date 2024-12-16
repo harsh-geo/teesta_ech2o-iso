@@ -33,7 +33,7 @@
 int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			 REAL8 V_old, REAL8 V_new, REAL8 &beta,
 			 REAL8 &di_old, REAL8 &di_new, REAL8 &di_evap,
-			 REAL8 &Ts, int r, int c, int iso){
+			 REAL8 &Ts, int r, int c, int k){
 
   REAL8 Ta = atm.getTemperature()->matrix[r][c] + 273.15 ; // Air temperature (K)
   REAL8 ha = atm.getRelativeHumidty()->matrix[r][c]; // Atmospheric relative humidity (fraction)
@@ -47,12 +47,18 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
   REAL8 eps_p; // equilibrium isotope fractionation factor (per mil)
   REAL8 eps_k = 0; // kinetic isotope fractionation factor (per mil)
   REAL8 eps; // total isotope fractionation factor (per mil)
-  REAL8 di_atm = 0; // Isotopic signatures (permil)
+  REAL8 di_air = 0; // Isotopic signatures (permil)
   REAL8 di_s; // Limiting isotopic composition (per mil)
   REAL8 m; // Calculation factor (-)
   REAL8 n; // Parameter translating dominant water transport mode (-)
   REAL8 th_r, th_s, psiae, bclambda;
   REAL8 d1 = bsn.getSoilDepth1()->matrix[r][c];
+
+  int iso = -1 ; // isotopes type (2H or 18O)
+  if(_TracerList[k] == "2H")
+    iso = 0 ;
+  if(_TracerList[k] == "18O")
+    iso = 1 ;
 
   // Corrected relative humidity at the surface
   ha_p = ha*ea_s/es_s;
@@ -88,11 +94,28 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
   // Skrzypek et al. (2015)
   eps_p = (1 - 1/alpha_p)*1000;
 
-  // (Gat, 1995) + (Gibson and Reid, 2014)
-  if(iso == 0) // deuterium
-    di_atm = (atm.getd2Hprecip()->matrix[r][c] - eps_p)/ alpha_p;
-  else if(iso ==1) // oxygen 18
-    di_atm = (atm.getd18Oprecip()->matrix[r][c] - eps_p)/ alpha_p;
+  // Stable isotope composition of the ambient air
+  if(ctrl.toggle_dair == 0){ 
+    // Derived from the precipitation - (Gat, 1995) + (Gibson and Reid, 2014)
+    if(iso == 0) // deuterium
+      di_air = (atm.getd2Hprecip()->matrix[r][c] - eps_p)/ alpha_p;
+    else if(iso ==1) // oxygen 18
+      di_air = (atm.getd18Oprecip()->matrix[r][c] - eps_p)/ alpha_p;    
+  } else if (ctrl.toggle_dair == 1){
+    // From forcing file(s)
+    if(iso == 0) // deuterium
+      di_air = atm.getd2Hair()->matrix[r][c];
+    else if(iso ==1) // oxygen 18
+      di_air = atm.getd18Oair()->matrix[r][c];  
+  } else {
+    std::cout << "Wrong option for retrieveing ambient air isotopic composition. Please verify the configuration file" << std::endl;
+    exit(EXIT_FAILURE);
+  }
+
+  // Store for output if needed (it may assigned several time
+  // if there is several cover fraction, but OK since it only
+  // depends on air temp -Ta- unchanging during time step)
+  _tracers[k]._air->matrix[r][c] = di_air ;
 
   // Water transport mode: from diffusive (=1, dry soil) to turbulent (=0.5, water body)
   if(ctrl.toggle_n == 0) {
@@ -134,7 +157,7 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
   // Gibson and Reid (2010)
   eps = hs*eps_p + eps_k;
   // (Gat and Levy, 1978) + (Gat, 1981)
-  di_s = (ha_p*di_atm + eps) / (ha_p - eps/1000);
+  di_s = (ha_p*di_air + eps) / (ha_p - eps/1000);
   // (Welhan and Fritz, 1977) + (Allison and Leaney, 1982)
   m = (ha_p - eps/1000) / (hs - ha_p + eps_k/1000);
   // ----------------------------------------------------------
@@ -147,7 +170,7 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
   di_new = di_s - (di_s - di_old) * powl(f,m);
 
   // Isotopic signature of evaporated water
-  di_evap = std::max<double>(-1000,(hs*alpha_p*di_new - ha_p*di_atm - eps)/ (hs - ha_p + eps_k/1000));
+  di_evap = std::max<double>(-1000,(hs*alpha_p*di_new - ha_p*di_air - eps)/ (hs - ha_p + eps_k/1000));
 
   // if(abs(di_new)>100 or abs(di_evap)>1e3)
   //    cout << r << " " << c << "| iso:" << iso << "| evapS:" << V_old-V_new << "| disoil_new:" << di_new << "|di_old:" << di_old <<

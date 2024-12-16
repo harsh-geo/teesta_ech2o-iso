@@ -43,6 +43,7 @@ int Control::ReadConfigTrck(string confilename,
 {
 
   int Ntrc = 0;
+  
   vector<string> AllTrc = {"2H","18O","Cl","Age","fMelt",
                   "fGWlat","fGWlat1","fGWlat2","fGWlat3",
                   "fGWseep","fGWseep1","fGWseep2","fGWseep3"};
@@ -67,6 +68,7 @@ int Control::ReadConfigTrck(string confilename,
     sw_fGWseep2 = ConfigTrck.read<bool>("water_fGWseep2"); // fraction of water that once seeped from L2
     sw_fGWseep3 = ConfigTrck.read<bool>("water_fGWseep3");// fraction of water that once seeped from L3
 
+    // Number of tracers considered
     Ntrc = sw_2H + sw_18O + sw_Cl + sw_Age + sw_fMelt +
       sw_fGWlat + sw_fGWlat1 + sw_fGWlat2 + sw_fGWlat3 +
       sw_fGWseep + sw_fGWseep1 + sw_fGWseep2 + sw_fGWseep3 ;
@@ -76,10 +78,12 @@ int Control::ReadConfigTrck(string confilename,
     // Two-pore domain option (experimental)
     sw_TPD = ConfigTrck.read<bool>("water_two-pore_domain");
 
+    toggle_hs = toggle_n = toggle_ek = toggle_dair = 0; // in case
     if(sw_frac){
       toggle_hs = ConfigTrck.read<bool>("Fractionation_surface_relhum");
       toggle_n = ConfigTrck.read<bool>("Fractionation_turbulent_factor");
       toggle_ek = ConfigTrck.read<bool>("Fractionation_kinetic_diffusion");
+      toggle_dair = ConfigTrck.read<bool>("Signature_air_moisture");
     }
 
     toggle_mix = ConfigTrck.read<int>("Mixing_mode");
@@ -111,6 +115,9 @@ int Control::ReadConfigTrck(string confilename,
       if(AllTrc[k] == "2H" && sw_2H){
         // Precipitation input
         ConfigTrck.readInto(fn_d2H_precip, "d2H_precip");
+        // Ambient air moisture input 
+        if(sw_frac == 1)
+          ConfigTrck.readInto(fn_d2H_air, "d2H_air");
         // Initial values
         //ConfigTrck.readInto(fn_d2Hcanopy, "init_d2H_canopy");
         ConfigTrck.readInto(fn_d2H_snowpack, "init_d2H_snowpack");
@@ -128,6 +135,9 @@ int Control::ReadConfigTrck(string confilename,
       if(AllTrc[k] == "18O" && sw_18O){
         // Precipitation input
         ConfigTrck.readInto(fn_d18O_precip, "d18O_precip");
+        // Ambient air moisture input 
+        if(sw_frac == 1)
+          ConfigTrck.readInto(fn_d18O_air, "d18O_air");
         // Initial values
         //ConfigTrck.readInto(fn_d18Ocanopy, "init_d18O_canopy");
         ConfigTrck.readInto(fn_d18O_snowpack, "init_d18O_snowpack");
@@ -321,6 +331,12 @@ int Control::ReadConfigTrck(string confilename,
         else
           Rep_Trc_precip.push_back(false);
 
+        // Ambient air: only relevant for isotopes and Cl
+        if(nameTrc == "d2H" || nameTrc == "d18O")
+          Rep_Trc_air.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_air"));
+        else
+          Rep_Trc_air.push_back(false);
+
         // canopy /snow : only relevant for isotopes, Cl and age
         if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl" || nameTrc == "Age"){
           Rep_Trc_canopy.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_canopy"));
@@ -415,6 +431,12 @@ int Control::ReadConfigTrck(string confilename,
           RepTs_Trc_precip.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_precip"));
         else
           RepTs_Trc_precip.push_back(false);
+
+        // Ambient air: only relevant for isotopes and Cl
+        if(nameTrc == "d2H" || nameTrc == "d18O")
+          RepTs_Trc_air.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_air"));
+        else
+          RepTs_Trc_air.push_back(false);
 
         // canopy /snow : only relevant for isotopes, Cl and age
         if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl" || nameTrc == "Age"){

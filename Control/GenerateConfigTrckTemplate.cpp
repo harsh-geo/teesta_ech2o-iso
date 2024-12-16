@@ -94,15 +94,25 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# 0--> Di/D = 0.9757 (2H) and 0.9727 (18O), from Merlivat (1965)" << endl;
     ofOut << "# 1--> Di/D = 0.9877 (2H) and 0.9859 (18O), from Vogt (1976)" << endl;
     ofOut << "# 2--> Empirical model by Merlivat and Jouzel (1978)" << endl;
-    ofOut << "Fractionation_kinetic_diffusion = 1" << endl << endl ;
+    ofOut << "Fractionation_kinetic_diffusion = 1" << endl ;
+    ofOut << "# Method for retrieving isotopic signature of ambient air" << endl;
+    ofOut << "# 0--> From precipitation, assuming isotopic equilibrium (Gat, 1995; Gibson and Reid, 2014)" << endl;
+    ofOut << "# 1--> From specific forcing file (see d*_air keywords below)" << endl;
+    ofOut << "Signature_air_moisture = 0" << endl << endl ;
 
     ofOut << "# -- Inputs files (only necessary if the corresponding switch is =1)" << endl;
     ofOut << "#" << endl;
     ofOut << "# Climate input for isotopes" << endl;
     ofOut << "# bin files to be contained in folder pointed by Clim_Maps_Folder (see main config file)" << endl;
+    ofOut << "# Precipitation signatures" << endl ;
     ofOut << "d2H_precip = d2H.bin" << endl;
     ofOut << "d18O_precip = d18O.bin" << endl;
     ofOut << "cCl_precip = cCl.bin" << endl;
+    ofOut << "#" << endl;
+    ofOut << "# Isotopic signature of ambient air moisture (if evaporation fractionation activated," << endl ;
+    ofOut << "# (and not calculated from precipitation signature - related option above = 1)" << endl ;
+    ofOut << "d2H_air = d2H.bin" << endl;
+    ofOut << "d18O_air = d18O.bin" << endl;
     ofOut << "#" << endl;
     ofOut << "# Domain (where value != NA) where water ages, in order to track transit / residence" << endl;
     ofOut << "# times there only (precipitation / lateral inputs have both age zero)" << endl;
@@ -211,6 +221,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_Frac_MobileWater_Up = 0" << endl << endl ;
 
     ofOut << "Rep_d2H_precip = 0" << endl;
+    ofOut << "Rep_d2H_air = 0" << endl;
     ofOut << "Rep_d2H_canopy = 0" << endl;
     ofOut << "Rep_d2H_canopy_sum = 0" << endl;
     ofOut << "Rep_d2H_snowpack = 0" << endl;
@@ -241,6 +252,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d2H_soil2_TightlyBound = 0" << endl << endl ;
 
     ofOut << "Rep_d18O_precip = 0" << endl;
+    ofOut << "Rep_d18O_air = 0" << endl;
     ofOut << "Rep_d18O_canopy = 0" << endl;
     ofOut << "Rep_d18O_canopy_sum = 0" << endl;
     ofOut << "Rep_d18O_snowpack = 0" << endl;
@@ -482,6 +494,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_Frac_MobileWater_Up = 0" << endl << endl;
 
     ofOut << "Ts_d2H_precip = 0" << endl;
+    ofOut << "Ts_d2H_air = 0" << endl;
     ofOut << "Ts_d2H_canopy = 0" << endl;
     ofOut << "Ts_d2H_canopy_sum = 0" << endl;
     ofOut << "Ts_d2H_snowpack = 0" << endl;
@@ -512,6 +525,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d2H_soil2_TightlyBound = 0" << endl << endl ;
 
     ofOut << "Ts_d18O_precip = 0" << endl;
+    ofOut << "Ts_d18O_air = 0" << endl;
     ofOut << "Ts_d18O_canopy = 0" << endl;
     ofOut << "Ts_d18O_canopy_sum = 0" << endl;
     ofOut << "Ts_d18O_snowpack = 0" << endl;

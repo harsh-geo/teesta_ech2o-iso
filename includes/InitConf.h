@@ -219,6 +219,7 @@ struct Control{
   bool Rep_Soil_Water_Content_Average;
   bool Rep_Soil_Water_Content_12;
   bool Rep_Soil_Water_Content_L1;
+  bool Rep_Pore_Rel_Humidity_L1;
   bool Rep_Soil_Water_Content_L2;
   bool Rep_Soil_Water_Content_L3;
   bool Rep_WaterTableDepth;
@@ -371,6 +372,7 @@ struct Control{
   bool RepTs_Soil_Water_Content_Average;
   bool RepTs_Soil_Water_Content_12;
   bool RepTs_Soil_Water_Content_L1;
+  bool RepTs_Pore_Rel_Humidity_L1;
   bool RepTs_Soil_Water_Content_L2;
   bool RepTs_Soil_Water_Content_L3;
   bool RepTs_WaterTableDepth;
@@ -491,6 +493,7 @@ struct Control{
   int toggle_hs; // toggle to choose which surface relative humidity for fractionation: 0->hs=1, 1->Lee&Pielke 1992, 2->Soderberg 2012
   int toggle_n; // toggle to choose how the turbulent factor is calculated for kinetic fractionation: 0->n=1, 1->follows Mathieu and Bariac 1996
   int toggle_ek; // choose how kinetic fractio. factor is calculated: 0=Merlivat, 1=Vogt, 2=Merlivat & Jouzel
+  int toggle_dair; // choose how ambient air signature is retried: 0=from precip, 1=from direct forcing values
   int toggle_mix; // choose how input+output mixing is done:
   // 0->immediate mixing without volume change with output, (Vag=V(t), Cag=C(t+1))
   // 1->using average "useful" volume (still without sotrage limit if Fin or Fout >> Vt, Vt+1):
@@ -505,6 +508,7 @@ struct Control{
 
   /* input maps for initial values*/
   string fn_d2H_precip; // deuterium signature in precipitations (d2H, per mil)
+  string fn_d2H_air; // deuterium signature in ambient air (for fractionation) (d2H, per mil)
   //string fn_d2Hcanopy;
   string fn_d2H_snowpack;
   string fn_d2H_surface;
@@ -514,6 +518,7 @@ struct Control{
   //string fn_d2Hgroundwater;
 
   string fn_d18O_precip; // O eighteen signature in precipitations (d18O, per mil)
+  string fn_d18O_air; // 18O signature in ambient air (for fractionation) (d18O, per mil)
   //string fn_d18Ocanopy;
   string fn_d18O_snowpack;
   string fn_d18O_surface;
@@ -601,6 +606,7 @@ struct Control{
   bool Rep_Frac_MW12;
 
   vector<bool> Rep_Trc_precip;
+  vector<bool> Rep_Trc_air;
   vector<bool> Rep_Trc_canopy;
   vector<bool> Rep_Trc_canopy_sum;
   vector<bool> Rep_Trc_snowpack;
@@ -638,6 +644,7 @@ struct Control{
   bool RepTs_Frac_MW12;
 
   vector<bool> RepTs_Trc_precip;
+  vector<bool> RepTs_Trc_air;
   vector<bool> RepTs_Trc_canopy;
   vector<bool> RepTs_Trc_canopy_sum;
   vector<bool> RepTs_Trc_snowpack;

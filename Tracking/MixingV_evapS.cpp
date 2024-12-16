@@ -59,27 +59,19 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
   double C_old = 0;
 
-	int iso = -1 ; // isotopes type (2H or 18O)
-
 	// loop on _tracers --------------------------------------------
 	for (unsigned int k = 0; k < _Ntrc; k++){
 
 		// One-pore option: L1-averaged values
 		if(!ctrl.sw_TPD) {
 
-			// Fraction (2H and 18O)
+			// Fractionation (2H and 18O)
 			// Safeguard with minimum E value to avoid diverging d_evap values
 			if(_TracerList[k] == "2H" || _TracerList[k] == "18O"){
 
 				if(ctrl.sw_frac && V_new/V_old <0.999) {
-
-					if(_TracerList[k] == "2H")
-						iso = 0 ;
-					if(_TracerList[k] == "18O")
-						iso = 1 ;
-
 					Frac_Esoil(atm, bsn, ctrl, V_old, V_new, beta,
-			 			_tracers[k]._soilL1->matrix[r][c], d_new, d_evap, Ts, r, c, iso);
+			 			_tracers[k]._soilL1->matrix[r][c], d_new, d_evap, Ts, r, c, k);
 					Trc_evap.push_back(d_evap) ;
 					_tracers[k]._soilL1->matrix[r][c] = d_new;
 
@@ -122,13 +114,8 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
     	if(ctrl.sw_frac && V_new/V_old <0.999 &&
 					(_TracerList[k] == "2H" || _TracerList[k] == "18O")) {
 
-				if(_TracerList[k] == "2H")
-					iso = 0 ;
-				if(_TracerList[k] == "18O")
-					iso = 1 ;
-
 				Frac_Esoil(atm, bsn, ctrl, V_TBold, V_TBnew, beta,
-					_tracers[k]._soilTB1->matrix[r][c], d_new, d_TBevap, Ts, r, c, iso);
+					_tracers[k]._soilTB1->matrix[r][c], d_new, d_TBevap, Ts, r, c, k);
 
 				if(abs(d_new)>100)
 					cout << r << " " << c << " " << _TracerList[k] <<
@@ -140,7 +127,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 				 // Mobile water
 				 if(V_MWold > RNDOFFERR){
 				   Frac_Esoil(atm, bsn, ctrl, V_MWold, V_MWnew, beta,
-				      _tracers[k]._soilMW1->matrix[r][c], d_new, d_MWevap, Ts, r, c, iso);
+				      _tracers[k]._soilMW1->matrix[r][c], d_new, d_MWevap, Ts, r, c, k);
 
 				  if(abs(d_new)>100)
 				      cout << r << " " << c << " " << _TracerList[k] <<

@@ -60,6 +60,10 @@ Atmosphere::~Atmosphere(){
 		delete _d18Oprecip;
 	if(_cClprecip)
 		delete _cClprecip;
+	if(_d2Hair)
+		delete _d2Hair;
+	if(_d18Oair)
+		delete _d18Oair;
 
 
 	if(ifLdown.is_open())
@@ -84,5 +88,9 @@ Atmosphere::~Atmosphere(){
 		ifd18Oprecip.close();
 	if(ifcClprecip.is_open())
 	  ifcClprecip.close();
+	if(ifd2Hair.is_open())
+		ifd2Hair.close();
+	if(ifd18Oair.is_open())
+		ifd18Oair.close();
 		
 }

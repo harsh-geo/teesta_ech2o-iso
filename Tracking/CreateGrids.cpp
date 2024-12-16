@@ -34,6 +34,7 @@
 
    try{
       /*state variables initialized with the base map*/
+      _air = new grid (*base);
       _canopy_sum = new grid (*base);
       _snowpack = new grid (*base);
       _snowmelt = new grid (*base);

@@ -107,6 +107,8 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getSoilMoist_12(), "SWCup", oControl->current_ts_count);
   if(oControl->Rep_Soil_Water_Content_L1)
     WriteMapSeries(oBasin->getSoilMoist1(), "SWC1_", oControl->current_ts_count);
+  if(oControl->RepTs_Pore_Rel_Humidity_L1)
+    WriteMapSeries(oBasin->getPoreRelHum1(), "RHL1", oControl->current_ts_count);
   if(oControl->Rep_Soil_Water_Content_L2)
     WriteMapSeries(oBasin->getSoilMoist2(), "SWC2_", oControl->current_ts_count);
   if(oControl->Rep_Soil_Water_Content_L3)
@@ -323,9 +325,9 @@ if(oControl->Rep_TranspiL3acc)
       if(nameTrc == "Cl")
         nameTrc = "cCl" ;
       if(nameTrc == "fMelt")
-	nameTrc = "fM" ;
+	      nameTrc = "fM" ;
       if(nameTrc == "fGWlat")
-	nameTrc = "fG";
+	      nameTrc = "fG";
 
       if(oControl->Rep_Trc_precip[k]){
         if(nameTrc == "d2H")
@@ -335,6 +337,8 @@ if(oControl->Rep_TranspiL3acc)
         if(nameTrc == "cCl")
           WriteMapSeries(oAtmosphere->getcClprecip(), nameTrc+"pcp", oControl->current_ts_count);
       }
+      if(oControl->Rep_Trc_air[k])
+        WriteMapSeries(oTracking->getairTracers(k), nameTrc+"air", oControl->current_ts_count);
       if(oControl->Rep_Trc_canopy_sum[k])
         WriteMapSeries(oTracking->getcanopyTracers_sum(k), nameTrc+"cnp", oControl->current_ts_count);
       if(oControl->Rep_Trc_snowpack[k])
@@ -735,6 +739,13 @@ int Report2Ts(){
     oReport->ReportTimeSeries(oBasin->getSoilMoist1(),
 			      oControl->path_ResultsFolder + "SoilMoistureL1.tab",
 			      oControl->current_ts_count);
+  }
+  if(oControl->RepTs_Pore_Rel_Humidity_L1){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "PoreRelHumid_L1.tab");
+    oReport->ReportTimeSeries(oBasin->getPoreRelHum1(),
+            oControl->path_ResultsFolder + "PoreRelHumid_L1.tab",
+            oControl->current_ts_count);
   }
   if(oControl->RepTs_Soil_Water_Content_L2){
     if(oControl->GetTimeStep() <= oControl->report_times)
@@ -1245,7 +1256,7 @@ int Report2Ts(){
         nameTrc = "cCl" ;
 
       // precip: case by case, for physical tracers
-      if(oControl->Rep_Trc_precip[k]){
+      if(oControl->RepTs_Trc_precip[k]){
         if(oControl->GetTimeStep() <= oControl->report_times)
           oReport->RenameFile(oControl->path_ResultsFolder + nameTrc+"_precip.tab");
         if(nameTrc == "d2H")
@@ -1257,6 +1268,14 @@ int Report2Ts(){
         if(nameTrc == "cCl")
           oReport->ReportTimeSeries(oAtmosphere->getcClprecip(),
             oControl->path_ResultsFolder+"cCl_precip.tab", oControl->current_ts_count);
+      }
+
+      // ambient air moisture (only happens for d2H and d18O, in practice)
+      if(oControl->RepTs_Trc_air[k]){
+        if(oControl->GetTimeStep() <= oControl->report_times)
+          oReport->RenameFile(oControl->path_ResultsFolder + nameTrc+"_air.tab");
+        oReport->ReportTimeSeries(oTracking->getairTracers(k),
+            oControl->path_ResultsFolder+nameTrc+"_air.tab", oControl->current_ts_count);
       }
 
   //-----------------------------------------------------------------------------

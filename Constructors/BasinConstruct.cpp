@@ -200,6 +200,7 @@ Basin::Basin(Control &ctrl)
     _Disch_old =  new grid(ctrl.path_BasinFolder + ctrl.fn_streamflow, ctrl.MapType);  //initial soil temperature C
 
     /*state variables initialized with the base map*/
+    _porerelhum1 = new grid(*_DEM);
     _catcharea = new grid(*_DEM);
     _fieldcapL1 = new grid(*_DEM);
     _fieldcapL2 = new grid(*_DEM);
@@ -559,6 +560,8 @@ if(_BClambdaL3)
 	delete _infilt_cap;
       if(_soilmoist1)
 	delete _soilmoist1;
+      if(_porerelhum1)
+  delete _porerelhum1;
       if(_soildepth)
 	delete _soildepth;
       if(_depth_layer1)

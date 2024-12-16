@@ -43,7 +43,7 @@ struct Tracer {
 
   //Spatial distribution of tracked signatures (d2H, d18O, age) in the compartments
 
-  grid *_precip;
+  grid *_air ; //*_precip ;
   // Canopy (avg over veg fractions)
   grid *_canopy_sum ;
   // Snow

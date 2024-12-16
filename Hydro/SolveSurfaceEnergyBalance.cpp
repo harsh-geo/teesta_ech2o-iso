@@ -52,6 +52,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 				     REAL8 &theta,
 				     REAL8 &Ts1,
 				     REAL8 &Tdold,
+             REAL8 &RHpores,
 				     REAL8 p,
 				     UINT4 r,
 				     UINT4 c,
@@ -201,6 +202,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   meltheat += MeltHeat(atm, ctrl, Ts1, h, MeltFac, r, c) * p;
   Tsold += Ts1 * p;
   Tdold += Td * p;
+  RHpores += (beta + (1-beta)*atm.getRelativeHumidty()->matrix[r][c]) * p ;
 
   lambda = Ts1 < 0 ? LatHeatVap(atm.getTemperature()->matrix[r][c]) + lat_heat_fus : \
     LatHeatVap(atm.getTemperature()->matrix[r][c]);
