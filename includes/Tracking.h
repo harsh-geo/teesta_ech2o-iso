@@ -59,6 +59,10 @@ class Tracking {
   // are water ages incremented. By default, it is the whole simulation domain
   grid *_AgeDomain ;
 
+  // Turbulent factor used for kinetic fractionation of isotope during evoparation
+  // can be set to 1 or a function of soil water content (Mathieu and Bariac, 1996)
+  grid *_TurbulentFactor ;
+
   //check maps mainly to make sure no nodata values are in the domain.
   void CheckMapsTrck(Control &ctrl, Basin &bsn);
 
@@ -143,6 +147,10 @@ class Tracking {
 
   vector<string> getTracerList() const {
     return _TracerList ;
+  }
+
+  grid *getTurbulentFactor() const {
+    return _TurbulentFactor;
   }
 
   // Getters of tracer signature (d2H, d18O, cCl, age, artifical...)

@@ -50,7 +50,7 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
   REAL8 di_air = 0; // Isotopic signatures (permil)
   REAL8 di_s; // Limiting isotopic composition (per mil)
   REAL8 m; // Calculation factor (-)
-  REAL8 n; // Parameter translating dominant water transport mode (-)
+  //REAL8 n; // Parameter translating dominant water transport mode (-)
   REAL8 th_r, th_s, psiae, bclambda;
   REAL8 d1 = bsn.getSoilDepth1()->matrix[r][c];
 
@@ -119,10 +119,10 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
   // Water transport mode: from diffusive (=1, dry soil) to turbulent (=0.5, water body)
   if(ctrl.toggle_n == 0) {
-    n = 1;
+    _TurbulentFactor->matrix[r][c] = 1;
   } else if (ctrl.toggle_n == 1) {
     // Mathieu and Bariac (1996) + Braud et al. (2005)
-    n = 1 - 0.5*(V_old/d1-bsn.getSoilMoistR1()->matrix[r][c])/
+    _TurbulentFactor->matrix[r][c] = 1 - 0.5*(V_old/d1-bsn.getSoilMoistR1()->matrix[r][c])/
       (bsn.getPorosityL1()->matrix[r][c]-bsn.getSoilMoistR1()->matrix[r][c]);
   } else {
     std::cout << "Wrong option in the soil fractionation n toggle switch. Please verify the configuration file" << std::endl;
@@ -133,16 +133,16 @@ int Tracking::Frac_Esoil(Atmosphere &atm, Basin &bsn, Control &ctrl,
   if(ctrl.toggle_ek == 0) {
     // Value of Di/D from Merlivat (1978)
     if(iso==0)
-      eps_k = (hs-ha_p)*(1-0.9757)*1000*n;
+      eps_k = (hs-ha_p)*(1-0.9757)*1000*_TurbulentFactor->matrix[r][c];
     else if(iso==1)
-      eps_k = (hs-ha_p)*(1-0.9727)*1000*n;
+      eps_k = (hs-ha_p)*(1-0.9727)*1000*_TurbulentFactor->matrix[r][c];
 
   } else if (ctrl.toggle_ek == 1) {
     // Value of Di/D from Vogt (1976)
     if(iso==0) // deuterium
-      eps_k = (hs-ha_p)*(1-0.9877)*1000*n;
+      eps_k = (hs-ha_p)*(1-0.9877)*1000*_TurbulentFactor->matrix[r][c];
     else if(iso==1) // oxygen 18
-      eps_k = (hs-ha_p)*(1-0.9859)*1000*n;
+      eps_k = (hs-ha_p)*(1-0.9859)*1000*_TurbulentFactor->matrix[r][c];
 
   } else if (ctrl.toggle_ek == 2) {
     REAL8 u = atm.getWindSpeed()->matrix[r][c]; // wind speed (m.s-1)

@@ -35,6 +35,9 @@ Tracking::~Tracking(){
   if (_AgeDomain)
     delete _AgeDomain;
 
+  if (_TurbulentFactor)
+    delete _TurbulentFactor;
+
 	if(_tracers)
 		delete[] _tracers;
 

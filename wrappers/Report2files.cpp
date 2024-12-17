@@ -1243,9 +1243,22 @@ int Report2Ts(){
 
     // Tracers contents
 
+    int rep_n = 0 ;
+
     for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
       nameTrc = oTracking->getTracerList()[k] ;
+
+      // If fraction activated with the turbulent factor from Mathie and Bariac, possible to report it
+      if(rep_n == 0 and (nameTrc == "2H" or nameTrc == "18O")) {
+        rep_n = 1 ;
+        if(oControl->GetTimeStep() <= oControl->report_times)
+          oReport->RenameFile(oControl->path_ResultsFolder + "IsoFractionation_TurbulentFactor.tab");
+        oReport->ReportTimeSeries(oTracking->getTurbulentFactor(),
+          oControl->path_ResultsFolder + "IsoFractionation_TurbulentFactor.tab",
+          oControl->current_ts_count);
+        
+      }
 
       // In some cases, used actual metric name for these tracers
       if(nameTrc == "2H")

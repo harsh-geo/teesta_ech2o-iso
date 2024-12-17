@@ -43,6 +43,7 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _Ntrc = 0 ;
   _TracerList.clear() ;
   _AgeDomain = NULL ;
+  _TurbulentFactor = NULL ;
 
   if(!ctrl.sw_trck){
     ctrl.sw_2H = 0;
@@ -132,7 +133,9 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     } else
       _AgeDomain = new grid(ctrl.path_BasinFolder + ctrl.fn_dem, ctrl.MapType);
 
-    // 
+    // Turbulent factor for kinetic fractionation, only needed fo isotopes if fractionation activated
+    if((ctrl.sw_2H or ctrl.sw_18O) and ctrl.sw_frac)
+      _TurbulentFactor = new grid(*_AgeDomain) ;
     
     // Create grids in each _tracers instance
     for (unsigned int k = 0; k < _Ntrc; k++){
@@ -168,6 +171,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     { cerr << "Cleaning up the tracking..." << "\n";
       if(_AgeDomain)
 	     delete _AgeDomain;
+      if (_TurbulentFactor)
+        delete _TurbulentFactor;
       if(_tracers)
 	     delete[] _tracers;
 
