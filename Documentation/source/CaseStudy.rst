@@ -172,16 +172,34 @@ karst area or similar), so if we see internal flow sinks it may be due
 to errors in the DEM that to some extent can be corrected with some of
 the functions in PCRaster (see PCRaster documentation for this).
 
-A map of the channels and the width of the channel is provided in the
-folder ``Spatial``. Inspect it using aguila and observe that cells with a channel
+A map of the channel width of the channel is provided in the folder 
+``Spatial``. Inspect it using aguila and observe that cells with a channel
 have a positive number indicating the width of the channel in meters and
-cells without a channel have attribute 0 or nodata.
+cells without a channel have attribute 0 or nodata. This is what the model
+uses to mask channel cells.
+
+.. Important:: 
+  The channel width map must be consistent with the ldd map, to avoid
+  mass balance errors; when constructing a map for a different simulation
+  domain, this can result in having a channel map slightly different from
+  local observations (also due to DEM uncertainties at aggregated scales).
+
+A convenient way to create a channel width map is thus to derive it from
+the ldd.map. We can first construct a map of upstream contributing cells or
+area, and then use a threshold value to distinguish stream/non stream cells,
+for example with a fixed channel width::
+
+    pcrcalc unit.map = DEM.map/DEM.map
+    pcrcalc accum.map = accuflux(ldd.map, 1)
+    pcrcalc chanwidth.map = if(accum.map>2000, unit.map*10, 0)
 
 The resistance presented by the channel to flow is given by Manning’s
 :math:`n` coefficient. Values for Manning’s :math:`n` coefficient needs
 ot be provided for each cell where the channel width is larger than 0. A
 map of Manning’s :math:`n` values in :math:`sm^{-\frac{1}{3}}` for the
-example channel network is provided (``chanmannningn.map``).
+example channel network is provided (``chanmannningn.map``)::
+
+    pcrcalc chanmanningn.map = chanwidth.map/chanwdith.map * 5
 
 The parameter controlling the seepage from the subsurface system to the
 channel lets us fine-tune subsurface-channel interactions. A good
@@ -189,7 +207,7 @@ starting value for this parameter is 0.02 for the entire channel system.
 The larger the value, the more resistance to flow into the channel. We
 can produce this map using::
 
-    pcrcalc chanparam.map = chanwidth.map/chanwidth.map * 0.02;
+    pcrcalc chanparam.map = chanwidth.map/chanwidth.map * 2e-2
 
 Defining soil and surface properties
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -223,19 +241,19 @@ Now we use to construct maps of spatially uniform properties
 
 ::
 
-    pcrcalc albedo.map = unit.map * 0.3
-    pcrcalc emissivity.map = unit.map * 0.98
+    pcrcalc albedo.map = unit.map * 3e-1
+    pcrcalc emissivity.map = unit.map * 98e-2
     pcrcalc soilheatcap.map = unit.map * 2.205e6
-    pcrcalc soilthermalK.map = unit.map * 0.2
+    pcrcalc soilthermalK.map = unit.map * 2e-1
     pcrcalc dampdepth.map = unit.map * 2
     pcrcalc temp_damp.map = unit.map * 10
-    pcrcalc snowmeltCoeff.map = unit.map * 4.1e-8
-    pcrcalc randrough.map = unit.map * 0.05
-    pcrcalc psi_ae.map = unit.map * 0.2
-    pcrcalc BClambda.map = unit.map *  5.3
-    pcrcalc KvKh.map = unit.map * 0.4
-    pcrcalc theta_r.map = unit.map * 0.05
-    pcrcalc Wc.map = unit.map * 0.7
+    pcrcalc snowmeltCoeff.map = unit.map * 41e-9
+    pcrcalc randrough.map = unit.map * 5e-2
+    pcrcalc psi_ae.map = unit.map * 2e-1
+    pcrcalc BClambda.map = unit.map *  53e-1
+    pcrcalc KvKh.map = unit.map * 4e-1
+    pcrcalc theta_r.map = unit.map * 5e-2
+    pcrcalc Wc.map = unit.map * 7e-2
     pcrcalc Wp.map = unit.map * 9
 
 This will create maps of uniform albedo, surface emissivity, soil heat
@@ -281,7 +299,7 @@ properties:
     pcrcalc soildepth.map = topind.map 
     	/areaaverage(topind.map,nominal(unit.map))
     pcrcalc Khsat.map = 1 / (soildepth.map * 36000)
-    pcrcalc poros.map = 1 / (1 + exp(0.01 * topind.map))
+    pcrcalc poros.map = 1 / (1 + exp(1e-2 * topind.map))
 
 We will set initial conditions for the soil assuming the basin starts
 free of snow, with 50% of the pores saturated with water and with a
@@ -290,9 +308,9 @@ temperature of 10\ :math:`^{\circ}C` throughout the basin:
 ::
 
     pcrcalc Init_SWE.map = unit.map * 0 
-    pcrcalc Init_soilmoisture.L1.map = poros.map * 0.5
-    pcrcalc Init_soilmoisture.L2.map = poros.map * 0.5
-    pcrcalc Init_soilmoisture.L3.map = poros.map * 0.5
+    pcrcalc Init_soilmoisture.L1.map = poros.map * 5e-1
+    pcrcalc Init_soilmoisture.L2.map = poros.map * 5e-1
+    pcrcalc Init_soilmoisture.L3.map = poros.map * 5e-1
     pcrcalc Init_soiltemp.map = unit.map * 10
     pcrcalc Init_streamflow.map = unit.map * 0
 
@@ -302,8 +320,8 @@ cm deep. will calculate the depth of the 3rd layer such that the sum of
 the three layers equals the soil depth at the pixel.
 ::
 
-    pcrcalc soildepth.L1.map = unit.map * 0.1
-    pcrcalc soildepth.L2.map = unit.map * 0.1
+    pcrcalc soildepth.L1.map = unit.map * 1e-1
+    pcrcalc soildepth.L2.map = unit.map * 1e-1
 
 |ech2o|-iso assumes an exponential root profile: :math:`root(z)=exp(-K_{root}z)`.
 Here we chose a value of 10 m\ :sup:`-1` for :math:`K_{root}`,
@@ -317,7 +335,7 @@ the soil is impervious (leakance=0). This parameter varies between 0
 (no flow boundary) and 1 (free drainage).
 ::
 
-    pcrcalc leakance.map = unit.map * 0.0
+    pcrcalc leakance.map = unit.map * 0
 
 We will see later we will spin-up the model to equilibrate the initial
 conditions for the characteristics and climate of the basin.
@@ -520,7 +538,7 @@ incident local precipitation
 
 ::
 
-    pcrcalc isohyet.map = uniform(boolean(..\Spatial\unit.map))+0.5
+    pcrcalc isohyet.map = uniform(boolean(..\Spatial\unit.map))+5e-1
 
 Reporting results
 -----------------
