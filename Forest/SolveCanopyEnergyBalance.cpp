@@ -764,7 +764,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     	  << "WARNING: non-convergence in canopy energy balance for species " << s << " (p=" << p <<
     	  "), cell [row " << r << ", col " << c << "] - closure err: " << norm(deltax, 2)
     	  << endl;
-
+      
       /* DEBUG
     	 cout << "F: " << F << endl ;
     	 cout << "dx: " << deltax << endl ;
