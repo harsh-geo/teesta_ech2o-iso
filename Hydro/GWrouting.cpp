@@ -117,6 +117,8 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 		//gravity water in L3 at time t
 		gw = std::max<double>(0, (theta3-fc)*d3);
+		// Needed for later MixingV_down (ponding input updated, Schannel not yet)
+		_Ssurface->matrix[r][c] = _Schannel->matrix[r][c] + _ponding->matrix[r][c] ;
 
 		//if reinfiltration switch is on is not a channel cell or the channel switch is off
 		if (ctrl.sw_reinfilt) // && !(ctrl.sw_channel && _channelwidth->matrix[r][c] > 0)) 
@@ -314,8 +316,8 @@ int Basin::DailyGWRouting(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 		_FluxChntoLat->matrix[r][c] = Qk1 / (_dx*_dx) ;
 		// Accumulated outgoing water
 		_AccSrftoLat->matrix[r][c] += ponding ;
-		_AccGWtoLat->matrix[r][c] += Qk1*dtdx/_dx ;
-		_AccChntoLat->matrix[r][c] += hj1i1 * alpha * dtdx ;
+		_AccGWtoLat->matrix[r][c] += _FluxGWtoLat->matrix[r][c] * dt ;
+		_AccChntoLat->matrix[r][c] += _FluxChntoLat->matrix[r][c] * dt ;
 
 		// Tracking of lateral in/out + return + seepage
 		if(ctrl.sw_trck){

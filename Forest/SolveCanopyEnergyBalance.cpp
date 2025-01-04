@@ -64,7 +64,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
   REAL8 gamma; //psychrometric constant
   REAL8 f1, f2, f3; //root fractions
 
-  REAL8 lambda = lat_heat_vap;
+  REAL8 lambda, lat_heat_vap ; // J.kg-1
   REAL8 ra_t; //resistance to transpiration ra_t = ra + 1/gc
   REAL8 LET; //latent heat of transpiration
   REAL8 CanStor = 0;
@@ -73,7 +73,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
   REAL8 leafRH; //soil relative humidty use in teh calculation of soil vapor pressure for latent heat exchanges
   REAL8 leavesurfRH; //relative humidity of the leave surface. 1 when leave is saturated with intercepted water, airRH when no water
   REAL8 dleafRHdT = 0;
-  REAL8 dleafRHdpsi_l = 0;
+  //REAL8 dleafRHdpsi_l = 0;
   //REAL8 dgcdlwp = 0;
   REAL8 dEdlwp = 0;
   REAL8 dEdT = 0;
@@ -82,7 +82,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
   // variables for Sperry's model
   REAL8 Sold = 0;  // Soil Saturation at beginning of t
-  REAL8 E = 0; // Temporary calculatio of transpiration
+  REAL8 E = 0; // Temporary calculation of transpiration
   REAL8 maxAv = 0; // Equivalent (weighted) maximum available water 
   
   REAL8 gc = 0;
@@ -108,8 +108,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
    
     airTp = atm.getTemperature()->matrix[r][c];
     rho_a = AirDensity(airTp); //kgm-3
+    lat_heat_vap = LatHeatVap(airTp); // J.kg-1
+    
     z = bas.getDEM()->matrix[r][c];
-    gamma = PsychrometricConst(101325, z);
+    gamma = PsychrometricConst(101325, z, airTp);
     airRH = atm.getRelativeHumidty()->matrix[r][c];
 
     ea = SatVaporPressure(airTp) * airRH;
@@ -127,6 +129,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     f2 = _species[s]._rootfrac2->matrix[r][c];
     f3 = 1 - f1 - f2;
 
+    // Interception storage
     CanStor = getIntercWater(s, r, c);
     MaxCanStor = getMaxCanopyStorage(s, r, c);
 
@@ -192,8 +195,11 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     // this information is contained in dgcdfgspsi and is used to calculate gc in the solution scheme below
     CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c);
 
+  // Start the loop
+  
     do {
 
+    // Evap - Latent heat conversion: should snow melting be factored in?
       lambda = x[2] < 0 ? lat_heat_vap + lat_heat_fus : lat_heat_vap;
 
       gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
@@ -230,10 +236,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
       dleafRHdT = leafRH *  x[1] * rho_w * grav * Vw / (Rbar*(x[2]+273.15)*(x[2]+273.15));
 
-      if(leafRH == 1)
-	dleafRHdpsi_l = 0;
-      else
-	dleafRHdpsi_l = - rho_w * grav * Vw * leafRH  / (Rbar*(x[2]+273.15));
+      //if(leafRH == 1)
+      //dleafRHdpsi_l = 0;
+      //else
+      //dleafRHdpsi_l = - rho_w * grav * Vw * leafRH  / (Rbar*(x[2]+273.15));
 
       es = SatVaporPressure(x[2]);
       desdTs = es * ((17.3 / (x[2] + 237.3)) - 17.3 * x[2] / (powl(x[2] + 237.3, 2)));
@@ -246,8 +252,9 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 	dLETdlwp = - rho_a * spec_heat_air * (ea - es) * dgcdfgspsi * dgs_psidpsi/ \
 	  ( gc * gc * gamma *ra_t * ra_t);
       
+    // Sensitivity of LET to canopy temperature
       dLETdT = - rho_a * spec_heat_air / (ra_t * gamma) * (desdTs*leafRH + es*dleafRHdT);
-
+    // Conversion to E sensitivity for convenience
       dEdlwp = - dLETdlwp / (rho_w * lambda);
       dEdT = - dLETdT / (rho_w * lambda);
 

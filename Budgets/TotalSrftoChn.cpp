@@ -32,7 +32,7 @@
 
 void Budget::TotalSrftoChn(const grid *map, const Basin *b)
 {
-  srftochn += AccountStorages(map, b);
+  srftochn += AccountFluxes(map, b);
   // AccountStorages is used because FluxSrftoChn is already in m/tstep
   // (not needs to multiply by dt)
 }

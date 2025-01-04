@@ -52,7 +52,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c] * ctrl.dt ;
   double L1toL2 = bsn.getFluxL1toL2()->matrix[r][c] * ctrl.dt ;
   double L2toL3 = bsn.getFluxL2toL3()->matrix[r][c] * ctrl.dt ;
-  double Leak = bsn.getFluxLeakage()->matrix[r][c] * ctrl.dt ;
+  double Leak = step == 0 ? bsn.getFluxLeakage()->matrix[r][c] * ctrl.dt : 0;
 
   int mixmod = ctrl.toggle_mix;
 
@@ -458,7 +458,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   }
 
   // -- Leakage : only if first infiltration (in SolveSurfaceFluxes)
-  if(step == 0){
+  if(step == 0 and Leak > RNDOFFERR){
     /*
       if(ctrl.sw_2H)
       //_d2Hleakage->matrix[r][c] = _d2Hgroundwater->matrix[r][c];

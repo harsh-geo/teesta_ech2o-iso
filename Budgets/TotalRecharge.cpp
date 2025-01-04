@@ -32,7 +32,7 @@
 
 void Budget::TotalRecharge(const grid *map, const Basin *b)
 {
-  recharge += AccountStorages(map, b);
+  recharge += AccountFluxes(map, b);
   // AccountStorages is used because FluxRecharge is already in m/tstep
   // (no need to multiply by dt)
 }

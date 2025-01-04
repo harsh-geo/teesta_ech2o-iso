@@ -38,6 +38,8 @@ int CalculateBudgets(){
   oBudget->TotalEvaporationI(oBasin->getEvaporationI_all(), oBasin);
   oBudget->TotalTranspiration(oBasin->getTranspiration_all(), oBasin);
   oBudget->TotalBedrockLeakage(oBasin->getFluxLeakage(), oBasin);
+  oBudget->TotalSrftoChn(oBasin->getFluxSrftoChn(), oBasin);
+  oBudget->TotalGWtoChn(oBasin->getFluxGWtoChn(), oBasin);
   oBudget->TotalOvlndFlow(oBasin->getDailyOvlndOutput(), oBasin);
   oBudget->TotalGrndFlow(oBasin->getDailyGwtrOutput(), oBasin);
   oBudget->TotalStorage(oBasin->getCanopyStorage(),
@@ -53,8 +55,6 @@ int CalculateBudgets(){
 			oBasin->getProotzoneL2(),
 			oBasin->getProotzoneL3(),
 			oBasin);
-  oBudget->TotalSrftoChn(oBasin->getFluxSrftoChn(), oBasin);
-  oBudget->TotalGWtoChn(oBasin->getFluxGWtoChn(), oBasin);
   oBudget->TotalRecharge(oBasin->getFluxRecharge(), oBasin);
   oBudget->TotalSaturationArea(oBasin->getSatArea(), oBasin);
 

@@ -123,6 +123,7 @@ int Report2Screen(){
   printf("Mass Balance Error (%): %e \n", oBudget->MBErr);
   ofSummary << oBudget->MBErr ;//<< "\t";
 
+  /*
   if(oControl->sw_trck and oControl->sw_2H){
     //printf("Deuterium Mass Balance Error (%): %e \n", oBudget->MBErr_d2H);
     ofSummary << "\t" << oBudget->MBErr_d2H ;
@@ -141,7 +142,7 @@ int Report2Screen(){
   if(oControl->sw_trck and oControl->sw_Age){
     //printf("Age Mass Balance Error (%): %e \n", oBudget->MBErr_Age);
     ofSummary << "\t" << oBudget->MBErr_Age ;
-  }
+    }*/
 
   ofSummary << "\n";
 
@@ -169,7 +170,8 @@ int Report2Screen(){
     ofd2HSummary << oBudget->d2Hsrftochn << "\t";
     ofd2HSummary << oBudget->d2Hgwtochn << "\t";
     ofd2HSummary << oBudget->d2Hrecharge << "\t";
-    ofd2HSummary << oBudget->d2Hprecip << "\n";
+    ofd2HSummary << oBudget->d2Hprecip << "\t";
+    ofd2HSummary << oBudget->MBErr_d2H << "\n" ;
   }
 
   // ==== Basind18OSummary.txt --------------------------------------------------------
@@ -196,8 +198,8 @@ int Report2Screen(){
     ofd18OSummary << oBudget->d18Osrftochn << "\t";
     ofd18OSummary << oBudget->d18Ogwtochn << "\t";
     ofd18OSummary << oBudget->d18Orecharge << "\t";
-    ofd18OSummary << oBudget->d18Oprecip << "\n";
-
+    ofd18OSummary << oBudget->d18Oprecip << "\t";
+    ofd18OSummary << oBudget->MBErr_d18O << "\n" ;
   }
 
   // ==== BasincClSummary.txt --------------------------------------------------------
@@ -220,9 +222,10 @@ int Report2Screen(){
     ofcClSummary << oBudget->cClsrftochn << "\t";
     ofcClSummary << oBudget->cClgwtochn << "\t";
     ofcClSummary << oBudget->cClrecharge << "\t";
-    ofcClSummary << oBudget->cClprecip << "\n";
-
+    ofcClSummary << oBudget->cClprecip << "\t";
+    ofcClSummary << oBudget->MBErr_cCl << "\n" ;
   }
+
 
   // ==== BasinAgeSummary.txt --------------------------------------------------------
   // -----------------------------------------------------
@@ -247,7 +250,8 @@ int Report2Screen(){
     ofAgeSummary << oBudget->AgeOut << "\t";
     ofAgeSummary << oBudget->Agesrftochn << "\t";
     ofAgeSummary << oBudget->Agegwtochn << "\t";
-    ofAgeSummary << oBudget->Agerecharge << "\n";
+    ofAgeSummary << oBudget->Agerecharge << "\t";
+    ofAgeSummary << oBudget->MBErr_Age << "\n";
   }
 
   return EXIT_SUCCESS;

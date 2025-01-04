@@ -88,13 +88,13 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   REAL8 rho_a; //density of air
   REAL8 RainIntensity; //ms-1
   //REAL8 exfilt;
-  REAL8 lambda = Ts1 < 0 ?  lat_heat_vap + lat_heat_fus : lat_heat_vap;
+  REAL8 lambda ;//= Ts1 < 0 ?  lat_heat_vap + lat_heat_fus : lat_heat_vap;
   REAL8 d1; // depth of the first layer
 
   double d2H_evap, d18O_evap, Age_evap;
 
   z = _DEM->matrix[r][c];
-  gamma =PsychrometricConst(101325, z);
+  gamma =PsychrometricConst(101325, z,atm.getTemperature()->matrix[r][c]);
   d0 = _dampdepth->matrix[r][c];
 
   d1 = _depth_layer1->matrix[r][c];
@@ -204,6 +204,8 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   Tsold += Ts1 * p;
   Tdold += Td * p;
 
+  lambda = Ts1 < 0 ? LatHeatVap(atm.getTemperature()->matrix[r][c]) + lat_heat_fus : \
+    LatHeatVap(atm.getTemperature()->matrix[r][c]);
 
   SoilEvapotranspiration(-LE*p, Ts1, lambda, rs, etp, theta, dt, r, c);
 

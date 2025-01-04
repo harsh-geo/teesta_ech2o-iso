@@ -39,7 +39,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 		if(bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     	_Fd2HLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _d2Hsoil3->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
-    	_Fd2HLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _d2Hsurface->matrix[r][c];
+    	_Fd2HLattoChn->matrix[rr][cc] += bsn.getFluxChntoLat()->matrix[r][c] * _d2Hsurface->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     	_Fd2HLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _d2Hsurface->matrix[r][c] * ctrl.dt;
   }
@@ -50,7 +50,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 		if(bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     	_Fd18OLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _d18Osoil3->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
-    	_Fd18OLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _d18Osurface->matrix[r][c];
+    	_Fd18OLattoChn->matrix[rr][cc] +=  bsn.getFluxChntoLat()->matrix[r][c] * _d18Osurface->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     	_Fd18OLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _d18Osurface->matrix[r][c] * ctrl.dt;
   }
@@ -61,7 +61,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 		if(bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     	_FcClLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _cClsoil3->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
-    	_FcClLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _cClsurface->matrix[r][c];
+    	_FcClLattoChn->matrix[rr][cc] +=  bsn.getFluxChntoLat()->matrix[r][c] * _cClsurface->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     _FcClLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _cClsurface->matrix[r][c] * ctrl.dt;
   }
@@ -72,7 +72,7 @@ void Tracking::FCdownstream(Basin &bsn, Control &ctrl,
 		if(bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     	_FAgeLattoGW->matrix[rr][cc] += bsn.getFluxGWtoLat()->matrix[r][c] * _Agesoil3->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxChntoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
-    	_FAgeLattoChn->matrix[rr][cc] += Qk1*dtdx / dx * _Agesurface->matrix[r][c];
+    	_FAgeLattoChn->matrix[rr][cc] +=  bsn.getFluxChntoLat()->matrix[r][c] *_Agesurface->matrix[r][c] * ctrl.dt;
 		if(bsn.getFluxSrftoLat()->matrix[r][c] * ctrl.dt > RNDOFFERR)
     _FAgeLattoSrf->matrix[rr][cc] += bsn.getFluxSrftoLat()->matrix[r][c] * _Agesurface->matrix[r][c] * ctrl.dt;
   }

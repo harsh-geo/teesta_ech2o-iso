@@ -86,7 +86,8 @@ int CreateWorld(char* argv[]){
   ofSummary << "GWtoCh\t";
   ofSummary << "Rchrge\t";
   ofSummary << "SatExt\t";
-  ofSummary << "MBErr";
+  ofSummary << "MBErr\n";
+  /*
   if(oControl->sw_trck and oControl->sw_2H)
     ofSummary << "\t2H_MBE";
   if(oControl->sw_trck and oControl->sw_18O)
@@ -97,7 +98,7 @@ int CreateWorld(char* argv[]){
     ofSummary << "\tAge_MBE";
   
   ofSummary << "\n";
-  
+  */
   // == d2H Summary ==========================================================
   // ---
   if(oControl->sw_trck and oControl->sw_2H){
@@ -132,7 +133,8 @@ int CreateWorld(char* argv[]){
     ofd2HSummary << "SrftoCh\t";
     ofd2HSummary << "GWtoCh\t";
     ofd2HSummary << "Rchrge\t";
-    ofd2HSummary << "Precip\n";
+    ofd2HSummary << "Precip\t";
+    ofd2HSummary << "MBErr\n";
   }
 
   // == d18O Summary ==========================================================
@@ -169,7 +171,8 @@ int CreateWorld(char* argv[]){
     ofd18OSummary << "SrftoCh\t";
     ofd18OSummary << "GWtoCh\t";
     ofd18OSummary << "Rchrge\t";
-    ofd18OSummary << "Precip\n";
+    ofd18OSummary << "Precip\t";
+    ofd18OSummary << "MBErr\n";
   }
 
   // == cCl Summary ==========================================================
@@ -202,7 +205,8 @@ int CreateWorld(char* argv[]){
     ofcClSummary << "SrftoCh\t";
     ofcClSummary << "GWtoCh\t";
     ofcClSummary << "Rchrge\t";
-    ofcClSummary << "Precip\n";
+    ofcClSummary << "Precip\t";
+    ofcClSummary << "MBErr\n";
   }
 
   // == Age Summary ==========================================================
@@ -238,8 +242,8 @@ int CreateWorld(char* argv[]){
     ofAgeSummary << "AllOut\t";
     ofAgeSummary << "SrftoCh\t";
     ofAgeSummary << "GWtoCh\t";
-    ofAgeSummary << "Rchrge\n";
-
+    ofAgeSummary << "Rchrge\t";
+    ofAgeSummary << "MBErr\n";
   }
   
   return EXIT_SUCCESS;

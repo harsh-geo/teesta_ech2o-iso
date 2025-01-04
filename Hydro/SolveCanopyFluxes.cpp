@@ -152,6 +152,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       evap_f = 0;
       transp_f = 0;
 
+      // Needed for mixing
+			_Ssurface->matrix[r][c] = _Schannel->matrix[r][c] + _ponding->matrix[r][c] ;
+
       theta = _soilmoist1->matrix[r][c]; //soil moisture at time t
       theta2 = _soilmoist2->matrix[r][c];
       theta3 = _soilmoist3->matrix[r][c];
@@ -548,7 +551,6 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
     }//end for
   }//end omp parallel
-
 
   return EXIT_SUCCESS;
 }
