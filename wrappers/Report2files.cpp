@@ -712,6 +712,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "Ponding.tab",
 			      oControl->current_ts_count);
   }
+
   if(oControl->RepTs_Channel_Storage){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "ChannelStorage.tab");
@@ -1250,7 +1251,7 @@ int Report2Ts(){
       nameTrc = oTracking->getTracerList()[k] ;
 
       // If fraction activated with the turbulent factor from Mathie and Bariac, possible to report it
-      if(rep_n == 0 and (nameTrc == "2H" or nameTrc == "18O")) {
+      if(rep_n == 0 and (nameTrc == "2H" or nameTrc == "18O") and oControl->sw_frac) {
         rep_n = 1 ;
         if(oControl->GetTimeStep() <= oControl->report_times)
           oReport->RenameFile(oControl->path_ResultsFolder + "IsoFractionation_TurbulentFactor.tab");

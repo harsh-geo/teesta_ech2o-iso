@@ -69,6 +69,7 @@ int main(int argc, char* argv[]) {
   // Report to splash screen
        Report2Screen();
 
+
 	// Report time series
     // (only from a certain time step, e.g. to avoid spinup reporting)
        report_time += oControl->dt;
@@ -92,6 +93,7 @@ int main(int argc, char* argv[]) {
 	    reportMap_time = 0; //reset the counter
 	  }
 	}
+
       }
 
 	cout << "\nEnd time step " << oControl->current_ts_count;

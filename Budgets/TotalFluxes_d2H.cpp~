@@ -22,110 +22,84 @@
  *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
- * TotalFluxes_d2H.cpp
+ * TotalFluxes.cpp
  *
- *  Created on: Jul 13, 2022
- *      Author: sylvain kuppel
+ *  Created on: Mar 8, 2010
+ *      Author: Marco Maneta, Sylvain Kuppel
  */
 
 #include "Budget.h"
 
-// Long-term mass fluxes, for mass balance error calculation
 
-void Budget::TotalPrecipitation_d2H(const grid* map1, const grid* map2, const Atmosphere *atm)
+// For Basind2HSummary.txt --------------------------------------------------------------
+void Budget::InstOut_d2H(const grid* evapS, const grid* CevapS,
+			 const grid* evapI, const grid* CevapI,
+			 const grid* evapT, const grid* CevapT,
+			 const grid* leakage, const grid* Cleakage,
+			 const vectCells *OvlndOut, const vectCells *COvlndOut,
+			 const vectCells *GWOut, const vectCells *CGWOut,
+			 const Basin *b)
 {
-  precipitation_d2H += AccountTrckFluxes(map1, map2, atm);
-  //precipitation_d2H = AccountTrckFluxes(map1, map2, atm);
+  d2HOut = AccountTrckOut(evapS, CevapS,evapI, CevapI, evapT, CevapT,
+			  leakage, Cleakage, OvlndOut, COvlndOut, GWOut, CGWOut, b);
 }
 
-void Budget::TotalEvaporationI_d2H(const grid* map1, const grid* map2, const Basin *b)
+void Budget::InstEvaporation_d2H(const grid* evapS, const grid* CevapS,
+				 const grid* evapI, const grid* CevapI,
+				 const grid* evapT, const grid* CevapT,
+				 const Basin *b)
 {
-  evaporationI_d2H += AccountTrckFluxes(map1, map2, b);
-}
-void Budget::TotalEvaporationS_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  evaporationS_d2H += AccountTrckFluxes(map1, map2, b);
-}
-void Budget::TotalTranspiration_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  transpiration_d2H += AccountTrckFluxes(map1, map2, b);
+  d2HET = AccountTrckET(evapS, CevapS,evapI, CevapI, evapT, CevapT, b);
 }
 
-void Budget::TotalBedrockLeakage_d2H(const grid* map1, const grid* map2, const Basin *b)
+// For Basind18OSummary.txt --------------------------------------------------------------
+void Budget::InstOut_d18O(const grid* evapS, const grid* CevapS,
+			 const grid* evapI, const grid* CevapI,
+			 const grid* evapT, const grid* CevapT,
+			 const grid* leakage, const grid* Cleakage,
+			 const vectCells *OvlndOut, const vectCells *COvlndOut,
+			 const vectCells *GWOut, const vectCells *CGWOut,
+			 const Basin *b)
 {
-  leakage_d2H += AccountTrckFluxes(map1, map2, b);
+  d18OOut = AccountTrckOut(evapS, CevapS,evapI, CevapI, evapT, CevapT,
+			  leakage, Cleakage, OvlndOut, COvlndOut, GWOut, CGWOut, b);
 }
 
-void Budget::TotalOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+void Budget::InstEvaporation_d18O(const grid* evapS, const grid* CevapS,
+				 const grid* evapI, const grid* CevapI,
+				 const grid* evapT, const grid* CevapT,
+				 const Basin *b)
 {
-  ovlndflow_d2H += AccountTrckFluxes(timeseries1, timeseries2);
-  //ovlndflow_d2H = AccountTrckFluxes(timeseries1, timeseries2);
+  d18OET = AccountTrckET(evapS, CevapS,evapI, CevapI, evapT, CevapT, b);
 }
 
-void Budget::TotalGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
+// For BasincClSummary.txt -------------------------------------------------------------
+void Budget::InstOut_cCl(const grid* leakage, const grid* Cleakage,
+			 const vectCells *OvlndOut, const vectCells *COvlndOut,
+			 const vectCells *GWOut, const vectCells *CGWOut,
+			 const Basin *b)
 {
-  gwtrflow_d2H += AccountTrckFluxes(timeseries1, timeseries2);
-  //gwtrflow_d2H = AccountTrckFluxes(timeseries1, timeseries2);
+  cClOut = AccountTrckOut(leakage, Cleakage, OvlndOut, COvlndOut, GWOut, CGWOut, b);
 }
 
-// Instantaneous tracer reporting, for Basin*Summary.txt
-
-void Budget::InstPrecipitation_d2H(const grid* map1, const grid* map2, const Basin *b)
+// For BasinAgeSummary.txt -------------------------------------------------------------
+void Budget::InstOut_Age(const grid* evapS, const grid* CevapS,
+			 const grid* evapI, const grid* CevapI,
+			 const grid* evapT, const grid* CevapT,
+			 const grid* leakage, const grid* Cleakage,
+			 const vectCells *OvlndOut, const vectCells *COvlndOut,
+			 const vectCells *GWOut, const vectCells *CGWOut,
+			 const Basin *b)
 {
-  d2Hprecip = AccountTrckFluxes2(map1, map2, b);
+  // In days
+  AgeOut = AccountTrckOut(evapS, CevapS,evapI, CevapI, evapT, CevapT,
+			  leakage, Cleakage, OvlndOut, COvlndOut, GWOut, CGWOut, b);
 }
 
-void Budget::InstThroughfall_d2H(const grid* map1, const grid* map2, const Basin *b)
+void Budget::InstEvaporation_Age(const grid* evapS, const grid* CevapS,
+				 const grid* evapI, const grid* CevapI,
+				 const grid* evapT, const grid* CevapT,
+				 const Basin *b)
 {
-  d2Hthrough = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstSnowmelt_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  d2Hsnowmelt = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstEvaporationI_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  d2HevapI = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstEvaporationS_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  d2HevapS = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstTranspiration_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  d2HevapT = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstRecharge_d2H(const grid *map1, const grid *map2, const Basin *b)
-{
-  d2Hrecharge = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstBedrockLeakage_d2H(const grid* map1, const grid* map2, const Basin *b)
-{
-  d2Hleakage = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstSrftoChn_d2H(const grid *map1, const grid *map2, const Basin *b)
-{
-  d2Hsrftochn = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstGWtoChn_d2H(const grid *map1, const grid *map2, const Basin *b)
-{
-  d2Hgwtochn = AccountTrckFluxes2(map1, map2, b);
-}
-
-void Budget::InstOvlndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
-{
-  d2HOvlndOut = AccountTrckFluxes2(timeseries1, timeseries2);
-}
-
-void Budget::InstGrndFlow_d2H(const vectCells* timeseries1, const vectCells* timeseries2)
-{
-  d2HGWOut = AccountTrckFluxes2(timeseries1, timeseries2);
+  AgeET = AccountTrckET(evapS, CevapS,evapI, CevapI, evapT, CevapT, b);
 }

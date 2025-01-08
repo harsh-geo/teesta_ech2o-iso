@@ -35,8 +35,13 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 
 	double h = 0; // depth of snow water equivalent
 	double dh = 0; // depth of snow output - decrease in snow water equivalent depth
-
+  	
 	h = _snow->matrix[row][col] < RNDOFFERR ? 0.0 : _snow->matrix[row][col];
+
+	/*	if(row==153 and col==127){
+    	cout << endl ;
+        cout << "h = " << h << ", dh = " << dh << endl ;
+    }*/
 
 	_snow->matrix[row][col] = h;
 
@@ -50,6 +55,11 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w));
 	//if (dh > h)//if this water energy equivalent is larger than the available snow pack
 	//	dh = h; //the water output equals the water in the remaining snowpack
+
+	/*if(row==153 and col==127){
+    	cout << endl ;
+        cout << "h = " << h << ", dh = " << dh << endl ;
+    }*/
 
 	// Update snow water equivalent
 	_snow->matrix[row][col] -= dh;

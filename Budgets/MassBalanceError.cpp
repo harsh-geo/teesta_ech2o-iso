@@ -35,6 +35,9 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
   double inputs = 0.0;
   double outputs = 0.0;
   double ds = 0.0;
+  double inputs_trc = 0.0;
+  double outputs_trc = 0.0;
+  double ds_trc = 0.0;
 
   inputs = precipitation + initsnowpack + initponding + initchannel +
     initL1 + initL2 + initL3 ; //+ initGW;
@@ -72,27 +75,37 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
 
     for (unsigned int k = 0; k < trck->getNumTracers(); k++){
 
-      // If age tracer: Ageing initial storage
+      // If age tracer: Ageing initial storage and "past" fluxes
       if(trck->getTracerList()[k] == "Age"){
+        precipitation_trc[k] += precipitation * ctrl->dt / 86400;
+        //irrigation_trc[k] += irrigation * ctrl->dt / 86400;
         initsnowpack_trc[k] += initsnowpack * ctrl->dt / 86400 ;
         initponding_trc[k] += initponding * ctrl->dt / 86400;
         initchannel_trc[k] += initchannel * ctrl->dt / 86400;
         initL1_trc[k] += initL1 * ctrl->dt / 86400 ;
         initL2_trc[k] += initL2 * ctrl->dt / 86400 ;
         initL3_trc[k] += initL3 * ctrl->dt / 86400 ;
+        evaporationS_trc[k] += evaporationS * ctrl->dt / 86400 ;
+        evaporationI_trc[k] += evaporationI * ctrl->dt / 86400 ; 
+        transpiration_trc[k] += transpiration * ctrl->dt / 86400 ;
+        ovlndflow_trc[k] += ovlndflow * ctrl->dt / 86400 ;
+        gw1trflow_trc[k] += gw1trflow * ctrl->dt / 86400 ; 
+        gw2trflow_trc[k] += gw2trflow * ctrl->dt / 86400 ;
+        gw3trflow_trc[k] += gw3trflow * ctrl->dt / 86400 ;
+        leakage_trc[k] += leakage * ctrl->dt / 86400 ;;
       }
 
-      inputs = precipitation_trc[k] + initsnowpack_trc[k] + initponding_trc[k] +
+      inputs_trc = precipitation_trc[k] + initsnowpack_trc[k] + initponding_trc[k] +
         initchannel_trc[k] + initL1_trc[k] + initL2_trc[k] + initL3_trc[k] ; //+ initGW_trc[k];
 
-      outputs = evaporationS_trc[k] + evaporationI_trc[k] + transpiration_trc[k] +
+      outputs_trc = evaporationS_trc[k] + evaporationI_trc[k] + transpiration_trc[k] +
         ovlndflow_trc[k] + gw1trflow_trc[k] + gw2trflow_trc[k] + gw3trflow_trc[k] + leakage_trc[k];
 
-      ds = canopy_trc[k] + snowpack_trc[k] + ponding_trc[k] + channel_trc[k] +
+      ds_trc = canopy_trc[k] + snowpack_trc[k] + ponding_trc[k] + channel_trc[k] +
         soilL1_trc[k] + soilL2_trc[k] + soilL3_trc[k] ; //+ grndwater_trc[k];
 
       if(inputs>0)
-        MBErr_trc.push_back(100/inputs*(inputs - outputs - ds));
+        MBErr_trc.push_back(100/inputs_trc*(inputs_trc - outputs_trc - ds_trc));
       else
         MBErr_trc.push_back(0);
 

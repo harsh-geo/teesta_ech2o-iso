@@ -90,15 +90,16 @@ int CalculateBudgets(){
 
       for (unsigned int k = 0; k < oTracking->getNumTracers(); k++){
 
-        if(oTracking->getTracerList()[k] == "2H")
+        if(oTracking->getTracerList()[k] == "2H"){
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd2Hprecip(), oAtmosphere);
-        else if(oTracking->getTracerList()[k] == "18O")
+        } else if(oTracking->getTracerList()[k] == "18O"){
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd18Oprecip(), oAtmosphere);
-        else if(oTracking->getTracerList()[k] == "Cl")
+        } else if(oTracking->getTracerList()[k] == "Cl"){
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getcClprecip(), oAtmosphere);
+        }
 
       oBudget->TotalEvaporationS_tracers(k, oBasin->getEvaporationS_all(), oTracking->getevapSTracers_sum(k),
 				    oBasin);

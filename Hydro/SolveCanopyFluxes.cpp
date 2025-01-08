@@ -324,7 +324,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      fForest->setInactiveTimeRootL3(s, r, c, fForest->getInactiveTimeRootL3(s, r, c)+dt);*/
 	    
 	  } // end toggle fRWU
-	  
+
 	  /*
 	  // Can plants uptake up water from the saturated domain?
 	  // If they can't, the available water
@@ -379,7 +379,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  //oBasin->UpdateSnowPack(*oAtmosphere, *oControl);
 	  //stringstream stream;
 	  //auto t0 = chrono::system_clock::now();
-	  
+
 	  // -----------------------------------
 	  // --- Canopy-level enegy balance ----
 	  // TODO : Implement fractionation in canopy interception in SolveCanopyEnergyBalance
@@ -392,7 +392,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 					    ra, DelCanStor, evap, transp, transpL2, transpL3,
 					    LE, H, netR,
 					    p, s, r, c);
-
+		
 	  // Canopy evap-related update etc.
 	  _CanopyStorage->matrix[r][c] += DelCanStor * p;
 	  
@@ -427,7 +427,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    }
 	    
 	  } // end sw_trck
-	  
+	  	  
 	  // Transpiration-related update etc.
 	  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
 	    
@@ -440,6 +440,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    
 	    if (transp > 0)
 	      pTrp.assign({transpL1 / transp, transpL2 / transp, transpL3 / transp}) ; 
+	    else
+	    	pTrp.assign({0,0,0});
 	    
 	  } else {
 	    
@@ -454,16 +456,18 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    if(transp > 0 && theta_available > 0)
 	      pTrp.assign({fn[0]/theta_available, fn[1]/theta_available,
 		  fn[2]/theta_available}) ;
+		  else
+	    	pTrp.assign({0,0,0});
 
 	    transpL1 = transp * pTrp[0] ;
 	    transpL2 = transp * pTrp[1] ;
 	    transpL3 = transp * pTrp[2] ;
-	    
+
 	  } // end if
 	  
 	  dth.assign({transpL1 * p * dt / d[0],
 	      transpL2 * p * dt / d[1], transpL3 * p * dt / d[2]}) ;
-	  
+
 	  theta[0] -= dth[0] ; //soil moisture at t=t+1
 	  theta[1] -= dth[1] ; //soil moisture at t=t+1
 	  theta[2] -= dth[2] ; //soil moisture at t=t+1
