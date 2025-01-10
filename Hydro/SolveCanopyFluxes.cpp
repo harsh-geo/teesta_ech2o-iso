@@ -122,11 +122,6 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     //For tracking
     _FluxCnptoSrf->reset(); // canopy/sky to surface
     _FluxCnptoSnow->reset(); // canopy/sky to snowpack
-  	// Two-pore space variables
-		if(ctrl.sw_TPD){
-	  	theta_MW1 = _moist_MW1->matrix[r][c];
-	  	theta_MW2 = _moist_MW2->matrix[r][c];
-		}
   }
   
 #pragma omp parallel default(none)					\
@@ -185,6 +180,17 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	fC_evapI.assign(trck.getNumTracers(), 0) ;
 	fC_evapT.assign(trck.getNumTracers(), 0) ;
 	fC_canopy.assign(trck.getNumTracers(), 0) ;
+      	// Two-pore space variables
+	if(ctrl.sw_TPD){
+	  theta_MW1 = _moist_MW1->matrix[r][c];
+	  theta_MW2 = _moist_MW2->matrix[r][c];
+	  kTB_L1 = 0;
+	  kTB_L2 = 0;
+	  kMW_L1 = 0;
+	  kMW_L2 = 0;
+	  theta_MW1 = 0;
+	  theta_MW2 = 0;
+	}
       }
       
       // --- LOOP ON SPECIES --------------------------------------
@@ -392,7 +398,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 					    ra, DelCanStor, evap, transp, transpL2, transpL3,
 					    LE, H, netR,
 					    p, s, r, c);
-		
+
 	  // Canopy evap-related update etc.
 	  _CanopyStorage->matrix[r][c] += DelCanStor * p;
 	  
@@ -427,7 +433,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    }
 	    
 	  } // end sw_trck
-	  	  
+	  
 	  // Transpiration-related update etc.
 	  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
 	    
