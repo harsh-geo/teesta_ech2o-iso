@@ -250,7 +250,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 				 atm.getTemperature()->matrix[r][c], ctrl.toggle_ra,
 				 false);
 
-	  fForest->CanopyInterception(atm, ctrl, DelCanStor, D, s, r, c); //calculates canopy interception and trascolation
+	  // Canopy interception and throughfall
+	  fForest->CanopyInterception(atm, ctrl, DelCanStor, D, s, r, c);
 
 	  // Tracking: canopy storage
 	  if (ctrl.sw_trck and DelCanStor > RNDOFFERR){
