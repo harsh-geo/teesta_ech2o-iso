@@ -432,10 +432,14 @@ Basin::Basin(Control &ctrl)
       }
 
       // From the species root profile and layer depth --> root frac in each layer
-      CalcRootDistrib();
-      if(errno!=0){
-	cout << "Error creating root distributions: " << endl;
-	throw string("kroot, soil depths  ");
+      // only call if Kroot exponential shape used, otherwise not needed with easing function
+      // (where there no fractions, and kroot becomes the maximum rooting depth)
+      if(ctrl.toggle_fRWU == 0){
+	CalcRootDistrib();
+	if(errno!=0){
+	  cout << "Error creating root distributions: " << endl;
+	  throw string("kroot, soil depths  ");
+	}
       }
       // From the wilting point (in m of head) for each species --> equivalent moisture in each layer
       CalcWiltingPoint();

@@ -73,7 +73,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   // If fRWU = 1 
   // "effective" root fraction, e.g. if rootdepth falls in L2 but f3>0, 
   // f3n = 0 and f1n and f2n are readjusted
-  vector<REAL8> fn(3, 0);
+  vector<REAL8> fn(3);
   // ease function variables
   vector<REAL8> psi(3), cnd(3), hgt(3), easy(3), d_eff(3) ;
   REAL8 toteasy ;//, maxeasy;
@@ -124,20 +124,20 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
     _FluxCnptoSnow->reset(); // canopy/sky to snowpack
   }
   
-#pragma omp parallel default(none)					\
+#pragma omp parallel					\
   private( s, r,c, p,  treeheight, wind, za, z0o, zdo,			\
 	   maxTp, minTp, snow, rain, snow_rain_thres, evap,		\
 	   transp, transpL1, transpL2, transpL3,			\
 	   LE, H, netR, evap_f, transp_f, D, DelCanStor,		\
-	   theta, theta_available, ra,		\
+	   theta, theta_available, ra,					\
 	   psi_ae, bclambda,	theta_r,				\
-	   psi, cnd, hgt, easy, toteasy,	\
-	   rootdepth, kr, \
-	   froot, fn, d, d_eff, \
-	   pTrp, veg_p,	 \
+	   psi, cnd, hgt, easy, toteasy,				\
+	   rootdepth, kr,						\
+	   froot, fn, d, d_eff,						\
+	   pTrp, veg_p,							\
 	   fC_evapT, fC_evapI, fC_canopy, C_Intrcp,			\
 	   kTB_L1, kMW_L1, kTB_L2, kMW_L2,				\
-	   theta_MW1, theta_MW2, dth)			\
+	   theta_MW1, theta_MW2, dth)					\
   shared(nsp, atm, ctrl, trck, dt, thre, std::cout)
   
   {
@@ -188,8 +188,6 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  kTB_L2 = 0;
 	  kMW_L1 = 0;
 	  kMW_L2 = 0;
-	  theta_MW1 = 0;
-	  theta_MW2 = 0;
 	}
       }
       
@@ -288,26 +286,26 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    // Denominator: depth from root to shoot centered layer depth (+ 2/3 plant height ?)	    
 	    hgt.clear();
 	    if(rootdepth>d[0]){ // is max rooting uptake depth deeper than L1?
-	      hgt.push_back(d[0]/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+	      hgt.push_back(d[0]/2);//+0.67*treeheight);
 	      d_eff.push_back(d[0]);	
 	      if(rootdepth>(d[0]+d[1])){// is max rooting uptake depth deeper than L2?
-	      	hgt.push_back(d[0]+d[1]/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+	      	hgt.push_back(d[0]+d[1]/2);//+0.67*treeheight);
 	      	d_eff.push_back(d[1]);	
 	      	if(rootdepth>d[3]){ // no limitation for max root uptake depth (except for domain bottom)
-		  hgt.push_back(d[3]-d[2]/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+		  hgt.push_back(d[3]-d[2]/2);//+0.67*treeheight);
 		  d_eff.push_back(d[2]);	
 		} else { // limited within L3
-		  hgt.push_back((rootdepth+d[0]+d[1])/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+		  hgt.push_back((rootdepth+d[0]+d[1])/2);//+0.67*treeheight);
 		  d_eff.push_back(rootdepth-d[0]-d[1]);
 		}
 	      } else { // limited within L2
-		hgt.push_back((rootdepth+d[0])/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c]);
+		hgt.push_back((rootdepth+d[0])/2);//+0.67*treeheight);
 	      	d_eff.push_back(rootdepth-d[0]);	
 	      	hgt.push_back(1); //dummy value
 	      	d_eff.push_back(0); 
 	      } 
 	    } else { // limiited within L1
-	      hgt.assign({rootdepth/2+0.67*fForest->getTreeHeightSpeciesMap(s)->matrix[r][c],1,1}); //dummy value
+	      hgt.assign({rootdepth/2,1,1});//+0.67*treeheight,1,1}); //dummy value
 	      d_eff.assign({rootdepth,0,0}); 
 	    }
 	    // Ease function 
