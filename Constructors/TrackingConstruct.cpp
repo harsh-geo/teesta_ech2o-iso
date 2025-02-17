@@ -46,6 +46,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d2Hsnowmelt = NULL;
   _d2Hponding = NULL;
   _d2Hchannel = NULL;
+  _d2Hinfilt = NULL;
+  _d2Hexfilt = NULL;
   _d2Hsoil1 = NULL;
   _d2Hsoil2 = NULL;
   _d2Hsoil_12 = NULL;
@@ -73,6 +75,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _d18Osnowmelt = NULL;
   _d18Oponding = NULL;
   _d18Ochannel = NULL;
+  _d18Oinfilt = NULL;
+  _d18Oexfilt = NULL;
   _d18Osoil1 = NULL;
   _d18Osoil2 = NULL;
   _d18Osoil_12 = NULL;
@@ -100,6 +104,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsnowmelt = NULL;
   _cClponding = NULL;
   _cClchannel = NULL;
+  _cClinfilt = NULL;
+  _cClexfilt = NULL;
   _cClsoil1 = NULL;
   _cClsoil2 = NULL;
   _cClsoil_12 = NULL;
@@ -124,6 +130,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _Agesnowmelt = NULL;
   _Ageponding = NULL;
   _Agechannel = NULL;
+  _Ageinfilt = NULL;
+  _Ageexfilt = NULL;
   _Agesoil1 = NULL;
   _Agesoil2 = NULL;
   _Agesoil_12 = NULL;
@@ -165,6 +173,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
       _d2Hsnowmelt = new grid(*bsn.getDEM());
       _d2Hponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
       _d2Hchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsurface, ctrl.MapType);
+      _d2Hinfilt = new grid(*bsn.getDEM());
+      _d2Hexfilt = new grid(*bsn.getDEM());
       _d2Hsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil1, ctrl.MapType);
       _d2Hsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d2Hsoil2, ctrl.MapType);
       _d2Hsoil_12 = new grid(*bsn.getDEM());
@@ -198,6 +208,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
     _d18Osnowmelt = new grid(*bsn.getDEM());
     _d18Oponding = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
     _d18Ochannel = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osurface, ctrl.MapType);
+    _d18Oinfilt = new grid(*bsn.getDEM());
+    _d18Oexfilt = new grid(*bsn.getDEM());
     _d18Osoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil1, ctrl.MapType);
     _d18Osoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_d18Osoil2, ctrl.MapType);
     _d18Osoil_12 = new grid(*bsn.getDEM());
@@ -231,6 +243,8 @@ Tracking::Tracking(Control &ctrl, Basin &bsn)
   _cClsnowmelt = new grid(*bsn.getDEM());
   _cClponding = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
   _cClchannel = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsurface, ctrl.MapType);
+  _cClinfilt = new grid(*bsn.getDEM());
+  _cClexfilt = new grid(*bsn.getDEM());    
   _cClsoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil1, ctrl.MapType);
   _cClsoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_cClsoil2, ctrl.MapType);
   _cClsoil_12 = new grid(*bsn.getDEM());
@@ -261,6 +275,8 @@ if(ctrl.sw_Age){
   _Agesnowmelt = new grid(*bsn.getDEM());
   _Ageponding = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
   _Agechannel = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesurface, ctrl.MapType);
+  _Ageinfilt = new grid(*bsn.getDEM());
+  _Ageexfilt = new grid(*bsn.getDEM());
   _Agesoil1 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil1, ctrl.MapType);
   _Agesoil2 = new grid(ctrl.path_BasinFolder + ctrl.fn_Agesoil2, ctrl.MapType);
   _Agesoil_12 = new grid(*bsn.getDEM());
@@ -339,6 +355,10 @@ if(_d2Hponding)
 	delete _d2Hponding;
 if(_d2Hchannel)
   delete _d2Hchannel;
+if(_d2Hinfilt)
+  delete _d2Hinfilt;
+if(_d2Hexfilt)
+  delete _d2Hexfilt;
 if(_d2Hsoil1)
 	delete _d2Hsoil1;
 if(_d2Hsoil2)
@@ -392,6 +412,10 @@ if(_d18Oponding)
   delete _d18Oponding;
 if(_d18Ochannel)
 	delete _d18Ochannel;
+if(_d18Oinfilt)
+  delete _d18Oinfilt;
+if(_d18Oexfilt)
+  delete _d18Oexfilt;
 if(_d18Osoil1)
 	delete _d18Osoil1;
 if(_d18Osoil2)
@@ -445,6 +469,10 @@ if(_cClponding)
   delete _cClponding;
 if(_cClchannel)
 	delete _cClchannel;
+if(_cClinfilt)
+  delete _cClinfilt;
+if(_cClexfilt)
+  delete _cClexfilt;
 if(_cClsoil1)
 	delete _cClsoil1;
 if(_cClsoil2)
@@ -492,6 +520,10 @@ if(_Ageponding)
   delete _Ageponding;
 if(_Agechannel)
 	delete _Agechannel;
+if(_Ageinfilt)
+  delete _Ageinfilt;
+if(_Ageexfilt)
+  delete _Ageexfilt;
 if(_Agesoil1)
 	delete _Agesoil1;
 if(_Agesoil2)

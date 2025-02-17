@@ -66,39 +66,33 @@ int CreateWorld(char* argv[]){
   }
   // Headers for BasinSummary
   ofSummary << "Precip\t";
+  ofSummary << "TFall\t";
+  ofSummary << "Intrcp\t";
   if(oControl->sw_irrig)
     ofSummary << "Irrig\t";
-  ofSummary << "SWE\t";
-  ofSummary << "Intrcp\t";
+  ofSummary << "Snpack\t";
+  ofSummary << "Snmelt\t";
   ofSummary << "Surface\t";
-  ofSummary << "SoilW\t";
+  ofSummary << "Infilt\t";
+  ofSummary << "Soil\t";
   ofSummary << "SoilL1\t";
   ofSummary << "SoilL2\t";
   ofSummary << "SoilL3\t";
-  ofSummary << "RZW\t";
-  ofSummary << "GW\t";
+  ofSummary << "RootW\t";
+  ofSummary << "GrndW\t";
   ofSummary << "ET\t";
-  ofSummary << "EvapS\t";
   ofSummary << "EvapI\t";
+  ofSummary << "EvapS\t";
   ofSummary << "EvapT\t";
+  //ofSummary << "Rchrge\t";
+  //ofSummary << "Exfilt\t";
   ofSummary << "Leakage\t";
-  ofSummary << "SrfOut\t";
-  ofSummary << "GWOut\t";
   ofSummary << "SrftoCh\t";
   ofSummary << "GWtoCh\t";
-  ofSummary << "Rchrge\t";
+  ofSummary << "SrfOut\t";
+  ofSummary << "GWOut\t";
   ofSummary << "SatExt\t";
-  ofSummary << "MBErr";
-  if(oControl->sw_trck and oControl->sw_2H)
-    ofSummary << "\t2H_MBE";
-  if(oControl->sw_trck and oControl->sw_18O)
-    ofSummary << "\t18O_MBE";
-  if(oControl->sw_trck and oControl->sw_Cl)
-    ofSummary << "\tCl_MBE";
-  if(oControl->sw_trck and oControl->sw_Age)
-    ofSummary << "\tAge_MBE";
-
-  ofSummary << "\n";
+  ofSummary << "MBErr\n";
 
   // == d2H Summary ==========================================================
   // ---
@@ -113,28 +107,35 @@ int CreateWorld(char* argv[]){
       throw;
     }
     // Headers for Basind2HSummary
-    ofd2HSummary << "StorAll\t";
-    ofd2HSummary << "Snow\t";
-    ofd2HSummary << "Intercp\t";
-    ofd2HSummary << "Stream\t";
+    ofd2HSummary << "Precip\t";
+    ofd2HSummary << "Intrcp\t";
+    if(oControl->sw_irrig)
+      ofd2HSummary << "Irrig\t";
+    ofd2HSummary << "Snpack\t";
+    ofd2HSummary << "Snmelt\t";
+    ofd2HSummary << "Surface\t";
+    ofd2HSummary << "Infilt\t";
     ofd2HSummary << "Soil\t";
     ofd2HSummary << "SoilL1\t";
     ofd2HSummary << "SoilL2\t";
     ofd2HSummary << "SoilL3\t";
-    ofd2HSummary << "RZW\t";
-    ofd2HSummary << "GW\t";
+    ofd2HSummary << "RootW\t";
+    ofd2HSummary << "GrndW\t";
     ofd2HSummary << "ET\t";
-    ofd2HSummary << "EvapS\t";
     ofd2HSummary << "EvapI\t";
+    ofd2HSummary << "EvapS\t";
     ofd2HSummary << "EvapT\t";
+    //ofd2HSummary << "Rchrge\t";
+    //ofd2HSummary << "Exfilt\t";
     ofd2HSummary << "Leakage\t";
-    ofd2HSummary << "SrfOut\t";
-    ofd2HSummary << "GWOut\t";
-    ofd2HSummary << "AllOut\t";
     ofd2HSummary << "SrftoCh\t";
     ofd2HSummary << "GWtoCh\t";
-    ofd2HSummary << "Rchrge\t";
-    ofd2HSummary << "Precip\n";
+    /*      ofd2HSummary << "RetSrf\t";
+	    ofd2HSummary << "RetL1\t";
+	    ofd2HSummary << "RetL2\t";*/
+    ofd2HSummary << "SrfOut\t";
+    ofd2HSummary << "GWOut\t";
+    ofd2HSummary << "MBErr\n";    
   }
 
   // == d18O Summary ==========================================================
@@ -150,28 +151,35 @@ int CreateWorld(char* argv[]){
       throw;
     }
     // Headers for Basind18OSummary
-    ofd18OSummary << "StorAll\t";
-    ofd18OSummary << "Snow\t";
-    ofd18OSummary << "Intercp\t";
-    ofd18OSummary << "Stream\t";
+    ofd18OSummary << "Precip\t";
+    ofd18OSummary << "Intrcp\t";
+    if(oControl->sw_irrig)
+      ofd18OSummary << "Irrig\t";
+    ofd18OSummary << "Snpack\t";
+    ofd18OSummary << "Snmelt\t";
+    ofd18OSummary << "Surface\t";
+    ofd18OSummary << "Infilt\t";
     ofd18OSummary << "Soil\t";
     ofd18OSummary << "SoilL1\t";
     ofd18OSummary << "SoilL2\t";
     ofd18OSummary << "SoilL3\t";
-    ofd18OSummary << "RZW\t";
-    ofd18OSummary << "GW\t";
+    ofd18OSummary << "RootW\t";
+    ofd18OSummary << "GrndW\t";
     ofd18OSummary << "ET\t";
-    ofd18OSummary << "EvapS\t";
     ofd18OSummary << "EvapI\t";
+    ofd18OSummary << "EvapS\t";
     ofd18OSummary << "EvapT\t";
+    //ofd18OSummary << "Rchrge\t";
+    //ofd18OSummary << "Exfilt\t";
     ofd18OSummary << "Leakage\t";
-    ofd18OSummary << "SrfOut\t";
-    ofd18OSummary << "GWOut\t";
-    ofd18OSummary << "AllOut\t";
     ofd18OSummary << "SrftoCh\t";
     ofd18OSummary << "GWtoCh\t";
-    ofd18OSummary << "Rchrge\t";
-    ofd18OSummary << "Precip\n";
+    /*      ofd18OSummary << "RetSrf\t";
+	    ofd18OSummary << "RetL1\t";
+	    ofd18OSummary << "RetL2\t";*/
+    ofd18OSummary << "SrfOut\t";
+    ofd18OSummary << "GWOut\t";
+    ofd18OSummary << "MBErr\n";
   }
 
   // == cCl Summary ==========================================================
@@ -187,24 +195,35 @@ int CreateWorld(char* argv[]){
       throw;
     }
     // Headers for BasincClSummary
-    ofcClSummary << "StorAll\t";
-    ofcClSummary << "Snow\t";
-    ofcClSummary << "Intercp\t";
-    ofcClSummary << "Stream\t";
+    ofcClSummary << "Precip\t";
+    ofcClSummary << "Intrcp\t";
+    if(oControl->sw_irrig)
+      ofcClSummary << "Irrig\t";
+    ofcClSummary << "Snpack\t";
+    ofcClSummary << "Snmelt\t";
+    ofcClSummary << "Surface\t";
+    ofcClSummary << "Infilt\t";
     ofcClSummary << "Soil\t";
     ofcClSummary << "SoilL1\t";
     ofcClSummary << "SoilL2\t";
     ofcClSummary << "SoilL3\t";
-    ofcClSummary << "RZW\t";
-    ofcClSummary << "GW\t";
+    ofcClSummary << "RootW\t";
+    ofcClSummary << "GrndW\t";
+    ofcClSummary << "ET\t";
+    ofcClSummary << "EvapI\t";
+    ofcClSummary << "EvapS\t";
+    ofcClSummary << "EvapT\t";
+    //ofcClSummary << "Rchrge\t";
+    //ofcClSummary << "Exfilt\t";
     ofcClSummary << "Leakage\t";
-    ofcClSummary << "SrfOut\t";
-    ofcClSummary << "GWOut\t";
-    ofcClSummary << "AllOut\t";
     ofcClSummary << "SrftoCh\t";
     ofcClSummary << "GWtoCh\t";
-    ofcClSummary << "Rchrge\t";
-    ofcClSummary << "Precip\n";
+    /*      ofcClSummary << "RetSrf\t";
+	    ofcClSummary << "RetL1\t";
+	    ofcClSummary << "RetL2\t";*/
+    ofcClSummary << "SrfOut\t";
+    ofcClSummary << "GWOut\t";
+    ofcClSummary << "MBErr\n";
   }
 
   // == Age Summary ==========================================================
@@ -220,28 +239,35 @@ int CreateWorld(char* argv[]){
       throw;
     }
     // Headers for BasinAgeSummary
-    ofAgeSummary << "StorAll\t";
-    ofAgeSummary << "Snow\t";
-    ofAgeSummary << "Intercp\t";
-    ofAgeSummary << "Stream\t";
+    ofAgeSummary << "Precip\t";
+    ofAgeSummary << "Intrcp\t";
+    if(oControl->sw_irrig)
+      ofAgeSummary << "Irrig\t";
+    ofAgeSummary << "Snpack\t";
+    ofAgeSummary << "Snmelt\t";
+    ofAgeSummary << "Surface\t";
+    ofAgeSummary << "Infilt\t";
     ofAgeSummary << "Soil\t";
     ofAgeSummary << "SoilL1\t";
     ofAgeSummary << "SoilL2\t";
     ofAgeSummary << "SoilL3\t";
-    ofAgeSummary << "RZW\t";
-    ofAgeSummary << "GW\t";
+    ofAgeSummary << "RootW\t";
+    ofAgeSummary << "GrndW\t";
     ofAgeSummary << "ET\t";
-    ofAgeSummary << "EvapS\t";
     ofAgeSummary << "EvapI\t";
+    ofAgeSummary << "EvapS\t";
     ofAgeSummary << "EvapT\t";
+    //ofAgeSummary << "Rchrge\t";
+    //ofAgeSummary << "Exfilt\t";
     ofAgeSummary << "Leakage\t";
-    ofAgeSummary << "SrfOut\t";
-    ofAgeSummary << "GWOut\t";
-    ofAgeSummary << "AllOut\t";
     ofAgeSummary << "SrftoCh\t";
     ofAgeSummary << "GWtoCh\t";
-    ofAgeSummary << "Rchrge\n";
-
+    /*      ofAgeSummary << "RetSrf\t";
+	    ofAgeSummary << "RetL1\t";
+	    ofAgeSummary << "RetL2\t";*/
+    ofAgeSummary << "SrfOut\t";
+    ofAgeSummary << "GWOut\t";
+    ofAgeSummary << "MBErr\n";
   }
 
   return EXIT_SUCCESS;

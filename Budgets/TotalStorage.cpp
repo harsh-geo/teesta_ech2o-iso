@@ -114,7 +114,7 @@ void Budget::TotalStorage_d2H( const grid *Canopy, const grid *Canopy_d2H,
 				    //GWater, GWater_d2H,
 				    b);
 
-  d2HTot = AccountTrckDomain(Canopy, Canopy_d2H,
+  d2Htot = AccountTrckDomain(Canopy, Canopy_d2H,
 			     Snow, Snow_d2H,
 			     Ponding, Ponding_d2H,
 					 Channel, Channel_d2H,
@@ -182,7 +182,7 @@ void Budget::TotalStorage_d18O( const grid *Canopy, const grid *Canopy_d18O,
 				     //GWater, GWater_d18O,
 				     b);
 
-  d18OTot = AccountTrckDomain(Canopy, Canopy_d18O,
+  d18Otot = AccountTrckDomain(Canopy, Canopy_d18O,
 			      Snow, Snow_d18O,
 			      Ponding, Ponding_d18O,
 			      Channel, Channel_d18O,
@@ -249,7 +249,7 @@ void Budget::TotalStorage_cCl( const grid *Canopy, const grid *Canopy_cCl,
 				    //GWater, GWater_cCl,
 				    b);
 
-  cClTot = AccountTrckDomain(Canopy, Canopy_cCl,
+  cCltot = AccountTrckDomain(Canopy, Canopy_cCl,
 			     Snow, Snow_cCl,
 			     Ponding, Ponding_cCl,
 					 Channel, Channel_cCl,
@@ -314,7 +314,7 @@ void Budget::TotalStorage_Age( const grid *Canopy, const grid *Canopy_Age,
 				    //GWater, GWater_Age,
 				    b);
 
-  AgeTot = AccountTrckDomain(Canopy, Canopy_Age,
+  Agetot = AccountTrckDomain(Canopy, Canopy_Age,
 			     Snow, Snow_Age,
 			     Ponding, Ponding_Age,
 			     Channel, Channel_Age,

@@ -111,49 +111,28 @@ void Basin::CheckMaps(Control &ctrl) {
 	  throw string("Layer 3 porosity map contains negative or zero values inside the valid domain...\n");
       }
 
-      if (_psi_aeL1->matrix[r][c] == _psi_aeL1->nodata)
-	throw string("Air entry pressure map in L1 contains no data values inside the valid domain...\n");
-      if (_psi_aeL1->matrix[r][c] <= 0)
-	throw string("Air entry pressure map in L1 contains negative or zero values inside the valid domain...\n");
-      if (_BClambdaL1->matrix[r][c] == _BClambdaL1->nodata)
-	throw string("Brooks and Cory lambda map in L1 contains no data values inside the valid domain...\n");
-      if (_BClambdaL1->matrix[r][c] <= 2) {
-	_BClambdaL1->matrix[r][c] = 2;
-	throw string("WARNING: Brooks and Corey lambda map in L1 is too small, switching to minimum value of 2...\n");
+      if (_psi_ae->matrix[r][c] == _psi_ae->nodata)
+	throw string("Air entry pressure map contains no data values inside the valid domain...\n");
+      if (_psi_ae->matrix[r][c] <= 0)
+	throw string("Air entry pressure map contains negative or zero values inside the valid domain...\n");
+
+      if (_BClambda->matrix[r][c] == _BClambda->nodata)
+	throw string("Brooks and Cory lambda map contains no data values inside the valid domain...\n");
+      if (_BClambda->matrix[r][c] <= 2) {
+	_BClambda->matrix[r][c] = 2;
+	throw string("WARNING: Brooks and Corey lambda map is too small, switching to minimum value of 2...\n");
       }
             // Initial check of theta_r using L1
       if (_theta_rL1->matrix[r][c] == _theta_rL1->nodata)
 	throw string("residual moisture map (L1) contains no data values inside the valid domain...\n");
       if (_theta_rL1->matrix[r][c] <= 0)
 	throw string("Residual moisture map (L1) contains negative or zero values inside the valid domain...\n");
-
- if (_psi_aeL2->matrix[r][c] == _psi_aeL2->nodata)
-	throw string("Air entry pressure map in L2 contains no data values inside the valid domain...\n");
-      if (_psi_aeL2->matrix[r][c] <= 0)
-	throw string("Air entry pressure map in L2 contains negative or zero values inside the valid domain...\n");
-      if (_BClambdaL2->matrix[r][c] == _BClambdaL2->nodata)
-	throw string("Brooks and Cory lambda map in L2 contains no data values inside the valid domain...\n");
-      if (_BClambdaL2->matrix[r][c] <= 2) {
-	_BClambdaL2->matrix[r][c] = 2;
-	throw string("WARNING: Brooks and Corey lambda map in L2 is too small, switching to minimum value of 2...\n");
-      }
-            // Initial check of theta_r using L2
+      // Initial check of theta_r using L2
       if (_theta_rL2->matrix[r][c] == _theta_rL2->nodata)
 	throw string("residual moisture map (L2) contains no data values inside the valid domain...\n");
       if (_theta_rL2->matrix[r][c] <= 0)
 	throw string("Residual moisture map (L2) contains negative or zero values inside the valid domain...\n");
-
-       if (_psi_aeL3->matrix[r][c] == _psi_aeL3->nodata)
-	throw string("Air entry pressure map in L3 contains no data values inside the valid domain...\n");
-      if (_psi_aeL3->matrix[r][c] <= 0)
-	throw string("Air entry pressure map in L3 contains negative or zero values inside the valid domain...\n");
-      if (_BClambdaL3->matrix[r][c] == _BClambdaL3->nodata)
-	throw string("Brooks and Cory lambda map in L3 contains no data values inside the valid domain...\n");
-      if (_BClambdaL3->matrix[r][c] <= 2) {
-	_BClambdaL3->matrix[r][c] = 2;
-	throw string("WARNING: Brooks and Corey lambda map in L3 is too small, switching to minimum value of 2...\n");
-      }
-            // Initial check of theta_r using L3
+      // Initial check of theta_r using L3
       if (_theta_rL3->matrix[r][c] == _theta_rL3->nodata)
 	throw string("residual moisture map (L3) contains no data values inside the valid domain...\n");
       if (_theta_rL3->matrix[r][c] <= 0)
@@ -164,21 +143,21 @@ void Basin::CheckMaps(Control &ctrl) {
 
       // Compare theta_rL* and porosityL* (and nudge if needed, to avoid inconsistencies when
       // exponential profile or layer-specific toggle are on)
-      if (_theta_rL1->matrix[r][c] > 0.2 * _porosityL1->matrix[r][c]) {
-	string e("WARNING: Topsoil residual soil moisture is > 0.2*topsoil porosity, let's tone it down...\n");
+      if (_theta_rL1->matrix[r][c] > 0.5 * _porosityL1->matrix[r][c]) {
+	string e("WARNING: Topsoil residual soil moisture is > 0.5*topsoil porosity, let's tone it down...\n");
 	//cout << e;
-	_theta_rL1->matrix[r][c] = 0.2 * _porosityL1->matrix[r][c];
+	_theta_rL1->matrix[r][c] = 0.5 * _porosityL1->matrix[r][c];
       }
-      if (_theta_rL2->matrix[r][c] > 0.2 * _porosityL2->matrix[r][c]) {
-	string e("WARNING: Residual soil moisture in layer 2 is > 0.2*(L2's) porosity, let's tone it down...\n");
+      if (_theta_rL2->matrix[r][c] > 0.5 * _porosityL2->matrix[r][c]) {
+	string e("WARNING: Residual soil moisture in layer 2 is > 0.5*(L2's) porosity, let's tone it down...\n");
 	//cout << e;
-	_theta_rL2->matrix[r][c] = 0.2 * _porosityL2->matrix[r][c];
+	_theta_rL2->matrix[r][c] = 0.5 * _porosityL2->matrix[r][c];
 	//
       }
-      if (_theta_rL3->matrix[r][c] > 0.2 * _porosityL3->matrix[r][c]) {
-	string e("WARNING: Residual soil moisture in layer 3 is > 0.2*(L3's) porosity, let's tone it down...\n");
+      if (_theta_rL3->matrix[r][c] > 0.5 * _porosityL3->matrix[r][c]) {
+	string e("WARNING: Residual soil moisture in layer 3 is > 0.5*(L3's) porosity, let's tone it down...\n");
 	//cout << e;
-	_theta_rL3->matrix[r][c] = 0.2 * _porosityL3->matrix[r][c];
+	_theta_rL3->matrix[r][c] = 0.5 * _porosityL3->matrix[r][c];
 	//
       }
 

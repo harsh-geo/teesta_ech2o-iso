@@ -130,17 +130,17 @@ int Basin::CalcFieldCapacity(){
 	    c = _vSortedGrid.cells[j].col;
 	    
 	    _fieldcapL1->matrix[r][c] =
-	      powl(_psi_aeL1->matrix[r][c] / 3.36 ,1/_BClambdaL1->matrix[r][c])
+	      powl(_psi_ae->matrix[r][c] / 3.36 ,1/_BClambda->matrix[r][c])
 	      * (_porosityL1->matrix[r][c] - _theta_rL1->matrix[r][c])
 	      + _theta_rL1->matrix[r][c];
 
 	    _fieldcapL2->matrix[r][c] =
-	      powl(_psi_aeL2->matrix[r][c] / 3.36 ,1/_BClambdaL2->matrix[r][c])
+	      powl(_psi_ae->matrix[r][c] / 3.36 ,1/_BClambda->matrix[r][c])
 	      * (_porosityL2->matrix[r][c] - _theta_rL2->matrix[r][c])
 	      + _theta_rL2->matrix[r][c];
 
 	    _fieldcapL3->matrix[r][c] =
-	      powl(_psi_aeL3->matrix[r][c] / 3.36 ,1/_BClambdaL3->matrix[r][c])
+	      powl(_psi_ae->matrix[r][c] / 3.36 ,1/_BClambda->matrix[r][c])
 	      * (_porosityL3->matrix[r][c] - _theta_rL3->matrix[r][c])
 	      + _theta_rL3->matrix[r][c];
 
@@ -174,20 +174,20 @@ int Basin::CalcWiltingPoint(){
 	    	psi_wp = fForest->getWiltingPointPsi(s);
 
 	    	fForest->setWiltingPointVWC1(s, r, c,
-	    		powl(_psi_aeL1->matrix[r][c] / psi_wp ,
-	    			1/_BClambdaL1->matrix[r][c])
+	    		powl(_psi_ae->matrix[r][c] / psi_wp ,
+	    			1/_BClambda->matrix[r][c])
 	    		* (_porosityL1->matrix[r][c] - _theta_rL1->matrix[r][c])
 	    		+ _theta_rL1->matrix[r][c]);
 
 	    	fForest->setWiltingPointVWC2(s, r, c,
-	    		powl(_psi_aeL2->matrix[r][c] / psi_wp ,
-	    			1/_BClambdaL2->matrix[r][c])
+	    		powl(_psi_ae->matrix[r][c] / psi_wp ,
+	    			1/_BClambda->matrix[r][c])
 	    		* (_porosityL2->matrix[r][c] - _theta_rL2->matrix[r][c])
 	    		+ _theta_rL2->matrix[r][c]);
 
 	    	fForest->setWiltingPointVWC3(s, r, c,
-	    		powl(_psi_aeL3->matrix[r][c] / psi_wp ,
-	    			1/_BClambdaL3->matrix[r][c])
+	    		powl(_psi_ae->matrix[r][c] / psi_wp ,
+	    			1/_BClambda->matrix[r][c])
 	    		* (_porosityL3->matrix[r][c] - _theta_rL3->matrix[r][c])
 	    		+ _theta_rL3->matrix[r][c]);
 	    }

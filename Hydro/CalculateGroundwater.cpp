@@ -62,12 +62,12 @@ int Basin::CalculateGrndWaterVol() {
       std::max<double>(0, theta2 - fc2)* d2 +
       std::max<double>(0, theta3 - fc3)* d3 ;
 
-    // Volume of "continuous" groundwater starting from the surface
-    // (different from GrndWater if there's is a discontnuity in L2)
-    if(theta1 > fc1 and theta2 < fc2) // Perched aquifer in L1 only
-      _GrndWater2->matrix[r][c] = (theta1 - fc1)* d1 ;
-    else // Other cases -> equal to GrndWater
-      _GrndWater2->matrix[r][c] = _GrndWater->matrix[r][c];
+    // // Volume of "continuous" groundwater starting from the surface
+    // // (different from GrndWater if there's is a discontnuity in L2)
+    // if(theta1 > fc1 and theta2 < fc2) // Perched aquifer in L1 only
+    //   _GrndWater2->matrix[r][c] = (theta1 - fc1)* d1 ;
+    // else // Other cases -> equal to GrndWater
+    //   _GrndWater2->matrix[r][c] = _GrndWater->matrix[r][c];
 
   } // end loop on pixels
 
@@ -84,14 +84,13 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
   int r, c, i;
   double theta, eta1, eta2, eta3, fc1, fc2, fc3 ;
   double d, d1, d2, d3;
-  double nstep, step, H, H_old, hGW, phi_z, thr_z;
-  double factL1, factL2, factL3;
+  double nstep, step, H, H_old, hGW, fact, phi_z, thr_z;
   double th_r, phi0, kphi;
 #pragma omp parallel for						\
   default(none) private(r, c, i, fc1, fc2, fc3,				\
 			theta, eta1, eta2, eta3, d, d1, d2,	d3,	\
 			nstep,step, H, H_old, hGW, \
-			factL1, factL2, factL3, phi_z, thr_z ,	\
+			fact, phi_z, thr_z ,	\
 			th_r, phi0, kphi)				\
   shared(ctrl, std::cout)
 
@@ -109,9 +108,6 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
     d1 = _depth_layer1->matrix[r][c];
     d2 = _depth_layer2->matrix[r][c];
     d3 = d - d1 - d2;
-    theta = (d1*_soilmoist1->matrix[r][c] + \
-            d2*_soilmoist2->matrix[r][c] + \
-            d3*_soilmoist3->matrix[r][c]) / d;
 
     // If the profile is entirely saturated,
     // then the water table intersects the surface
@@ -119,6 +115,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
           eta2 - _soilmoist2->matrix[r][c] < RNDOFFERR and
             eta3 - _soilmoist3->matrix[r][c] < RNDOFFERR) {
       _WaterTableDepth->matrix[r][c] = 0.0 ;
+      _WaterTableDepth_p->matrix[r][c] = 0.0 ;
       //cout << "no WTD..." ;
     }
     else{
@@ -135,25 +132,24 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
         // Equivalent depth
         _WaterTableDepth->matrix[r][c] = std::min<double>(d, d - hGW);
 
-        /*
+	// Depth to water table including perched aquifers (top-down)
 	      if(_soilmoist1->matrix[r][c] - fc1 > RNDOFFERR) {
 	           // (Perched) water table within L1
-	           _WaterTableDepth->matrix[r][c] =
+	  _WaterTableDepth_p->matrix[r][c] =
 	           d1*std::min<double>(1.0,(eta1-_soilmoist1->matrix[r][c])/(eta1-fc1));
 	       }
 	         else if(_soilmoist2->matrix[r][c] - fc2 > RNDOFFERR) {
 	            // (Perched)   water table within L2
-	             _WaterTableDept  h->matrix[r][c] =
+	  _WaterTableDepth_p->matrix[r][c] =
 	              d1 + d2*std::min<double>(1.0,
 				              (eta2 - _soilmoist2->matrix[r][c])/(eta2 -fc2));
 	         } else if(_soilmoist3->matrix[r][c] - fc3 > RNDOFFERR) {
-	            _WaterTableDepth->matrix[r][c] =
+	  _WaterTableDepth_p->matrix[r][c] =
 	             d1+d2+ (d-d1-d2)*std::min<double>(1.0,
 					            (eta3-_soilmoist3->matrix[r][c])/
 					                 (eta3 - fc3));
 	         } else
-	          _WaterTableDepth->matrix[r][c] = d;
-        */
+	  _WaterTableDepth_p->matrix[r][c] = d;
       }
 
       // Exponential porosity profile case:
@@ -161,9 +157,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
       // iteratively goes from bottom (n bins) until reaching GW volume
       else{
 
-	factL1 = 1 - powl(_psi_aeL1->matrix[r][c]/3.36,1/_BClambdaL1->matrix[r][c]);
-	factL2 = 1 - powl(_psi_aeL2->matrix[r][c]/3.36,1/_BClambdaL2->matrix[r][c]);
-	factL3 = 1 - powl(_psi_aeL3->matrix[r][c]/3.36,1/_BClambdaL3->matrix[r][c]);
+	fact = 1 - powl(_psi_ae->matrix[r][c]/3.36,1/_BClambda->matrix[r][c]);
 	phi0 = _porosity0->matrix[r][c];
 	kphi = _kporos->matrix[r][c];
 	H_old = 0.0;  //  iterative WTD
@@ -182,7 +176,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
 	    H_old = H ;
 	    phi_z = phi0*expl(-(d1-(i+0.5)*step)/kphi);
 	    thr_z = std::min<double>(th_r , phi_z / 4);
-	    H += step * factL1*(phi_z-thr_z);
+	    H += step * fact*(phi_z-thr_z);
 	    i += 1;
 	  } while ( H <= hGW and i <= 1000) ;
 	  // Interpolate between current and previous bins' depths
@@ -205,7 +199,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
 	    H_old = H ;
 	    phi_z = phi0*expl(-(d1+d2-(i+0.5)*step)/kphi);
 	    thr_z = std::min<double>(th_r , phi_z / 4);
-	    H += step * factL2*(phi_z-thr_z);
+	    H += step * fact*(phi_z-thr_z);
 	    i += 1;
 	  } while ( H <= hGW and i <= nstep) ;
 	  // Interpolate between current and previous bins' depths
@@ -231,7 +225,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
 	    H_old = H ;
 	    phi_z = phi0*expl(-(d-(i+0.5)*step)/kphi);
 	    thr_z = std::min<double>(th_r , phi_z / 4);
-	    H += step * factL3*(phi_z-thr_z);
+	    H += step * fact*(phi_z-thr_z);
 	    i += 1;
 	    //if(r==10 and c==22 and H - H_old < 0 and i==1)
 	    //  cout << " H_old : " << H_old << " H : " << H <<

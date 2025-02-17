@@ -121,7 +121,8 @@ Atmosphere::Atmosphere(Control &ctrl){
     }
 
     _isohyet = new grid(ctrl.path_ClimMapsFolder + ctrl.fn_isohyet, ctrl.MapType);
-    _rain_snow_temp = ctrl.snow_rain_temp;
+    _snow_rain_temp = new grid(ctrl.path_BasinFolder + ctrl.fn_SnowRainTemp, ctrl.MapType);
+    //_rain_snow_temp = ctrl.snow_rain_temp;
 
     /*open climate data files*/
 
@@ -196,7 +197,7 @@ Atmosphere::Atmosphere(Control &ctrl){
 
     }
     catch (string e){
-      cout << "Dang!!: cannot find/read the" << e << "  file: error " << strerror(errno) << endl;
+      cout << "Dang!!: cannot find/read the " << e << " file: error " << strerror(errno) << endl;
       throw;
     }
 
@@ -348,14 +349,18 @@ Atmosphere::Atmosphere(Control &ctrl){
     delete _Irrig;
     delete _Rel_humid;
     delete _Wind_speed;
-
+    if(_d2Hprecip)
     delete _d2Hprecip;
+    if(_d18Oprecip)
     delete _d18Oprecip;
+    if(_cClprecip)
     delete _cClprecip;
-
-    delete _d2Hirrig;
-    delete _d18Oirrig;
-    delete _cClirrig;
+    if(_d2Hirrig)
+      delete _d2Hirrig;
+    if(_d18Oirrig)
+      delete _d18Oirrig;
+    if(_cClirrig)
+      delete _cClirrig;
 
     if (_isohyet)
       delete _isohyet;

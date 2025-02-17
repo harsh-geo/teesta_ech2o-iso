@@ -42,6 +42,10 @@ Tracking::~Tracking(){
     delete _d2Hponding;
   if(_d2Hchannel)
     delete _d2Hchannel;
+if(_d2Hinfilt)
+  delete _d2Hinfilt;
+if(_d2Hexfilt)
+  delete _d2Hexfilt;
   if(_d2Hsoil1)
     delete _d2Hsoil1;
   if(_d2Hsoil2)
@@ -76,6 +80,7 @@ Tracking::~Tracking(){
     delete _Fd2HLattoSrf;
   if(_Fd2HLattoChn)
     delete _Fd2HLattoChn;
+
   if(_d2H_MW1)
     delete _d2H_MW1;
   if(_d2H_MW2)
@@ -84,7 +89,6 @@ Tracking::~Tracking(){
     delete _d2H_TB1;
   if(_d2H_TB2)
     delete _d2H_TB2;
-  
   if(_d18Ocanopy_sum)
     delete _d18Ocanopy_sum;
   if(_d18Osnowpack)
@@ -95,6 +99,10 @@ Tracking::~Tracking(){
     delete _d18Oponding;
   if(_d18Ochannel)
     delete _d18Ochannel;
+if(_d18Oinfilt)
+  delete _d18Oinfilt;
+if(_d18Oexfilt)
+  delete _d18Oexfilt;
   if(_d18Osoil1)
     delete _d18Osoil1;
   if(_d18Osoil2)
@@ -148,6 +156,10 @@ Tracking::~Tracking(){
     delete _cClponding;
   if(_cClchannel)
     delete _cClchannel;
+if(_cClinfilt)
+  delete _cClinfilt;
+if(_cClexfilt)
+  delete _cClexfilt;
   if(_cClsoil1)
     delete _cClsoil1;
   if(_cClsoil2)
@@ -185,7 +197,6 @@ Tracking::~Tracking(){
   if(_cCl_TB2)
     delete _cCl_TB2;
   
-  
   if(_Agecanopy_sum)
     delete _Agecanopy_sum;
   if(_Agesnowpack)
@@ -196,6 +207,10 @@ Tracking::~Tracking(){
     delete _Ageponding;
   if(_Agechannel)
     delete _Agechannel;
+if(_Ageinfilt)
+  delete _Ageinfilt;
+if(_Ageexfilt)
+  delete _Ageexfilt;
   if(_Agesoil1)
     delete _Agesoil1;
   if(_Agesoil2)

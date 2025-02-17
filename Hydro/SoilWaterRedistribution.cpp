@@ -36,7 +36,7 @@
 
 void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &theta1,
 				    double &theta2, double &theta3, double &pond,
-				    double &gw1, double &gw2, double &gw3, double &leak,  double dt,
+				    double &gw, double &leak,  double dt,
 				    int r, int c) {
 
 
@@ -145,33 +145,28 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 
 	// Internal  fluxes
 	if(exc1 > RNDOFFERR){
-	  _FluxInfilt->matrix[r][c] = max<REAL8>(0.0, _FluxInfilt->matrix[r][c] - exc1);
+	  _FluxInfilt->matrix[r][c] = max<REAL8>(0.0, _FluxInfilt->matrix[r][c] - exc1/dt);
 	  if(ctrl.sw_trck)
-	    _FluxSrftoL1->matrix[r][c] = max<REAL8>(0.0, _FluxSrftoL1->matrix[r][c] - exc1);
+	    _FluxSrftoL1->matrix[r][c] = max<REAL8>(0.0, _FluxSrftoL1->matrix[r][c] - exc1/dt);
 	}
 	if(drg1 > RNDOFFERR){
-	  _FluxPercolL2->matrix[r][c] += drg1 ;
+	  _FluxPercolL2->matrix[r][c] += drg1/dt ;
 	  if(ctrl.sw_trck)
-	    _FluxL1toL2->matrix[r][c] += drg1;
+	    _FluxL1toL2->matrix[r][c] += drg1/dt;
 	}
 	if(drg2 > RNDOFFERR){
-	  _FluxPercolL3->matrix[r][c] += drg2 ;
+	  _FluxPercolL3->matrix[r][c] += drg2/dt ;
 	  if(ctrl.sw_trck)
-	    _FluxL2toL3->matrix[r][c] += drg2 ;
+	    _FluxL2toL3->matrix[r][c] += drg2/dt ;
 	}
 
 	// -- Bedrock leakage
 	leak = std::max<double>(0, drg3/dt);
 
-	// -- Added gravitational water
+	// -- Gravitational water in L3
 	// (matrices are updated in SolveSurfaceFluxes.cpp)
 	_FluxRecharge->matrix[r][c] += \
-	std::max<double>(0,	max<double>(0,(theta1-thetafc1)*d1)-gw1);
-	std::max<double>(0,	max<double>(0,(theta2-thetafc2)*d2)-gw2);
-	std::max<double>(0,	max<double>(0,(theta3-thetafc3)*d3)-gw3);
-
-	gw1 = max<double>(0,(theta1 - thetafc1) * d1);
-	gw2 = max<double>(0,(theta2 - thetafc2) * d2);
-	gw3 = max<double>(0,(theta3 - thetafc3) * d3);
+	  max<double>(0, max<double>(0,(theta3 - thetafc3) * d3) - gw) / dt;
+	gw = max<double>(0,(theta3 - thetafc3) * d3);
 
 }

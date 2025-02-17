@@ -63,9 +63,6 @@ struct Control{
   bool sw_channel_infilt; //switch to turn on and off the channel infiltration option
   bool sw_lat_exit; //switch to turn on and off the lateral outputs at the outlets
   bool sw_irrig; //switch to turn on and off the irrigation input
-  bool sw_dyn_RWU; // switch for indenpendently considering the layers'
-  // in the root water uptake calculation, enabling compensation between layers
-  bool sw_zPTF; // switch for depth-dependent pedotransfer function
 
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
@@ -116,6 +113,7 @@ struct Control{
   string fn_bedrock_leak; //bedrock leakance in s-1
   string fn_paramWc; //empirical parameter in water efficiency function for GPP calculation (see Landsber and Waring, 1997 or TRIPLEX paper
   string fn_paramWp;//empirical parameter in water efficiency function for GPP calculation (see Landsber and Waring, 1997 or TRIPLEX paper
+  string fn_SnowRainTemp; // snow-rain transition temperature (for ponding/snowpack partitioning of throughfall) in °C
   string fn_snowCf; //empirical parameter that controls the snowmelt rates m s-1 C-1
 
   /*Basin state variables*/
@@ -169,7 +167,8 @@ struct Control{
   bool Rep_MinAir_Temperature;
   bool Rep_MaxAir_Temperature;
   bool Rep_SWE;
-  bool Rep_Infilt_Cap;
+  bool Rep_Melt;
+  //bool Rep_Infilt_Cap;
   bool Rep_Streamflow;
   bool Rep_Saturation_Area;
   bool Rep_Ponding_Storage;
@@ -180,6 +179,7 @@ struct Control{
   bool Rep_Soil_Water_Content_L2;
   bool Rep_Soil_Water_Content_L3;
   bool Rep_WaterTableDepth;
+  bool Rep_WaterTableDepth_p;
   bool Rep_RootZone_in_L1;
   bool Rep_RootZone_in_L2;
   bool Rep_RootZone_in_L3;
@@ -187,7 +187,7 @@ struct Control{
   bool Rep_Field_Capacity_L2;
   bool Rep_Field_Capacity_L3;
   bool Rep_Soil_Sat_Deficit;
-  bool Rep_GWater;
+  bool Rep_Groundwater;
   bool Rep_Net_Rad_srf;
   bool Rep_Net_Rad_veg;
   bool Rep_Net_Rad_tot;
@@ -232,7 +232,9 @@ struct Control{
   bool Rep_Rechargeacc;
   bool Rep_ReturnL2acc;
   bool Rep_Leakageacc;
+  bool Rep_EvaporationIacc;
   bool Rep_EvaporationSacc;
+  bool Rep_EvaporationTacc;
   bool Rep_TranspiL1acc;
   bool Rep_TranspiL2acc;
   bool Rep_TranspiL3acc;
@@ -252,6 +254,8 @@ struct Control{
   bool Rep_Esoil_sum;
   bool Rep_Canopy_Water_Stor_sum;
 
+  bool Rep_GPP_sum;
+  bool Rep_NPP_sum;
   bool Rep_Veget_frac;
   bool Rep_Stem_Density;
   bool Rep_RootFrac1Species;
@@ -289,7 +293,8 @@ struct Control{
   bool RepTs_MinAir_Temperature;
   bool RepTs_MaxAir_Temperature;
   bool RepTs_SWE;
-  bool RepTs_Infilt_Cap;
+  bool RepTs_Melt;
+  //bool RepTs_Infilt_Cap;
   bool RepTs_Streamflow;
   bool RepTs_Ponding_Storage;
   bool RepTs_Channel_Storage;
@@ -299,11 +304,12 @@ struct Control{
   bool RepTs_Soil_Water_Content_L2;
   bool RepTs_Soil_Water_Content_L3;
   bool RepTs_WaterTableDepth;
+  bool RepTs_WaterTableDepth_p;
   bool RepTs_Field_Capacity_L1;
   bool RepTs_Field_Capacity_L2;
   bool RepTs_Field_Capacity_L3;
   bool RepTs_Soil_Sat_Deficit;
-  bool RepTs_GroundWater;
+  bool RepTs_Groundwater;
   bool RepTs_Net_Rad_srf;
   bool RepTs_Net_Rad_veg;
   bool RepTs_Net_Rad_tot;
@@ -347,6 +353,8 @@ struct Control{
   bool RepTs_Esoil_sum;
   bool RepTs_Canopy_Water_Stor_sum;
 
+  bool RepTs_GPP_sum;
+  bool RepTs_NPP_sum;
   bool RepTs_Veget_frac;
   bool RepTs_Stem_Density;
   bool RepTs_RootFrac1Species;
@@ -447,8 +455,10 @@ struct Control{
   bool Rep_d2Hcanopy;
   bool Rep_d2Hcanopy_sum;
   bool Rep_d2Hsnowpack;
+  bool Rep_d2Hsnowmelt;
   bool Rep_d2Hponding;
   bool Rep_d2Hchannel;
+  bool Rep_d2Hinfilt;
   bool Rep_d2Hsoil1;
   bool Rep_d2Hsoil2;
   bool Rep_d2HsoilUp;
@@ -462,6 +472,8 @@ struct Control{
   bool Rep_d2HevapI_sum;
   bool Rep_d2HevapT;
   bool Rep_d2HevapT_sum;
+  bool Rep_d2HGWtoChn;
+  bool Rep_d2HSrftoChn;
   bool Rep_d2H_MW1;
   bool Rep_d2H_MW2;
   bool Rep_d2H_TB1;
@@ -472,8 +484,10 @@ struct Control{
   bool Rep_d18Ocanopy;
   bool Rep_d18Ocanopy_sum;
   bool Rep_d18Osnowpack;
+  bool Rep_d18Osnowmelt;
   bool Rep_d18Oponding;
   bool Rep_d18Ochannel;
+  bool Rep_d18Oinfilt;
   bool Rep_d18Osoil1;
   bool Rep_d18Osoil2;
   bool Rep_d18OsoilUp;
@@ -487,6 +501,8 @@ struct Control{
   bool Rep_d18OevapI_sum;
   bool Rep_d18OevapT;
   bool Rep_d18OevapT_sum;
+  bool Rep_d18OGWtoChn;
+  bool Rep_d18OSrftoChn;
   bool Rep_d18O_MW1;
   bool Rep_d18O_MW2;
   bool Rep_d18O_TB1;
@@ -497,8 +513,10 @@ struct Control{
   bool Rep_cClcanopy;
   bool Rep_cClcanopy_sum;
   bool Rep_cClsnowpack;
+  bool Rep_cClsnowmelt;
   bool Rep_cClponding;
   bool Rep_cClchannel;
+  bool Rep_cClinfilt;
   bool Rep_cClsoil1;
   bool Rep_cClsoil2;
   bool Rep_cClsoilUp;
@@ -506,6 +524,8 @@ struct Control{
   bool Rep_cClsoilAv;
   bool Rep_cClGWall;
   bool Rep_cClGWtop;
+  bool Rep_cClGWtoChn;
+  bool Rep_cClSrftoChn;
   bool Rep_cCl_MW1;
   bool Rep_cCl_MW2;
   bool Rep_cCl_TB1;
@@ -514,8 +534,10 @@ struct Control{
   bool Rep_Agecanopy;
   bool Rep_Agecanopy_sum;
   bool Rep_Agesnowpack;
+  bool Rep_Agesnowmelt;
   bool Rep_Ageponding;
   bool Rep_Agechannel;
+  bool Rep_Ageinfilt;
   bool Rep_Agesoil1;
   bool Rep_Agesoil2;
   bool Rep_AgesoilUp;
@@ -531,13 +553,10 @@ struct Control{
   bool Rep_AgeevapT_sum;
   bool Rep_AgeGWtoChn;
   bool Rep_AgeSrftoChn;
-  bool Rep_AgeRecharge;
   bool Rep_Age_MW1;
   bool Rep_Age_MW2;
-  bool Rep_Age_MWUp;
   bool Rep_Age_TB1;
   bool Rep_Age_TB2;
-  bool Rep_Age_TBUp;
 
   // Time series
   bool RepTs_Moist_MW1;
@@ -551,8 +570,10 @@ struct Control{
   bool RepTs_d2Hcanopy;
   bool RepTs_d2Hcanopy_sum;
   bool RepTs_d2Hsnowpack;
+  bool RepTs_d2Hsnowmelt;
   bool RepTs_d2Hponding;
   bool RepTs_d2Hchannel;
+  bool RepTs_d2Hinfilt;
   bool RepTs_d2Hsoil1;
   bool RepTs_d2Hsoil2;
   bool RepTs_d2HsoilUp;
@@ -566,6 +587,8 @@ struct Control{
   bool RepTs_d2HevapI_sum;
   bool RepTs_d2HevapT;
   bool RepTs_d2HevapT_sum;
+  bool RepTs_d2HGWtoChn;
+  bool RepTs_d2HSrftoChn;
   bool RepTs_d2H_MW1;
   bool RepTs_d2H_MW2;
   bool RepTs_d2H_TB1;
@@ -576,8 +599,10 @@ struct Control{
   bool RepTs_d18Ocanopy;
   bool RepTs_d18Ocanopy_sum;
   bool RepTs_d18Osnowpack;
+  bool RepTs_d18Osnowmelt;
   bool RepTs_d18Oponding;
   bool RepTs_d18Ochannel;
+  bool RepTs_d18Oinfilt;
   bool RepTs_d18Osoil1;
   bool RepTs_d18Osoil2;
   bool RepTs_d18OsoilUp;
@@ -591,6 +616,8 @@ struct Control{
   bool RepTs_d18OevapI_sum;
   bool RepTs_d18OevapT;
   bool RepTs_d18OevapT_sum;
+  bool RepTs_d18OGWtoChn;
+  bool RepTs_d18OSrftoChn;
   bool RepTs_d18O_MW1;
   bool RepTs_d18O_MW2;
   bool RepTs_d18O_TB1;
@@ -601,8 +628,10 @@ struct Control{
   bool RepTs_cClcanopy;
   bool RepTs_cClcanopy_sum;
   bool RepTs_cClsnowpack;
+  bool RepTs_cClsnowmelt;
   bool RepTs_cClponding;
   bool RepTs_cClchannel;
+  bool RepTs_cClinfilt;
   bool RepTs_cClsoil1;
   bool RepTs_cClsoil2;
   bool RepTs_cClsoilUp;
@@ -610,6 +639,8 @@ struct Control{
   bool RepTs_cClsoilAv;
   bool RepTs_cClGWall;
   bool RepTs_cClGWtop;
+  bool RepTs_cClGWtoChn;
+  bool RepTs_cClSrftoChn;
   bool RepTs_cCl_MW1;
   bool RepTs_cCl_MW2;
   bool RepTs_cCl_TB1;
@@ -618,8 +649,10 @@ struct Control{
   bool RepTs_Agecanopy;
   bool RepTs_Agecanopy_sum;
   bool RepTs_Agesnowpack;
+  bool RepTs_Agesnowmelt;
   bool RepTs_Ageponding;
   bool RepTs_Agechannel;
+  bool RepTs_Ageinfilt;
   bool RepTs_Agesoil1;
   bool RepTs_Agesoil2;
   bool RepTs_AgesoilUp;
@@ -635,14 +668,11 @@ struct Control{
   bool RepTs_AgeevapT_sum;
   bool RepTs_AgeGWtoChn;
   bool RepTs_AgeSrftoChn;
-  bool RepTs_AgeRecharge;
   bool RepTs_Age_MW1;
   bool RepTs_Age_MW2;
-  bool RepTs_Age_MWUp;
   bool RepTs_Age_TB1;
   bool RepTs_Age_TB2;
-  bool RepTs_Age_TBUp;
-    // --------------------------
+  // --------------------------
 
 
   Control(){ 	current_ts_count = 1;

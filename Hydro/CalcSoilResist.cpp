@@ -69,7 +69,7 @@ REAL8 Basin::CalcSoilResist(double &theta, int row, int col, UINT4 option){
 	else if (option == 3){
 		 d1 = _depth_layer1->matrix[row][col];
 		 L = d1 * ( ( expl(powl(1 - (theta/thetas),w) ) - 1 ) / (e - 1) );
-	     D = Do*thetas*thetas* powl(1 - (thetar/thetas), 2+3 * _BClambdaL1->matrix[row][col]);
+	     D = Do*thetas*thetas* powl(1 - (thetar/thetas), 2+3 * _BClambda->matrix[row][col]);
 	     return L/D;
 	}
 	else{

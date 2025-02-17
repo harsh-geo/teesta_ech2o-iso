@@ -33,11 +33,14 @@
 
 int Report::RenameFile(string oldname){
 
+    // reset errno just to make sure that any error here is not
+    // "leftovers" from earlier failures
+    errno = 0 ;
 
 	remove(oldname.c_str());
 	if(errno != 0 && errno != 2)
 	{
-		cout << errno << " " << oldname;
+		cout << "error: " << errno << " for file " << oldname << endl ;
 		perror("error");
 		throw (EXIT_FAILURE);
 	}

@@ -39,13 +39,12 @@ void Forest::checkForestDatabase()
 		/*
 		 * PARAMETER FILE CHECKS
 		 */
-
+		
 		//Checks if tmax is larger than tmin and that topt is in between
 		if(_species[i].TempMax < _species[i].TempMin)
 			throw("Parameter TMin is larger than TMax for species ");
 		if( (_species[i].TempOpt > _species[i].TempMax) || (_species[i].TempOpt < _species[i].TempMin) )
 			throw("Optimal temperature parameter is out of the Tmin - Tmax range given for species ");
-
 
 		/*
 		 * STATE VARIABLE CHECKS

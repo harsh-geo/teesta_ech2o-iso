@@ -58,8 +58,12 @@ class Tracking {
   grid *_d2Hsnowmelt, *_d18Osnowmelt, *_cClsnowmelt, *_Agesnowmelt;
   // Ponding
   grid *_d2Hponding, *_d18Oponding, *_cClponding, *_Ageponding;
-  // Ponding
+  // Channel
   grid *_d2Hchannel, *_d18Ochannel, *_cClchannel, *_Agechannel;
+  // Infiltration
+  grid *_d2Hinfilt, *_d18Oinfilt, *_cClinfilt, *_Ageinfilt;
+  // Infiltration
+  grid *_d2Hexfilt, *_d18Oexfilt, *_cClexfilt, *_Ageexfilt;
   // Vadose layer 1
   grid *_d2Hsoil1, *_d18Osoil1, *_cClsoil1, *_Agesoil1;
   // Vadose layer 2
@@ -124,7 +128,7 @@ class Tracking {
   ~Tracking();
 
   void MixingV_down(Basin &bsn, Control &ctrl,
-		    double &d1, double &d2, double &d3, //double &fc,
+		    double &d1, double &d2, double &d3, REAL8 fSchan,//double &fc,
 		    int r, int c, int step);
 
   void MixingV_latup(Basin &bsn, Control &ctrl,
@@ -190,11 +194,20 @@ class Tracking {
   grid *getd2Hsnowpack() const {
     return _d2Hsnowpack;
   }
+  grid *getd2Hsnowmelt() const {
+    return _d2Hsnowmelt;
+  }
   grid *getd2Hponding() const {
     return _d2Hponding;
   }
   grid *getd2Hchannel() const {
     return _d2Hchannel;
+  }
+  grid *getd2Hinfilt() const {
+    return _d2Hinfilt;
+  }
+  grid *getd2Hexfilt() const {
+    return _d2Hexfilt;
   }
   grid *getd2Hsoil1() const {
     return _d2Hsoil1;
@@ -269,11 +282,20 @@ class Tracking {
   grid *getd18Osnowpack() const {
     return _d18Osnowpack;
   }
+  grid *getd18Osnowmelt() const {
+    return _d18Osnowmelt;
+  }
   grid *getd18Oponding() const {
     return _d18Oponding;
   }
   grid *getd18Ochannel() const {
     return _d18Ochannel;
+  }
+  grid *getd18Oinfilt() const {
+    return _d18Oinfilt;
+  }
+  grid *getd18Oexfilt() const {
+    return _d18Oexfilt;
   }
   grid *getd18Osoil1() const {
     return _d18Osoil1;
@@ -347,11 +369,20 @@ class Tracking {
   grid *getcClsnowpack() const {
     return _cClsnowpack;
   }
+  grid *getcClsnowmelt() const {
+    return _cClsnowmelt;
+  }
   grid *getcClponding() const {
     return _cClponding;
   }
   grid *getcClchannel() const {
     return _cClchannel;
+  }
+  grid *getcClinfilt() const {
+    return _cClinfilt;
+  }
+  grid *getcClexfilt() const {
+    return _cClexfilt;
   }
   grid *getcClsoil1() const {
     return _cClsoil1;
@@ -413,11 +444,20 @@ class Tracking {
   grid *getAgesnowpack() const {
     return _Agesnowpack;
   }
+  grid *getAgesnowmelt() const {
+    return _Agesnowmelt;
+  }
   grid *getAgeponding() const {
     return _Ageponding;
   }
   grid *getAgechannel() const {
     return _Agechannel;
+  }
+  grid *getAgeinfilt() const {
+    return _Ageinfilt;
+  }
+  grid *getAgeexfilt() const {
+    return _Ageexfilt;
   }
   grid *getAgesoil1() const {
     return _Agesoil1;

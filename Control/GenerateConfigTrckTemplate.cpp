@@ -50,8 +50,9 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# http://ech2o-iso.readthedocs.io/en/latest/Keywords.html" << endl << endl;
 
     ofOut << "# " << endl << "# Units (inputs and outputs): " << endl;
-    ofOut << "# - Deuterium ratios (2H):   permille" << endl;
-    ofOut << "# - Oxygen 18 ratios (18O): permille" << endl;
+    ofOut << "# - Deuterium ratios (d2H):   permille" << endl;
+    ofOut << "# - Oxygen 18 ratios (d18O): permille" << endl;
+    ofOut << "# - Chloride concentrations (cCl): mg/L" << endl;
     ofOut << "# - Water age:               days" << endl << endl;
 
     ofOut << "## Boolean switches" << endl;
@@ -79,23 +80,23 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# 0--> n=1, 1--> n depends on soil water content, following Mathieu and Bariac (1996)" << endl;
     ofOut << "Fractionation_turbulent_factor = 1" << endl;
     ofOut << "# Ratio of isotope diffusivity" << endl;
-    ofOut << "# 0--> Di/D = 0.9757 (2H) and 0.9727 (18O), from Merlivat (1965)" << endl;
+    ofOut << "# 0--> Di/D = 0.9757 (2H) and 0.9727 (18O), from Merlivat (1978)" << endl;
     ofOut << "# 1--> Di/D = 0.9877 (2H) and 0.9859 (18O), from Vogt (1976)" << endl;
-    ofOut << "# 2--> Empirical model by Merlivat and Jouzel (1978)" << endl;
-    ofOut << "Fractionation_kinetic_diffusion = 1" << endl << endl ;
+    ofOut << "# 2--> Empirical model by Merlivat and Jouzel (1979) adapted by Haese et al. (2013)" << endl;
+    ofOut << "Fractionation_kinetic_diffusion = 0" << endl << endl ;
 
     ofOut << "# -- Inputs files (only necessary if the corresponding switch is =1)" << endl;
     ofOut << "#" << endl;
     ofOut << "# Climate input for isotopes" << endl;
     ofOut << "# bin files to be contained in folder pointed by Clim_Maps_Folder (see main config file)" << endl;
     ofOut << "# In precipitation" << endl ;
-    ofOut << "d2H_precip = d2H.bin" << endl;
-    ofOut << "d18O_precip = d18O.bin" << endl;
-    ofOut << "cCl_precip = cCl.bin" << endl;
+    ofOut << "d2H_precip = d2H_precip.bin" << endl;
+    ofOut << "d18O_precip = d18O_precip.bin" << endl;
+    ofOut << "cCl_precip = cCl_precip.bin" << endl;
     ofOut << "# If irrigation input activated" << endl ;
-    ofOut << "d2H_irrig = d2H_irrig.bin" << endl;
-    ofOut << "d18O_irrig = d18O_irrig.bin" << endl;
-    ofOut << "cCl_irrig = cCl_irrig.bin" << endl;
+    ofOut << "d2H_irrig = d2H_precip.bin" << endl;
+    ofOut << "d18O_irrig = d18O_precip.bin" << endl;
+    ofOut << "cCl_irrig = cCl_precip.bin" << endl;
     ofOut << "#" << endl;
     ofOut << "# Domain (where value != NA) where water ages, in order to track transit / residence" << endl;
     ofOut << "# times there only (precipitation / lateral inputs have both age zero)" << endl;
@@ -133,7 +134,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "init_Age_soil3 = Age_soilL3.map" << endl << endl ;
     //ofOut << "init_Age_groundwater = Age_groundwater.map" << endl << endl;
 
-    ofOut << "# Two-pores domain:" << endl;
+    ofOut << "# Two-pore domain:" << endl;
     ofOut << "# if activated, map of pressure head delimiting the two domains" << endl ;
     ofOut << "MobileWater_Transition_Head = TPD_transition_head.map # in meters of head" << endl << endl ;
 
@@ -152,8 +153,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d2Hcanopy = 0" << endl;
     ofOut << "Rep_d2Hcanopy_sum = 0" << endl;
     ofOut << "Rep_d2Hsnowpack = 0" << endl;
+    ofOut << "Rep_d2Hsnowmelt = 0" << endl;
     ofOut << "Rep_d2Hponding = 0" << endl;
     ofOut << "Rep_d2Hchannel = 0" << endl;
+    ofOut << "Rep_d2Hinfilt = 0" << endl;
     ofOut << "Rep_d2Hsoil1 = 0" << endl;
     ofOut << "Rep_d2Hsoil2 = 0" << endl;
     ofOut << "Rep_d2HsoilUp = 0" << endl;
@@ -167,6 +170,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d2HevapI_sum = 0" << endl;
     ofOut << "Rep_d2HevapT = 0" << endl;
     ofOut << "Rep_d2HevapT_sum = 0" << endl ;
+    ofOut << "Rep_d2HGWtoChn = 0" << endl ;
+    ofOut << "Rep_d2HSrftoChn = 0" << endl ;
     ofOut << "Rep_d2Hsoil1_MobileWater = 0" << endl ;
     ofOut << "Rep_d2Hsoil2_MobileWater = 0" << endl ;
     ofOut << "Rep_d2Hsoil1_TightlyBound = 0" << endl ;
@@ -177,8 +182,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d18Ocanopy = 0" << endl;
     ofOut << "Rep_d18Ocanopy_sum = 0" << endl;
     ofOut << "Rep_d18Osnowpack = 0" << endl;
+    ofOut << "Rep_d18Osnowmelt = 0" << endl;
     ofOut << "Rep_d18Oponding = 0" << endl;
     ofOut << "Rep_d18Ochannel = 0" << endl;
+    ofOut << "Rep_d18Oinfilt = 0" << endl;
     ofOut << "Rep_d18Osoil1 = 0" << endl;
     ofOut << "Rep_d18Osoil2 = 0" << endl;
     ofOut << "Rep_d18OsoilUp = 0" << endl;
@@ -192,6 +199,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_d18OevapI_sum = 0" << endl;
     ofOut << "Rep_d18OevapT = 0" << endl;
     ofOut << "Rep_d18OevapT_sum = 0" << endl ;
+    ofOut << "Rep_d18OGWtoChn = 0" << endl ;
+    ofOut << "Rep_d18OSrftoChn = 0" << endl ;
     ofOut << "Rep_d18Osoil1_MobileWater = 0" << endl ;
     ofOut << "Rep_d18Osoil2_MobileWater = 0" << endl ;
     ofOut << "Rep_d18Osoil1_TightlyBound = 0" << endl ;
@@ -202,8 +211,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_cClcanopy = 0" << endl;
     ofOut << "Rep_cClcanopy_sum = 0" << endl;
     ofOut << "Rep_cClsnowpack = 0" << endl;
+    ofOut << "Rep_cClsnowmelt = 0" << endl;
     ofOut << "Rep_cClponding = 0" << endl;
     ofOut << "Rep_cClchannel = 0" << endl;
+    ofOut << "Rep_cClinfilt = 0" << endl;
     ofOut << "Rep_cClsoil1 = 0" << endl;
     ofOut << "Rep_cClsoil2 = 0" << endl;
     ofOut << "Rep_cClsoilUp = 0" << endl;
@@ -211,6 +222,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_cClsoilAv = 0" << endl;
     ofOut << "Rep_cClgroundwater = 0" << endl;
     ofOut << "Rep_cClwatertable = 0" << endl;
+    ofOut << "Rep_cClGWtoChn = 0" << endl ;
+    ofOut << "Rep_cClSrftoChn = 0" << endl ;
     ofOut << "Rep_cClsoil1_MobileWater = 0" << endl ;
     ofOut << "Rep_cClsoil2_MobileWater = 0" << endl ;
     ofOut << "Rep_cClsoil1_TightlyBound = 0" << endl ;
@@ -219,8 +232,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_Agecanopy = 0" << endl;
     ofOut << "Rep_Agecanopy_sum = 0" << endl;
     ofOut << "Rep_Agesnowpack = 0" << endl;
+    ofOut << "Rep_Agesnowmelt = 0" << endl;
     ofOut << "Rep_Ageponding = 0" << endl;
     ofOut << "Rep_Agechannel = 0" << endl;
+    ofOut << "Rep_Ageinfilt = 0" << endl;
     ofOut << "Rep_Agesoil1 = 0" << endl;
     ofOut << "Rep_Agesoil2 = 0" << endl;
     ofOut << "Rep_AgesoilUp = 0" << endl;
@@ -236,13 +251,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Rep_AgeevapT_sum = 0" << endl ;
     ofOut << "Rep_AgeGWtoChn = 0" << endl ;
     ofOut << "Rep_AgeSrftoChn = 0" << endl ;
-    ofOut << "Rep_AgeRecharge = 0" << endl ;
     ofOut << "Rep_Agesoil1_MobileWater = 0" << endl ;
     ofOut << "Rep_Agesoil2_MobileWater = 0" << endl ;
-    ofOut << "Rep_AgesoilUp_MobileWater = 0" << endl ;
     ofOut << "Rep_Agesoil1_TightlyBound = 0" << endl ;
-    ofOut << "Rep_Agesoil2_TightlyBound = 0" << endl ;
-    ofOut << "Rep_AgesoilUp_TightlyBound = 0" << endl << endl;
+    ofOut << "Rep_Agesoil2_TightlyBound = 0" << endl << endl;
 
     ofOut << "#   " << endl;
     ofOut << "#Report time series section " << endl;
@@ -262,8 +274,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d2Hcanopy = 0" << endl;
     ofOut << "Ts_d2Hcanopy_sum = 0" << endl;
     ofOut << "Ts_d2Hsnowpack = 0" << endl;
+    ofOut << "Ts_d2Hsnowmelt = 0" << endl;
     ofOut << "Ts_d2Hponding = 0" << endl;
     ofOut << "Ts_d2Hchannel = 1" << endl;
+    ofOut << "Ts_d2Hinfilt = 1" << endl;
     ofOut << "Ts_d2Hsoil1 = 1" << endl;
     ofOut << "Ts_d2Hsoil2 = 1" << endl;
     ofOut << "Ts_d2HsoilUp = 0" << endl;
@@ -277,6 +291,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d2HevapI_sum = 0" << endl;
     ofOut << "Ts_d2HevapT = 1" << endl;
     ofOut << "Ts_d2HevapT_sum = 0" << endl ;
+    ofOut << "Ts_d2HGWtoChn = 0" << endl ;
+    ofOut << "Ts_d2HSrftoChn = 0" << endl ;
     ofOut << "Ts_d2Hsoil1_MobileWater = 0" << endl ;
     ofOut << "Ts_d2Hsoil2_MobileWater = 0" << endl ;
     ofOut << "Ts_d2Hsoil1_TightlyBound = 0" << endl ;
@@ -287,8 +303,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d18Ocanopy = 0" << endl;
     ofOut << "Ts_d18Ocanopy_sum = 0" << endl;
     ofOut << "Ts_d18Osnowpack = 0 " << endl;
+    ofOut << "Ts_d18Osnowmelt = 0 " << endl;
     ofOut << "Ts_d18Oponding = 0" << endl;
     ofOut << "Ts_d18Ochannel = 1" << endl;
+    ofOut << "Ts_d18Oinfilt = 1" << endl;
     ofOut << "Ts_d18Osoil1 = 1" << endl;
     ofOut << "Ts_d18Osoil2 = 1" << endl;
     ofOut << "Ts_d18OsoilUp = 0" << endl;
@@ -302,6 +320,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_d18OevapI_sum = 0" << endl;
     ofOut << "Ts_d18OevapT = 1" << endl;
     ofOut << "Ts_d18OevapT_sum = 0" << endl ;
+    ofOut << "Ts_d18OGWtoChn = 0" << endl ;
+    ofOut << "Ts_d18OSrftoChn = 0" << endl ;
     ofOut << "Ts_d18Osoil1_MobileWater = 0" << endl ;
     ofOut << "Ts_d18Osoil2_MobileWater = 0" << endl ;
     ofOut << "Ts_d18Osoil1_TightlyBound = 0" << endl ;
@@ -312,8 +332,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_cClcanopy = 0" << endl;
     ofOut << "Ts_cClcanopy_sum = 0" << endl;
     ofOut << "Ts_cClsnowpack = 0 " << endl;
+    ofOut << "Ts_cClsnowmelt = 0 " << endl;
     ofOut << "Ts_cClponding = 0" << endl;
     ofOut << "Ts_cClchannel = 1" << endl;
+    ofOut << "Ts_cClinfilt = 1" << endl;
     ofOut << "Ts_cClsoil1 = 1" << endl;
     ofOut << "Ts_cClsoil2 = 1" << endl;
     ofOut << "Ts_cClsoilUp = 0" << endl;
@@ -321,6 +343,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_cClsoilAv = 0" << endl;
     ofOut << "Ts_cClgroundwater = 1" << endl;
     ofOut << "Ts_cClwatertable = 1" << endl;
+    ofOut << "Ts_cClGWtoChn = 0" << endl ;
+    ofOut << "Ts_cClSrftoChn = 0" << endl ;
     ofOut << "Ts_cClsoil1_MobileWater = 0" << endl ;
     ofOut << "Ts_cClsoil2_MobileWater = 0" << endl ;
     ofOut << "Ts_cClsoil1_TightlyBound = 0" << endl ;
@@ -329,8 +353,10 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_Agecanopy = 0" << endl;
     ofOut << "Ts_Agecanopy_sum = 0" << endl;
     ofOut << "Ts_Agesnowpack = 1" << endl;
+    ofOut << "Ts_Agesnowmelt = 1" << endl;
     ofOut << "Ts_Ageponding = 0" << endl;
     ofOut << "Ts_Agechannel = 1" << endl;
+    ofOut << "Ts_Ageinfilt = 1" << endl;
     ofOut << "Ts_Agesoil1 = 1" << endl;
     ofOut << "Ts_Agesoil2 = 1" << endl;
     ofOut << "Ts_AgesoilUp = 0" << endl;
@@ -349,10 +375,8 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "Ts_AgeRecharge = 0" << endl ;
     ofOut << "Ts_Agesoil1_MobileWater = 0" << endl ;
     ofOut << "Ts_Agesoil2_MobileWater = 0" << endl ;
-    ofOut << "Ts_AgesoilUp_MobileWater = 0" << endl ;
     ofOut << "Ts_Agesoil1_TightlyBound = 0" << endl ;
-    ofOut << "Ts_Agesoil2_TightlyBound = 0" << endl ;
-    ofOut << "Ts_AgesoilUp_TightlyBound = 0" << endl << endl;
+    ofOut << "Ts_Agesoil2_TightlyBound = 0" << endl << endl;
 
 
    if (ofOut)

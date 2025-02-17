@@ -51,6 +51,8 @@ void Budget::MassBalanceError(const Control *ctrl)
   else
     MBErr = 0;
 
+  //cout << "In: " << inputs << ", Out: " << outputs << ", dS:" << ds << endl ;
+
   // Tracking -------------
 
   //Deuterium balance
@@ -72,9 +74,9 @@ void Budget::MassBalanceError(const Control *ctrl)
       soilL1_d2H + soilL2_d2H + soilL3_d2H ; //+ grndwater_d2H;
 
     if(inputs>0)
-      MBErr_d2H = 100/inputs_d2H*(inputs_d2H - outputs_d2H - ds_d2H);
+      d2HMBErr = 100/inputs_d2H*(inputs_d2H - outputs_d2H - ds_d2H);
     else
-      MBErr_d2H = 0;
+      d2HMBErr = 0;
 
   }
 
@@ -97,9 +99,9 @@ void Budget::MassBalanceError(const Control *ctrl)
       soilL1_d18O + soilL2_d18O + soilL3_d18O ; //+ grndwater_d18O;
 
     if(inputs>0)
-      MBErr_d18O = 100/inputs_d18O*(inputs_d18O - outputs_d18O - ds_d18O);
+      d18OMBErr = 100/inputs_d18O*(inputs_d18O - outputs_d18O - ds_d18O);
     else
-      MBErr_d18O = 0;
+      d18OMBErr = 0;
   }
 
   // Chloride balance
@@ -121,9 +123,9 @@ void Budget::MassBalanceError(const Control *ctrl)
       soilL1_cCl + soilL2_cCl + soilL3_cCl ; //+ grndwater_cCl;
 
     if(inputs > 0)
-      MBErr_cCl = 100/inputs_cCl*(inputs_cCl - outputs_cCl - ds_cCl);
+      cClMBErr = 100/inputs_cCl*(inputs_cCl - outputs_cCl - ds_cCl);
     else
-      MBErr_cCl = 0;
+      cClMBErr = 0;
   }
 
   // Age mass balance
@@ -155,9 +157,19 @@ void Budget::MassBalanceError(const Control *ctrl)
       soilL1_Age + soilL2_Age + soilL3_Age ; //+ grndwater_Age;
 
     if(inputs_Age > RNDOFFERR)
-      MBErr_Age = 100/inputs_Age*(inputs_Age - outputs_Age - ds_Age);
+      AgeMBErr = 100/inputs_Age*(inputs_Age - outputs_Age - ds_Age);
     else
-      MBErr_Age = 0;
+      AgeMBErr = 0;
+
+    /*
+    cout << endl  << precipitation_Age << " " << initsnowpack_Age << " " << initponding_Age << 
+    " " << " " << initL1_Age << " " << initL2_Age << " " << initL3_Age << endl ;
+    cout << evaporationS_Age << " " << evaporationI_Age << " " << transpiration_Age << " " <<
+      ovlndflow_Age << " " << gwtrflow_Age << " " << leakage_Age << endl ;
+    cout << canopy_Age << " " << snowpack_Age << " " << ponding_Age << " " << 
+      soilL1_Age << " " << soilL2_Age << " " << soilL3_Age << endl ;
+    cout << inputs_Age << " " << outputs_Age << " " << ds_Age  << " " << AgeMBErr ;
+    */
   }
 
 }

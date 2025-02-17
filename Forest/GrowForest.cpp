@@ -34,9 +34,9 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
 
   UINT4 r, c;
   REAL8 dt;
-  REAL8 alpha = 0; //canopy quantum efficiency
-  REAL8 beta = 0; //canopy water efficiency
-  REAL8 par = 0;
+  REAL8 alpha = 0; //canopy quantum efficiency (gC J-1)
+  REAL8 wue = 0; //canopy water use efficiency (gC m-1)
+  REAL8 par = 0; // photosynthetically activate radiation (J)
   //REAL8 lai = 0;
   REAL8 forestAge = 0;
   REAL8 airTemp, optTemp, maxTemp, minTemp;
@@ -48,30 +48,42 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
   REAL8 theta, theta2, theta3;
   REAL8 froot1, froot2, froot3;
   REAL8 E, lai, BeerK ;
+  // summed quantities over species fractions
+  REAL8 gpp ;
+  REAL8 npp ;
+  
   unsigned int j;
 
   dt = ctrl.dt;
 
-  for (j = 0; j < _Nsp - 1; j++) //grow forest up to Nsp -1 because Nsp is bare soil
-
-
-#pragma omp parallel for default(shared)				\
-  private( r, c, alpha, beta, par, E, lai, forestAge,			\
+  #pragma omp parallel default(none)				\
+  private(j, r, c, alpha, wue, par, E, lai, forestAge,			\
 	   airTemp, optTemp, maxTemp, minTemp, Wc, Wp, gsmax,		\
 	   UsableTheta, Wr, fa, ft ,fw, fc1, fc2, fc3, BeerK,		\
 	   theta_wp1, theta_wp2, theta_wp3, theta, theta2, theta3, \
-     froot1, froot2, froot3)	\
-  //shared(j,bas, atm, ctrl,dt)
+	   froot1, froot2, froot3, \
+	   gpp, npp)	\	   
+  shared(bas, atm, ctrl,dt, cout)
+
+    {
+
+#pragma omp for nowait
 
     for (unsigned int k = 0; k < _vSortedGrid.cells.size(); k++) {
       r = _vSortedGrid.cells[k].row;
       c = _vSortedGrid.cells[k].col;
 
+        gpp = 0 ;
+        npp = 0 ;
+
+      for (j = 0; j < _Nsp - 1; j++) {
+	//grow forest up to Nsp -1 because Nsp is bare soil
+	
       if (_species[j]._fraction->matrix[r][c] < RNDOFFERR) //if there are no trees of teh species there is nothign to grow
 	continue;
 
       alpha = _species[j].alpha; //Canopy quantum efficiency  (gC J-1)
-      beta = _species[j].beta; //canopy water efficiency (gC m-1)
+          wue = _species[j].beta; //canopy water use efficiency (gC m-1)
       par = atm.getIncomingShortWave()->matrix[r][c] * dt * 0.47; //dt to convert watts to joules. Assume 47% of incoming solar radiation is par
       E = _species[j]._Transpiration->matrix[r][c] * dt; //total amount of transpiration for the time period (m)
       lai = _species[j]._LAI->matrix[r][c];
@@ -118,10 +130,11 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
       fw = Calculate_fw(_species[j]._CanopyConductance->matrix[r][c],
 			gsmax, Wr, Wc, Wp);
       
-      _species[j]._GPP->matrix[r][c] = sqrtl(alpha * par * beta * E) * fa* ft; // * fw;
+      _species[j]._GPP->matrix[r][c] = sqrtl(alpha * par * wue * E) * fa* ft; // * fw;
       _species[j]._NPP->matrix[r][c] = _species[j]._GPP->matrix[r][c] * _species[j].GPP2NPP;
       
       if (_species[j].vegtype == 2){
+            // CTEM model uses light control on allocation rather than temperature
         ft = expl(-BeerK * lai) ;
       	fw = Wr;//1 / (1 + powl(psi_ae/_species[j].lwp_d, _species[j].lwp_c));  
       }
@@ -136,9 +149,19 @@ int Forest::GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl) {
 	       GrowGrass(j, r, c, dt);
        else	  
 	       GrowTrees(j, r, c, dt, fa, ft, fw, atm.getMinTemperature()->matrix[r][c], UsableTheta);
-
       }
+	     // Vegetation-summed values
+	     gpp += _species[j]._fraction->matrix[r][c]*_species[j]._GPP->matrix[r][c];
+	     npp += _species[j]._fraction->matrix[r][c]*_species[j]._NPP->matrix[r][c];
 
-    }
+        } // end loop on Species
+        // if(npp > RNDOFFERR)
+        //         cout << (root_alloc+stem_alloc+leaf_alloc)/npp << endl ;
+        bas.setGPP_all(r, c, gpp);
+        bas.setNPP_all(r, c, npp);
+
+      } // end loop on cells
+    }//end omp parallel
+
   return EXIT_SUCCESS;
 }

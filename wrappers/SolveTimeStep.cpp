@@ -73,7 +73,7 @@ int SolveTimeStep(){
   */
   //oBasin->DailySurfaceRouting(*oAtmosphere, *oControl);
   //if(oControl->toggle_soil_water_profile < 2)
-  oBasin->DailyGWRouting(*oAtmosphere, *oControl, *oTracking);
+  oBasin->LateralRouting(*oAtmosphere, *oControl, *oTracking);
 
   /* DEBUG
   elapsed_time = chrono::system_clock::now() - t0;
@@ -85,7 +85,10 @@ int SolveTimeStep(){
 
   // Groundwater volume and table depth (if necessary)
   oBasin->CalculateGrndWaterVol();
-  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth)
+  // Water table depth (only if reported)
+  // "aggregated"
+  if(oControl->Rep_WaterTableDepth || oControl->RepTs_WaterTableDepth ||
+     oControl->Rep_WaterTableDepth_p || oControl->RepTs_WaterTableDepth_p)
     oBasin->CalculateWaterTableDepth(*oControl);
 
   // Saturated area

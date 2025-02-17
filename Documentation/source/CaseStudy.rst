@@ -504,21 +504,27 @@ but with a *.bin* extension.
     asc2c RH.txt RH.bin
     asc2c windspeed.txt windspeed.bin
 
-If the tracking of deuterium and/or oxygen 18 is activated, the corresponding binary files must be generated
+If the irrigation inputs are activated, an additional irrigation forcing 
+file is required, the corresponding binary files must be generated::
 
-::
+    asc2c Irrig.txt Irrig.bin
+
+If the tracking of deuterium and/or oxygen 18 is activated, the corresponding binary files must be generated::
 
     asc2c d2H.txt d2H.bin
     asc2c d18O.txt d18O.bin
 
-Besides, we will introduce some random variability in the precipitation field
+And with irrigation activated::
+
+    asc2c d2H_irrig.txt d2H_irrig.bin
+    asc2c d18O_irrig.txt d18O_irrig.bin
+
+Besides, we can introduce some random variability in the precipitation field
 using the isohyet map assuming no autocorrelation structure or
 directionality of the field. The random fluctuations are produced using
 a uniform distribution ranging with a range 0.5-1.5 to simulate
 precipitation fluctuations ranging from half to one and half times the
-incident local precipitation
-
-::
+incident local precipitation::
 
     pcrcalc isohyet.map = uniform(boolean(..\Spatial\unit.map))+0.5
 

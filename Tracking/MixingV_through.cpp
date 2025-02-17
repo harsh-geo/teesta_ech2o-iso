@@ -36,48 +36,48 @@ void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
   double dt = ctrl.dt;
   double pond_old = bsn.getPondingWater()->matrix[r][c];
-	double d2H_in, d18O_in, cCl_in ;
-
+  double d2H_in, d18O_in, cCl_in ;
+  
   // This assumes that throughfall is the same as the same-day water
   // (= excess from storage capacity), i.e., there is no spill-over
   // from previously stored intercepted water
-
+  
   // Deuterium
   if(ctrl.sw_2H){
-		if(ctrl.sw_irrig)
-			d2H_in = (rain*atm.getd2Hprecip()->matrix[r][c] + \
-							irrig*atm.getd2Hirrig()->matrix[r][c])/(rain+irrig) ;
-		else
-			d2H_in = atm.getd2Hprecip()->matrix[r][c] ;
+    if(ctrl.sw_irrig)
+      d2H_in = (rain*atm.getd2Hprecip()->matrix[r][c] + \
+		irrig*atm.getd2Hirrig()->matrix[r][c])/(rain+irrig) ;
+    else
+      d2H_in = atm.getd2Hprecip()->matrix[r][c] ;
 
-		_d2Hponding->matrix[r][c] = InputMix(pond_old, _d2Hponding->matrix[r][c],
-								(rain+irrig)*p*dt,d2H_in);
+    _d2Hponding->matrix[r][c] = InputMix(pond_old, _d2Hponding->matrix[r][c],
+					 (rain+irrig)*p*dt,d2H_in);
 
-		}
+  }
 
   // Oxygen 18
   if(ctrl.sw_18O){
-		if(ctrl.sw_irrig)
-			d18O_in = (rain*atm.getd18Oprecip()->matrix[r][c] + \
-							irrig*atm.getd18Oirrig()->matrix[r][c])/(rain+irrig) ;
-		else
-			d18O_in = atm.getd18Oprecip()->matrix[r][c] ;
+    if(ctrl.sw_irrig)
+      d18O_in = (rain*atm.getd18Oprecip()->matrix[r][c] + \
+		 irrig*atm.getd18Oirrig()->matrix[r][c])/(rain+irrig) ;
+    else
+      d18O_in = atm.getd18Oprecip()->matrix[r][c] ;
 
-		_d18Oponding->matrix[r][c] = InputMix(pond_old, _d18Oponding->matrix[r][c],
-								(rain+irrig)*p*dt,d18O_in);
-	}
+    _d18Oponding->matrix[r][c] = InputMix(pond_old, _d18Oponding->matrix[r][c],
+					  (rain+irrig)*p*dt,d18O_in);
+  }
 
   // Chloride
   if(ctrl.sw_Cl){
-		if(ctrl.sw_irrig)
-			cCl_in = (rain*atm.getcClprecip()->matrix[r][c] + \
-							irrig*atm.getcClirrig()->matrix[r][c])/(rain+irrig) ;
-		else
-			cCl_in = atm.getcClprecip()->matrix[r][c] ;
+    if(ctrl.sw_irrig)
+      cCl_in = (rain*atm.getcClprecip()->matrix[r][c] + \
+		irrig*atm.getcClirrig()->matrix[r][c])/(rain+irrig) ;
+    else
+      cCl_in = atm.getcClprecip()->matrix[r][c] ;
 
-		_cClponding->matrix[r][c] = InputMix(pond_old, _cClponding->matrix[r][c],
-								(rain+irrig)*p*dt,cCl_in);
-	}
+    _cClponding->matrix[r][c] = InputMix(pond_old, _cClponding->matrix[r][c],
+					 (rain+irrig)*p*dt,cCl_in);
+  }
 
   // Water age
   if(ctrl.sw_Age)
