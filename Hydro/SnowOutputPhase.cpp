@@ -53,7 +53,9 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 	//	dh = h; //the water output equals the water in the remaining snowpack
 
 
-	_snow->matrix[row][col] -= dh;
+	_snow->matrix[row][col] -= dh ;
+
+	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt ; 
 
 	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt ; 
 

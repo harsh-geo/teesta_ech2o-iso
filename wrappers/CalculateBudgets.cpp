@@ -104,7 +104,7 @@ int CalculateBudgets(){
       oBudget->InstPrecipitation_d2H(oAtmosphere->getPrecipitation(),oAtmosphere->getd2Hprecip(),
 					 oBasin);
       if(oControl->sw_irrig)
-	oBudget->InstPrecipitation_d2H(oAtmosphere->getIrrigation(), oAtmosphere->getd2Hirrig(),
+	oBudget->InstIrrigation_d2H(oAtmosphere->getIrrigation(), oAtmosphere->getd2Hirrig(),
 					   oBasin);
       oBudget->InstSnowmelt_d2H(oBasin->getFluxSnowmelt(), oTracking->getd2Hsnowmelt(),
                oBasin);
@@ -176,7 +176,7 @@ int CalculateBudgets(){
       oBudget->InstPrecipitation_d18O(oAtmosphere->getPrecipitation(),oAtmosphere->getd18Oprecip(),
 					 oBasin);
       if(oControl->sw_irrig)
-	oBudget->InstPrecipitation_d18O(oAtmosphere->getIrrigation(), oAtmosphere->getd18Oirrig(),
+	oBudget->InstIrrigation_d18O(oAtmosphere->getIrrigation(), oAtmosphere->getd18Oirrig(),
 					   oBasin);
       oBudget->InstSnowmelt_d18O(oBasin->getFluxSnowmelt(), oTracking->getd18Osnowmelt(),
                oBasin);

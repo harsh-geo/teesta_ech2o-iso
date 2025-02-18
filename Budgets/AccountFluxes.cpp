@@ -137,7 +137,8 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Atmos
       c = a->getSortedGrid()[i].cells[j].col;
 
       if(map1->matrix[r][c] > RNDOFFERR)
-	result += (map1->matrix[r][c] * map2->matrix[r][c] * dx * dx * dt);
+        result += (map1->matrix[r][c] * map2->matrix[r][c] * dx * dx * dt);
+
     }
 
   return result;
@@ -205,15 +206,52 @@ double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Basi
       c = b->getSortedGrid().cells[i].col;
 
       if(map1->matrix[r][c] > RNDOFFERR){
-	numer += map1->matrix[r][c] * map2->matrix[r][c];
-	denom += map1->matrix[r][c];
+        numer += map1->matrix[r][c] * map2->matrix[r][c];
+        denom += map1->matrix[r][c];
+      }
+
+      // cout << r << " " << c << " " <<
+      //    map1->matrix[r][c] << " " << map2->matrix[r][c] << " " <<
+      //  numer << " " << denom << " " << numer/ denom << endl ;
+
+    }
+  }
+
+  result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
+
+  return result;
+}
+
+// Precip isotopes
+double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Atmosphere *a) {
+
+  UINT4 zones = a->getSortedGrid().size();
+  UINT4 r, c;
+  REAL8 result = 0;
+  REAL8 numer = 0;
+  REAL8 denom = 0;
+
+#pragma omp parallel default(shared) private(r,c) \
+
+  {
+#pragma omp for reduction (+:numer, denom)
+
+  for (UINT4 i = 0; i < zones; i++)
+    for (UINT4 j = 0; j < a->getSortedGrid()[i].cells.size(); j++) {
+
+      r = a->getSortedGrid()[i].cells[j].row;
+      c = a->getSortedGrid()[i].cells[j].col;
+
+      if(map1->matrix[r][c] > RNDOFFERR){
+        numer += map1->matrix[r][c] * map2->matrix[r][c];
+        denom += map1->matrix[r][c];
       }
 
     }
   }
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
 
-  return result;
+  return result ;
 }
 
 double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells *timeseries2) {
@@ -232,13 +270,14 @@ double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells 
 
     for (UINT4 i = 0; i < length; i++){
       if(timeseries1->cells[i].val > RNDOFFERR){
-	numer +=  timeseries1->cells[i].val * timeseries2->cells[i].val;
-	//cout << timeseries1->cells[i].val << endl;
-	//cout << timeseries2->cells[i].val << endl;
-	denom +=  timeseries1->cells[i].val;
+        numer +=  timeseries1->cells[i].val * timeseries2->cells[i].val;
+        //cout << timeseries1->cells[i].val << endl;
+        //cout << timeseries2->cells[i].val << endl;
+        denom +=  timeseries1->cells[i].val;
       }
     }
   }
+
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
 
   return result;
@@ -389,8 +428,8 @@ double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
       c = b->getSortedGrid().cells[i].col;
 
       if(leakage->matrix[r][c] > RNDOFFERR){
-	numer1 += leakage->matrix[r][c]* Cleakage->matrix[r][c] *dx*dx ;
-	denom1 += leakage->matrix[r][c] * dx * dx ;
+        numer1 += leakage->matrix[r][c]* Cleakage->matrix[r][c] *dx*dx ;
+        denom1 += leakage->matrix[r][c] * dx * dx ;
       }
     }
 

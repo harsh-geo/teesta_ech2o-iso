@@ -7,7 +7,7 @@ The following page contains information on how to compile the latest version of 
 Instructions to install pre-compiled Linux and Windows version will be available soon.
 For now, pre-compiled executables are provided in the ``CaseStudy`` folder ; note however that the Linux and Mac executable are platform-dependent and might not run out of the box!
 
-|ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <https://pcraster.geo.uu.nl/pcraster-4-3/index.html>`_.
+|ech2o|-iso uses PCRASTER as data pre- and post-processor. Please install PCRASTER free of charge from `here <https://pcraster.geo.uu.nl/downloads/latest-release/>`_.
 
 1. Compilation instructions for |ech2o|-iso using gcc
 -----------------------------------------------------
@@ -15,7 +15,7 @@ For now, pre-compiled executables are provided in the ``CaseStudy`` folder ; not
  The current version of |ech2o|-iso does not have a configure script. The Makefile has been generated for the gnu c++ compiler and does not check for dependencies. MINGW is necessary to compile in Windows. 
 
 
-1.1 Dependencies
+1. Dependencies
 ^^^^^^^^^^^^^^^^
 
 * Change directory to your workspace and clone the latest version of the source files from the git repository:
@@ -46,18 +46,20 @@ or download from
 and compile from source. Then replace the old libcsf64 library in the ``lib`` directory with the newly compiled library. Make sure you change the name of the new library so it has the same name as the old one. 
    
 
-2.2 Making ``ech2o_iso``
+2. Making ``ech2o_iso``
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-*  Change to the ``Release-*`` folder within the source folder, where ``*`` is your OS type: Linux, Mac or Windows.
+* Open a command line terminal
 
-* If compiling for Windows, edit the objects.mk file and substitute item ``-lcsf64`` for ``-llibcsf64`` so that ``make`` will link against the correct static library. Save and close the editor
+* Change to the ``Release-*`` folder within the source folder, where ``*`` is your OS type: Linux, Mac or Windows.
 
-* If compiling for Mac, edit the objects.mk file and substitute item ``-lcsf64`` for ``-lcsfosx`` so that ``make`` will link against the correct static library. Save and close the editor
+* Type ``make all`` (or ``make ech2o_iso``) to make the source. Use ``make clean`` to reset (it removes the *.o, *.d and the ``ech2o_iso`` executable).
 
-* from the command line type ``make`` to make the source.
+.. Note::
+   If compiling for Windows, edit the objects.mk file and substitute item ``-lcsf64`` for ``-llibcsf64`` so that ``make`` will link against the correct static library. Save and close the editor
+   If compiling for Mac, edit the objects.mk file and substitute item ``-lcsf64`` for ``-lcsfosx`` so that ``make`` will link against the correct static library. Save and close the editor
 
-2.3 Making ``asc2c``
+3. Making ``asc2c``
 ^^^^^^^^^^^^^^^^^^^^
 
 * Open a command line terminal 
@@ -71,22 +73,11 @@ and compile from source. Then replace the old libcsf64 library in the ``lib`` di
 * Change directory into the source folder and type ``make`` to make the code. 
 
   
-2. Linux installation
----------------------
-
-Coming soon...
-
-
-3. Windows installation
------------------------
-
-Coming soon...
-    
-
-4. Contact
+  
+Contact
 ----------
 
-If you need assistance compiling the source, contact sylvain.kuppel@ird.fr or marco.maneta@umontana.edu 
+If you need assistance compiling the source, contact sylvain[dot]kuppel[at]ird[dot]fr or marco[dot]maneta[at]umontana[dot]edu 
 
 If you find this documentation to be incomplete, please file a ticket in the appropriate issue tracker:
 

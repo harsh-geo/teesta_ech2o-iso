@@ -226,8 +226,9 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d2H_MW1->matrix[r][c],
 		 MW2toMW1, _d2H_MW2->matrix[r][c], L1toSrf, mixmod) : _d2H_MW2->matrix[r][c] ;
 
+
       if(abs(_d2H_MW1->matrix[r][c])>100 ) //or (r==80 && c==119))
-	cout << r << " " << c << "| d2H " <<
+  	cout << r << " " << c << "| d2H " <<
 	  "| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
 	  "| dMW2:" << _d2H_MW2->matrix[r][c] <<
 	  "| MW2toMW1:" << MW2toMW1 << "| MW1toSrf:" << L1toSrf << endl;
@@ -284,6 +285,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
     if(ctrl.sw_TPD){
 
       if(ctrl.sw_2H){
+
         // For ponding water, the only input left is return flow
         d2Hin = _d2H_MW1->matrix[r][c]  ;
         // d_old = _d2Hponding->matrix[r][c];

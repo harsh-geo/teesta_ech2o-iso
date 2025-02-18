@@ -223,10 +223,10 @@ Basin::~Basin(){
     delete _FluxCnptoSrf;
   if(_FluxCnptoSnow)
     delete _FluxCnptoSnow;
-      if(_FluxSnowmelt)
-	delete _FluxSnowmelt;
+    if(_FluxSnowmelt)
+	   delete _FluxSnowmelt;
   if(_FluxThroughfall)
-  delete _FluxThroughfall;
+    delete _FluxThroughfall;
   if(_FluxInfilt)
     delete _FluxInfilt;
   if(_FluxExfilt)

@@ -70,6 +70,7 @@ double Budget::AccountStorages(const grid *map1, const grid *map2, const Basin *
 
     if(map1->matrix[r][c] > RNDOFFERR)
       result += (map1->matrix[r][c]*map2->matrix[r][c]*dx*dx);
+
   }
 /*  if(result == 0)
     result = sqrt(-1) ;
@@ -127,14 +128,13 @@ double Budget::AccountTrckStorages2(const grid *map1, const grid *map2, const Ba
       c = b->getSortedGrid().cells[i].col;
 
       if(map1->matrix[r][c] > RNDOFFERR){
-	numer += map1->matrix[r][c]* map2->matrix[r][c];
-	denom += map1->matrix[r][c];
+        numer += map1->matrix[r][c]* map2->matrix[r][c];
+        denom += map1->matrix[r][c];
       }
-
     }
   }
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
-
+  
   return result;
 }
 
@@ -188,8 +188,10 @@ double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
       mapL3->matrix[r][c]* mapCL3->matrix[r][c] ;
       denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] +
       mapL3->matrix[r][c] ;
-  }
+
     }
+  }
+
   result = numer / denom ;
   return result;
 

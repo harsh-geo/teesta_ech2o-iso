@@ -212,7 +212,7 @@ class Basin {
   grid *_AccLeakage; // timstep-cumulated deep drainage out of the system
   grid *_AccLattoChn; //Channel input
   grid *_AccLattoSrf; //Lateral overland input
-  grid *_AccLattoGW; //Lateral GW input 
+  grid *_AccLattoGW; //Lateral GW input
   grid *_AccChntoLat; //Lateral overland output
   grid *_AccSrftoLat; //Lateral overland output
   grid *_AccGWtoLat; //Lateral groundwater output
@@ -436,7 +436,7 @@ public:
   }
 
   grid *getPondingWater() const {
-    return _ponding;
+    return _ponding ;
   }
   grid *getChannelWater() const {
     return _Schannel;

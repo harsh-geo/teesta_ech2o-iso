@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
 	  Report2Ts(); //report results
 	  report_time = 0; //reset the counter
 	}
-	
+
 	// Report maps (only from a certain time step, e.g. to avoid spinup map reporting)
 	if (oControl->current_t_step >= oControl->reportMap_start) {
 	  if(map_era == 0){ // starts the first map report
@@ -86,7 +86,7 @@ int main(int argc, char* argv[]) {
 	    }
 	  }
 	}
-	
+
 	cout << "\nEnd time step " << oControl->current_ts_count;
 	cout << "\nSimulation time " << oControl->current_t_step
 	     << " seconds (" << oControl->current_t_step / 86400

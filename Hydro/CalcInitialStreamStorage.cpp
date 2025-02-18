@@ -31,6 +31,7 @@
 
 #include "Basin.h"
 
+
 int Basin::CalcInitialStreamStorage(Control &ctrl){
 
 	UINT4 r, c;
@@ -39,6 +40,7 @@ int Basin::CalcInitialStreamStorage(Control &ctrl){
 	UINT4 length = _vSortedGrid.cells.size();
 
 #pragma omp parallel default(none)					\
+
   private(  r,c, w, n, a, sqrtS,Q), shared(length, ctrl)
 	for (UINT4 j = 0; j < length ; j++)
 	  {
@@ -63,8 +65,6 @@ int Basin::CalcInitialStreamStorage(Control &ctrl){
 
 	    }
 	  }
-	
-	
 	
 	return EXIT_SUCCESS;
 }

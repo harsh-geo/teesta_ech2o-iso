@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -56,7 +56,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 				     UINT4 r,
 				     UINT4 c,
 				     UINT4 s){
-  
+
   float dt = ctrl.dt; //time step
   REAL8 fA, fB, fC, fD, fG, fH, fHa; //pooling factors
   REAL8 C; // soil heat capacity
@@ -98,7 +98,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   d0 = _dampdepth->matrix[r][c];
 
   d1 = _depth_layer1->matrix[r][c];
-  
+
   MeltFac = _meltCoeff->matrix[r][c];
 
   //REAL8 temp = (-38113*(_fieldcap->matrix[r][c]/13.515)*expl(-13.515*theta/_fieldcap->matrix[r][c])+193.880417969279)/(38113*(_fieldcap->matrix[r][c]/13.515)*(expl(-13.515*_theta_r->matrix[r][c]/_fieldcap->matrix[r][c])-expl(-13.515)));//rs/(-3.8113e4*(_fieldcap->matrix[r][c]/13.515)*(expl(-13.515) - expl(-13.515*_theta_r->matrix[r][c]/_fieldcap->matrix[r][c])));
@@ -124,7 +124,7 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
   else
     //SoilRH = min<REAL8>( 1.0, Calculate_gs_theta(theta10cm, fc, thetar, 2.0) ); //calculates soil pore relative humidity
     beta = Calculate_beta(theta, fc);
-  
+
   //energy balance factors that do not need updating in the N-R loop
   fA = -4*_emiss_surf->matrix[r][c] * stefboltz;	//pools together net radiation factors
   fB = (-1/gamma) * (1/(ra + rs) + rc) * rho_a * spec_heat_air; //(-1/((ra + rs + rc) * gamma)) * rho_a * spec_heat_air; // pools together the latent heat factors
@@ -176,10 +176,10 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
       fHa = 0;
     else
       fHa = fH;
-    
+
     fTs = NetRad(atm, Ts, Kbeers, lai, emis_can, Temp_can,  r, c) + LE + H + G + S + LM + R;
     dfTs = fA*powl(Ts + 273.2, 3) + fB * desdTs * beta + fC + ((G==0)? 0 : fD) + fG + fHa;
-    
+
     Ts1 = Ts - (fTs/dfTs);
     _Temp_s->matrix[r][c] = Ts1;
 
@@ -207,13 +207,13 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 
   SoilEvapotranspiration(-LE*p, Ts1, lambda, rs, etp, theta, dt, r, c);
 
-  
+
   // Flux tracking after evap
   if(ctrl.sw_trck){
 
-    // Convert Ts to Kelvins for fractionation  
+    // Convert Ts to Kelvins for fractionation
     trck.MixingV_evapS(atm, *this, ctrl, d1, theta, Ts+273.15, etp, beta,
-    		       d2H_evap, d18O_evap, Age_evap, r, c);   
+    		       d2H_evap, d18O_evap, Age_evap, r, c);
 
     // Vegetation-dependent values are assigned here because fForest is private (to be fixed?)
     if(ctrl.sw_2H)
@@ -223,6 +223,6 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
     if(ctrl.sw_Age)
       fForest->setAgeevapS(s,r,c, Age_evap);
   }
-  
+
   return EXIT_SUCCESS;
 }

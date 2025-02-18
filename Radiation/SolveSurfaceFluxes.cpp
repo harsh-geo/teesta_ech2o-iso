@@ -86,6 +86,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   _GWupstreamBC->reset();
   _Disch_upstreamBC->reset();
   // Infilt, Percol and Recharge
+  _FluxSnowmelt->reset();
   _FluxInfilt->reset();
   _FluxPercolL2->reset();
   _FluxPercolL3->reset();
@@ -115,11 +116,11 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
         // Initialize Age of evapS to zero,
         if(ctrl.sw_trck && ctrl.sw_2H)
-	  trck.setd2HevapS_sum(r, c, -1000);
+				  trck.setd2HevapS_sum(r, c, -1000);
         if(ctrl.sw_trck && ctrl.sw_18O)
-	  trck.setd18OevapS_sum(r, c, -1000);
+				  trck.setd18OevapS_sum(r, c, -1000);
         if(ctrl.sw_trck && ctrl.sw_Age)
-	  trck.setAgeevapS_sum(r, c, 0);
+	  			trck.setAgeevapS_sum(r, c, 0);
 
         wind = atm.getWindSpeed()->matrix[r][c];
 
@@ -133,13 +134,13 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         leak = 0;
         fSchan = 0 ;
 
-	fc = _fieldcapL3->matrix[r][c];
+				fc = _fieldcapL3->matrix[r][c];
         d1 = _depth_layer1->matrix[r][c];
         d2 = _depth_layer2->matrix[r][c];
         d3 = _soildepth->matrix[r][c] - d1 - d2;
 
-	//gravity water in L3 at time t
-	gw = std::max<double>(0, (theta3-fc)*d3);
+				//gravity water in L3 at time t
+				gw = std::max<double>(0, (theta3-fc)*d3);
 
         nr = 0;
         le = 0;
@@ -155,60 +156,61 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         // Infiltration (+ percolation if exceeds porosity)
         //surface water at time t
         if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
-	    ctrl.sw_channel_infilt){
-	  // Channel: infiltrate channel + troughfall (ponding)
-	  ponding = _Schannel->matrix[r][c] + _ponding->matrix[r][c];
-	  if(ponding > RNDOFFERR)
+			    ctrl.sw_channel_infilt){
+	  			// Channel: infiltrate channel + troughfall (ponding)
+	  			ponding = _Schannel->matrix[r][c] + _ponding->matrix[r][c];
+	  			if(ponding > RNDOFFERR)
             fSchan = _Schannel->matrix[r][c] / ponding ;
-	} else
-          ponding = _ponding->matrix[r][c];
+					} else
+          	ponding = _ponding->matrix[r][c];
 
-	Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw,
+				Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding, gw,
 			 dt, r, c, 0);
 
-	// Percolation if exceeding field capacity (L1 and L2),
-	// goes to GW in L3 (and bedrock leakage if activated)
-	// run in all cases, even if there is no ponding or channel infiltration
-	SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding,
-				gw, leak, dt, r, c);
+				// Percolation if exceeding field capacity (L1 and L2),
+				// goes to GW in L3 (and bedrock leakage if activated)
+				// run in all cases, even if there is no ponding or channel infiltration
+        SoilWaterRedistribution(ctrl, accinf, theta, theta2, theta3, ponding,
+					gw, leak, dt, r, c);
 
-	// Tracking
-	if(ctrl.sw_trck)
-	  trck.MixingV_down(*this, ctrl, d1, d2, d3, fSchan, r, c, 0);
+				// Tracking
+				if(ctrl.sw_trck)
+				  trck.MixingV_down(*this, ctrl, d1, d2, d3, fSchan, r, c, 0);
 
-	// Update global objects
-	if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
-            ctrl.sw_channel_infilt){
-	  // Assumes proportional infiltration between channel and ponding storage
-	  _Schannel->matrix[r][c] = fSchan * ponding ;
-	  _ponding->matrix[r][c] = (1-fSchan) * ponding ;
-	} else
-	  _ponding->matrix[r][c] = ponding;
+				// Update global objects
+        if (ctrl.sw_channel && _channelwidth->matrix[r][c] > 0 &&
+          ctrl.sw_channel_infilt){
+          // Assumes proportional infiltration between channel and ponding storage
+          _Schannel->matrix[r][c] = fSchan * ponding ;
+          _ponding->matrix[r][c] = (1-fSchan) * ponding ;
+        } else
+          _ponding->matrix[r][c] = ponding;
 
-	//_GravityWater->matrix[r][c] = gw;
-	//_GrndWater->matrix[r][c] = gw;
-	_Leakage->matrix[r][c] = leak;
+				//_GravityWater->matrix[r][c] = gw;
+				//_GrndWater->matrix[r][c] = gw;
+				_Leakage->matrix[r][c] = leak;
 
-	/*
-	// Calculates the soil moisture profile to derive equivalent water table depth
-	if(ctrl.Rep_WaterTableDepth == 1 || ctrl.RepTs_WaterTableDepth == 1)
-	CalcSoilMoistureProfile(atm, ctrl, getSoilMoist_av()->matrix[r][c], r,c);
-	*/
+				/*
+				// Calculates the soil moisture profile to derive equivalent water table depth
+				if(ctrl.Rep_WaterTableDepth == 1 || ctrl.RepTs_WaterTableDepth == 1)
+					CalcSoilMoistureProfile(atm, ctrl, getSoilMoist_av()->matrix[r][c], r,c);
+				*/
 
-	// Tracking
-	if(ctrl.sw_trck)
-	  _soilmoist1->matrix[r][c] = theta;
+				// Tracking
+				if(ctrl.sw_trck)
+	  			_soilmoist1->matrix[r][c] = theta;
 
-	nsp = fForest->getNumSpecies();
-	treeheight = 0;
+				nsp = fForest->getNumSpecies();
+				treeheight = 0;
 
         for(UINT4 s = 0; s < nsp ; s++) {
 
-	  p = fForest->getPropSpecies(s, r, c);
-	  if(p == 0)
-	    continue;//if no species j present, continue
+	  			p = fForest->getPropSpecies(s, r, c);
 
-	  if(s == nsp -1){ //for bare soil, water reaching the ground is pp times its proportion of the cell
+	  			if(p == 0)
+	    			continue;//if no species j present, continue
+
+	  			if(s == nsp -1){ //for bare soil, water reaching the ground is pp times its proportion of the cell
 	    LAI = 0;
 	    emis_can = 0;
 	    Temp_can = 0;
@@ -254,7 +256,6 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    etc = fForest->getEvapoTransp(s, r, c);
 	    fForest->setETSpecies(s, r, c, etc + evap/p);
 	  }
-
 
 	}//for over the species
 

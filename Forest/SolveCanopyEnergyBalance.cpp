@@ -208,7 +208,6 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     CalculateCanopyConduct(bas, atm, ctrl, x[1], dgcdfgspsi, s, r, c); 
 
   // Start the loop
-  
   do {  
     
     // Evap - Latent heat conversion: should snow melting be factored in?
@@ -221,10 +220,10 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     gc = dgcdfgspsi * Calculate_gs_lwp(x[1], lwp_high, lwp_low);
     dgs_psidpsi = (x[1] > lwp_low) || (x[1] < lwp_high) ? 0 : - 1/ (lwp_low - lwp_high);
 
-      if (gc < 1e-13)
-	gc = 1e-13;
+    if (gc < 1e-13)
+	   gc = 1e-13;
 
-      ra_t = ra + (1 / gc);
+    ra_t = ra + (1 / gc);
 
     if(x[0]<0)
       x[0] = 0.01;

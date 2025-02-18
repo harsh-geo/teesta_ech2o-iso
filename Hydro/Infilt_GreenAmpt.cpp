@@ -171,8 +171,8 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
       //deltaF += Fp;
       //		cout << "GA case 1 or 2 ocurring " << Fp << " " << deltaF << endl;
     }
-
   }
+
   F += deltaF;
   f = Ks1 * ((psidtheta / F) + 1);
   theta = F / d1;			//* ef_poros / d1; //cf. line 27 of this file

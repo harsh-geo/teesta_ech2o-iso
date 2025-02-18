@@ -153,9 +153,9 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
     } else { // If no fractionation (or negligible E), only update E
 
       if(ctrl.sw_2H)
-	d2H_evap = evapS > RNDOFFERR ? _d2Hsoil1->matrix[r][c] : sqrt(-1);
+				d2H_evap = evapS > RNDOFFERR ? _d2Hsoil1->matrix[r][c] : sqrt(-1);
       if(ctrl.sw_18O)
-	d18O_evap = evapS > RNDOFFERR ? _d18Osoil1->matrix[r][c] : sqrt(-1);
+				d18O_evap = evapS > RNDOFFERR ? _d18Osoil1->matrix[r][c] : sqrt(-1);
     }
 
     // Chloride : evapoconcentration

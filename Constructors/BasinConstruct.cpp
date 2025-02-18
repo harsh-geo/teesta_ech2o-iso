@@ -227,7 +227,6 @@ Basin::Basin(Control &ctrl)
     _Transpiration_all = new grid(*_DEM); //transpiration from summed
     _Evaporation = new grid(*_DEM); //actual evaporation in
     _Leakage = new grid(*_DEM); //bedrock leakage flux
-
     _FluxThroughfall = new grid(*_DEM); // total throughfall (liquid+snow)
     _FluxSnowmelt = new grid(*_DEM); // snowpack to surface
     _FluxInfilt = new grid(*_DEM); // surface to L1 (summed over timestep)
@@ -440,7 +439,7 @@ Basin::Basin(Control &ctrl)
 	delete _Temp_d;
       if(_ponding)
 	delete _ponding;
-  if(_Schannel)
+    if(_Schannel)
   delete _Schannel;
       if(_Ksat0)
 	delete _Ksat0;

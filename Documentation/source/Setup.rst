@@ -336,31 +336,48 @@ If water isotope or chloride tracking is activated, the corresponding climate in
 |                              |                        | | ``water_cCl = 1``  in configuration files |
 +------------------------------+------------------------+---------------------------------------------+
 
-Two additional files in CSF PCRaster map format are necessary in
-``Clim_Maps_Folder``, one is a map with the temperature threshold (in
-:math:`^\circ C`) for rain to snow transition. This map can be constant
-or the threshold can change in space. The second file is a convenience
+Two additional inofmration are necessary in ``Clim_Maps_Folder``.
+One is (a scalar) the temperature threshold (in :math:`^\circ C`) for 
+rain to snow transition (keyword ``Snow_rain_temp_threshold``). 
+The second (``Isohyet_map``) is a file in CSF PCRaster map format a convenience
 map of precipitation multiplication factors that permits to manipulate
 and improve the spatial distribution of precipitation even when using
 coarse climate zones. The precipitation assigned to a pixel in the
 climate zone from the corresponding *.bin* file will be multiplied by
 the factor specified in the same pixel of this map before being used in
-.
+the simulation.
 
 Forest and species data
 -----------------------
 
-In this version is designed to simulate evergreen vegetation and a
-herbaceous understory. It is also designed to broad types of vegetation
-(e.g. firs, pines) with a general functional behavior instead of
+This model is designed to simulate broad types of ligneous (evergreen and deciduous)
+and herbaceous vegetation types, with a general functional behavior instead of
 simulating specific species. Multiple vegetation types can be simulated,
 the number of them is supplied in the ``Number_of_Species`` keyword of
 the configuration file.
 
 |ech2o|-iso needs two types of information to set up the ecological module: 
 
-1. vegetation parameters,
+1. vegetation parameters
 2. initial condition of the state variables tracked.
+
+
+Leaf area index forcing
+-----------------------
+
+If forced vegetation foliar dynamics are activated (i.e. ``Vegetation_dynamics`` 
+set to 2 in the configuration file), then forcing files with time series of 
+leaf area index (LAI) must be provided in the ``Clim_Maps_Folder`` directory, one
+for each species up the number given by the ``Number_of_Species`` keyword.
+The format of the LAI forcing files is the same as the climate files (see above
+section), with one LAI time series per climate zone (the columns can be identical).
+The names of the LAI forcing files should shared a common prefix across species, 
+only differenciated with a suffix indicating the species number - 1, e.g.
+prefix_0.bin,...,prefix_NumSpecies-1.bin (similarly the the vegetation 
+initialization maps, see below). This prefix is given in the configuration file 
+to the keyword ``TimeSeries_LAI`` (the model adds ``_`` (species#) ``.bin``).
+In this case, the initial lai tables or maps (see below) are not needed.
+
 
 Vegetation Parameters file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -445,16 +462,16 @@ StemAllocCoef\_b
     Stem allocation coefficient as per 3PG model. Typical value around 0.0000006
 
 gs\_light\_coeff
-    Parameter controlling stomatal sensitivity to light. Typical value around 300
+    Parameter controlling stomatal sensitivity to light (in :math:`W m^{-2}`). Typical value around 300
 
 gs\_vpd\_coeff 
-    Parameter controlling stomatal sensitivity to vapor pressure deficit. Typical value around 0.002
+    Parameter controlling stomatal sensitivity to vapor pressure deficit (in :math:`Pa^{-1}`). Typical value around 0.0005
 
 gs_psi_low
-    Soil moisture suction potential beyond which stomatal conductance is zero. Typical value around 153 m of suction head.
+    Soil moisture suction potential beyond which stomatal conductance is zero (in :math:`m` of head). Typical value around 153.
 
 gs_psi_high
-    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture. Typical value around 3.36 m of suction head.
+    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture (in :math:`m` of head). Typical value around 3.36.
 
 WiltingPnt
     Soil moisture suction potential at permanent wilting point. Typical value around 153 m of suction heads.

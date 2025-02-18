@@ -156,7 +156,7 @@ int Report2Maps(){
       WriteMapSeries(oBasin->getGPP_all(), "GPP", oControl->current_ts_count);
   if(oControl->Rep_NPP_sum)
       WriteMapSeries(oBasin->getNPP_all(), "NPP", oControl->current_ts_count);
-  
+
   // Internal vertical fluxes
   if (oControl->Rep_Throughfall)
     WriteMapSeries(oBasin->getFluxThroughfall(), "ThFall", oControl->current_ts_count);
@@ -557,6 +557,7 @@ if (oControl->Rep_TranspiL3acc)
       WriteMapSeries(oBasin->getCanopyLatHeatE(i), name.str() , oControl->current_ts_count);
       name.str("");
     }
+
     if (oControl->Rep_Canopy_LE_T) {
       name << "LETr" << i << "_";
       WriteMapSeries(oBasin->getCanopyLatHeatT(i), name.str() , oControl->current_ts_count);
@@ -1086,7 +1087,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SrftoChn.tab",
 			      oControl->current_ts_count);
   }
-  
+
   if (oControl->RepTs_Infilt){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Infilt.tab");
@@ -1254,7 +1255,7 @@ int Report2Ts(){
 
     if (oControl->RepTs_d2Hsnowpack){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "d2H_snowpack.tab");
+        oReport->RenameFile(oControl->path_ResultsFolder + "d2H_snowpack.tab");      
       oReport->ReportTimeSeries(oTracking->getd2Hsnowpack(),
 				oControl->path_ResultsFolder + "d2H_snowpack.tab",
 				oControl->current_ts_count);
@@ -1763,12 +1764,12 @@ int Report2Ts(){
 
     if (oControl->RepTs_Agesnowpack){
       if(oControl->GetTimeStep() <= oControl->report_times)
-	oReport->RenameFile(oControl->path_ResultsFolder + "Age_snowpack.tab");
+        oReport->RenameFile(oControl->path_ResultsFolder + "Age_snowpack.tab");      
       oReport->ReportTimeSeries(oTracking->getAgesnowpack(),
 				oControl->path_ResultsFolder + "Age_snowpack.tab",
 				oControl->current_ts_count);
     }
-        if (oControl->RepTs_Agesnowmelt){
+    if (oControl->RepTs_Agesnowmelt){
       if(oControl->GetTimeStep() <= oControl->report_times)
   oReport->RenameFile(oControl->path_ResultsFolder + "Age_snowmelt.tab");
       oReport->ReportTimeSeries(oTracking->getAgesnowmelt(),

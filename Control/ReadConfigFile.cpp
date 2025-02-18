@@ -71,6 +71,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
     sw_irrig = Config.read<bool>("Irrigation_Input");
 
+
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
 

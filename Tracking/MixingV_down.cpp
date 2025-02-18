@@ -305,7 +305,6 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       	_cCl_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _cCl_MW1->matrix[r][c],
 		   SrftoMW1, cClsurf, L1toL2, mixmod) : cClsurf ;
-
       }
 
       if(ctrl.sw_Age){
@@ -314,12 +313,16 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_Age_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _Age_MW1->matrix[r][c],
 		   SrftoMW1, Agesurf, L1toL2, mixmod) : Agesurf ;
-
       }
     } else if (SrftoL1>RNDOFFERR){ // Soil-averaged
-      if(ctrl.sw_2H)
+      if(ctrl.sw_2H){
+      	//d_old = _d2Hsoil1->matrix[r][c];
 	_d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
 					   SrftoL1, d2Hsurf, L1toL2, mixmod);
+
+	//cout << "d2Hsoil1_t=" << d_old << ", d2Hsoil_t+1=" << _d2Hsoil1->matrix[r][c] <<
+	//			", d2Hsurface=" << _d2Hsurface->matrix[r][c] << ", SrftoL1=" << SrftoL1 << endl ;
+}
 
       if(ctrl.sw_18O)
 	_d18Osoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d18Osoil1->matrix[r][c],
@@ -329,7 +332,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_cClsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _cClsoil1->matrix[r][c],
 					   SrftoL1, cClsurf, L1toL2, mixmod);
 
-      if(ctrl.sw_Age)
+      if(ctrl.sw_Age){
+      	//d_old = _Agesoil1->matrix[r][c];
 	_Agesoil1->matrix[r][c] = InOutMix(theta1_old*d1, _Agesoil1->matrix[r][c],
 					   SrftoL1, Agesurf, L1toL2, mixmod);
 

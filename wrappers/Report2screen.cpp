@@ -96,7 +96,7 @@ int Report2Screen(){
   ofSummary << oBudget->gwtrflow << "\t";
   ofSummary << oBudget->satarea << "\t";
   ofSummary << oBudget->MBErr << "\n";
-  
+
   // ==== Basind2HSummary.txt --------------------------------------------------------
   // -----------------------------------------------------
   if(oControl->sw_trck and oControl->sw_2H){
@@ -188,7 +188,9 @@ int Report2Screen(){
     //ofcClSummary << oBudget->cClOut << "\t";
     //ofcClSummary << oBudget->cClrecharge << "\t";
     ofcClSummary << oBudget->cClMBErr << "\n";
+
   }
+
 
   // ==== BasinAgeSummary.txt --------------------------------------------------------
   // -----------------------------------------------------

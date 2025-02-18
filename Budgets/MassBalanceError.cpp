@@ -162,6 +162,7 @@ void Budget::MassBalanceError(const Control *ctrl)
       AgeMBErr = 0;
 
     /*
+
     cout << endl  << precipitation_Age << " " << initsnowpack_Age << " " << initponding_Age << 
     " " << " " << initL1_Age << " " << initL2_Age << " " << initL3_Age << endl ;
     cout << evaporationS_Age << " " << evaporationI_Age << " " << transpiration_Age << " " <<
@@ -169,6 +170,7 @@ void Budget::MassBalanceError(const Control *ctrl)
     cout << canopy_Age << " " << snowpack_Age << " " << ponding_Age << " " << 
       soilL1_Age << " " << soilL2_Age << " " << soilL3_Age << endl ;
     cout << inputs_Age << " " << outputs_Age << " " << ds_Age  << " " << AgeMBErr ;
+
     */
   }
 

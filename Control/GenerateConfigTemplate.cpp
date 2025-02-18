@@ -82,7 +82,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "MapTypes = csf" << endl;
     ofOut << "Species_State_Variable_Input_Method = tables # maps or tables" << endl << endl;
 
-    ofOut << "#== Boolean switches" << endl;
+    ofOut << "# -- Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
     ofOut << "Channel = 1" << endl ;
     ofOut << "Channel_Infiltration = 0" << endl ;
@@ -91,7 +91,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Irrigation inputs ? Requires a separate forcings (+tracking if applicable)" << endl ;
     ofOut << "Irrigation_Input = 0" << endl << endl ;
 
-    ofOut << "# TOGGLE SWITCHES:" << endl << endl;
+    ofOut << "# -- Toggle switches" << endl << endl ;
     ofOut << "# Hydraulic conductivity and porosity profiles --> 3 options each: " << endl ;
     ofOut << "# 0=constant, 1=exponential profile, 2=defined for each layer" << endl ;
     ofOut << "Hydraulic_Conductivity_profile = 0" << endl ;
@@ -166,9 +166,9 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Horiz_Hydraulic_Conductivity = Khsat.map " << endl;
     ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl ;
     ofOut << "Soil_bedrock_leakance = leakance.map " << endl ;
-    ofOut << "# if Ksat profile = 1" << endl;
+    ofOut << "# if Hydraulic_Conductivity_profile = 1" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Profile_Coeff = kKhsat.map " << endl;
-    ofOut << "# if Ksat profile = 2" << endl;
+    ofOut << "# if Hydraulic_Conductivity_profile = 2" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Layer2 = Khsat.L2.map" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Layer3 = Khsat.L3.map" << endl << endl ;
 
@@ -254,8 +254,9 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# (files will be written in be folder pointed by Output_Folder)" << endl << endl ;
 
     ofOut << "# ------------------ " << endl;
-    ofOut << "#Report map section " << endl;
+    ofOut << "# Report map section " << endl;
     ofOut << "#   " << endl << endl ;
+    
     ofOut << "Report_Long_Rad_Down = 0 " << endl;
     ofOut << "Report_Short_Rad_Down = 0 " << endl;
     ofOut << "Report_Precip = 0 " << endl;

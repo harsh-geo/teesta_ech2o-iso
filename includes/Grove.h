@@ -41,7 +41,7 @@ struct Grove {
   REAL8 GPP2NPP; //GPP to NPP ratio
   REAL8 alpha; //Canopy quantum efficiency (g C J-1)
   REAL8 gsmax; //maximum stomatal conductance (m s-1)
-  REAL8 MaxAge; //maximum age of species
+  REAL8 MaxAge; //maximum age of species (years)
   REAL8 TempOpt; //optimal temperature of species degC
   REAL8 TempMax; //maximum temperature in which specie can grow degC
   REAL8 TempMin; //maximum temperature in which specie can grow degC

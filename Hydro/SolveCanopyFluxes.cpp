@@ -443,8 +443,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      // the latter), no change for layer hydro but mixing!
 	      trck.MixingTPD_postET(*this, ctrl, dth1, dth2,
 				    kTB_L1, kTB_L2, kMW_L1, kMW_L2, r, c);
-	    
-	    
+
+
 	    } else {
 	      // Else, it assumes total mixing of the water pulled from each soil layer
 	      if(ctrl.sw_2H){
@@ -491,6 +491,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  _soilmoist3->matrix[r][c] = theta3;
 
 	} // end if bare / veg
+
 
 	// --- Rain / snow partitioning
 	//Tp = atm.getTemperature()->matrix[r][c];
@@ -563,7 +564,6 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
     }//end for
   }//end omp parallel
-
 
   return EXIT_SUCCESS;
 }

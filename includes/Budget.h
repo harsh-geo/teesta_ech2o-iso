@@ -66,7 +66,6 @@ struct Budget {
   double snowfall;
   double irrigation;
 
-
   //water outputs
   double evaporation; //m3
   double evaporationS; //m3
@@ -84,7 +83,7 @@ struct Budget {
   double recharge; //m3
   double gwtochn; //m3
   double srftochn; //m3
-  
+
   //saturation extent
   double satarea; //%
 
@@ -134,6 +133,7 @@ struct Budget {
   double AccountTrckFluxes2(const grid *map1, const grid *map2, const Basin *b);
   double AccountTrckFluxes(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const grid *map, const Atmosphere *b);//, const Control *ctrl);
+  double AccountTrckFluxes2(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckFluxes2(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckStorages(const grid *map1, const grid *map2, const Basin *b);
@@ -193,7 +193,6 @@ struct Budget {
 			 const grid *ProotzoneL3,
 			 const grid *GWater, const grid *GWater_d2H,
 			const Basin *b);//, const Control *ctrl);
-  
   void InstPrecipitation_d2H(const grid* precip, const grid* Cprecip, const Basin *b);
   void InstIrrigation_d2H(const grid* precip, const grid* Cprecip, const Basin *b);
   void InstSnowmelt_d2H(const grid* snowmelt, const grid* Csnowmelt, const Basin *b);
@@ -283,7 +282,6 @@ struct Budget {
 			  const grid *ProotzoneL3,
  			  const grid *GWater, const grid *GWater_cCl,
 			  const Basin *b);//, const Control *ctrl);
-  
   void InstPrecipitation_cCl(const grid* precip, const grid* Cprecip, const Basin *b);
   void InstIrrigation_cCl(const grid* precip, const grid* Cprecip, const Basin *b);
   void InstSnowmelt_cCl(const grid* snowmelt, const grid* Csnowmelt, const Basin *b);
@@ -320,7 +318,6 @@ struct Budget {
 			 const grid *ProotzoneL3,
 			 const grid *GWater, const grid *GWater_Age,
 			 const Basin *b);//, const Control *ctrl);
-
   void InstSnowmelt_Age(const grid* snowmelt, const grid* Csnowmelt, const Basin *b);
   void InstInfiltration_Age(const grid* infilt, const grid* Cinfilt, const Basin *b);
   void InstExfiltration_Age(const grid* exfilt, const grid* Cexfilt, const Basin *b);
