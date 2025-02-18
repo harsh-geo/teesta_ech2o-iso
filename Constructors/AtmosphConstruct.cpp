@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -69,9 +69,14 @@ Atmosphere::Atmosphere(Control &ctrl){
     _Precip = new grid (*_zones);
     _Rel_humid = new grid (*_zones);
     _Wind_speed = new grid (*_zones);
+    _Irrig = NULL;
+
     _d2Hprecip = NULL;
     _d18Oprecip = NULL;
     _cClprecip = NULL;
+    _d2Hirrig = NULL;
+    _d18Oirrig = NULL;
+    _cClirrig = NULL;
 
     *_Ldown = *_zones;
     *_Sdown = *_zones;
@@ -94,6 +99,25 @@ Atmosphere::Atmosphere(Control &ctrl){
     if(ctrl.sw_trck && ctrl.sw_Cl){
       _cClprecip = new grid(*_zones);
       *_cClprecip = *_zones;
+    }
+
+    // Irrigation
+    if(ctrl.sw_irrig){
+      _Irrig = new grid(*_zones);
+      *_Irrig = *_zones;
+      // Tracking
+      if(ctrl.sw_trck && ctrl.sw_2H){
+        _d2Hirrig = new grid(*_zones);
+        *_d2Hirrig = *_zones;
+      }
+      if(ctrl.sw_trck && ctrl.sw_18O){
+        _d18Oirrig = new grid(*_zones);
+        *_d18Oirrig = *_zones;
+      }
+      if(ctrl.sw_trck && ctrl.sw_Cl){
+        _cClirrig = new grid(*_zones);
+        *_cClirrig = *_zones;
+      }
     }
 
     _isohyet = new grid(ctrl.path_ClimMapsFolder + ctrl.fn_isohyet, ctrl.MapType);
@@ -142,18 +166,38 @@ Atmosphere::Atmosphere(Control &ctrl){
       if(ctrl.sw_trck and ctrl.sw_2H){
 	ifd2Hprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2Hprecip).c_str(), ios::binary);
 	if(errno!=0) throw ctrl.fn_d2Hprecip;}
-      
+
       if(ctrl.sw_trck and ctrl.sw_18O){
 	ifd18Oprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18Oprecip).c_str(), ios::binary);
 	if(errno!=0) throw ctrl.fn_d18Oprecip;}
-      
+
       if(ctrl.sw_trck and ctrl.sw_Cl){
 	ifcClprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_cClprecip).c_str(), ios::binary);
 	if(errno!=0) throw ctrl.fn_cClprecip;}
-      
+
+    // Irrigation inputs
+    if(ctrl.sw_irrig){
+      ifIrrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_irrig).c_str(),
+        ios::binary);
+      if (errno != 0)
+        throw ctrl.fn_irrig;
+      // Tracking
+      if(ctrl.sw_trck and ctrl.sw_2H){
+  ifd2Hirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2Hirrig).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_d2Hirrig;}
+
+      if(ctrl.sw_trck and ctrl.sw_18O){
+  ifd18Oirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18Oirrig).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_d18Oirrig;}
+
+      if(ctrl.sw_trck and ctrl.sw_Cl){
+  ifcClirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_cClirrig).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_cClirrig;}
+    }
+
     }
     catch (string e){
-      cout << "Dang!!: cannot find/read the" << e << "  file: error " << strerror(errno) << endl;
+      cout << "Dang!!: cannot find/read the " << e << " file: error " << strerror(errno) << endl;
       throw;
     }
 
@@ -200,36 +244,56 @@ Atmosphere::Atmosphere(Control &ctrl){
 		!= _vSsortedGridTotalCellNumber)
 	      throw string("maximum air temperature");
 	  }
-#pragma omp section
-	  {
-	    if (InitiateClimateMap(ifMinTp, *_MinTp)
-		!= _vSsortedGridTotalCellNumber)
-	      throw string("minimum air temperature");
-	  }
+
 #pragma omp section
 	  {
 	    if (InitiateClimateMap(ifPrecip, *_Precip)
 		!= _vSsortedGridTotalCellNumber)
 	      throw string("precipitation");
 	    AdjustPrecip(); // adjust precipitation with the isohyet map
-	    
-	    // Tracking: build d2H maps
-	    if(ctrl.sw_trck and ctrl.sw_2H)
-	      if(InitiateClimateMap(ifd2Hprecip, *_d2Hprecip)
-		 != _vSsortedGridTotalCellNumber)
-		throw string("2H signature"); 
+
+      if(ctrl.sw_irrig)
+        if (InitiateClimateMap(ifIrrig, *_Irrig)
+            != _vSsortedGridTotalCellNumber)
+            throw string("irrigation");
 	  }
+
+#pragma omp section
+	  {
+	    if (InitiateClimateMap(ifMinTp, *_MinTp)
+		!= _vSsortedGridTotalCellNumber)
+	      throw string("minimum air temperature");
+
+        // Tracking: build d2H maps
+        if(ctrl.sw_trck and ctrl.sw_2H){
+          if(InitiateClimateMap(ifd2Hprecip, *_d2Hprecip)
+            != _vSsortedGridTotalCellNumber)
+            throw string("2H in precip");
+          if(ctrl.sw_irrig)
+            if(InitiateClimateMap(ifd2Hirrig, *_d2Hirrig)
+              != _vSsortedGridTotalCellNumber)
+              throw string("2H in irrigation");
+        }
+
+	  }
+
 #pragma omp section
 	  {
 	    if (InitiateClimateMap(ifRelHumid, *_Rel_humid)
 		!= _vSsortedGridTotalCellNumber)
 	      throw string("relative humidity");
-	    
+
 	    // Tracking: build d2H maps
-	    if(ctrl.sw_trck and ctrl.sw_18O)
-	      if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip)
-		 != _vSsortedGridTotalCellNumber)
-		throw string("18O signature");
+	    if(ctrl.sw_trck and ctrl.sw_18O){
+        if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip)
+		        != _vSsortedGridTotalCellNumber)
+		         throw string("18O signature");
+          if(ctrl.sw_irrig)
+            if(InitiateClimateMap(ifd18Oirrig, *_d18Oirrig)
+              != _vSsortedGridTotalCellNumber)
+              throw string("18O in irrigation");
+      }
+
 	  }
 #pragma omp section
 	  {
@@ -238,12 +302,18 @@ Atmosphere::Atmosphere(Control &ctrl){
 	      throw string("windspeed");
 
 	    // Tracking: build cCl maps
-	    if(ctrl.sw_trck and ctrl.sw_Cl)
-	      if(InitiateClimateMap(ifcClprecip, *_cClprecip)
-		 != _vSsortedGridTotalCellNumber)
-		throw string("Cl concentration");
+	    if(ctrl.sw_trck and ctrl.sw_Cl){
+        if(InitiateClimateMap(ifcClprecip, *_cClprecip)
+          != _vSsortedGridTotalCellNumber)
+          throw string("Cl concentration");
+        if(ctrl.sw_irrig)
+          if(InitiateClimateMap(ifcClirrig, *_cClirrig)
+            != _vSsortedGridTotalCellNumber)
+            throw string("cCl in irrigation");
+      }
+
 	  } //sections
-	}	  
+	}
       } catch (string &e) {
 #pragma omp critical
 	{
@@ -251,41 +321,50 @@ Atmosphere::Atmosphere(Control &ctrl){
 	       << e << " data." << endl << "Please verify that all the climate zones"
 	    " in the map are presented in the binary climate data file " << endl << "and that the n climate"
 	    " zones present are the first n zones in the binary climate data file " << endl;
-	  
+
 
 	  ++errCount;
 	}
       } //catch
     }//parallel region
-    
+
     if (errCount != 0)
       throw;
-    
+
   } catch (...) {
     cerr << "Cleaning the atmosphere..." << "\n";
-    
+
     //clean up the mess...
     if (_zones)
       delete _zones;
     if (_zoneId)
       delete[] _zoneId;
-    
+
     delete _Ldown;
     delete _Sdown;
     delete _Tp;
     delete _MaxTp;
     delete _MinTp;
     delete _Precip;
+    delete _Irrig;
     delete _Rel_humid;
     delete _Wind_speed;
+    if(_d2Hprecip)
     delete _d2Hprecip;
+    if(_d18Oprecip)
     delete _d18Oprecip;
+    if(_cClprecip)
     delete _cClprecip;
-    
+    if(_d2Hirrig)
+      delete _d2Hirrig;
+    if(_d18Oirrig)
+      delete _d18Oirrig;
+    if(_cClirrig)
+      delete _cClirrig;
+
     if (_isohyet)
       delete _isohyet;
-    
+
     throw;
     }
 }
-  

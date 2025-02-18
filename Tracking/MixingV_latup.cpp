@@ -31,13 +31,14 @@
 #include "Basin.h"
 
 void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
-			     double &d1, double &d2, double &d3, double &fc,
+			     double &d1, double &d2, double &d3, //double &fc,
 			     double &Qk1, double &dtdx, double &dx, int r, int c)
 {
   int mixmod = ctrl.toggle_mix;
 
   // Soil state before routing
-  double pond_old = bsn.getPondingWater()->matrix[r][c];
+  double Spond_old = bsn.getPondingWater()->matrix[r][c];
+  double Schan_old = bsn.getChannelWater()->matrix[r][c];
   double theta1_old = bsn.getSoilMoist1()->matrix[r][c];
   double theta2_old = bsn.getSoilMoist2()->matrix[r][c];
   double theta3_old = bsn.getSoilMoist3()->matrix[r][c];
@@ -47,7 +48,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   double L2toL1 = bsn.getFluxL2toL1()->matrix[r][c] * ctrl.dt;
   double L3toL2 = bsn.getFluxL3toL2()->matrix[r][c] * ctrl.dt;
   double GWtoChn = bsn.getFluxGWtoChn()->matrix[r][c] * ctrl.dt;
-  double SnowtoSrf = bsn.getFluxSnowmelt()->matrix[r][c] * ctrl.dt;
+  double SrftoChn = bsn.getFluxSrftoChn()->matrix[r][c] * ctrl.dt ;
   // Lateral out
   double GWtoLat = bsn.getFluxGWtoLat()->matrix[r][c] * ctrl.dt;
   double ChntoLat = Qk1*dtdx/dx;
@@ -55,11 +56,10 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   // Lateral in
   double LattoGW = bsn.getFluxLattoGW()->matrix[r][c] * ctrl.dt;
   double LattoChn = bsn.getFluxLattoChn()->matrix[r][c] * ctrl.dt;
-  double LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c] * ctrl.dt;
+  //double LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c] * ctrl.dt;
 
   // For GW and surface (pond+channel), equivalent lateral inputs values
-  double FinSrf = L1toSrf + GWtoChn + LattoChn;
-  double FinSrf2 = L1toSrf + SnowtoSrf + LattoSrf;
+  double FinChn = SrftoChn + GWtoChn + LattoChn;
   double d2Hin = 0;
   double d18Oin = 0;
   double cClin = 0;
@@ -101,25 +101,25 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
       // Equivalent input signature for GW
       d2Hin = _Fd2HLattoGW->matrix[r][c] / LattoGW ;
       _d2Hsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d2Hsoil3->matrix[r][c],
-					 LattoGW, d2Hin, L3toL2+GWtoLat, mixmod);
+					 LattoGW, d2Hin, L3toL2+GWtoLat+GWtoChn, mixmod);
       //_d2Hgroundwater->matrix[r][c] = _d2Hsoil3->matrix[r][c];
     }
     if(ctrl.sw_18O){
       d18Oin = _Fd18OLattoGW->matrix[r][c] / LattoGW ;
       _d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
-					  LattoGW, d18Oin, L3toL2+GWtoLat, mixmod);
+					  LattoGW, d18Oin, L3toL2+GWtoLat+GWtoChn, mixmod);
       //_d18Ogroundwater->matrix[r][c] = _d18Osoil3->matrix[r][c];
     }
     if(ctrl.sw_Cl){
       cClin = _FcClLattoGW->matrix[r][c] / LattoGW ;
       _cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
-					  LattoGW, cClin, L3toL2+GWtoLat, mixmod);
-      _cClgroundwater->matrix[r][c] = _cClsoil3->matrix[r][c];
+					  LattoGW, cClin, L3toL2+GWtoLat+GWtoChn, mixmod);
+      //_cClgroundwater->matrix[r][c] = _cClsoil3->matrix[r][c];
     }
     if(ctrl.sw_Age){
       Agein = _FAgeLattoGW->matrix[r][c] / LattoGW ;
       _Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
-					 LattoGW, Agein, L3toL2+GWtoLat, mixmod);
+					 LattoGW, Agein, L3toL2+GWtoLat+GWtoChn, mixmod);
       //_Agegroundwater->matrix[r][c] = _Agesoil3->matrix[r][c];
     }
   }
@@ -127,7 +127,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   // Layer 2 ------------------------------------------------------------------------
 
   // If two-pore domain activated
-  if(ctrl.sw_TPD and L3toL2 > RNDOFFERR){
+  if(ctrl.sw_TPD && L3toL2 > RNDOFFERR){
     // Tightly-bound
     if(ctrl.sw_2H)
       _d2H_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
@@ -186,7 +186,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
   // Layer 1 ------------------------------------------------------------------------
 
   // If two-pore domain activated: return flow only from MW2
-  if(ctrl.sw_TPD and L2toL1 > RNDOFFERR){
+  if(ctrl.sw_TPD && L2toL1 > RNDOFFERR){
     // Tightly-bound
     if(ctrl.sw_2H){
       d_old = _d2H_TB1->matrix[r][c];
@@ -226,8 +226,9 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d2H_MW1->matrix[r][c],
 		 MW2toMW1, _d2H_MW2->matrix[r][c], L1toSrf, mixmod) : _d2H_MW2->matrix[r][c] ;
 
-      if(abs(_d2H_MW1->matrix[r][c])>100 ) //or (r==80 and c==119))
-	cout << r << " " << c << "| d2H " <<
+
+      if(abs(_d2H_MW1->matrix[r][c])>100 ) //or (r==80 && c==119))
+  	cout << r << " " << c << "| d2H " <<
 	  "| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
 	  "| dMW2:" << _d2H_MW2->matrix[r][c] <<
 	  "| MW2toMW1:" << MW2toMW1 << "| MW1toSrf:" << L1toSrf << endl;
@@ -238,7 +239,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d18O_MW1->matrix[r][c],
 		 MW2toMW1, _d18O_MW2->matrix[r][c], L1toSrf, mixmod) : _d18O_MW2->matrix[r][c] ;
 
-      if(abs(_d18O_MW1->matrix[r][c])>100)// or (r==80 and c==119))
+      if(abs(_d18O_MW1->matrix[r][c])>100)// or (r==80 && c==119))
 	cout << r << " " << c << "| d2H " <<
 	  "| dMW1_new:" << _d18O_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
 	  "| dMW2:" << _d18O_MW2->matrix[r][c] <<
@@ -272,199 +273,168 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 
   // Surface --------------------------------------------------------------------------------
 
-  // If non-channel, return flow + runon + runoff.
-  // If channel cell add input discharge, seepage, river outflow.
-  // If surface storage initially null, propagated signature is that of inputs
+  // All cells: ponding signature updated with return flow (outputs are runoff and ponding->channel).
+  // Channel cells: channel signature updated with ponding->channel, input discharge, and L3 seepage
+  // (output is output discharge).
+  // If ponding or channel storage initially null, the propagated signature is that of inputs
 
-  if(FinSrf > RNDOFFERR) {
+  // === Ponding
+  if(L1toSrf > RNDOFFERR) {
+
     // If two-pore domain activated: return flow only from MW1
     if(ctrl.sw_TPD){
+
       if(ctrl.sw_2H){
-	d_old = _d2Hsurface->matrix[r][c];
-	// Equivalent input signature for surface inputs
-	//d2Hin = (L1toSrf*_d2H_MW1->matrix[r][c] + GWtoChn *_d2Hgroundwater->matrix[r][c] +
-	d2Hin = (L1toSrf*_d2H_MW1->matrix[r][c] + GWtoChn *_d2Hsoil3->matrix[r][c] +
-		 _Fd2HLattoChn->matrix[r][c]) / FinSrf ;
-	_d2Hsurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d2Hsurface->matrix[r][c], FinSrf, d2Hin,
-		   ChntoLat+SrftoLat, mixmod): d2Hin;
 
+        // For ponding water, the only input left is return flow
+        d2Hin = _d2H_MW1->matrix[r][c]  ;
+        // d_old = _d2Hponding->matrix[r][c];
+        _d2Hponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+           InOutMix(Spond_old, _d2Hponding->matrix[r][c], L1toSrf, d2Hin,
+               SrftoChn+SrftoLat, mixmod): d2Hin ;
 
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hgroundwater->matrix[r][c] : sqrt(-1);
-	  _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
-	  _d2HSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_d2H_MW1->matrix[r][c] + _Fd2HLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_d2Hsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-
-	/* if(abs(_d2Hsurface->matrix[r][c])>100 or abs(d_old)>100 )
-	//if(bsn.getChannelWidth()->matrix[r][c] > 0)
-	cout << r << " " << c << "| d2H-MixingRouting2 " << "| pond_old:" << pond_old <<
-	"| L1toSrf:" << L1toSrf << "| GWtoChn:" << GWtoChn << "| LattoChn:" << LattoChn <<
-	"| ChntoLat:" << ChntoLat << "| SrftoLat:" << SrftoLat << "| pond_new:" << pond_new <<
-	"| dSrf_new:" << _d2Hsurface->matrix[r][c] << "|dSrf_old:" << d_old <<
-	"| d2Hchn_lat:" << _FCd2HLattoChn->matrix[r][c]/LattoChn  <<
-	"|d2Hgw_tmp:" << d2Hgw_tmp <<
-	"|d2Hin:" << d2Hin << "| ischannel(>0):" << bsn.getChannelWidth()->matrix[r][c] <<
-	"| mixmod: " << mixmod << endl; */
+        /* if(abs(_d2Hponding->matrix[r][c])>100 or abs(d_old)>100 )
+        //if(bsn.getChannelWidth()->matrix[r][c] > 0)
+        cout << r << " " << c << "| d2H-MixingRouting2 " << "| Spond_old:" << Spond_old <<
+        "| L1toSrf:" << L1toSrf << "| GWtoChn:" << GWtoChn << "| LattoChn:" << LattoChn <<
+        "| ChntoLat:" << ChntoLat << "| SrftoLat:" << SrftoLat << "| pond_new:" << pond_new <<
+        "| dSrf_new:" << _d2Hsurface->matrix[r][c] << "|dSrf_old:" << d_old <<
+        "| d2Hchn_lat:" << _FCd2HLattoChn->matrix[r][c]/LattoChn  <<
+        "|d2Hgw_tmp:" << d2Hgw_tmp <<
+        "|d2Hin:" << d2Hin << "| ischannel(>0):" << bsn.getChannelWidth()->matrix[r][c] <<
+        "| mixmod: " << mixmod << endl; */
       }
 
       if(ctrl.sw_18O){
-	d_old = _d18Osurface->matrix[r][c];
-	// Equivalent input signature for surface inputs
-	//d18Oin = (L1toSrf*_d18O_MW1->matrix[r][c] + GWtoChn *_d18Ogroundwater->matrix[r][c] +
-	d18Oin = (L1toSrf*_d18O_MW1->matrix[r][c] + GWtoChn *_d18Osoil3->matrix[r][c] +
-		  _Fd18OLattoChn->matrix[r][c]) / FinSrf ;
-	_d18Osurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d18Osurface->matrix[r][c], FinSrf, d18Oin,
-		   ChntoLat+SrftoLat, mixmod): d18Oin;
+        // For ponding water, the only input left is return flow
+        d18Oin = _d18O_MW1->matrix[r][c] ;
+        // d_old = _d18Oponding->matrix[r][c];
+        _d18Oponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+           InOutMix(Spond_old, _d18Oponding->matrix[r][c], L1toSrf, d18Oin,
+               SrftoChn+SrftoLat, mixmod): d18Oin ;
 
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Ogroundwater->matrix[r][c] : sqrt(-1);
-	  _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
-	  _d18OSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_d18O_MW1->matrix[r][c] + _Fd18OLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_d18Osnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-
-	/* if(abs(_d18Osurface->matrix[r][c])>100 or abs(d_old)>100 )
-	//if(bsn.getChannelWidth()->matrix[r][c] > 0)
-	cout << r << " " << c << "| d18O-MixingRouting2 " << "| pond_old:" << pond_old <<
-	"| L1toSrf:" << L1toSrf << "| GWtoChn:" << GWtoChn << "| LattoChn:" << LattoChn <<
-	"| ChntoLat:" << ChntoLat << "| SrftoLat:" << SrftoLat << "| pond_new:" << pond_new <<
-	"| dSrf_new:" << _d18Osurface->matrix[r][c] << "|dSrf_old:" << d_old <<
-	"| d18Ochn_lat:" << _FCd18OLattoChn->matrix[r][c]/LattoChn  <<
-	"|d18Ogw_tmp:" << d18Ogw_tmp <<
-	"|d18Oin:" << d18Oin << "| ischannel(>0):" << bsn.getChannelWidth()->matrix[r][c] <<
-	"| mixmod: " << mixmod << endl; */
+        /* if(abs(_d18Oponding->matrix[r][c])>100 or abs(d_old)>100 )
+        //if(bsn.getChannelWidth()->matrix[r][c] > 0)
+        cout << r << " " << c << "| d18O-MixingRouting2 " << "| Spond_old:" << Spond_old <<
+        "| L1toSrf:" << L1toSrf << "| GWtoChn:" << GWtoChn << "| LattoChn:" << LattoChn <<
+        "| ChntoLat:" << ChntoLat << "| SrftoLat:" << SrftoLat << "| pond_new:" << pond_new <<
+        "| dSrf_new:" << _d18Osurface->matrix[r][c] << "|dSrf_old:" << d_old <<
+        "| d18Ochn_lat:" << _FCd18OLattoChn->matrix[r][c]/LattoChn  <<
+        "|d18Ogw_tmp:" << d18Ogw_tmp <<
+        "|d18Oin:" << d18Oin << "| ischannel(>0):" << bsn.getChannelWidth()->matrix[r][c] <<
+        "| mixmod: " << mixmod << endl; */
       }
 
       if(ctrl.sw_Cl){
-	d_old = _cClsurface->matrix[r][c];
-	// Equivalent input signature for surface inputs
-	//cClin = (L1toSrf*_cCl_MW1->matrix[r][c] + GWtoChn *_cClgroundwater->matrix[r][c] +
-	cClin = (L1toSrf*_cCl_MW1->matrix[r][c] + GWtoChn *_cClsoil3->matrix[r][c] +
-		  _FcClLattoChn->matrix[r][c]) / FinSrf ;
-	_cClsurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _cClsurface->matrix[r][c], FinSrf, cClin,
-		   ChntoLat+SrftoLat, mixmod): cClin;
-
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClgroundwater->matrix[r][c] : 0;
-	  _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : 0;
-	  _cClSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_cCl_MW1->matrix[r][c] + _FcClLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_cClsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-      }
-
-      if(ctrl.sw_Age){
-	// Equivalent input signature for surface inputs
-	//Agein = (L1toSrf*_Age_MW1->matrix[r][c] + GWtoChn *_Agegroundwater->matrix[r][c] +
-	Agein = (L1toSrf*_Age_MW1->matrix[r][c] + GWtoChn *_Agesoil3->matrix[r][c] +
-		 _FAgeLattoChn->matrix[r][c]) / FinSrf ;
-	_Agesurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _Agesurface->matrix[r][c], FinSrf, Agein,
-		   ChntoLat+SrftoLat, mixmod): Agein;
-
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agegroundwater->matrix[r][c] : 0.0;
-	  _AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : 0.0;
-	  _AgeSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_Age_MW1->matrix[r][c] + _FAgeLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_Agesnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-      }
-
-    } else {
-      if(ctrl.sw_2H){
-	//d2Hin = (L1toSrf*_d2Hsoil1->matrix[r][c] + GWtoChn *_d2Hgroundwater->matrix[r][c] +
-	d2Hin = (L1toSrf*_d2Hsoil1->matrix[r][c] + GWtoChn *_d2Hgroundwater->matrix[r][c] +
-		 _Fd2HLattoChn->matrix[r][c]) / FinSrf ;
-	_d2Hsurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d2Hsurface->matrix[r][c], FinSrf, d2Hin,
-		   ChntoLat+SrftoLat, mixmod): d2Hin;
-
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hgroundwater->matrix[r][c] : sqrt(-1);
-	  _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
-	  _d2HSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_d2Hsoil1->matrix[r][c] + _Fd2HLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_d2Hsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-
-      }
-
-      if(ctrl.sw_18O){
-	//d18Oin = (L1toSrf*_d18Osoil1->matrix[r][c] + GWtoChn *_d18Ogroundwater->matrix[r][c] +
-	d18Oin = (L1toSrf*_d18Osoil1->matrix[r][c] + GWtoChn *_d18Osoil3->matrix[r][c] +
-		  _Fd18OLattoChn->matrix[r][c]) / FinSrf ;
-	_d18Osurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d18Osurface->matrix[r][c], FinSrf, d18Oin,
-		   ChntoLat+SrftoLat, mixmod): d18Oin;
-
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Ogroundwater->matrix[r][c] : sqrt(-1);
-	  _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
-	  _d18OSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_d18Osoil1->matrix[r][c] + _Fd18OLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_d18Osnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-
-      }
-
-      if(ctrl.sw_Cl){
-	//cClin = (L1toSrf*_cClsoil1->matrix[r][c] + GWtoChn *_cClgroundwater->matrix[r][c] +
-	cClin = (L1toSrf*_cClsoil1->matrix[r][c] + GWtoChn *_cClsoil3->matrix[r][c] +
-		  _FcClLattoChn->matrix[r][c]) / FinSrf ;
-	_cClsurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _cClsurface->matrix[r][c], FinSrf, cClin,
-		   ChntoLat+SrftoLat, mixmod): cClin;
-
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClgroundwater->matrix[r][c] : 0;
-	  _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : sqrt(-1);
-	  _cClSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_cClsoil1->matrix[r][c] + _FcClLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_cClsnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
-
+        // For ponding water, the only input left is return flow
+        cClin = _cCl_MW1->matrix[r][c] ;
+        _cClponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+              InOutMix(Spond_old, _cClponding->matrix[r][c], L1toSrf, cClin,
+                  SrftoChn+SrftoLat, mixmod): cClin;
       }
 
       if(ctrl.sw_Age) {
-	//Agein = (L1toSrf*_Agesoil1->matrix[r][c] + GWtoChn *_Agegroundwater->matrix[r][c] +
-	Agein = (L1toSrf*_Agesoil1->matrix[r][c] + GWtoChn *_Agesoil3->matrix[r][c] +
-		 _FAgeLattoChn->matrix[r][c]) / FinSrf ;
-	_Agesurface->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _Agesurface->matrix[r][c], FinSrf, Agein,
-		   ChntoLat+SrftoLat, mixmod): Agein;
-
-	// If it's a channel cell, there's no reinfiltration, so that all lateral+snow+exfilt
-	// inputs ultimately feed the channel
-	if(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-	  //_AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agegroundwater->matrix[r][c] : 0.0;
-	  _AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : sqrt(-1);
-	  _AgeSrftoChn->matrix[r][c] = FinSrf2 > RNDOFFERR ?
-	    (L1toSrf*_Agesoil1->matrix[r][c] + _FAgeLattoSrf->matrix[r][c] +
-	     SnowtoSrf*_Agesnowmelt->matrix[r][c]) / FinSrf2 : sqrt(-1);
-	}
+          // For ponding water, the only input left is return flow
+          Agein = _Age_MW1->matrix[r][c] ;
+          _Ageponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+            InOutMix(Spond_old, _Ageponding->matrix[r][c], L1toSrf, Agein,
+                SrftoChn+SrftoLat, mixmod): Agein;
       }
+
+    } else {  // -- If single pore domain
+
+      // For ponding water, the only input left is return flow
+      if(ctrl.sw_2H){
+        d2Hin = _d2Hsoil1->matrix[r][c] ;
+           _d2Hponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+           InOutMix(Spond_old, _d2Hponding->matrix[r][c], L1toSrf, d2Hin,
+               SrftoChn+SrftoLat, mixmod): d2Hin;
+      }
+
+      if(ctrl.sw_18O){
+        d18Oin = _d18Osoil1->matrix[r][c] ;
+        _d18Oponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+           InOutMix(Spond_old, _d18Oponding->matrix[r][c], L1toSrf, d18Oin,
+               SrftoChn+SrftoLat, mixmod): d18Oin;
+
+      }
+
+      if(ctrl.sw_Cl){
+        cClin = _cClsoil1->matrix[r][c] ;
+        _cClponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+            InOutMix(Spond_old, _cClponding->matrix[r][c], L1toSrf, cClin,
+                SrftoChn+SrftoLat, mixmod): cClin;
+      }
+
+      if(ctrl.sw_Age) {
+          // For ponding water, the only input left is return flow
+	Agein = _Agesoil1->matrix[r][c] ;
+	_Ageponding->matrix[r][c] = Spond_old > RNDOFFERR ?
+	  InOutMix(Spond_old, _Ageponding->matrix[r][c], L1toSrf, Agein,
+		   SrftoChn+SrftoLat, mixmod): Agein;
+      }
+
+    } // end else swTPD
+
+  } // end ponding update
+
+
+  // === Channel
+
+  if(FinChn > RNDOFFERR && ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0) {
+
+    // Inputs: ponding (SrftoChn) + lateral channel in + seepage
+    // Outputs : lateral outflow
+    if(ctrl.sw_2H){
+
+      d2Hin = (SrftoChn * _d2Hponding->matrix[r][c] + GWtoChn * _d2Hsoil3->matrix[r][c] +
+            _Fd2HLattoChn->matrix[r][c]) / FinChn ;
+
+      _d2Hchannel->matrix[r][c] = Schan_old > RNDOFFERR ?
+          InOutMix(Schan_old, _d2Hchannel->matrix[r][c], FinChn, d2Hin,
+              ChntoLat, mixmod): d2Hin;
+      _d2HGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d2Hsoil3->matrix[r][c] : sqrt(-1);
+      _d2HSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _d2Hponding->matrix[r][c] : sqrt(-1);
     }
-  }
+
+    if(ctrl.sw_18O){
+
+      d18Oin = (SrftoChn * _d18Oponding->matrix[r][c] + GWtoChn * _d18Osoil3->matrix[r][c] +
+            _Fd18OLattoChn->matrix[r][c]) / FinChn ;
+
+      _d18Ochannel->matrix[r][c] = Schan_old > RNDOFFERR ?
+          InOutMix(Schan_old, _d18Ochannel->matrix[r][c], FinChn, d18Oin,
+              ChntoLat, mixmod): d18Oin;
+      _d18OGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _d18Osoil3->matrix[r][c] : sqrt(-1);
+      _d18OSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _d18Oponding->matrix[r][c] : sqrt(-1);
+
+    }
+
+    if(ctrl.sw_Cl){
+
+      cClin = (SrftoChn * _cClponding->matrix[r][c] + GWtoChn * _cClsoil3->matrix[r][c] +
+            _FcClLattoChn->matrix[r][c]) / FinChn ;
+
+      _cClchannel->matrix[r][c] = Schan_old > RNDOFFERR ?
+          InOutMix(Schan_old, _cClchannel->matrix[r][c], FinChn, cClin,
+              ChntoLat, mixmod): cClin;
+      _cClGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _cClsoil3->matrix[r][c] : sqrt(-1);
+      _cClSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _cClponding->matrix[r][c] : sqrt(-1);
+    }
+
+    if(ctrl.sw_Age) {
+
+      Agein = (SrftoChn * _Ageponding->matrix[r][c] + GWtoChn * _Agesoil3->matrix[r][c] +
+          _FAgeLattoChn->matrix[r][c]) / FinChn ;
+
+      _Agechannel->matrix[r][c] = Schan_old > RNDOFFERR ?
+            InOutMix(Schan_old, _Agechannel->matrix[r][c], FinChn, Agein,
+                ChntoLat, mixmod): Agein;
+      _AgeGWtoChn->matrix[r][c] = GWtoChn > RNDOFFERR ? _Agesoil3->matrix[r][c] : sqrt(-1);
+      _AgeSrftoChn->matrix[r][c] = SrftoChn > RNDOFFERR ? _Ageponding->matrix[r][c] : sqrt(-1);
+    }
+
+  } // end update channel
+
   // -------------------------------------------------------------------------------
 }

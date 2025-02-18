@@ -65,8 +65,8 @@ Please see the fille called INSTALL.rst
 
 **Data Preprocessing**
 
-|ech2o|-iso uses the PCRASTER map format (a cross-system format) for data pre- and post-processing, and for visulalization. 
-PCRASTER can be downloaded free of charge from http://pcraster.geo.uu.nl/downloads
+|ech2o|-iso uses the PCRaster map format (a cross-system format) for data pre- and post-processing, and for visulalization. 
+The PCRaster environment can be installed from https://pcraster.geo.uu.nl/pcraster/4.3.0/documentation/pcraster_project/install.html
 
 **Licensing**
 
@@ -79,11 +79,11 @@ Known issues can be found there, as well as on the `main EcH2O page <https://bit
 
 **How to Cite**
 
-Please, acknowledge the use of |ech2o|-iso by citing:
+Please, acknowledge the use of |ech2o|-iso by either citing the original release publication:
 
 - Kuppel, S, Tetzlaff, D, Maneta, MP & Soulsby, C (2018). |ech2o|-iso 1.0: Water isotopes and age tracking in a process-based, distributed ecohydrological model, Geosci. Model Dev., 11, 3045-3069, `<https://doi.org/10.5194/gmd-11-3045-2018>`_.
   
-Further references documenting previous/specific developments and/or application of the code:
+or further references documenting previous & subsequent developments and/or applications of the model:
 
 - Maneta, MP & Silverman, N (2013). A spatially-distributed model to simulate water, energy and vegetation dynamics using information from regional climate models. Earth Interactions, 17, 1-44, [`link <https://doi.org/10.1175/2012EI000472.1>`_].
 - Lozano-Parra, J, Maneta, MP & Schnabel, S (2014). Climate and topographic controls on simulated pasture production in a semiarid Mediterranean watershed with scattered tree cover. Hydrology and Earth System Sciences, 18, 1439 [`link <https://doi.org/10.5194/hess-18-1439-2014>`_].
@@ -118,4 +118,4 @@ Further references documenting previous/specific developments and/or application
 
 **Contacts**
 
-If you have any questions, please contact sylvain[dot]kuppel[at]ird[dot]fr.
+If you have any questions, please contact sylvain dot kuppel at ird dot fr.

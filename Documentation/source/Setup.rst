@@ -413,7 +413,7 @@ in Box 3 and below.
     MaxForestAge OptimalTemp MaxTemp MinTemp 
     FoliageAllocCoef_a	FoliageAllocCoef_b 
     StemAllocCoef_a	StemAllocCoef_b	gs_light_coeff	gs_vpd_coeff
-    gs_psi_d gs_psi_c WiltingPnt	SpecificLeafArea
+    gs_psi_low gs_psi_high WiltingPnt	SpecificLeafArea
      SpecificRootArea Crown2StemDRat 
     TreeShapeParam	WoodDens Fhdmax	Fhdmin LeafTurnoverRate
     MaxLeafTurnoverWaterStress LeafTurnoverWaterStressParam
@@ -474,7 +474,7 @@ gs_psi_high
     Soil moisture suction potential below which stomatal conductance is not limited by soil moisture (in :math:`m` of head). Typical value around 3.36.
 
 WiltingPnt
-    Volumetric soil water content at wilting point, dependent on plant and soil characteristics.
+    Soil moisture suction potential at permanent wilting point. Typical value around 153 m of suction heads.
 
 SpecificLeafArea
     Specific leaf area, in :math:`m^2KgC^{-1}`

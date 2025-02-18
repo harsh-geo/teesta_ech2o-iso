@@ -38,10 +38,9 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
   UINT4 length = bsn.getSortedGrid().cells.size();
   double theta1, theta2;
   double theta_MW1, theta_MW2;
-  double d1, d2;
 
 #pragma omp parallel default(none)		\
-  private(  r,c, theta1, theta2, theta_MW1, theta_MW2, d1, d2),	\
+  private(  r,c, theta1, theta2, theta_MW1, theta_MW2),	\
   shared(length, bsn, ctrl, cout)
   for (UINT4 j = 0; j < length ; j++)
     {
@@ -51,8 +50,6 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
       theta2 = bsn.getSoilMoist2()->matrix[r][c];
       theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
       theta_MW2 = bsn.getMoistureMW2()->matrix[r][c];
-      d1 = bsn.getSoilDepth1()->matrix[r][c];
-      d2 = bsn.getSoilDepth2()->matrix[r][c];
 
       // d2H
       if(ctrl.sw_2H){
@@ -91,19 +88,6 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
 				   std::max<double>(0,theta1-theta_MW2)*_Age_MW2->matrix[r][c])
 	  / theta2;
 
-	// Vertical average
-	if(ctrl.Rep_Age_TBUp or ctrl.RepTs_Age_TBUp)
-	  _Age_TB12->matrix[r][c] = (_Age_TB1->matrix[r][c]*d1*std::min<double>(theta_MW1,theta1) +
-	     _Age_TB2->matrix[r][c]*d2*std::min<double>(theta_MW2,theta2)) / 
-	    (std::min<double>(theta_MW1,theta1)*d1 + std::min<double>(theta_MW2,theta2)*d2);
-
-	if(ctrl.Rep_Age_MWUp or ctrl.RepTs_Age_MWUp)
-	  _Age_MW12->matrix[r][c] = std::max<double>(0,theta1-theta_MW1) + 
-	    std::max<double>(0,theta2-theta_MW2) > RNDOFFERR ?
-	    (_Age_MW1->matrix[r][c]*d1*std::max<double>(0,theta1-theta_MW1) +
-	     _Age_MW2->matrix[r][c]*d2*std::max<double>(0,theta2-theta_MW2)) /
-	    (std::max<double>(0,theta1-theta_MW1)*d1 + std::max<double>(0,theta2-theta_MW2)*d2) : 
-	    0.0;
       }      
     }
   

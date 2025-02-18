@@ -193,8 +193,6 @@ int Basin::SolveSurfaceEnergyBalance(Atmosphere &atm,
 
   //Td = -G/( C* (d + d0) )* dt + Td;
 
-
-
   nrad += NetRad(atm, Ts1, Kbeers, lai, emis_can, Temp_can, r, c) * p;
   latheat += LE * p;
   sensheat += SensHeat(atm, ra, Ts1, r, c) * p; //SensHeat(atm, ra, Ts1, r, c) * p;

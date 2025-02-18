@@ -351,49 +351,49 @@ The parameters that define the vegetation in the forest is provided in
 Table 1.
 
 .. csv-table:: **Sample parameter configuration file for one tree species**
-   :header: "Parameter", "Species ID"
-   :widths: 20, 20
+   :header: "Parameter", "Unit", "Species ID"
+   :widths: 20, 20, 20
 
-   SpeciesID , 1
-   NPP/GPPRatio , 0.47
-   gsmax (m s-1) , 0.009
-   CanopyQuantumEffic (gC J-1) , 0.0000018
-   MaxForestAge (yrs) , 290
-   OptimalTemp (degC) , 18
-   MaxTemp (degC) , 30
-   MinTemp (degC) , 0
-   FoliageAllocCoef_a , 2.235
-   FoliageAllocCoef_b , 0.006
-   StemAllocCoef_a , 3.3
-   StemAllocCoef_b , 6.00E-07
-   gs_light_coeff (W m-2) , 300
-   gs_vpd_coeff (Pa-1) , 0.0005
-   gs_psi_low (m) , 153
-   gs_psi_high (m) , 3.36
-   WiltingPnt , 0.05
-   SpecificLeafArea (m2 g-1) , 0.003
-   SpecificRootArea (m2 kg-1) , 0.022
-   Crown2StemDRat , 0.25
-   TreeShapeParam , 0.4
-   WoodDens (gC m-2) , 220000
-   Fhdmax , 15
-   Fhdmin , 5
-   LeafTurnoverRate (s-1) , 8.56E-09
-   MaxLeafTurnoverWaterStress (s-1) , 0.000000018
-   LeafTurnoverWaterStressParam , 0.2
-   MaxLeafTurnoverTempStress (s-1) , 0.000000018
-   LeafTurnoverTempStressParam , 0.2
-   ColdStressParam (degC) , 1
-   RootTurnoverRate (s-1) , 5.34E-09
-   MaxCanStorageParam (m LAI-1) , 0.0000624
-   albedo , 0.1
-   emissivity , 0.95
-   KBeers , 0.55
-   CanopyWatEffic (gC m-1) , 800
-   Kroot (m-1) , 10
-   vegtype , 0
-   DeadGrassLeafTurnoverRate (s-1) , 0
-   DeadGrassLeafTurnoverTempAdjustment (degC) , 0
+   SpeciesID , [-] , 1
+   NPP/GPPRatio , [-] , 0.47
+   gsmax, :math:`m.s^{-1}` , 0.009
+   CanopyQuantumEffic , :math:`gC.J^{-1}` , 0.0000018
+   MaxForestAge , years , 290
+   OptimalTemp , :math:`^{\circ}C` , 18
+   MaxTemp , :math:`^{\circ}C` , 30
+   MinTemp , :math:`^{\circ}C` , 0
+   FoliageAllocCoef\_a , [-] , 2.235
+   FoliageAllocCoef\_b , [-] , 0.006
+   StemAllocCoef\_a , [-] , 3.3
+   StemAllocCoef\_b , [-] , 6.00E-07
+   gs\_light\_coeff , :math:`W.m^{-2}` , 300
+   gs\_vpd\_coeff , :math:`Pa^{-1}`   , 0.0019
+   gs\_psi\_low , :math:`m` , 153
+   gs\_psi\_high , :math:`m` , 3.36
+   WiltingPnt , :math:`m` , 153
+   SpecificLeafArea , :math:`m^2.g^{-1}` , 0.003
+   SpecificRootArea , :math:`m^2.g^{-1}` , 0.022
+   Crown2StemDRat , [-] , 0.25
+   TreeShapeParam , [-] , 0.4
+   WoodDens , :math:`gC.m^{-2}` , 220000
+   Fhdmax , [-] , 15
+   Fhdmin , [-] , 5
+   LeafTurnoverRate , :math:`s^{-1}` , 8.56E-09
+   MaxLeafTurnoverWaterStress , :math:`s^{-1}` , 0.000000018
+   LeafTurnoverWaterStressParam , [-] , 0.2
+   MaxLeafTurnoverTempStress , :math:`s^{-1}` , 0.000000018
+   LeafTurnoverTempStressParam , [-] , 0.2
+   ColdStressParam , :math:`^{\circ}C` , 1
+   RootTurnoverRate , :math:`s^{-1}` , 5.34E-09
+   MaxCanStorageParam , :math:`m.LAI^{-1}` , 0.0000624
+   albedo , [-], 0.1
+   emissivity , [-] , 0.95
+   KBeers , :math:`LAI^{-1}` , 0.55
+   CanopyWatEffic , :math:`gc.m^{-1}` , 800
+   Kroot , :math:`m^{-1}` , 10
+   vegtype , [-] , 0
+   DeadGrassLeafTurnoverRate , :math:`s^{-1}` , 0
+   DeadGrassLeafTurnoverTempAdjustment , :math:`^{\circ}C` , 0
 
 The parameters are listed in the order they should appear in the
 vegetation configuration file. Make sure you include in the first line
@@ -522,21 +522,27 @@ but with a *.bin* extension.
     asc2c RH.txt RH.bin
     asc2c windspeed.txt windspeed.bin
 
-If the tracking of deuterium and/or oxygen 18 is activated, the corresponding binary files must be generated
+If the irrigation inputs are activated, an additional irrigation forcing 
+file is required, the corresponding binary files must be generated::
 
-::
+    asc2c Irrig.txt Irrig.bin
+
+If the tracking of deuterium and/or oxygen 18 is activated, the corresponding binary files must be generated::
 
     asc2c d2H.txt d2H.bin
     asc2c d18O.txt d18O.bin
 
-Besides, we will introduce some random variability in the precipitation field
+And with irrigation activated::
+
+    asc2c d2H_irrig.txt d2H_irrig.bin
+    asc2c d18O_irrig.txt d18O_irrig.bin
+
+Besides, we can introduce some random variability in the precipitation field
 using the isohyet map assuming no autocorrelation structure or
 directionality of the field. The random fluctuations are produced using
 a uniform distribution ranging with a range 0.5-1.5 to simulate
 precipitation fluctuations ranging from half to one and half times the
-incident local precipitation
-
-::
+incident local precipitation::
 
     pcrcalc isohyet.map = uniform(boolean(..\Spatial\unit.map))+5e-1
 

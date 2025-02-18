@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -80,8 +80,6 @@ Basin::~Basin(){
     delete _ponding;
   if(_Schannel)
     delete _Schannel;
-  if(_Ssurface)
-    delete _Ssurface; 
   if(_Ksat0)
     delete _Ksat0;
   if(_kKsat)
@@ -108,18 +106,18 @@ Basin::~Basin(){
     delete _porosityL2;
   if(_porosityL3)
     delete _porosityL3;
-  if(_psi_ae)
-    delete _psi_ae;
-  if(_BClambda)
-    delete _BClambda;
+      if(_psi_ae)
+	delete _psi_ae;
+      if(_BClambda)
+	delete _BClambda;
   if(_theta_rL1)
     delete _theta_rL1;
   if(_theta_rL2)
     delete _theta_rL2;
   if(_theta_rL3)
     delete _theta_rL3;
-  if(_infilt_cap)
-    delete _infilt_cap;
+  //if(_infilt_cap)
+  //  delete _infilt_cap;
   if(_soilmoist1)
     delete _soilmoist1;
   if(_soildepth)
@@ -166,6 +164,8 @@ Basin::~Basin(){
     delete _SoilWaterDepthL3;
   if(_WaterTableDepth)
     delete _WaterTableDepth;
+  if(_WaterTableDepth_p)
+    delete _WaterTableDepth_p;
   if(_SoilSatDeficit)
     delete _SoilSatDeficit;
   if(_CanopyStorage)
@@ -178,8 +178,8 @@ Basin::~Basin(){
     delete _catcharea;
   if(_GravityWater)
     delete _GravityWater;
-  if(_GrndWater2)
-    delete _GrndWater2;
+  //if(_GrndWater2)
+  //  delete _GrndWater2;
   if(_GrndWater)
     delete _GrndWater;
   if(_GWupstreamBC)
@@ -209,17 +209,24 @@ Basin::~Basin(){
   if(_Transpiration_all)
     delete _Transpiration_all;
 
+  if(_GPP_all)
+    delete _GPP_all;
+  if(_NPP_all)
+    delete _NPP_all;
+
   if(fForest)
     delete fForest;
 
-  if(_ponding_old)
-    delete _ponding_old;
+  // if(_ponding_old)
+  //    delete _ponding_old;
   if(_FluxCnptoSrf)
     delete _FluxCnptoSrf;
   if(_FluxCnptoSnow)
     delete _FluxCnptoSnow;
-  if(_FluxSnowmelt)
-    delete _FluxSnowmelt;
+    if(_FluxSnowmelt)
+	   delete _FluxSnowmelt;
+  if(_FluxThroughfall)
+    delete _FluxThroughfall;
   if(_FluxInfilt)
     delete _FluxInfilt;
   if(_FluxExfilt)
@@ -255,10 +262,10 @@ Basin::~Basin(){
   if(_FluxGWtoLat)
     delete _FluxGWtoLat;
   if(_FluxGWtoChn)
-	delete _FluxGWtoChn;
+	 delete _FluxGWtoChn;
   if(_FluxSrftoChn)
     delete _FluxSrftoChn;
-  
+
   if(_AccInfilt)
     delete _AccInfilt;
   if(_AccExfilt)
@@ -275,8 +282,12 @@ Basin::~Basin(){
     delete _AccLeakage;
   if(_AccL3toL2)
     delete _AccL3toL2;
+      if(_AccEvaporationI)
+	delete _AccEvaporationI;
   if(_AccEvaporationS)
     delete _AccEvaporationS;
+      if(_AccEvaporationT)
+  delete _AccEvaporationT;
   if(_AccTranspiL1)
     delete _AccTranspiL1;
   if(_AccTranspiL2)

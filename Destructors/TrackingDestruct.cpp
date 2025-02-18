@@ -31,15 +31,21 @@
 #include "Tracking.h"
 
 Tracking::~Tracking(){
-  
+
   if(_d2Hcanopy_sum)
     delete _d2Hcanopy_sum;
   if(_d2Hsnowpack)
     delete _d2Hsnowpack;
   if(_d2Hsnowmelt)
     delete _d2Hsnowmelt;
-  if(_d2Hsurface)
-    delete _d2Hsurface;
+  if(_d2Hponding)
+    delete _d2Hponding;
+  if(_d2Hchannel)
+    delete _d2Hchannel;
+if(_d2Hinfilt)
+  delete _d2Hinfilt;
+if(_d2Hexfilt)
+  delete _d2Hexfilt;
   if(_d2Hsoil1)
     delete _d2Hsoil1;
   if(_d2Hsoil2)
@@ -50,8 +56,10 @@ Tracking::~Tracking(){
     delete _d2Hsoil3;
   if(_d2HsoilAv)
     delete _d2HsoilAv;
-  if(_d2Hgroundwater)
-    delete _d2Hgroundwater;
+  if(_d2HGWall)
+    delete _d2HGWall;
+  if(_d2HGWtop)
+    delete _d2HGWtop;
   if(_d2HevapS_sum)
     delete _d2HevapS_sum;
   if(_d2HevapI_sum)
@@ -72,6 +80,7 @@ Tracking::~Tracking(){
     delete _Fd2HLattoSrf;
   if(_Fd2HLattoChn)
     delete _Fd2HLattoChn;
+
   if(_d2H_MW1)
     delete _d2H_MW1;
   if(_d2H_MW2)
@@ -80,15 +89,20 @@ Tracking::~Tracking(){
     delete _d2H_TB1;
   if(_d2H_TB2)
     delete _d2H_TB2;
-  
   if(_d18Ocanopy_sum)
     delete _d18Ocanopy_sum;
   if(_d18Osnowpack)
     delete _d18Osnowpack;
   if(_d18Osnowmelt)
     delete _d18Osnowmelt;
-  if(_d18Osurface)
-    delete _d18Osurface;
+  if(_d18Oponding)
+    delete _d18Oponding;
+  if(_d18Ochannel)
+    delete _d18Ochannel;
+if(_d18Oinfilt)
+  delete _d18Oinfilt;
+if(_d18Oexfilt)
+  delete _d18Oexfilt;
   if(_d18Osoil1)
     delete _d18Osoil1;
   if(_d18Osoil2)
@@ -99,8 +113,10 @@ Tracking::~Tracking(){
     delete _d18Osoil3;
   if(_d18OsoilAv)
     delete _d18OsoilAv;
-  if(_d18Ogroundwater)
-    delete _d18Ogroundwater;
+  if(_d18OGWall)
+    delete _d18OGWall;
+  if(_d18OGWtop)
+    delete _d18OGWtop;
   if(_d18OevapS_sum)
     delete _d18OevapS_sum;
   if(_d18OevapI_sum)
@@ -136,8 +152,14 @@ Tracking::~Tracking(){
     delete _cClsnowpack;
   if(_cClsnowmelt)
     delete _cClsnowmelt;
-  if(_cClsurface)
-    delete _cClsurface;
+  if(_cClponding)
+    delete _cClponding;
+  if(_cClchannel)
+    delete _cClchannel;
+if(_cClinfilt)
+  delete _cClinfilt;
+if(_cClexfilt)
+  delete _cClexfilt;
   if(_cClsoil1)
     delete _cClsoil1;
   if(_cClsoil2)
@@ -148,10 +170,12 @@ Tracking::~Tracking(){
     delete _cClsoil3;
   if(_cClsoilAv)
     delete _cClsoilAv;
-  if(_cClgroundwater)
-    delete _cClgroundwater;
+  if(_cClGWall)
+    delete _cClGWall;
+  if(_cClGWtop)
+    delete _cClGWtop;  
   if(_cClGWtoChn)
-    delete _cClGWtoChn;
+  delete _cClGWtoChn;
   if(_cClSrftoChn)
     delete _cClSrftoChn;
   if(_cClRecharge)
@@ -173,15 +197,20 @@ Tracking::~Tracking(){
   if(_cCl_TB2)
     delete _cCl_TB2;
   
-  
   if(_Agecanopy_sum)
     delete _Agecanopy_sum;
   if(_Agesnowpack)
     delete _Agesnowpack;
   if(_Agesnowmelt)
     delete _Agesnowmelt;
-  if(_Agesurface)
-    delete _Agesurface;
+  if(_Ageponding)
+    delete _Ageponding;
+  if(_Agechannel)
+    delete _Agechannel;
+if(_Ageinfilt)
+  delete _Ageinfilt;
+if(_Ageexfilt)
+  delete _Ageexfilt;
   if(_Agesoil1)
     delete _Agesoil1;
   if(_Agesoil2)
@@ -192,8 +221,10 @@ Tracking::~Tracking(){
     delete _Agesoil3;
   if(_AgesoilAv)
     delete _AgesoilAv;
-  if(_Agegroundwater)
-    delete _Agegroundwater;
+  if(_AgeGWall)
+    delete _AgeGWall;
+  if(_AgeGWtop)
+    delete _AgeGWtop;
   if(_AgeevapS_sum)
     delete _AgeevapS_sum;
   if(_AgeevapI_sum)

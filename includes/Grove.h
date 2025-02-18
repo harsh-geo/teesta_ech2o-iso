@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -41,19 +41,38 @@ struct Grove {
   REAL8 GPP2NPP; //GPP to NPP ratio
   REAL8 alpha; //Canopy quantum efficiency (g C J-1)
   REAL8 gsmax; //maximum stomatal conductance (m s-1)
-  REAL8 MaxAge; //maximum age of species
+  REAL8 MaxAge; //maximum age of species (years)
   REAL8 TempOpt; //optimal temperature of species degC
   REAL8 TempMax; //maximum temperature in which specie can grow degC
   REAL8 TempMin; //maximum temperature in which specie can grow degC
-  REAL8 Fprn; //coefficient n for allocation of NPP to foliage if vegtype = 0; dead grass leaf turnover rate if vegtype = 1; minimum root allocation factor if vegtype =2
-  REAL8 Fpra; //coefficient a for allocation of NPP to foliage if vegtype =0; dead grass leaf turnover adjustment rate if vegtype = 1;  minimum stem allocation factor if vegtype =2
-  REAL8 Sprn; //coefficient n for allocation of NPP to stems if vegtype =1; allocation parameter (modulates water and light effect) if vegtype =2
-  REAL8 Spra; //coefficient a for allocation of NPP to stems (if vegtype = 0)
+
+  /* Parameters that change function depending on veg_type
+  vegtype = 0 (~evergreen trees)
+  Fprn -> coefficient n for allocation of NPP to foliage (-)
+  Fpra -> coefficient a for allocation of NPP to foliage (-)
+  Sprn -> coefficient n for allocation of NPP to stems (-)
+  Spra -> coefficient a for allocation of NPP to stems (-)
+  veg_type = 1 (grass)
+  Fprn -> dead grass leaf turnover rate (s-1)
+  Fpra -> dead grass leaf turnover adjustment rate (s-1)
+  Sprn -> NOT USED
+  Spra -> NOT USED
+  veg_type = 2 (~deciduous trees)
+  Fprn -> minimum root allocation factor (-)
+  Fpra -> minimum stem allocation factor (-)
+  Sprn -> allocation parameter (modulates water and light effect)
+  Spra -> NOT USED
+  */
+  REAL8 Fprn;
+  REAL8 Fpra;
+  REAL8 Sprn;
+  REAL8 Spra;
+
   REAL8 gs_light_coeff; //curvature coefficient for light factor in stomatal conductance
   REAL8 gs_vpd_coeff; //curvature coefficient for vapor pressure deficit factor in stomatal conductance
   REAL8 gs_lwp_low; //lwp level for complete closure on stomatal conductance (- m of head)
   REAL8 gs_lwp_high; //lwp level for no hydrologic control on stomatal conductance (- m of head)
-  REAL8 WiltingPoint; //volumetric soil moisture at wilting point for the species
+  REAL8 WiltingPoint; // wilting point for the species in (-m of head)
   REAL8 SLA; //specific leaf area (m2 g-1)
   REAL8 SRA; //specific root area (m2 g-1)
   REAL8 Crown2Stem; //crown to stem diameter ratio (m m-1)
@@ -110,10 +129,13 @@ struct Grove {
   grid *_LeafWatPot; // leaf water potential (positive m of head)
   grid *_rootfrac1; // root fraction in first layer
   grid *_rootfrac2; // root fraction in second layer
-
+  grid *_rootdepth95; // depth above which 95% of the roots are found (m)
+  grid *_theta_wp1; // volumetric water content at wilting point, layer 1 (m3 m-3)
+  grid *_theta_wp2; // volumetric water content at wilting point, layer 2 (m3 m-3)
+  grid *_theta_wp3; // volumetric water content at wilting point, layer 3 (m3 m-3)
   //
   ifstream ifLAI; // LAI files handle
-  
+
   // Tracking
   grid *_d2Hcanopy; // d2H of interception water
   grid *_d18Ocanopy; // d18O of interception water
@@ -131,7 +153,7 @@ struct Grove {
   grid *_d2HevapS; // d2H of evaporated soil water (below each canopy type)
   grid *_d18OevapS; // d18O of evaporated soil water (below each canopy type)
   grid *_AgeevapS; // Age of evaporated soil water (below each canopy type)
-      
+
   Grove();
   ~Grove();
 

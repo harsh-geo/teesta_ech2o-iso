@@ -72,6 +72,7 @@ double Budget::AccountFluxes(const grid *map, const Atmosphere *b) {
     }
 
   return result;
+
 }
 
 double Budget::AccountFluxes(const vectCells *timeseries, const Basin *b) {
@@ -110,7 +111,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Basin
     c = b->getSortedGrid().cells[i].col;
 
     if(map1->matrix[r][c] > RNDOFFERR)
-    result +=  (map1->matrix[r][c] * map2->matrix[r][c] *dx*dx*dt);
+      result +=  (map1->matrix[r][c] * map2->matrix[r][c] *dx*dx*dt);
 
   }
 
@@ -137,6 +138,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Atmos
 
       if(map1->matrix[r][c] > RNDOFFERR)
         result += (map1->matrix[r][c] * map2->matrix[r][c] * dx * dx * dt);
+
     }
 
   return result;
@@ -177,13 +179,13 @@ double Budget::AccountTrckFluxes(const vectCells *timeseries1, const vectCells *
 
   for (UINT4 i = 0; i < length; i++){
     if(timeseries1->cells[i].val > RNDOFFERR)
-    result +=  (timeseries1->cells[i].val * timeseries2->cells[i].val * dt);
+      result +=  (timeseries1->cells[i].val * timeseries2->cells[i].val * dt);
   }
 
   return result;
 }
 
-// == AgeReporting stuff ------------------------------------------------------------------------------
+// == Reporting stuff ------------------------------------------------------------------------------
 
 double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Basin *b) {
 
@@ -268,13 +270,14 @@ double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells 
 
     for (UINT4 i = 0; i < length; i++){
       if(timeseries1->cells[i].val > RNDOFFERR){
-      numer +=  timeseries1->cells[i].val * timeseries2->cells[i].val;
-      //cout << timeseries1->cells[i].val << endl;
-      //cout << timeseries2->cells[i].val << endl;
-      denom +=  timeseries1->cells[i].val;
+        numer +=  timeseries1->cells[i].val * timeseries2->cells[i].val;
+        //cout << timeseries1->cells[i].val << endl;
+        //cout << timeseries2->cells[i].val << endl;
+        denom +=  timeseries1->cells[i].val;
+      }
     }
   }
-  }
+
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
 
   return result;
@@ -326,8 +329,8 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
 			      const grid* evapI, const grid* CevapI,
 			      const grid* evapT, const grid* CevapT,
 			      const grid* leakage, const grid* Cleakage,
-			      const vectCells *OvlndOut, const vectCells *COvlndOut,
-			      const vectCells *GWOut, const vectCells *CGWOut,
+			      const vectCells *OvlndOut, const vectCells *CovlndOut,
+			      const vectCells *GWOut, const vectCells *CgwOut,
 			      const Basin *b)
 {
 
@@ -377,14 +380,13 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
 
     for (UINT4 j = 0; j < length2; j++) {
       if(OvlndOut->cells[j].val > RNDOFFERR){
-        numer2 +=  OvlndOut->cells[j].val * COvlndOut->cells[j].val ;
+        numer2 +=  OvlndOut->cells[j].val * CovlndOut->cells[j].val ;
         denom2 +=  OvlndOut->cells[j].val ;
       }
       if(GWOut->cells[j].val > RNDOFFERR){
-        numer2 +=  GWOut->cells[j].val * CGWOut->cells[j].val;
+        numer2 +=  GWOut->cells[j].val * CgwOut->cells[j].val;
         denom2 +=  GWOut->cells[j].val ;
       }
-
     }
   }
   //cout << numer1 << " " << denom1 << endl;
@@ -398,10 +400,10 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
  return result;
 }
 
-// -- Flux-weighted average across outputs
+// -- Flux-weighted average across outputs (for cCl)
 double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
-			      const vectCells *OvlndOut, const vectCells *COvlndOut,
-			      const vectCells *GWOut, const vectCells *CGWOut,
+			      const vectCells *OvlndOut, const vectCells *CovlndOut,
+			      const vectCells *GWOut, const vectCells *CgwOut,
 			      const Basin *b)
 {
 
@@ -426,23 +428,22 @@ double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
       c = b->getSortedGrid().cells[i].col;
 
       if(leakage->matrix[r][c] > RNDOFFERR){
-      numer1 += leakage->matrix[r][c]* Cleakage->matrix[r][c] *dx*dx ;
-      denom1 += leakage->matrix[r][c] * dx * dx ;
-    }
+        numer1 += leakage->matrix[r][c]* Cleakage->matrix[r][c] *dx*dx ;
+        denom1 += leakage->matrix[r][c] * dx * dx ;
+      }
     }
 
 #pragma omp for reduction (+:numer2, denom2)
 
     for (UINT4 j = 0; j < length2; j++) {
       if(OvlndOut->cells[j].val > RNDOFFERR){
-        numer2 +=  OvlndOut->cells[j].val * COvlndOut->cells[j].val ;
+        numer2 +=  OvlndOut->cells[j].val * CovlndOut->cells[j].val ;
         denom2 +=  OvlndOut->cells[j].val ;
       }
       if(GWOut->cells[j].val > RNDOFFERR){
-        numer2 +=  GWOut->cells[j].val * CGWOut->cells[j].val;
+        numer2 +=  GWOut->cells[j].val * CgwOut->cells[j].val;
         denom2 +=  GWOut->cells[j].val ;
       }
-
     }
   }
 

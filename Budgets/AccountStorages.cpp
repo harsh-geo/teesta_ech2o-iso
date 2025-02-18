@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -69,9 +69,12 @@ double Budget::AccountStorages(const grid *map1, const grid *map2, const Basin *
     c = b->getSortedGrid().cells[i].col;
 
     if(map1->matrix[r][c] > RNDOFFERR)
-    result += (map1->matrix[r][c]*map2->matrix[r][c]*dx*dx);
-  }
+      result += (map1->matrix[r][c]*map2->matrix[r][c]*dx*dx);
 
+  }
+/*  if(result == 0)
+    result = sqrt(-1) ;
+*/
   return result;
 }
 
@@ -81,52 +84,53 @@ double Budget::AccountStorages(const grid *map1, const grid *map2, const Basin *
 // -- Sum tracer * storage
 double Budget::AccountTrckStorages(const grid *map1, const grid *map2, const Basin *b)
 {
-  
+
   UINT4 length = b->getSortedGrid().cells.size();
   UINT4 r, c;
   REAL8 result = 0;
   REAL8 dx = b->getCellSize();
-  
+
 #pragma omp parallel for			\
   default(shared) private(r,c)			\
   reduction (+:result)
   for (UINT4 i = 0; i< length; i++){
-    
+
     r = b->getSortedGrid().cells[i].row;
     c = b->getSortedGrid().cells[i].col;
 
     if(map1->matrix[r][c] > RNDOFFERR)
-    result += (map1->matrix[r][c]* map2->matrix[r][c] *dx*dx);
+      result += (map1->matrix[r][c]* map2->matrix[r][c] *dx*dx);
 
   }
-  
+/*  if(result == 0)
+    result = sqrt(-1) ;*/
+
   return result;
 }
 
 // -- Sum tracer * storage / storage
 double Budget::AccountTrckStorages2(const grid *map1, const grid *map2, const Basin *b)
 {
-  
+
   UINT4 length = b->getSortedGrid().cells.size();
   UINT4 r, c;
   REAL8 numer = 0;
   REAL8 denom = 0;
   REAL8 result = 0;
-  
+
 #pragma omp parallel default(shared) private(r,c)
   {
-    
+
 #pragma omp for reduction (+:numer, denom)
     for (UINT4 i = 0; i< length; i++){
-      
+
       r = b->getSortedGrid().cells[i].row;
       c = b->getSortedGrid().cells[i].col;
-    
+
       if(map1->matrix[r][c] > RNDOFFERR){
-      numer += map1->matrix[r][c]* map2->matrix[r][c];
-      denom += map1->matrix[r][c];
+        numer += map1->matrix[r][c]* map2->matrix[r][c];
+        denom += map1->matrix[r][c];
       }
-    
     }
   }
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
@@ -136,63 +140,68 @@ double Budget::AccountTrckStorages2(const grid *map1, const grid *map2, const Ba
 
 
 // -- Volume-weighted average across the entire domain
-double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy, 
-				 const grid *mapSnow, const grid *mapCSnow, 
-				 const grid *mapSurface, const grid *mapCSurface, 
-				 const grid *mapL1, const grid *mapCL1, 
-				 const grid *mapL2, const grid *mapCL2, 
-				 const grid *mapL3, const grid *mapCL3, 
-				 //const grid *mapGW, const grid *mapCGW, 
+double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
+				 const grid *mapSnow, const grid *mapCSnow,
+				 const grid *mapSponding, const grid *mapCponding,
+         const grid *mapSchannel, const grid *mapCchannel,
+				 const grid *mapL1, const grid *mapCL1,
+				 const grid *mapL2, const grid *mapCL2,
+				 const grid *mapL3, const grid *mapCL3,
+				 //const grid *mapGW, const grid *mapCGW,
 				 const Basin *b)
 {
-  
+
   UINT4 length = b->getSortedGrid().cells.size();
   UINT4 r, c;
   REAL8 numer = 0;
   REAL8 denom = 0;
   REAL8 result = 0;
-  
-  
+
+
 #pragma omp parallel default(shared) private(r,c)
 {
 #pragma omp for reduction (+:numer, denom)
     for (UINT4 i = 0; i< length; i++){
-    
+
     r = b->getSortedGrid().cells[i].row;
     c = b->getSortedGrid().cells[i].col;
-    
-    if(mapCanopy->matrix[r][c] > RNDOFFERR){
-      numer += mapCanopy->matrix[r][c]* mapCCanopy->matrix[r][c] ;
-      denom += mapCanopy->matrix[r][c] ;
-    }
-    if(mapSnow->matrix[r][c] > RNDOFFERR){
-      numer += mapSnow->matrix[r][c]* mapCSnow->matrix[r][c] ;
-      denom += mapSnow->matrix[r][c] ;
-    }
-    if(mapSurface->matrix[r][c] > RNDOFFERR){
-      numer += mapSurface->matrix[r][c]* mapCSurface->matrix[r][c] ;
-      denom += mapSurface->matrix[r][c] ;
-    }
-    // There's always water in L1, L2 and L3    
-    numer += mapL1->matrix[r][c]* mapCL1->matrix[r][c] +
-      mapL2->matrix[r][c]* mapCL2->matrix[r][c] +
-      mapL3->matrix[r][c]* mapCL3->matrix[r][c] ; //+
-    denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] + 
-      mapL3->matrix[r][c] ;
-    
-  }
-    }
-  //}
-  result = numer / denom ;
 
+      if(mapCanopy->matrix[r][c] > RNDOFFERR){
+        numer += mapCanopy->matrix[r][c]* mapCCanopy->matrix[r][c] ;
+        denom += mapCanopy->matrix[r][c] ;
+      }
+      if(mapSnow->matrix[r][c] > RNDOFFERR){
+        numer += mapSnow->matrix[r][c]* mapCSnow->matrix[r][c] ;
+        denom += mapSnow->matrix[r][c] ;
+      }
+      if(mapSponding->matrix[r][c] > RNDOFFERR){
+        numer += mapSponding->matrix[r][c]* mapCponding->matrix[r][c] ;
+        denom += mapSponding->matrix[r][c] ;
+      }
+      if(mapSchannel->matrix[r][c] > RNDOFFERR){
+        numer += mapSchannel->matrix[r][c]* mapCchannel->matrix[r][c] ;
+        denom += mapSchannel->matrix[r][c] ;
+      }
+    // There's always water in L1, L2 and L3
+      numer += mapL1->matrix[r][c]* mapCL1->matrix[r][c] +
+      mapL2->matrix[r][c]* mapCL2->matrix[r][c] +
+      mapL3->matrix[r][c]* mapCL3->matrix[r][c] ;
+      denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] +
+      mapL3->matrix[r][c] ;
+
+    }
+  }
+
+  result = numer / denom ;
   return result;
+
 }
 
 // -- Volume-weighted average across the soil domain (including GW)
 double Budget::AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const grid *mappL1,
 				   const grid *mapL2, const grid *mapCL2, const grid *mappL2,
 				   const grid *mapL3, const grid *mapCL3, const grid *mappL3,
-				   //const grid *mapGW, const grid *mapCGW, 
+				   //const grid *mapGW, const grid *mapCGW,
 				   const Basin *b)
 {
   UINT4 length = b->getSortedGrid().cells.size();
@@ -200,13 +209,13 @@ double Budget::AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const 
   REAL8 numer = 0;
   REAL8 denom = 0;
   REAL8 result = 0;
-  
+
 #pragma omp parallel default(shared) private(r,c)
   {
-    
+
 #pragma omp for reduction (+:numer, denom)
     for (UINT4 i = 0; i< length; i++){
-    
+
       r = b->getSortedGrid().cells[i].row;
       c = b->getSortedGrid().cells[i].col;
 
@@ -214,24 +223,24 @@ double Budget::AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const 
 	mapL2->matrix[r][c]* mapCL2->matrix[r][c] * mappL2->matrix[r][c] +
 	mapL3->matrix[r][c]* mapCL3->matrix[r][c] * mappL3->matrix[r][c] ; //+
 	 //mapGW->matrix[r][c]* mapCGW->matrix[r][c]) * mappL3->matrix[r][c] ;
-      
-      denom += mapL1->matrix[r][c] * mappL1->matrix[r][c] + 
-	mapL2->matrix[r][c]* mappL2->matrix[r][c] + 
+
+      denom += mapL1->matrix[r][c] * mappL1->matrix[r][c] +
+	mapL2->matrix[r][c]* mappL2->matrix[r][c] +
 	//(mapL3->matrix[r][c] + mapGW->matrix[r][c])* mappL3->matrix[r][c] ;
 	mapL3->matrix[r][c] * mappL3->matrix[r][c] ;
     }
   }
   result = numer / denom ;
-  
+
   return result;
 }
 
 
 // -- Volume-weighted average across the soil domain (including GW)
-double Budget::AccountTrckVadose(const grid *mapL1, const grid *mapCL1, 
-				 const grid *mapL2, const grid *mapCL2, 
-				 const grid *mapL3, const grid *mapCL3, 
-				 //const grid *mapGW, const grid *mapCGW, 
+double Budget::AccountTrckVadose(const grid *mapL1, const grid *mapCL1,
+				 const grid *mapL2, const grid *mapCL2,
+				 const grid *mapL3, const grid *mapCL3,
+				 //const grid *mapGW, const grid *mapCGW,
 				 const Basin *b)
 {
   UINT4 length = b->getSortedGrid().cells.size();
@@ -239,13 +248,13 @@ double Budget::AccountTrckVadose(const grid *mapL1, const grid *mapCL1,
   REAL8 numer = 0;
   REAL8 denom = 0;
   REAL8 result = 0;
-  
+
 #pragma omp parallel default(shared) private(r,c)
   {
-    
+
 #pragma omp for reduction (+:numer, denom)
     for (UINT4 i = 0; i< length; i++){
-    
+
       r = b->getSortedGrid().cells[i].row;
       c = b->getSortedGrid().cells[i].col;
 
@@ -253,12 +262,12 @@ double Budget::AccountTrckVadose(const grid *mapL1, const grid *mapCL1,
 	mapL2->matrix[r][c]* mapCL2->matrix[r][c] +
 	mapL3->matrix[r][c]* mapCL3->matrix[r][c] ; //+
 	//mapGW->matrix[r][c]* mapCGW->matrix[r][c] ;
-    
-      denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] + 
+
+      denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] +
 	mapL3->matrix[r][c] ; //+ mapGW->matrix[r][c] ;
     }
   }
   result = numer / denom ;
-  
+
   return result;
 }

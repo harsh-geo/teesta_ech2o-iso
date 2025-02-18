@@ -60,7 +60,11 @@ Grove::Grove(){
 	_LeafWatPot = NULL;
 	_rootfrac1 = NULL;
 	_rootfrac2 = NULL;
-
+	_rootdepth95 = NULL;
+	_theta_wp1 = NULL;
+	_theta_wp2 = NULL;
+	_theta_wp3 = NULL;
+	
 	// Tracking
 	_d2Hcanopy = NULL;
 	_d18Ocanopy = NULL;

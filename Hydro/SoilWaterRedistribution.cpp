@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -75,7 +75,7 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double a1 = dt*Ks1/(poros1-theta_r1);
 	double a2 = dt*Ks2/(poros2-theta_r2);
 	double a3 = dt*Ks3/(poros3-theta_r3);
-	
+
 	double exc1 = 0;
 	double drg1 = 0;
 	double drg2 = 0;
@@ -107,7 +107,7 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	  x[2]=L3;
 	}
 
-	// -- Third layer 
+	// -- Third layer
 	if(L3/d3>thetafc3){
 	  x[2] =(L3 + L*a3* theta_r3) / (1 +L* a3/d3);
 	  //check if too much drainage
@@ -121,9 +121,9 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	theta1 = x[0]/d1;
 	theta2 = x[1]/d2;
 	theta3 = x[2]/d3;
-	
+
 	// -- Check if it creates over-filling -> cascading adjustment
-	
+
 	// -- L3
 	if(theta3 > poros3){
 	  drg2 -= (theta3 - poros3) * d3;
@@ -142,7 +142,7 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	  pond += exc1;
 	  theta1 = poros1;
 	}
-	
+
 	// Internal  fluxes
 	if(exc1 > RNDOFFERR){
 	  _FluxInfilt->matrix[r][c] = max<REAL8>(0.0, _FluxInfilt->matrix[r][c] - exc1/dt);
@@ -159,15 +159,14 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	  if(ctrl.sw_trck)
 	    _FluxL2toL3->matrix[r][c] += drg2/dt ;
 	}
-	
+
 	// -- Bedrock leakage
 	leak = std::max<double>(0, drg3/dt);
-	
+
 	// -- Gravitational water in L3
 	// (matrices are updated in SolveSurfaceFluxes.cpp)
-	_FluxRecharge->matrix[r][c] += max<double>(0,
-						   max<double>(0,(theta3 - thetafc3) * d3) - gw) / dt;
+	_FluxRecharge->matrix[r][c] += \
+	  max<double>(0, max<double>(0,(theta3 - thetafc3) * d3) - gw) / dt;
 	gw = max<double>(0,(theta3 - thetafc3) * d3);
-		
-}
 
+}

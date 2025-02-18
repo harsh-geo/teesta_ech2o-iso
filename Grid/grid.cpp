@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -142,49 +142,49 @@ grid& grid::operator=(const grid &m)
 
 grid grid::operator+(const grid &m)  //check for memory leaks here
     {
-	UINT4 r = m.r;
-	UINT4 c = m.c;
+	      UINT4 r = m.r;
+	      UINT4 c = m.c;
         struct grid result(r,c) ;
         for (UINT4 i=0; i<r; i++)
             for (UINT4 j=0; j<c; j++)
                 result.matrix[i][j] =
                 this->matrix[i][j] +
                 m.matrix[i][j];
-            return result;
+        return result;
     }
 
 
 grid grid::operator-(const grid &m)
     {
-	UINT4 r = m.r;
-	UINT4 c = m.c;
+	      UINT4 r = m.r;
+	      UINT4 c = m.c;
         struct grid result(r,c) ;
         for (UINT4 i=0; i<r; i++)
             for (UINT4 j=0; j<c; j++)
                 result.matrix[i][j] =
                 this->matrix[i][j] -
                 m.matrix[i][j];
-            return result;
+        return result;
     }
 
 grid& grid::operator+=(const grid &m)  //and here
     {
-	UINT4 r = m.r;
-	UINT4 c = m.c;
+	      UINT4 r = m.r;
+	      UINT4 c = m.c;
         for (UINT4 i=0; i<r; i++)
             for (UINT4 j=0; j<c; j++)
                 matrix[i][j] +=m.matrix[i][j];
-            return *this;
+        return *this;
     }
 
 grid& grid::operator-=(const grid &m)
     {
-	UINT4 r = m.r;
-	UINT4 c = m.c;
+	      UINT4 r = m.r;
+	      UINT4 c = m.c;
         for (UINT4 i=0; i<r; i++)
             for (UINT4 j=0; j<c; j++)
                 matrix[i][j] -=m.matrix[i][j];
-            return *this;
+        return *this;
     }
 
 bool grid::operator==(const grid&b) const

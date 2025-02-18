@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -43,9 +43,11 @@ int Forest::SetSpeciesParameters(Control &ctrl){
 
   }
   if(_Nsp - 1 < _tableParams->r)
-    cout << "WARNING: number of species in config.ini less than species in table " << ctrl.fn_paramtable << endl;
+    //cout << "WARNING: number of species in config.ini less than species in table " << ctrl.fn_paramtable << endl;
+    cout << "WARNING: number of species in config.ini ("<< _Nsp-1 <<") smaller than in table " << ctrl.fn_paramtable << " (" << _tableParams->r << ")" << endl;
   if(_Nsp - 1 > _tableParams->r){
-    cout << "ERROR: number of species in config.ini larger than species provided in table " << ctrl.fn_paramtable << endl;
+    //cout << "ERROR: number of species in config.ini larger than species provided in table " << ctrl.fn_paramtable << endl;
+    cout << "ERROR: number of species in config.ini ("<< _Nsp-1 <<") larger than that provided in table " << ctrl.fn_paramtable << " (" << _tableParams->r << ")" << endl;
     throw(EXIT_FAILURE);
   }
   if(_tableParams->c !=40){
@@ -56,6 +58,9 @@ int Forest::SetSpeciesParameters(Control &ctrl){
 
   for(UINT4 i = 0; i < _tableParams->r; i++){
     _species[i].ID = _tableParams->matrix[i][0];
+    // veg_typ = 0 ~ coniferous trees, 1 = grass, 2 ~ broadleaf
+    _species[i].vegtype = _tableParams->matrix[i][37];
+
     _species[i].GPP2NPP = _tableParams->matrix[i][1];
     _species[i].gsmax = _tableParams->matrix[i][2];
     _species[i].alpha = _tableParams->matrix[i][3];
@@ -63,15 +68,50 @@ int Forest::SetSpeciesParameters(Control &ctrl){
     _species[i].TempOpt = _tableParams->matrix[i][5];
     _species[i].TempMax = _tableParams->matrix[i][6];
     _species[i].TempMin = _tableParams->matrix[i][7];
-    _species[i].Fprn = _tableParams->matrix[i][8];
+
+    if(_species[i].vegtype == 0){ // ~Evergreen trees
+      // Fprn -> coefficient n for allocation of NPP to foliage (-)
+      // Fpra -> coefficient a for allocation of NPP to foliage (-)
+      // Sprn -> coefficient n for allocation of NPP to stems (-)
+      // Spra -> coefficient a for allocation of NPP to stems (-)
+      _species[i].Fprn = _tableParams->matrix[i][8];
     _species[i].Fpra = _tableParams->matrix[i][9];
     _species[i].Sprn = _tableParams->matrix[i][10];
     _species[i].Spra = _tableParams->matrix[i][11];
+    }
+    if(_species[i].vegtype == 1){ // Grass
+      // Fprn -> dead grass leaf turnover rate (s-1)
+      // Fpra -> dead grass leaf turnover adjustment rate (s-1)
+      _species[i].Fprn = _tableParams->matrix[i][38];
+      _species[i].Fpra = _tableParams->matrix[i][39];
+      // Sprn -> NOT USED
+      // Spra -> NOT USED
+    }
+    if(_species[i].vegtype == 2){ // ~Deciduous trees
+      // Fprn -> minimum root allocation factor (-)
+      // Fpra -> minimum stem allocation factor (-)
+      // Sprn -> allocation parameter (modulates water and temeprature effect)
+      _species[i].Fprn = _tableParams->matrix[i][8];
+      _species[i].Fpra = _tableParams->matrix[i][9];
+      _species[i].Sprn = _tableParams->matrix[i][10];
+      // Spra -> NOT USED
+    }
+
+    /*
+    cout << "Veg type = " << _species[i].vegtype <<
+      ", Fprn = " << _species[i].Fprn <<
+      ", Fpra = " << _species[i].Fpra <<
+      ", Sprn = " << _species[i].Sprn <<
+      ", Spra = " << _species[i].Spra << endl ;
+    */
     _species[i].gs_light_coeff = _tableParams->matrix[i][12];
     _species[i].gs_vpd_coeff = _tableParams->matrix[i][13];
     _species[i].gs_lwp_low = _tableParams->matrix[i][14];
     _species[i].gs_lwp_high = _tableParams->matrix[i][15];
-    _species[i].WiltingPoint = _tableParams->matrix[i][16];
+    // wilting point = lwp_low (lwp of stomatal closure)
+    // TO BE CORRECTED IN SPECIESPARAMS.TAB
+    _species[i].WiltingPoint = _tableParams->matrix[i][14];
+    //_species[i].WiltingPoint = _tableParams->matrix[i][16];
     _species[i].SLA = _tableParams->matrix[i][17];
     _species[i].SRA = _tableParams->matrix[i][18];
     _species[i].Crown2Stem = _tableParams->matrix[i][19];
@@ -92,17 +132,6 @@ int Forest::SetSpeciesParameters(Control &ctrl){
     _species[i].KBeers = _tableParams->matrix[i][34];
     _species[i].beta = _tableParams->matrix[i][35];
     _species[i].Kroot = _tableParams->matrix[i][36];
-
-    //enter section for grasses, i.e. if vegtype =1 
-    _species[i].vegtype = _tableParams->matrix[i][37];
-    /*The next two lines reuse Fprn and Fpra in a new place of the SpeciesParam file [30] and [31]
-     * to avoid using the same variable in the SpeciesParam file for tree and grass parameters*/
-    if(_species[i].vegtype==1){
-      _species[i].Fprn = _tableParams->matrix[i][38]; //This reassigns dead grass leaf turnover rate to Fprn if vegtype=1.
-      _species[i].Fpra = _tableParams->matrix[i][39];//This reassign dead grass leaf turnover adjustment rate to reuse Fpra if vegtype =1
-    }
-
-
 
   }
 

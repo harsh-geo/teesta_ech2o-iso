@@ -33,130 +33,124 @@
 void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 			    double &h, double &dh, int r, int c) //time step
 {
-//DEBUG  if(r==8 and c==1)
-//    cout << endl << "----" ;
-
-  double h_eff; // Effective snowpack (before snowfall) SWE used for mixing
+  
+  double h_eff; // Effective snowpack (before snowfall and melt) SWE used for mixing
   double dh_eff; // Effective snowfall-to-snowpack used for mixing
   double snow_in = bsn.getFluxCnptoSnow()->matrix[r][c] * ctrl.dt ;
 
   h_eff = h - snow_in + dh ;
 
-  // - in snowpack (snowfall in + snowmelt out),
+  /*if(r==153 and c==127){
+    cout << endl ;
+    cout << "d2Hpack_t = " << _d2Hsnowpack->matrix[r][c] << ", Agepack_t = " << _Agesnowpack->matrix[r][c] << endl ;
+    cout << "d2Hmelt_t = " << _d2Hsnowmelt->matrix[r][c] << ", Agemelt_t = " << _Agesnowmelt->matrix[r][c] << endl ;
+    cout << "h = " << h << ", dh = " << dh << ", snow_in = " << snow_in << ", h_eff = " << h_eff << endl ;
+  }*/
+  
+  // - in snowpack (snowfall in + snowmelt out), 
   // considering that snowmelt "flushes" the most recent snowfall first, without mixing
-  /*if(h_eff < 0)
-    cout << "ERROR in snowpack mixing calculation!!" << endl ;*/
 
-  //  No initial snow - no need to mix
+  // No initial snow - no need to mix
   if(h_eff < RNDOFFERR){
+    
+      if(ctrl.sw_2H){
+	if(snow_in > RNDOFFERR)
+	  _d2Hsnowpack->matrix[r][c] = atm.getd2Hprecip()->matrix[r][c];
+	_d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
+      }
 
-//  if(r==1 and c==1)
-  //    cout << "No initial snow (h_eff=0): h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
+      if(ctrl.sw_18O){
+	if(snow_in > RNDOFFERR)
+	  _d18Osnowpack->matrix[r][c] = atm.getd18Oprecip()->matrix[r][c];
+	_d18Osnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : sqrt(-1);
+      }
+      
+      if(ctrl.sw_Cl){
+	if(snow_in > RNDOFFERR)
+	  _cClsnowpack->matrix[r][c] = atm.getcClprecip()->matrix[r][c];
+	_cClsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : sqrt(-1);
+      }
+      
+      if(ctrl.sw_Age){
+	if(snow_in > RNDOFFERR)
+	  _Agesnowpack->matrix[r][c] = 0.0;
+	_Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
+      }
 
-    if(ctrl.sw_2H){
-      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
-      if(snow_in > RNDOFFERR)
-				_d2Hsnowpack->matrix[r][c] = atm.getd2Hprecip()->matrix[r][c] ;
-    }
-
-    if(ctrl.sw_18O){
-      _d18Osnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : sqrt(-1);
-      if(snow_in > RNDOFFERR)
-	_d18Osnowpack->matrix[r][c] = atm.getd18Oprecip()->matrix[r][c];
-    }
-
-    if(ctrl.sw_Cl){
-      _cClsnowmelt->matrix[r][c] =  dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : sqrt(-1);
-      if(snow_in > RNDOFFERR)
-	_cClsnowpack->matrix[r][c] = atm.getcClprecip()->matrix[r][c];
-    }
-
-    if(ctrl.sw_Age){
-      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
-      if(snow_in > RNDOFFERR)
-	_Agesnowpack->matrix[r][c] = 0.0;
-    }
-
-  } else if (h > RNDOFFERR and snow_in > dh){
-
-    // Case where there was initially a snowpack
-    // if there is more snowfall than snowmelt:
-    // --> snowpack mixed, snowmelt has snowfall signature
-
+      // Case where there is more snowfall than snowmelt: 
+      // snowpack mixed, snowmelt has snowfall signature
+      
+  } else if(h > RNDOFFERR and snow_in > dh){
+    
     dh_eff = snow_in - dh;
 
-// DEBUG   if(r==8 and c==1)
-  //    cout << "Remaining snowpack, snowfall > snowmelt: h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
-
-
     if(ctrl.sw_2H){
-      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
+      // Snowpack: last (same timestep) in, first melt
       _d2Hsnowpack->matrix[r][c] = InputMix(h_eff, _d2Hsnowpack->matrix[r][c],
 					    dh_eff, atm.getd2Hprecip()->matrix[r][c]);
+      // Snowmelt: snowfall (=rain) signature
+      _d2Hsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd2Hprecip()->matrix[r][c] : sqrt(-1);
     }
 
     if(ctrl.sw_18O){
-      _d18Osnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : sqrt(-1);
+      // Snowpack: last (same timestep) in, first melt
       _d18Osnowpack->matrix[r][c] = InputMix(h_eff, _d18Osnowpack->matrix[r][c],
-					    dh_eff, atm.getd18Oprecip()->matrix[r][c]);
+					     dh_eff, atm.getd18Oprecip()->matrix[r][c]);
+      // Snowmelt: snowfall (=rain) signature
+      _d18Osnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getd18Oprecip()->matrix[r][c] : sqrt(-1);
     }
 
     if(ctrl.sw_Cl){
-      _cClsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : sqrt(-1);
+      // Snowpack: last (same timestep) in, first melt
       _cClsnowpack->matrix[r][c] = InputMix(h_eff, _cClsnowpack->matrix[r][c],
-					     dh_eff, atm.getcClprecip()->matrix[r][c]);
+					    dh_eff, atm.getcClprecip()->matrix[r][c]);
+      // Snowmelt: snowfall (=rain) signature
+      _cClsnowmelt->matrix[r][c] = dh > RNDOFFERR ? atm.getcClprecip()->matrix[r][c] : sqrt(-1);
     }
 
     if(ctrl.sw_Age){
-      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
+      // Snowpack: last (same timestep) in, first melt
       _Agesnowpack->matrix[r][c] = InputMix(h_eff, _Agesnowpack->matrix[r][c], dh_eff, 0.0);
+      // Snowmelt: age 0
+      _Agesnowmelt->matrix[r][c] = dh > RNDOFFERR ? 0.0 : sqrt(-1);
     }
 
-  } else { // snow_in < dh
+  } else { // snow_in < dh 
 
-    // Case where there is more snowmelt than snowfall:
-    // --> no mixing in snowpack, snowmelt has mixed signature
+    // Case where there is more snowmelt than snowfall 
+    // no mixing in snowpack, snowmelt has mixed signature
     dh_eff = dh - snow_in;
-
-// DEBUG    if(r==8 and c==1)
-//   cout << "Remaining snowpack, snowfall < snowmelt: h_t=" << h_eff << ", h_t+1=" << h <<", snowfall=" << snow_in << ", melt=" << dh << endl ;
 
     // Snowpack: no change (all recent snow has melted)
     // Snowmelt: mix of snowpack and throughfall
     if(ctrl.sw_2H)
       _d2Hsnowmelt->matrix[r][c] = InputMix(dh_eff, _d2Hsnowpack->matrix[r][c],
-					    snow_in, atm.getd2Hprecip()->matrix[r][c]);
+              snow_in, atm.getd2Hprecip()->matrix[r][c]);
     if(ctrl.sw_18O)
       _d18Osnowmelt->matrix[r][c] =InputMix(dh_eff, _d18Osnowpack->matrix[r][c],
-					    snow_in, atm.getd18Oprecip()->matrix[r][c]);
+              snow_in, atm.getd18Oprecip()->matrix[r][c]);
     if(ctrl.sw_Cl)
       _cClsnowmelt->matrix[r][c] = InputMix(dh_eff, _cClsnowpack->matrix[r][c],
-					    snow_in, atm.getcClprecip()->matrix[r][c]);
+              snow_in, atm.getcClprecip()->matrix[r][c]);
     if(ctrl.sw_Age)
       _Agesnowmelt->matrix[r][c] = InputMix(dh_eff, _Agesnowpack->matrix[r][c], snow_in, 0.0);
-
-  }
-
+  
+  } // end h/h_eff/snow_in cases
+  
   // If no snowpack, nan values for tracers
   if(abs(h) < RNDOFFERR){
     if(ctrl.sw_2H)
       _d2Hsnowpack->matrix[r][c] = sqrt(-1);
     if(ctrl.sw_18O)
       _d18Osnowpack->matrix[r][c] = sqrt(-1);
-    if(ctrl.sw_Cl)
+    if(ctrl.sw_Cl )
       _cClsnowpack->matrix[r][c] = sqrt(-1);
     if(ctrl.sw_Age)
       _Agesnowpack->matrix[r][c] = sqrt(-1);
   }
 
-/*//DEBUG if(r==8 and c==1){
-    if(ctrl.sw_2H)
-      cout << "d2H_snowpack=" << _d2Hsnowpack->matrix[r][c] << 
-      ", d2H_snowmelt=" << _d2Hsnowmelt->matrix[r][c] << 
-      ", d2H_precip=" << atm.getd2Hprecip()->matrix[r][c] << endl ;
-    if(ctrl.sw_Age)
-        cout << "Age_snowpack=" << _Agesnowpack->matrix[r][c] << 
-      ", Age_snowmelt=" << _Agesnowmelt->matrix[r][c] << endl ;*/
-    
-
+  /*if(r==153 and c==127){
+    cout << "d2Hpack_t+1 = " << _d2Hsnowpack->matrix[r][c] << ", Agepack_t+1 = " << _Agesnowpack->matrix[r][c] << endl ;
+    cout << "d2Hmelt_t+1 = " << _d2Hsnowmelt->matrix[r][c] << ", Agemelt_t+1 = " << _Agesnowmelt->matrix[r][c] << endl ;
+  }*/
 }

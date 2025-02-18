@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -31,10 +31,10 @@
 #include "Atmosphere.h"
 
 
-int Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
+UINT4 Atmosphere::UpdateClimateMap(ifstream &ifHandle, grid &ClimMap){
 
   float *data;
-  int data_written = 0;
+  UINT4 data_written = 0;
 
   data = new float[_NZns]; //creates the array to hold the data
 
