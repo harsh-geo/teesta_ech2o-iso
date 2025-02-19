@@ -194,8 +194,8 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_Ageponding->matrix[r][c] = pond_old > RNDOFFERR ?
 	  InOutMix(pond_old, _Ageponding->matrix[r][c], FinSrf, Agein, SrftoL1, mixmod) : Agein ;
       }
-    }
-  }
+    } // end if FinSrf > RNDOFFERR
+  } // end if step == 1...
   
   // Signature used for infiltration
   if (step == 0 and ctrl.sw_channel_infilt and
@@ -338,7 +338,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 					   SrftoL1, Agesurf, L1toL2, mixmod);
 
     }
-
+}
     // Layer 2 ------------------------------------------------------------------------
 
     // If two-pore domain activated: only MW1 percolates
