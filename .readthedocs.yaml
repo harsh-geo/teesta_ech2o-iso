@@ -5,7 +5,7 @@ build:
   tools:
     python: "3.11"
     
-# sphinx:
-#  configuration: Documentation/source/conf.py
+sphinx:
+ configuration: Documentation/source/conf.py
 #  builder: html
 #  fail_on_warning: true
