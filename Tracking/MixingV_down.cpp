@@ -266,9 +266,10 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	    "| dSrf:" << d2Hsurf << "| SrftoTB1:" << SrftoTB1 << endl;
 
 	d_old = _d2H_MW1->matrix[r][c];
-	_d2H_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d2H_MW1->matrix[r][c],
-		   SrftoMW1, d2Hsurf, L1toL2, mixmod) : d2Hsurf ;
+	if(SrftoMW1 > RNDOFFERR)
+		_d2H_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
+			  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d2H_MW1->matrix[r][c],
+			  		   SrftoMW1, d2Hsurf, L1toL2, mixmod) : d2Hsurf ;
 
 	if(abs(_d2H_MW1->matrix[r][c])>300) // or (r==40 and c==92))
 	  cout << r << " " << c << "| d2H " <<
@@ -287,10 +288,10 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	    "| dSrf:" << d18Osurf << "| SrftoTB1:" << SrftoTB1 << endl;
 
 	d_old = _d18O_MW1->matrix[r][c];
-
-	_d18O_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d18O_MW1->matrix[r][c],
-		   SrftoMW1, d18Osurf, L1toL2, mixmod) : d18Osurf ;
+	if(SrftoMW1 > RNDOFFERR)
+		_d18O_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
+		  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d18O_MW1->matrix[r][c],
+			   SrftoMW1, d18Osurf, L1toL2, mixmod) : d18Osurf ;
 
 	if(abs(_d18O_MW1->matrix[r][c])>100) // or (r==40 and c==92))
 	  cout << r << " " << c << "| d18O " <<
@@ -302,6 +303,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       if(ctrl.sw_Cl){
 	_cCl_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
 					   _cCl_TB1->matrix[r][c], SrftoTB1, cClsurf);
+		if(SrftoMW1 > RNDOFFERR)
       	_cCl_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _cCl_MW1->matrix[r][c],
 		   SrftoMW1, cClsurf, L1toL2, mixmod) : cClsurf ;
@@ -310,6 +312,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
       if(ctrl.sw_Age){
 	_Age_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
 					  _Age_TB1->matrix[r][c], SrftoTB1, Agesurf);
+	if(SrftoMW1 > RNDOFFERR)
 	_Age_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _Age_MW1->matrix[r][c],
 		   SrftoMW1, Agesurf, L1toL2, mixmod) : Agesurf ;
@@ -347,6 +350,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_d2H_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
 					  _d2H_TB2->matrix[r][c],
 					  MW1toTB2, _d2H_MW1->matrix[r][c]);
+	if(MW1toMW2 > RNDOFFERR)
 	_d2H_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
 	  InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _d2H_MW2->matrix[r][c],
 		   MW1toMW2, _d2H_MW1->matrix[r][c], L2toL3, mixmod) : _d2H_MW1->matrix[r][c] ;
@@ -356,27 +360,30 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 	_d18O_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
 					   _d18O_TB2->matrix[r][c],
 					   MW1toTB2, _d18O_MW1->matrix[r][c]);
-	_d18O_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _d18O_MW2->matrix[r][c],
-		   MW1toMW2, _d18O_MW1->matrix[r][c], L2toL3, mixmod) : _d18O_MW1->matrix[r][c] ;
+		if(MW1toMW2 > RNDOFFERR)
+		_d18O_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
+	  	InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _d18O_MW2->matrix[r][c],
+		  	 MW1toMW2, _d18O_MW1->matrix[r][c], L2toL3, mixmod) : _d18O_MW1->matrix[r][c] ;
       }
 
       if(ctrl.sw_Cl){
 	_cCl_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
 					  _cCl_TB2->matrix[r][c],
 					  MW1toTB2, _cCl_MW1->matrix[r][c]);
-	_cCl_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _cCl_MW2->matrix[r][c],
-		   MW1toMW2, _cCl_MW1->matrix[r][c], L2toL3, mixmod) : _cCl_MW1->matrix[r][c] ;
+		if(MW1toMW2 > RNDOFFERR)
+			_cCl_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
+	  		InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _cCl_MW2->matrix[r][c],
+		   		MW1toMW2, _cCl_MW1->matrix[r][c], L2toL3, mixmod) : _cCl_MW1->matrix[r][c] ;
       }
 
       if(ctrl.sw_Age){
 	_Age_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
 					  _Age_TB2->matrix[r][c],
 					  MW1toTB2, _Age_MW1->matrix[r][c]);
-	_Age_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _Age_MW2->matrix[r][c],
-		   MW1toMW2, _Age_MW1->matrix[r][c], L2toL3, mixmod) : _Age_MW1->matrix[r][c] ;
+	if(MW1toMW2 > RNDOFFERR)
+		_Age_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
+	  	InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _Age_MW2->matrix[r][c],
+		  	 MW1toMW2, _Age_MW1->matrix[r][c], L2toL3, mixmod) : _Age_MW1->matrix[r][c] ;
       }
     } else if (L1toL2 > RNDOFFERR){
       if(ctrl.sw_2H)

@@ -35,7 +35,7 @@ Toggle switches
    * - Keyword
      - Description
    * - Mixing_mode
-     - Discretization of the tracer mass balance equation in a given compartment and subtimestep, i.e. the representative volumes and concentration used for :math:`C\frac{dV}{dt}+V\frac{dC}{dt}=QC_in-QC_out`. 0: uses :math:`C=C^{t+1}` & :math:`V= V^{t+1}`. 1: uses :math:`C=\frac{C^t+C^{t+1}}{2}` & :math:`V=\frac{1}{2}(V^t+Q_{in}+max(0,V^t-Q_{out}))`
+     - Discretization of the tracer mass balance equation in a given compartment and subtimestep, i.e. the representative volumes and concentration used for :math:`C\frac{dV}{dt}+V\frac{dC}{dt}=QC_{in}-QC_{out}`. 0: uses :math:`C=C^{t+1}` & :math:`V= V^{t+1}`. 1: uses :math:`C=\frac{C^t+C^{t+1}}{2}` & :math:`V=\frac{1}{2}(V^t+Q_{in}+max(0,V^t-Q_{out}))`
    * - if ``water_frac`` = 1 
      -
    * - Fractionation\_surface\_relhum
@@ -279,10 +279,6 @@ Simulation outputs: map report switches
      - ‰, mg/L, or days
      - Signature of tightly-bound water in 2nd hydrological layer
      - dHTB2, dOTB2, ClTB2, AgeTB2
-
-
-**Time series report switches**
-
 
 
 Simulation outputs: time series report switches

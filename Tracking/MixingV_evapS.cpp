@@ -54,7 +54,8 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
   double d2H_new, d18O_new;//, Age_new;
   double d2H_TBevap, d18O_TBevap;//, Age_TBevap;
-  double d2H_MWevap, d18O_MWevap;//, Age_MWevap;
+  double d2H_MWevap = 0;
+  double d18O_MWevap = 0;//, Age_MWevap;
   
   double theta_MW1 = 0;
   //double poros = 0;
@@ -85,7 +86,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 	  // Tightly-bound
 	  Frac_Esoil(atm, bsn, ctrl, V_TBold, V_TBnew, beta, 
 		     _d2H_TB1->matrix[r][c], d2H_new, d2H_TBevap, Ts, r, c, 0);
-	  if(abs(d2H_new)>100)
+	  if(abs(d2H_new)>300)
 	    cout << r << " " << c << "| d2H " << 
 	      "| dTB1_new:" << d2H_new << "| dTB1_old:" << _d2H_TB1->matrix[r][c] << 
 	      "| VTBold:" << V_TBold << "| VTBnew:" << V_TBnew << "| evapS_TB: " << evapS_TB << endl;
@@ -94,7 +95,7 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 	  if(V_MWold > RNDOFFERR){
 	    Frac_Esoil(atm, bsn, ctrl, V_MWold, V_MWnew, beta, 
 		       _d2H_MW1->matrix[r][c], d2H_new, d2H_MWevap, Ts, r, c, 0);
-	    if(abs(d2H_new)>100)
+	    if(abs(d2H_new)>300)
 	      cout << r << " " << c << "| d2H " << 
 		"| dMW1_new:" << d2H_new << "| dMW1_old:" << _d2H_MW1->matrix[r][c] << 
 		"| VMWold:" << V_MWold << "| VMWnew:" << V_MWnew <<  "| evapS_MW: " << evapS_MW << endl;
@@ -170,14 +171,15 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
   // Finally, update summed evap values (soil values already done)
   // flow from mobile to tightly-bound (if two--pore domain activated)
   if(ctrl.sw_2H and evapS > RNDOFFERR){
-    _d2HevapS_sum->matrix[r][c] = InputMix(etotS, _d2HevapS_sum->matrix[r][c], evapS, d2H_evap);
-      
+          
     if(ctrl.sw_TPD){
+      _d2HevapS_sum->matrix[r][c] = InputMix(etotS, _d2HevapS_sum->matrix[r][c],
+        evapS, InputMix(evapS_TB, d2H_TBevap, evapS_MW, d2H_MWevap));
       d_old = _d2H_TB1->matrix[r][c];
       _d2H_TB1->matrix[r][c] = InputMix(V_TBnew, _d2H_TB1->matrix[r][c],
 					min<double>(theta_MW1*d1 - V_TBnew, V_MWnew),
 					_d2H_MW1->matrix[r][c]) ;
-      if(abs(_d2H_TB1->matrix[r][c])>100)
+      if(abs(_d2H_TB1->matrix[r][c])>300)
 	cout << r << " " << c << "| d2H " << 
 	  "| dTB1_new:" << _d2H_TB1->matrix[r][c] << "| dTB1_old:" << d_old << 
 	  "| dMW1:" << _d2H_MW1->matrix[r][c] << 
@@ -186,16 +188,22 @@ void Tracking::MixingV_evapS(Atmosphere &atm, Basin &bsn, Control &ctrl,
 	  "| V_old:" << V_old << "| V_new:" << V_new <<  "| E:" << evapS <<
 	  "| VMW:" << theta_MW1*d1 << "| theta_MW1:" << theta_MW1 <<
 	  "| MWtoTB:" << min<double>(theta_MW1*d1 - V_TBnew, V_MWnew) << endl;
+    } else {
+      _d2HevapS_sum->matrix[r][c] = InputMix(etotS, _d2HevapS_sum->matrix[r][c], evapS, d2H_evap);
     }
   }
 
   if(ctrl.sw_18O and evapS > RNDOFFERR){
-    _d18OevapS_sum->matrix[r][c] = InputMix(etotS, _d18OevapS_sum->matrix[r][c], evapS, d18O_evap);
       
-    if(ctrl.sw_TPD)
+    if(ctrl.sw_TPD){
+      _d18OevapS_sum->matrix[r][c] = InputMix(etotS, _d18OevapS_sum->matrix[r][c],
+        evapS, InputMix(evapS_TB, d18O_TBevap, evapS_MW, d18O_MWevap));
       _d18O_TB1->matrix[r][c] = InputMix(V_TBnew, _d18O_TB1->matrix[r][c],
 					 min<double>(theta_MW1*d1 - V_TBnew, V_MWnew),
 					 _d18O_MW1->matrix[r][c]) ;
+    } else {
+      _d18OevapS_sum->matrix[r][c] = InputMix(etotS, _d18OevapS_sum->matrix[r][c], evapS, d18O_evap);
+    }
   }
 
   if(ctrl.sw_Cl & ctrl.sw_TPD)

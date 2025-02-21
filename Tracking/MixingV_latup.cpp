@@ -194,7 +194,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 					_d2H_TB1->matrix[r][c],
 					MW2toTB1, _d2H_MW2->matrix[r][c]);
 
-      if(abs(_d2H_TB1->matrix[r][c])>100)
+      if(abs(_d2H_TB1->matrix[r][c])>300)
 	cout << r << " " << c << "| d2H " <<
 	  "| dTB1_new:" << _d2H_TB1->matrix[r][c] << "| dTB1_old:" << d_old <<
 	  "| dMW2:" << _d2H_MW2->matrix[r][c] << "| MW2toTB1:" << MW2toTB1 << endl;
@@ -205,7 +205,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 					 _d18O_TB1->matrix[r][c],
 					 MW2toTB1, _d18O_MW2->matrix[r][c]);
 
-      if(abs(_d18O_TB1->matrix[r][c])>100)
+      if(abs(_d18O_TB1->matrix[r][c])>300)
 	cout << r << " " << c << "| d18O " <<
 	  "| dTB1_new:" << _d18O_TB1->matrix[r][c] << "| dTB1_old:" << d_old <<
 	  "| dMW2:" << _d18O_MW2->matrix[r][c] << "| MW2toTB1:" << MW2toTB1 << endl;
@@ -227,7 +227,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 		 MW2toMW1, _d2H_MW2->matrix[r][c], L1toSrf, mixmod) : _d2H_MW2->matrix[r][c] ;
 
 
-      if(abs(_d2H_MW1->matrix[r][c])>100 ) //or (r==80 && c==119))
+      if(abs(_d2H_MW1->matrix[r][c])>300 ) //or (r==80 && c==119))
   	cout << r << " " << c << "| d2H " <<
 	  "| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
 	  "| dMW2:" << _d2H_MW2->matrix[r][c] <<
@@ -239,7 +239,7 @@ void Tracking::MixingV_latup(Basin &bsn, Control &ctrl,
 	InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d18O_MW1->matrix[r][c],
 		 MW2toMW1, _d18O_MW2->matrix[r][c], L1toSrf, mixmod) : _d18O_MW2->matrix[r][c] ;
 
-      if(abs(_d18O_MW1->matrix[r][c])>100)// or (r==80 && c==119))
+      if(abs(_d18O_MW1->matrix[r][c])>300)// or (r==80 && c==119))
 	cout << r << " " << c << "| d2H " <<
 	  "| dMW1_new:" << _d18O_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
 	  "| dMW2:" << _d18O_MW2->matrix[r][c] <<
