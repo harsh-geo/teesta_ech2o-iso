@@ -58,7 +58,7 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
 	  / theta1;
 
 	_d2Hsoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_d2H_TB2->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW2)*_d2H_MW2->matrix[r][c])
+				   std::max<double>(0,theta2-theta_MW2)*_d2H_MW2->matrix[r][c])
 	  / theta2;
       }
       // d18O
@@ -67,7 +67,7 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
 				   std::max<double>(0,theta1-theta_MW1)*_d18O_MW1->matrix[r][c])
 	  / theta1;
 	_d18Osoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_d18O_TB2->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW2)*_d18O_MW2->matrix[r][c])
+				   std::max<double>(0,theta2-theta_MW2)*_d18O_MW2->matrix[r][c])
 	  / theta2;
 	}
       // Chloride
@@ -76,7 +76,7 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
 				   std::max<double>(0,theta1-theta_MW1)*_cCl_MW1->matrix[r][c])
 	  / theta1;
 	_cClsoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_cCl_TB2->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW2)*_cCl_MW2->matrix[r][c])
+				   std::max<double>(0,theta2-theta_MW2)*_cCl_MW2->matrix[r][c])
 	  / theta2;
 	}
       // Age
@@ -85,7 +85,7 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
 				   std::max<double>(0,theta1-theta_MW1)*_Age_MW1->matrix[r][c])
 	  / theta1;
 	_Agesoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_Age_TB2->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW2)*_Age_MW2->matrix[r][c])
+				   std::max<double>(0,theta2-theta_MW2)*_Age_MW2->matrix[r][c])
 	  / theta2;
 
       }      

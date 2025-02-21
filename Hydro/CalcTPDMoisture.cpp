@@ -44,7 +44,7 @@ int Basin::CalcTPDMoisture(Control &ctrl){
       r = _vSortedGrid.cells[j].row;
       c = _vSortedGrid.cells[j].col;
       
-      // Lower limit is field capacity for now (more often much higher).
+      // Higher limit is field capacity for now (more often much higher).
       // It's necessary since GW is here part of MW only.
       // It could be improved / made more flexible
       _moist_MW1->matrix[r][c] = 
