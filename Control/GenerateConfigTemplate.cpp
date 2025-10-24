@@ -82,23 +82,21 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "MapTypes = csf" << endl;
     ofOut << "Species_State_Variable_Input_Method = tables # maps or tables" << endl << endl;
 
-    ofOut << "#== Boolean switches" << endl;
+    ofOut << "# -- Boolean switches" << endl;
     ofOut << "Reinfiltration = 1" << endl;
     ofOut << "Channel = 1" << endl ;
-    ofOut << "Channel_Infiltration = 1" << endl ;
+    ofOut << "Channel_Infiltration = 0" << endl ;
     ofOut << "# Are there lateral outputs (surface and saturated subsurface) from the domain ?" << endl ;
     ofOut << "Lateral_Exit = 1" << endl ;
-    ofOut << "# Limiting vertically routed at the the layers bottom to the 'reachable height' storage (Kv*dt)" << endl ;
-    ofOut << "Layer_thickness_for_conductivity = 0" << endl ;
-    ofOut << "# Experimental feature (may make the model unstable if activated): " << endl ;
-    ofOut << "Root_Uptake_Redistribution = 0" << endl << endl << endl;
+    ofOut << "# Irrigation inputs ? Requires a separate forcings (+tracking if applicable)" << endl ;
+    ofOut << "Irrigation_Input = 0" << endl << endl ;
 
-    ofOut << "# TOGGLE SWITCHES:" << endl << endl;
+    ofOut << "# -- Toggle switches" << endl << endl ;
     ofOut << "# Hydraulic conductivity and porosity profiles --> 3 options each: " << endl ;
     ofOut << "# 0=constant, 1=exponential profile, 2=defined for each layer" << endl ;
     ofOut << "Hydraulic_Conductivity_profile = 0" << endl ;
     ofOut << "Porosity_profile = 0 " << endl;
-    ofOut << "# Pedotransfer parameter profiles (residual moisture, air-entry pressure" << endl ;
+    ofOut << "# Pedotransfer parameter profiles (air-entry pressure" << endl ;
     ofOut << "# and Brooks & Corey lambda), maps read for each layer if activated: " << endl ;
     ofOut << "Pedotransfer_Parameters_profile = 0 " << endl ;
     ofOut << "# Plant-level water uptake mode: " << endl ;
@@ -134,15 +132,12 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Clim_input_tstep = 86400 # seconds (daily)" << endl;
     ofOut << "Report_interval = 86400 # seconds (daily)" << endl ;
     ofOut << "ReportMap_interval = 86400 # seconds (daily)" << endl ;
-    ofOut << "ReportMap_starttime = 86400 # seconds (from first time step)" << endl ;
+    ofOut << "ReportMap_starttime = 86400 # seconds (from first time step)" << endl << endl;
 
-    ofOut << "#" << endl;
-    ofOut << "# Climate input information" << endl;
-    ofOut << "# Maps in this section to be contained in folder pointed by Clim_Maps_Folder" << endl;
-    ofOut << "#" << endl;
-    ofOut << "ClimateZones = ClimZones.map" << endl;
-    //ofOut << "Snow_rain_temp_threshold = 2 " << " # Snow to rain temperatures threshold in degC" << endl;
-    ofOut << "Isohyet_map = isohyet.map " << " # Precipitation multiplier map"<< endl;
+    ofOut << "# -------------------------------------------------" << endl;
+    ofOut << "# == Climate input information" << endl;
+    ofOut << "# (files must be in the folder pointed by Clim_Maps_Folder)" << endl << endl ;
+
     ofOut << "Precipitation = Precip.bin " << " # Precip rate in meters/second"<< endl;
     ofOut << "AirTemperature = Tavg.bin " << " # Average air temperature in degC" << endl;
     ofOut << "MaxAirTemp = Tmax.bin " << " # Maximum air temperature in degC" << endl;
@@ -150,9 +145,15 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "RelativeHumidity = RH.bin " << " # air relative humidity in kPa/kPa"<< endl;
     ofOut << "WindSpeed = windspeed.bin " << " # Wind speed in meters/second" << endl;
     ofOut << "IncomingLongWave = Ldown.bin " << " # Downwelling longwave radiation in W/sq.meter" << endl;
-    ofOut << "IncomingShortWave = Sdown.bin " << " # Solar radiation in W/sq.meter" << endl << endl;
-
+    ofOut << "IncomingShortWave = Sdown.bin " << " # Solar radiation in W/sq.meter" << endl ;
+    ofOut << "Irrigation = Irrig.bin " << " # (if activated) irrigation rate in meters/second"<< endl << endl;
     ofOut << "#" << endl;
+    ofOut << "ClimateZones = ClimZones.map  # Climate zones applied to all above forcing fields" << endl;
+    //ofOut << "Snow_rain_temp_threshold = 2  # Snow to rain temperatures threshold in degC" << endl;
+    ofOut << "Isohyet_map = isohyet.map  # Precipitation multiplier map"<< endl;
+    ofOut << "#" << endl;
+
+    ofOut << "# -------------------------------------------------" << endl;
     ofOut << "# Spatial input information" << endl;
     ofOut << "# Maps below this line to be contained in folder pointed by Maps_Folder" << endl;
     ofOut << "#" << endl;
@@ -160,50 +161,41 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Site geometry : Digital Elevation Model and slope:" << endl;
     ofOut << "DEM = DEM.map" << endl;
     ofOut << "Slope = slope.map " << endl ;
-    ofOut << "#" << endl << "# Local drainage direction" << endl ;
-    ofOut << "local_drain_direc = ldd.map" << endl;
-    ofOut << "#   " << endl;
-    ofOut << "# Subsurface domain depth " << endl ;
+    ofOut << "#" << endl << "# Local drainage direction" << endl << "#" << endl;
+    ofOut << "local_drain_direc = ldd.map" << endl << endl ;
+
+    ofOut << "# -- S(ubs)urface parameters" << endl << endl ;
+
     ofOut << "Soil_depth = soildepth.map " << endl;
     ofOut << "Depth_soil_layer_1 = soildepth.L1.map " << endl;
-    ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl;
+    ofOut << "Depth_soil_layer_2 = soildepth.L2.map " << endl << endl ;
 
-    ofOut << "#   " << endl;
-    ofOut << "# Hydrologic Initial Conditions  " << endl;
-    ofOut << "# Forest Initial states are included as maps or tables" << endl;
-    ofOut << "#   " << endl;
-    ofOut << "Streamflow = Init_streamflow.map " << endl;
-    ofOut << "snow_water_equivalent = Init_SWE.map " << endl;
-    ofOut << "Soil_moisture_1 = Init_soilmoisture.L1.map " << endl;
-    ofOut << "Soil_moisture_2 = Init_soilmoisture.L2.map " << endl;
-    ofOut << "Soil_moisture_3 = Init_soilmoisture.L3.map " << endl;
-    ofOut << "Soil_temperature = Init_soiltemp.map " << endl << endl;
-
-    ofOut << "# Channel parameters  " << endl;
-    ofOut << "channel_width = chanwidth.map" << endl;
-    ofOut << "channel_gw_transfer_param_Layer1 = chanparam.map" << endl;
-    ofOut << "channel_gw_transfer_param_Layer2 = chanparam.map" << endl;
-    ofOut << "channel_gw_transfer_param_Layer3 = chanparam.map" << endl;
-    ofOut << "mannings_n = chanmanningn.map" << endl << endl ;
-    ofOut << "# Subsurface parameters  " << endl;
+    ofOut << "# Saturated hydraulic conductivity: full profile / top-of-profile / L1 value (resp.) " << endl ;
+    ofOut << "# if Hydraulic_COnductivity_Profile = 0 / 1 / 2 (resp.)" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity = Khsat.map " << endl;
+    ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl ;
+    ofOut << "Soil_bedrock_leakance = leakance.map " << endl;
     ofOut << "# if Ksat profile = 1" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Profile_Coeff = kKhsat.map " << endl;
     ofOut << "# if Ksat profile = 2" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Layer2 = Khsat.L2.map" << endl;
     ofOut << "Horiz_Hydraulic_Conductivity_Layer3 = Khsat.L3.map" << endl << endl;
     ofOut << "# if Ksat profile > 0" << endl;
-    ofOut << "Vert_Horz_Anis_ratio = KvKh.map " << endl ;
     ofOut << "Vert_Horz_Anis_ratio_Layer2 = KvKh.map " << endl ;
-    ofOut << "Vert_Horz_Anis_ratio_Layer3 = KvKh.map " << endl ;
-    ofOut << "Soil_bedrock_leakance = leakance.map " << endl << endl;
+    ofOut << "Vert_Horz_Anis_ratio_Layer3 = KvKh.map " << endl << endl;
 
+
+    ofOut << "# porosity: full profile / top-of-profile / L1 value (resp.) " << endl ;
+    ofOut << "# if Porosity_profile = 0 / 1 / 2 (resp.)" << endl;
     ofOut << "Porosity = poros.map " << endl;
-    ofOut << "# if poros profile = 1" << endl;
+    ofOut << "# if Porosity_profile = 1" << endl;
     ofOut << "Porosity_Profile_Coeff = kporos.map" << endl;
-    ofOut << "# if poros profile = 2" << endl;
+    ofOut << "# if Porosity_profile = 2" << endl;
     ofOut << "Porosity_Layer2 = poros.L2.map" << endl;
-    ofOut << "Porosity_Layer3 = poros.L3.map" << endl << endl;
+    ofOut << "Porosity_Layer3 = poros.L3.map" << endl ;
+    ofOut << "# if Porosity_profile > 0" << endl;
+    ofOut << "Residual_soil_moisture_Layer2 = theta_r.map" << endl;
+    ofOut << "Residual_soil_moisture_Layer3 = theta_r.map" << endl << endl ;
 
     ofOut << "Air_entry_pressure = psi_ae.map " << endl;
     ofOut << "Brooks_Corey_lambda = BClambda.map " << endl;
@@ -212,9 +204,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Air_entry_pressure_Layer2 = psi_ae.map" << endl;
     ofOut << "Air_entry_pressure_Layer3 = psi_ae.map" << endl;
     ofOut << "Brooks_Corey_lambda_Layer2 = BClambda.map" << endl;
-    ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map" << endl;
-    ofOut << "Residual_soil_moisture_Layer2 = theta_r.map" << endl;
-    ofOut << "Residual_soil_moisture_Layer3 = theta_r.map" << endl << endl ;
+    ofOut << "Brooks_Corey_lambda_Layer3 = BClambda.map" << endl << endl;
 
     ofOut << "Veget_water_use_param1 = Wc.map " << endl;
     ofOut << "Veget_water_use_param2 = Wp.map " << endl << endl;
@@ -229,29 +219,66 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Dry_Soil_Heat_Capacity = soilheatcap.map" << endl;
     ofOut << "Dry_Soil_Therm_Cond = soilthermalK.map" << endl;
     ofOut << "Damping_depth = dampdepth.map" << endl;
-    ofOut << "Temp_at_damp_depth = temp_damp.map" << endl;
+    ofOut << "Temp_at_damp_depth = temp_damp.map" << endl << endl;
+    
+    ofOut << "# -- Snow parameters" << endl ;
     ofOut << "Snow_rain_temp_threshold = SnowRainTemp.map " << endl;
     ofOut << "Snow_Melt_Coeff = snowmeltCoeff.map" << endl << endl;
 
-    ofOut << "#   " << endl;
-    ofOut << "#Forest Parameters and initial states " << endl;
-    ofOut << "#   " << endl;
-    ofOut << "ForestPatches = patches.map" << endl;
-    ofOut << "Number_of_Species = 1 " << endl;
+    ofOut << "# -- Channel parameters" << endl << endl ;
+    
+    ofOut << "channel_width = chanwidth.map" << endl;
+    ofOut << "channel_gw_transfer_param_Layer1 = chanparam.map" << endl;
+    ofOut << "channel_gw_transfer_param_Layer2 = chanparam.map" << endl;
+    ofOut << "channel_gw_transfer_param_Layer3 = chanparam.map" << endl;
+    ofOut << "mannings_n = chanmanningn.map" << endl;
+    
+    ofOut << "# -- Initial hydrological/temperature conditions  " << endl << endl ;
+    
+    ofOut << "Streamflow = Init_streamflow.map " << endl;
+    ofOut << "snow_water_equivalent = Init_SWE.map " << endl;
+    ofOut << "Soil_moisture_1 = Init_soilmoisture.L1.map " << endl;
+    ofOut << "Soil_moisture_2 = Init_soilmoisture.L2.map " << endl;
+    ofOut << "Soil_moisture_3 = Init_soilmoisture.L3.map " << endl;
+    ofOut << "Soil_temperature = Init_soiltemp.map " << endl ;
+    ofOut << "Temp_at_damp_depth = temp_damp.map" << endl << endl;
+
+    ofOut << "# -- Vegetation distribution and initial states " << endl << endl ;
+
     ofOut << "Species_Parameters = SpeciesParams.tab " << endl << endl;
-    ofOut << "#Tables below are only needed if Species_State_Variable_Input_Method = tables " << endl;
+    ofOut << "Number_of_Species = 1  " << endl;
+    ofOut << "# the above number can be smaller than the rows found in Species_Parameters" << endl;
+    ofOut << "ForestPatches = patches.map" << endl;
+    ofOut << "# needed in all cases, in 'maps' mode ForestPatches can be a uniform map" << endl;
+    
+    ofOut << "# Initial states: 2 options" << endl;
+    ofOut << "# 1. if Species_State_Variable_Input_Method = tables, the tables below are needed" << endl;
     ofOut << "Species_Proportion_Table = SpecsProp.tab " << endl;
     ofOut << "Species_StemDensity_Table = SpecsStemDens.tab " << endl;
-    ofOut << "Species_LAI_Table = SpecsLAI.tab " << endl;
+    ofOut << "Species_LAI_Table = SpecsLAI.tab  # (not needed of Vegetation_dynamics = 2)" << endl;
     ofOut << "Species_AGE_Table = SpecsAge.tab " << endl;
     ofOut << "Species_BasalArea_Table = SpeciesBasalArea.tab " << endl;
     ofOut << "Species_Height_table = SpeciesHeight.tab " << endl;
-    ofOut << "Species_RootMass_table = SpecsRootDensity.tab " << endl << endl;
+    ofOut << "Species_RootMass_table = SpecsRootDensity.tab " << endl ;
+    ofOut << "# 2. if Species_State_Variable_Input_Method = maps, then initial conditions" << endl;
+    ofOut << "#    are read from maps with pre-established names: " << endl;
+    ofOut << "#    - p_i.map for species fraction cover" << endl;
+    ofOut << "#    - ntr_i.map for stem density (tree m-2)" << endl;
+    ofOut << "#    - lai_i.map for LAI (not needed of Vegetation_dynamics = 2)" << endl ;
+    ofOut << "#    - age_i.map for vegetation age (years)" << endl;
+    ofOut << "#    - bas_i.map for stem basal area (m2)" << endl;
+    ofOut << "#    - hgt_i.map for vegetation height (m)" << endl;
+    ofOut << "#    - root_i.map for root density (g m-2)" << endl << endl << endl ; 
+
+
+    ofOut << "# --------------------------------------------------------------" << endl;
+    ofOut << "# == Report flags for output files" << endl;
+    ofOut << "# (files will be written in be folder pointed by Output_Folder)" << endl << endl ;
 
     ofOut << "# Report catchment-scale vegetation state " << endl;
     ofOut << "Report_Vegetation_Summary = 0 " << endl << endl ;
 
-    ofOut << "#   " << endl;
+    ofOut << "# ------------------ " << endl;
     ofOut << "# Report map section " << endl;
     ofOut << "#   " << endl << endl ;
 
@@ -263,7 +290,8 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_Wind_Speed = 0 " << endl;
     ofOut << "Report_AvgAir_Temperature = 0 " << endl;
     ofOut << "Report_MinAir_Temperature = 0 " << endl;
-    ofOut << "Report_MaxAir_Temperature = 0 " << endl << endl;
+    ofOut << "Report_MaxAir_Temperature = 0 " << endl ;
+    ofOut << "Report_Irrig = 0 " << endl << endl;
 
     ofOut << "# - Hydro Storage" << endl ;
     ofOut << "Report_Canopy_Water_Stor_sum = 0 " << endl ;
@@ -302,15 +330,17 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_species_ET = 0 " << endl;
     ofOut << "Report_Transpiration = 0 " << endl;
     ofOut << "Report_Einterception = 0 " << endl;
-    ofOut << "Report_Esoil = 0 " << endl << endl;
+    ofOut << "Report_Esoil = 0 " << endl ;
+    ofOut << "Report_Leakage_Out_of_System = 0" << endl << endl;
+
+    ofOut << "# Internal fluxes" << endl;
     ofOut << "Report_Throughfall = 0" << endl ;
     ofOut << "Report_Snowmelt = 0 " << endl;
     ofOut << "Report_Infiltration = 0" << endl ;
-    ofOut << "Report_Infilt_Cap = 0 " << endl;
+    //ofOut << "Report_Infilt_Cap = 0 " << endl;
     ofOut << "Report_Percolation_to_Layer2 = 0" << endl ;
     ofOut << "Report_Percolation_to_Layer3 = 0" << endl ;
     ofOut << "Report_Groundwater_Recharge = 0" << endl ;
-    ofOut << "Report_Leakage_Out_of_System = 0" << endl ;
     ofOut << "Report_GWseepage_Layer1_to_Channel = 0 " << endl;
     ofOut << "Report_GWseepage_Layer2_to_Channel = 0 " << endl;
     ofOut << "Report_GWseepage_Layer3_to_Channel = 0 " << endl;
@@ -407,12 +437,10 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Report_RootZone_in_L2 = 0 " << endl;
     ofOut << "Report_RootZone_in_L3 = 0 " << endl << endl;
 
-    ofOut << "# ---------   " << endl;
-    ofOut << "# Report time series section " << endl;
+    ofOut << "# ---------------------------------------------------- " << endl;
+    ofOut << "# Report time section (at locations set by TS_mask map) " << endl;
     ofOut << "#   " << endl << endl;
-    ofOut << "# Map of where time series are located" << endl ;
     ofOut << "TS_mask = Tsmask.map " << endl << "#" << endl;
-
     ofOut << "Ts_OutletDischarge = 1 " << endl;
     ofOut << "Ts_Long_Rad_Down = 0 " << endl;
     ofOut << "Ts_Short_Rad_Down = 0 " << endl;
@@ -422,9 +450,10 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_AvgAir_Temperature = 0 " << endl;
     ofOut << "Ts_MinAir_Temperature = 0 " << endl;
     ofOut << "Ts_MaxAir_Temperature = 0 " << endl;
+    ofOut << "Ts_Irrig = 0 " << endl << endl ;
     ofOut << "Ts_SWE = 1 " << endl;
     ofOut << "Ts_Snowmelt = 1 " << endl;
-    ofOut << "Ts_Infilt_Cap = 0 " << endl;
+    //ofOut << "Ts_Infilt_Cap = 0 " << endl;
     ofOut << "Ts_Streamflow = 1 " << endl;
     ofOut << "Ts_Ponding = 0 " << endl;
     ofOut << "Ts_Channel_Storage = 0 " << endl;
@@ -434,7 +463,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Ts_Soil_Water_Content_L1 = 1 " << endl;
     ofOut << "Ts_Soil_Water_Content_L2 = 1 " << endl;
     ofOut << "Ts_Soil_Water_Content_L3 = 1 " << endl;
-    ofOut << "Ts_WaterTableDepth = 0 " << endl;
+    ofOut << "Ts_WaterTableDepth = 1 " << endl;
     ofOut << "Ts_WaterTableDepth_perched = 0 " << endl;
     ofOut << "Ts_WaterTableDepth_L1 = 0 " << endl;
     ofOut << "Ts_WaterTableDepth_L2 = 0 " << endl;

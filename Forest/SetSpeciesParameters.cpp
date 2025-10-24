@@ -98,11 +98,12 @@ int Forest::SetSpeciesParameters(Control &ctrl){
       // Spra -> NOT USED
     }
 
-    cout << "Veg type = " << _species[i].vegtype <<
+    /*cout << "Veg type = " << _species[i].vegtype <<
       ", Fprn = " << _species[i].Fprn <<
       ", Fpra = " << _species[i].Fpra <<
       ", Sprn = " << _species[i].Sprn <<
       ", Spra = " << _species[i].Spra << endl ;
+    */
 
     _species[i].gs_light_coeff = _tableParams->matrix[i][12];
     _species[i].gs_vpd_coeff = _tableParams->matrix[i][13];

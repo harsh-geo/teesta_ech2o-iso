@@ -69,11 +69,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_channel = Config.read<bool>("Channel");
     sw_channel_infilt = Config.read<bool>("Channel_Infiltration");
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
-
-    sw_vertlim = Config.read<bool>("Layer_thickness_for_conductivity");
+    sw_irrig = Config.read<bool>("Irrigation_Input");
 
     toggle_fRWU = Config.read<bool>("Uptake_Profile_opt");
-    sw_dyn_RWU = Config.read<bool>("Root_Uptake_Redistribution");
 
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
@@ -153,8 +151,11 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     if(toggle_Poros == 2){
       Config.readInto(fn_porosL2, "Porosity_Layer2");
       Config.readInto(fn_porosL3, "Porosity_Layer3");
-      //Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
-      //Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
+    }
+
+    if(toggle_Poros==1 or toggle_Poros==2){
+      Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
+      Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
@@ -163,8 +164,6 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
         Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
         Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");
         Config.readInto(fn_BClambdaL3, "Brooks_Corey_lambda_Layer3");
-        Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
-        Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
 
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
@@ -180,6 +179,8 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_maxTemp, "MaxAirTemp");
     Config.readInto(fn_minTemp, "MinAirTemp");
     Config.readInto(fn_precip, "Precipitation");
+    if(sw_irrig)
+      Config.readInto(fn_irrig, "Irrigation");
     Config.readInto(fn_rel_humid, "RelativeHumidity");
     Config.readInto(fn_wind_speed, "WindSpeed");
 
@@ -234,9 +235,11 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_AvgAir_Temperature = Config.read<bool>("Report_AvgAir_Temperature");
     Rep_MinAir_Temperature = Config.read<bool>("Report_MinAir_Temperature");
     Rep_MaxAir_Temperature = Config.read<bool>("Report_MaxAir_Temperature");
+    Rep_Irrig = Config.read<bool>("Report_Irrig");
+
     Rep_SWE = Config.read<bool>("Report_SWE");
     Rep_Melt = Config.read<bool>("Report_Snowmelt");
-    Rep_Infilt_Cap = Config.read<bool>("Report_Infilt_Cap");
+    //Rep_Infilt_Cap = Config.read<bool>("Report_Infilt_Cap");
     Rep_Streamflow = Config.read<bool>("Report_Streamflow");
     Rep_Saturation_Area = Config.read<bool>("Report_Saturation_Area");
     Rep_Ponding_Storage = Config.read<bool>("Report_Ponding");
@@ -384,9 +387,11 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_AvgAir_Temperature = Config.read<bool>("Ts_AvgAir_Temperature");
     RepTs_MinAir_Temperature = Config.read<bool>("Ts_MinAir_Temperature");
     RepTs_MaxAir_Temperature = Config.read<bool>("Ts_MaxAir_Temperature");
+    RepTs_Irrig = Config.read<bool>("Ts_Irrig");
+
     RepTs_SWE = Config.read<bool>("Ts_SWE");
     RepTs_Melt = Config.read<bool>("Ts_Snowmelt");
-    RepTs_Infilt_Cap = Config.read<bool>("Ts_Infilt_Cap");
+    //RepTs_Infilt_Cap = Config.read<bool>("Ts_Infilt_Cap");
     RepTs_Streamflow = Config.read<bool>("Ts_Streamflow");
     RepTs_Ponding_Storage = Config.read<bool>("Ts_Ponding");
     RepTs_Channel_Storage = Config.read<bool>("Ts_Channel_Storage");

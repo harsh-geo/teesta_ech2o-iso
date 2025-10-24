@@ -72,12 +72,6 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double a2 = dt*Ks2/(poros2-theta_r2);
 	double a3 = dt*Ks3*fLeak/(poros3-theta_r3);
 
-	// for Ks-lim case
-	double h1 = dt*Ks1 ;
-	double h2 = dt*Ks2 ;
-	double h3 = dt*Ks3*fLeak ;
-	double theta1_n, theta2_n, theta3_n ;
-
 	double exc1 = 0;
 	double drg1 = 0;
 	double drg2 = 0;
@@ -87,15 +81,8 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 
 	// -- First layer + updating the layer below
 	if(V1/d1 > thetafc1){
-		if(ctrl.sw_vertlim and h1 < d1){
-			// in this case, the formula "simplifies"
-			// (Ks disappears here but appears when updating V1, through h1)
-			theta1_n = std::max<double>(thetafc1,
-				((poros1-theta_r1)*theta1+theta_r1)/(poros1-theta_r1+1));
-	    	V[0] = max<double>(V1 + (theta1_n-theta1)*h1, thetafc1 * d1) ; 
-		} else {
-			V[0] = max<double>((V1+a1*theta_r1) / (1 + a1/d1), thetafc1 * d1);
-		}
+		// max ensure drainage does not decrase V below fc
+		V[0] = max<double>((V1+a1*theta_r1) / (1 + a1/d1), thetafc1 * d1);
 
 	  	drg1 = V1 - V[0];
 	  	V2 += drg1;
@@ -104,16 +91,9 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 
 	// -- Second layer + updating the layer below
 	if(V2/d2 > thetafc2){
-		if(ctrl.sw_vertlim and h2 < d2){
-			// in this case, the formula "simplifies"
-			// (Ks disappears here but appears when updating V2, through h2)
-			theta2_n = std::max<double>(thetafc2,
-				((poros2-theta_r2)*theta2+theta_r2)/(poros2-theta_r2+1));
-	    	V[1] = max<double>(V2 + (theta2_n-theta2)*h2, thetafc2 * d2) ; 
-		} else {
-	  		V[1] = max<double>((V2 + a2* theta_r2) / (1 + a2/d2), thetafc2 * d2);
-		}
-
+		// max ensure drainage does not decrase V below fc
+  		V[1] = max<double>((V2 + a2* theta_r2) / (1 + a2/d2), thetafc2 * d2);
+	  	
 	  	drg2 = V2 - V[1];
 	  	V3 += drg2;
 	  	V[2] = V3;
@@ -121,19 +101,11 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 
 	// -- Third layer
 	if(V3/d3 > thetafc3){
-		if(ctrl.sw_vertlim and h3 < d3){
-			// in this case, the formula "simplifies"
-			// (Ks disappears here but appears when updating V3, through h3)
-			theta3_n = std::max<double>(thetafc3,
-				((poros3-theta_r3)*theta3+theta_r3)/(poros3-theta_r3+1));
-	    	V[2] = max<double>(V3 + (theta3_n-theta3)*h3, thetafc3 * d3) ; 
-		} else {
-	  		V[2] = max<double>((V3 + a3* theta_r3) / (1 + a3/d3), thetafc3 * d3);
-	    }
+		// max ensure drainage does not decrase V below fc
+  		V[2] = max<double>((V3 + a3* theta_r3) / (1 + a3/d3), thetafc3 * d3);
 
 	  	drg3 = V3 - V[2];
 	}
-
 
 	theta1 = V[0]/d1;
 	theta2 = V[1]/d2;

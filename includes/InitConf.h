@@ -70,19 +70,10 @@ struct Control{
   bool sw_channel; //switch on/off: channel option
   bool sw_channel_infilt; //switch on/off: channel infiltration option
   bool sw_lat_exit; //switch on/off: lateral outputs at the outlets
-
-  // switch for indenpendently considering the layers'
-  // in the root water uptake calculation, enabling compensation between layers
-  bool sw_dyn_RWU;
+  bool sw_irrig; //switch to turn on and off the irrigation input
+  
   // switch for depth-dependent pedotransfer function
   bool sw_zPTF;
-
-  // switch to avoid overestimating water transfer in vertically-thick domains 
-  // (i.e. where Kh*aniso*dt << layer thickness): when activated, only the water stored
-  // within a thickness=Kh*aniso*dt above the layer's bottom (assuming vertically-uniform
-  // gravitational storage within the layer)
-  // be routed to the the next layer
-  bool sw_vertlim; 
 
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
@@ -171,7 +162,8 @@ struct Control{
   string fn_temp; //average air temperature C
   string fn_maxTemp; //max air temp C
   string fn_minTemp; //min air temp C
-  string fn_precip; //
+  string fn_precip; // precipitation in m s-1
+  string fn_irrig; // irrigation in m s-1
   string fn_rel_humid; //relative humidity
   string fn_wind_speed; //wind speed ms-1
 
@@ -204,6 +196,7 @@ struct Control{
   bool Rep_Long_Rad_Down;
   bool Rep_Short_Rad_Down;
   bool Rep_Precip;
+  bool Rep_Irrig;
   bool Rep_Rel_Humidity;
   bool Rep_Wind_Speed;
   bool Rep_AvgAir_Temperature;
@@ -211,7 +204,7 @@ struct Control{
   bool Rep_MaxAir_Temperature;
   bool Rep_SWE;
   bool Rep_Melt;
-  bool Rep_Infilt_Cap;
+  //bool Rep_Infilt_Cap;
   bool Rep_Streamflow;
   bool Rep_Saturation_Area;
   bool Rep_Ponding_Storage;
@@ -358,6 +351,7 @@ struct Control{
   bool RepTs_Long_Rad_Down;
   bool RepTs_Short_Rad_Down;
   bool RepTs_Precip;
+  bool RepTs_Irrig;
   bool RepTs_Rel_Humidity;
   bool RepTs_Wind_Speed;
   bool RepTs_AvgAir_Temperature;
@@ -365,7 +359,7 @@ struct Control{
   bool RepTs_MaxAir_Temperature;
   bool RepTs_SWE;
   bool RepTs_Melt;
-  bool RepTs_Infilt_Cap;
+  //bool RepTs_Infilt_Cap;
   bool RepTs_Streamflow;
   bool RepTs_Ponding_Storage;
   bool RepTs_Channel_Storage;
@@ -509,6 +503,8 @@ struct Control{
   /* input maps for initial values*/
   string fn_d2H_precip; // deuterium signature in precipitations (d2H, per mil)
   string fn_d2H_air; // deuterium signature in ambient air (for fractionation) (d2H, per mil)
+  string fn_d2H_irrig; // deuterium signature in irrigation (d2H, per mil)
+
   //string fn_d2Hcanopy;
   string fn_d2H_snowpack;
   string fn_d2H_surface;
@@ -519,6 +515,8 @@ struct Control{
 
   string fn_d18O_precip; // O eighteen signature in precipitations (d18O, per mil)
   string fn_d18O_air; // 18O signature in ambient air (for fractionation) (d18O, per mil)
+  string fn_d18O_irrig; // O eighteen signature in irrigation (d18O, per mil)
+
   //string fn_d18Ocanopy;
   string fn_d18O_snowpack;
   string fn_d18O_surface;
@@ -528,6 +526,8 @@ struct Control{
   //string fn_d18Ogroundwater;
 
   string fn_cCl_precip; // Chloride concentration in precipitations (cCl, mg L-1)
+  string fn_cCl_irrig; // Chloride concentration in irrigation (cCl, mg L-1)
+
   //string fn_cClcanopy;
   string fn_cCl_snowpack;
   string fn_cCl_surface;

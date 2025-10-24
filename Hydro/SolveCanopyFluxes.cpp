@@ -246,27 +246,28 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    rootdepth = fForest->getRootDepth95(s)->matrix[r][c];
 	    // Effective fractions:
 	    // e.g. if rootdepth falls in L2 but f3>0, f3 = 0 and f1 and froot2 are readjusted
-	    if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
+	    if(ctrl.sw_zPTF){
 	      if(rootdepth >= d[3]){
-		fn = froot ;
-	      } else { //rootdepth within d    
-		if(rootdepth > (d[0]+d[1])) {
-		  // L1, L2 and L3 with root water uptake
-		  kr = fForest->getKRoot(s);
-		  fn.assign({froot[0]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth)),
-		      froot[1]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth))});
-		  fn.push_back(1-fn[0]-fn[1]);
-		} else if(rootdepth > d[0]){
-		  // if L1 and L2 with root water uptake
-		  kr = fForest->getKRoot(s);
-		  fn.push_back(froot[0]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth)));
-		  fn.push_back(1-fn[0]);
-		  fn.push_back(0);
-		} else
-		  fn.assign({1,0,0});
-	      }
-	      froot = fn ;
-	    }
+				fn = froot ;
+	    	} else { //rootdepth within d    
+					if(rootdepth > (d[0]+d[1])) {
+		  			// L1, L2 and L3 with root water uptake
+		  			kr = fForest->getKRoot(s);
+		  			fn.assign({froot[0]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth)),
+		      			froot[1]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth))});
+		  			fn.push_back(1-fn[0]-fn[1]);
+					} else if(rootdepth > d[0]){
+		  			// if L1 and L2 with root water uptake
+		  			kr = fForest->getKRoot(s);
+		  			fn.push_back(froot[0]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth)));
+		  			fn.push_back(1-fn[0]);
+		  			fn.push_back(0);
+					} else
+		  			fn.assign({1,0,0});
+	    	}
+	    
+	    	froot = fn ;
+	  	}
 	    
 	  } else if (ctrl.toggle_fRWU == 1) {
 	    // Based on a dimensionless “ease function” (e)
@@ -276,8 +277,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    rootdepth = fForest->getKRoot(s); // maximum uptake depth
 	    // Water potentials (part of numerator) are here positive
 	    psi.assign({psi_ae[0]/powl((theta[0]-theta_r[0])/(_porosityL1->matrix[r][c]-theta_r[0]),bclambda[0]),
-		psi_ae[1]/powl((theta[1]-theta_r[1])/(_porosityL2->matrix[r][c]-theta_r[1]),bclambda[1]),
-		psi_ae[2]/powl((theta[2]-theta_r[2])/(_porosityL3->matrix[r][c]-theta_r[2]),bclambda[2])});
+				psi_ae[1]/powl((theta[1]-theta_r[1])/(_porosityL2->matrix[r][c]-theta_r[1]),bclambda[1]),
+				psi_ae[2]/powl((theta[2]-theta_r[2])/(_porosityL3->matrix[r][c]-theta_r[2]),bclambda[2])});
 	    cnd.assign({std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[0]),
 	    	std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[1]),
 	    	std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[2])});
@@ -292,14 +293,14 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	      	hgt.push_back(d[0]+d[1]/2);//+0.67*treeheight);
 	      	d_eff.push_back(d[1]);	
 	      	if(rootdepth>d[3]){ // no limitation for max root uptake depth (except for domain bottom)
-		  hgt.push_back(d[3]-d[2]/2);//+0.67*treeheight);
-		  d_eff.push_back(d[2]);	
-		} else { // limited within L3
-		  hgt.push_back((rootdepth+d[0]+d[1])/2);//+0.67*treeheight);
-		  d_eff.push_back(rootdepth-d[0]-d[1]);
-		}
+		  			hgt.push_back(d[3]-d[2]/2);//+0.67*treeheight);
+		  			d_eff.push_back(d[2]);	
+					} else { // limited within L3
+		  			hgt.push_back((rootdepth+d[0]+d[1])/2);//+0.67*treeheight);
+		  			d_eff.push_back(rootdepth-d[0]-d[1]);
+					}
 	      } else { // limited within L2
-		hgt.push_back((rootdepth+d[0])/2);//+0.67*treeheight);
+					hgt.push_back((rootdepth+d[0])/2);//+0.67*treeheight);
 	      	d_eff.push_back(rootdepth-d[0]);	
 	      	hgt.push_back(1); //dummy value
 	      	d_eff.push_back(0); 
@@ -433,7 +434,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  } // end sw_trck
 	  
 	  // Transpiration-related update etc.
-	  if(ctrl.sw_zPTF or ctrl.sw_dyn_RWU){
+	  if(ctrl.sw_zPTF){
 	    
 	    // In this case the transiration rates have been explicitely calculated
 	    // for each layer in SolveCanopyEnergrBalance, and transp is transpL1

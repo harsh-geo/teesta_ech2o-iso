@@ -46,6 +46,8 @@ int Report2Maps(){
     WriteMapSeries(oAtmosphere->getIncomingShortWave(), "Sdown", oControl->current_ts_count);
   if(oControl->Rep_Precip)
     WriteMapSeries(oAtmosphere->getPrecipitation(), "Pp", oControl->current_ts_count);
+  if(oControl->Rep_Irrig and oControl->sw_irrig)
+    WriteMapSeries(oAtmosphere->getIrrigation(), "Irg", oControl->current_ts_count);
   if(oControl->Rep_Rel_Humidity)
     WriteMapSeries(oAtmosphere->getRelativeHumidty(), "RH", oControl->current_ts_count);
   if(oControl->Rep_Wind_Speed)
@@ -91,8 +93,8 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getSnowWaterEquiv(), "SWE", oControl->current_ts_count);
   if(oControl->Rep_Melt)
     WriteMapSeries(oBasin->getFluxSnowmelt(), "Melt", oControl->current_ts_count);
-  if(oControl->Rep_Infilt_Cap)
-    WriteMapSeries(oBasin->getInfiltCap(), "If", oControl->current_ts_count);
+  //if(oControl->Rep_Infilt_Cap)
+  //  WriteMapSeries(oBasin->getInfiltCap(), "If", oControl->current_ts_count);
   if(oControl->Rep_Streamflow)
     WriteMapSeries(oBasin->getStreamflow(), "Q", oControl->current_ts_count);
   if(oControl->Rep_Saturation_Area)
@@ -589,6 +591,13 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "Precip.tab",
 			      oControl->current_ts_count);
   }
+  if (oControl->RepTs_Irrig and oControl->sw_irrig){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "Irrig.tab");
+    oReport->ReportTimeSeries(oAtmosphere->getIrrigation(),
+            oControl->path_ResultsFolder + "Irrig.tab",
+            oControl->current_ts_count);
+  }
   if(oControl->RepTs_Rel_Humidity){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "RelHumid.tab");
@@ -691,13 +700,13 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "Snowmelt.tab",
 			      oControl->current_ts_count);
   }
-  if(oControl->RepTs_Infilt_Cap){
+  /*if(oControl->RepTs_Infilt_Cap){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "InfiltCap.tab");
     oReport->ReportTimeSeries(oBasin->getInfiltCap(),
 			      oControl->path_ResultsFolder + "InfiltCap.tab",
 			      oControl->current_ts_count);
-  }
+			      }*/
   if(oControl->RepTs_Streamflow){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Streamflow.tab");
@@ -1522,7 +1531,7 @@ int Report2Ts(){
     }
 
     if(oControl->RepTs_Tree_Height) {
-      name << oControl->path_ResultsFolder << "ThreeHeight_" << i << ".tab";
+      name << oControl->path_ResultsFolder << "TreeHeight_" << i << ".tab";
       if(oControl->GetTimeStep() <= oControl->report_times)
 	oReport->RenameFile(name.str());
       oReport->ReportTimeSeries(oBasin->getTreeHeight(i), name.str() , oControl->current_ts_count);

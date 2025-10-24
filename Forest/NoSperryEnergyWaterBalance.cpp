@@ -35,7 +35,7 @@
 using namespace arma;
 
 UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
-					 REAL8 rootdepth, REAL8 Sold, REAL8 denom, REAL8 RWUmax,
+					 REAL8 rootdepth, REAL8 Sold, REAL8 maxAv, REAL8 RWUmax,
 					 REAL8 psiae, REAL8 bclambda, REAL8 ra,
 					 REAL8 airTp, REAL8 airRH, REAL8 fA, REAL8 fB, REAL8 fC,
 					 REAL8 LAI, REAL8 albedo, REAL8 emissivity, REAL8 BeerK,
@@ -153,12 +153,12 @@ UINT4 Forest::NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &c
     dEdT = - dLETdT / (rho_w * lambda);
 
     // Target to be minimized
-    F[0] = (x[0] - Sold) * denom * rootdepth / dt + E;
+    F[0] = (x[0] - Sold) * maxAv * rootdepth / dt + E;
     F[1] = psiae / powl(x[0], bclambda) - x[1];
     F[2] = NetRadCanopy(atm, x[2], emissivity, albedo, BeerK, LAI, r, c) + LE + H + LET;
     // Jacobian
     // -dF[0]/dx[0], -dF[0]/dx[1] and dF[0]/dx[2]
-    J(0,0) = denom * rootdepth / dt;
+    J(0,0) = maxAv * rootdepth / dt;
     J(0,1) = E == 0 ? 0 : dEdlwp;
     J(0,2) = E == 0 ? 0 : dEdT;
     // -dF[1]/dx[0] and -dF[1]/dx[1]

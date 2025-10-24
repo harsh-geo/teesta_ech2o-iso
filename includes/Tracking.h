@@ -315,11 +315,11 @@ class Tracking {
     return inew;
   }
 
-  // Mixing when one input one output: two modes to apporximate what aggregated h and i
-  // values the DE approximation uses.
-  // If mode = 0, h=hold and i=inew. Mixing without change of volume due to output.
-  // If mode = 1, h=0.5*(hold+hnew) and i=0.5*(inew+iold). A somewhat linear model of mixing.
-  // A more complex, and stable weighted-linear model of mixing.
+  // Mixing when input and output: two modes to approximate what representative h and i
+  // values are used in discretization of the mass conservation DE.
+  // If mode = 0, h = hold and i=inew. Mixing without output influence on signature.
+  // If mode = 1, h = (hold+qin+std::max<double>(0,hold-qout))
+  //          and i = 0.5*(inew+iold). A more complex, and stable weighted-linear model of mixing.
   double InOutMix(double hold, double iold, double qin, double iin, double qout, int mode){
 
     double inew = 0;

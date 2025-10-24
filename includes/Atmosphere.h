@@ -69,6 +69,10 @@ class Atmosphere{
   grid *_d2Hair; //Isotopic signature of ambient air moisture (2H per mil)
   grid *_d18Oair; //Isotopic signature of ambient air moisture (18O per mil)
   //grid *_Vrtprecip; // Virtual tracer in precipitation (0-1)
+  grid *_Irrig ; // Irrigation intensity in m.s-1
+  grid *_d2Hirrig; //Isotopic signature of precipitation (2H per mil)
+  grid *_d18Oirrig; //Isotopic signature of precipitation (18O per mil)
+  grid *_cClirrig; // Chloride concentration in precipitation (mg L-1)
 
   void CountNumZones();
   vectCells SortGrid(int zoneId);
@@ -92,6 +96,10 @@ class Atmosphere{
   ifstream ifd2Hair;
   ifstream ifd18Oair;
   //ifstream ifVrtprecip;
+  ifstream ifIrrig ;
+  ifstream ifd2Hirrig;
+  ifstream ifd18Oirrig;
+  ifstream ifcClirrig;
 
  public:
 
@@ -145,7 +153,10 @@ class Atmosphere{
   {
     return _Precip;
   }
-
+  grid *getIrrigation() const
+  {
+    return _Irrig;
+  }
   grid *getRelativeHumidty() const
   {
     return _Rel_humid;
@@ -181,7 +192,19 @@ class Atmosphere{
   // {
   //   return _Vrtprecip;
   // }
-
+  grid *getd2Hirrig() const
+  {
+    return _d2Hirrig;
+  }
+  grid *getd18Oirrig() const
+  {
+    return _d18Oirrig;
+  }
+  grid *getcClirrig() const
+  {
+    return _cClirrig;
+  }
+  
   //setter
   void setPrecip(UINT4 row, UINT4 col, REAL8 value)
   {
