@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -30,7 +30,9 @@
 
 #include "Forest.h"
 
-int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, REAL8 fw, REAL8 T, REAL8 usablewater){
+int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt,
+                      REAL8 fa, REAL8 ft, REAL8 fw, REAL8 T,
+                      REAL8 usablewater, int veg_dyn){
 
   REAL8 Fprn, Fpra, Sprn, Spra;
   REAL8 pfs;
@@ -41,46 +43,54 @@ int Forest::GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, R
   REAL8 DBH;
 
   if (_species[j].vegtype == 0){ // Evergreen trees
-		   	Fprn = _species[j].Fprn;
-		   	Fpra = _species[j].Fpra;
-		   	Sprn = _species[j].Sprn;
-		   	Spra = _species[j].Spra;
+    Fprn = _species[j].Fprn;
+    Fpra = _species[j].Fpra;
+    Sprn = _species[j].Sprn;
+    Spra = _species[j].Spra;
 
-		   	DBH = 2 * powl(_species[j]._BasalArea->matrix[r][c] / PI, 0.5);
+    DBH = 2 * powl(_species[j]._BasalArea->matrix[r][c] / PI, 0.5);
 
-		   	pfs = ( (Fprn*Fpra) / (Sprn*Spra) ) * powl( DBH ,(Fprn - Sprn) );
+    pfs = ( (Fprn*Fpra) / (Sprn*Spra) ) * powl( DBH ,(Fprn - Sprn) );
 
-		   	nr = 0.5 / (1 + 2.5 * fa * ft * fw);
-		   	ns = (1 - nr) / (1 + pfs);
-		   	nf = 1 - nr - ns;
+    nr = 0.5 / (1 + 2.5 * fa * ft * fw);
+    ns = (1 - nr) / (1 + pfs);
+    nf = 1 - nr - ns;
   }
-  
+
   // From Arora et al, Glob. Change Biol., 2005
   if (_species[j].vegtype == 2){ // Deciduous trees
-                
+
     eta_r = _species[j].Fprn;
     eta_s = _species[j].Fpra;
     omega = _species[j].Sprn;
 
     ns = (eta_s + omega*(1-ft)) / (1+omega*(2-ft-fw));
     nr = (eta_r + omega*(1-fw)) / (1+omega*(2-ft-fw));
+    // Check it's not > 1
+    if(ns+nr > 1){
+      omega = (ns+nr);
+      ns /= omega ;
+      nr /= omega ;
+    }
+
     nf = std::max<double>(0,1 - nr - ns);
 
   }
+    // Allocation to root mass
+    _species[j]._Del_RootMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nr;
+    // Allocation to stem mass
+    _species[j]._Del_StemMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * ns;
+    // Allocation to leaf mass
+    _species[j]._Del_LeafMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nf;
 
-		   	//Increase root Mass
-		   	_species[j]._Del_RootMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nr;
-
-		   	//Increase Stem Mass
-		   	_species[j]._Del_StemMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * ns;
-
-		   	//IncraseFoliageMass
-		   	_species[j]._Del_FoliageMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nf;
-
-
-		   	GrowStem(j, r, c); //Increase average height and basal area of species j in r,c cell
-		   	GrowLAI(j, r, c, T,usablewater, dt); //Increase LAI of species j in r,c cell
-		   	GrowRoots(j, r, c, dt); //Increase root density of species j in r,c cell
+    // calculate leaf decay, + update LAI if veg_dyn = 1 (see GrowLAI.cpp)
+    // GrowLAI first, in case excessive lai allocation impacts root/ stem alloc
+    GrowLAI(j, r, c, dt, T, usablewater, veg_dyn);
+    // Update stem biomass and geometry
+    GrowStem(j, r, c, dt, veg_dyn);
+    // Update root density of species j in r,c cell
+    // connected in all cases, without feedback on other flux calculation
+    GrowRoots(j, r, c, dt);
 
 	return EXIT_SUCCESS;
 }

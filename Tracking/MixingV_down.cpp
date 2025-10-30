@@ -32,11 +32,11 @@
 
 void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 			    double &d1, double &d2, double &d3, // double &fc,
-			    REAL8 fSchan, // only needed if step=0
+			    REAL8 fSchan,
 			    int r, int c,
-			    int step) // 0 for SolveSurface, 1 for GWrouting
-
+			    int step) // 0 for SolveSurface, 1 for LateralRouting
 {
+
   double theta1_old = bsn.getSoilMoist1()->matrix[r][c];
   double theta2_old = bsn.getSoilMoist2()->matrix[r][c];
   double theta3_old = bsn.getSoilMoist3()->matrix[r][c];
@@ -45,19 +45,13 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double SnowtoSrf = 0;
   double FinSrf = 0;
   double pond_old = 0;
-  double d2Hsurf = 0;
-  double d18Osurf = 0;
-  double cClsurf = 0;
-  double Agesurf = 0;
-  double d2Hin = 0 ;
-  double d18Oin = 0;
-  double cClin = 0;
-  double Agein = 0;
+  vector<double> Trc_srf(_Ntrc) ;
+	double Trc_in = 0 ;
 
   double Inftot = bsn.getFluxInfilt()->matrix[r][c] * ctrl.dt;
-  double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c] * ctrl.dt ;
-  double L1toL2 = bsn.getFluxL1toL2()->matrix[r][c] * ctrl.dt ;
-  double L2toL3 = bsn.getFluxL2toL3()->matrix[r][c] * ctrl.dt ;
+  double SrftoL1 = bsn.getFluxSrftoL1()->matrix[r][c] * ctrl.dt;
+  double L1toL2 = bsn.getFluxL1toL2()->matrix[r][c] * ctrl.dt;
+  double L2toL3 = bsn.getFluxL2toL3()->matrix[r][c] * ctrl.dt;
   double Leak = step == 0 ? bsn.getFluxLeakage()->matrix[r][c] * ctrl.dt : 0;
 
   int mixmod = ctrl.toggle_mix;
@@ -71,42 +65,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double MW1toTB2 = 0;
   double MW1toMW2 = 0;
 
-  double d_old = 0;
-
-  // Initialize
-  if(step == 0){
-	  if(ctrl.sw_2H){
-	  	_d2Hsnowmelt->matrix[r][c] = sqrt(-1) ;
-      _d2HGWtoChn->matrix[r][c] = sqrt(-1) ;
-      _d2HSrftoChn->matrix[r][c] = sqrt(-1) ;
-      _d2HRecharge->matrix[r][c] = sqrt(-1) ;
-      _d2Hinfilt->matrix[r][c] = sqrt(-1) ;
-    }
-  	if(ctrl.sw_18O){
-			_d18Osnowmelt->matrix[r][c] = sqrt(-1) ;
-    	_d18OGWtoChn->matrix[r][c] = sqrt(-1) ;
-    	_d18OSrftoChn->matrix[r][c] = sqrt(-1) ;
-    	_d18ORecharge->matrix[r][c] = sqrt(-1) ;
-      _d18Oinfilt->matrix[r][c] = sqrt(-1) ;
-  	}
- 		if(ctrl.sw_Cl){
-			_cClsnowmelt->matrix[r][c] = sqrt(-1) ;
-    	_cClGWtoChn->matrix[r][c] = sqrt(-1) ;
-    	_cClSrftoChn->matrix[r][c] = sqrt(-1) ;
-    	_cClRecharge->matrix[r][c] = sqrt(-1) ;
-      _cClinfilt->matrix[r][c] = sqrt(-1) ;
-  	}
-  	if(ctrl.sw_Age){
-			_Agesnowmelt->matrix[r][c] = sqrt(-1) ;
-    	_AgeGWtoChn->matrix[r][c] = sqrt(-1) ;
-    	_AgeSrftoChn->matrix[r][c] = sqrt(-1) ;
-    	_AgeRecharge->matrix[r][c] = sqrt(-1) ;
-      _Ageinfilt->matrix[r][c] = sqrt(-1) ;
-  	}
- 
-  }
-
-  if(ctrl.sw_TPD){
+	if(ctrl.sw_TPD){
     //theta_r = bsn.getSoilMoistR()->matrix[r][c];
     theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
     theta_MW2 = bsn.getMoistureMW2()->matrix[r][c];
@@ -114,417 +73,229 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
     // Routing to tightly-bound domain: fraction from relative volume of "inactive"-pore domain,
     // limited by the "available space" in tightly-bound domain max(0,d1*(theta_MW-theta1_old))
     SrftoTB1 = std::min<double>(SrftoL1,//*(theta_MW-theta_r)/(porosity-theta_r),
-				std::max<double>(0,d1*(theta_MW1-theta1_old)));
+      std::max<double>(0,d1*(theta_MW1-theta1_old)));
     // Remainder directly goes to mobile water
     SrftoMW1 = std::max<double>(0,SrftoL1-SrftoTB1);
     // L2: Percolation only from mobile water in L1
     MW1toTB2 = std::min<double>(L1toL2,//*(theta_MW-theta_r)/(porosity-theta_r),
-				std::max<double>(0,d2*(theta_MW2-theta2_old)));
+      std::max<double>(0,d2*(theta_MW2-theta2_old)));
     MW1toMW2 = std::max<double>(0,L1toL2-MW1toTB2);
     // L3: Percolation only from mobile water water in L2 (MW2toL3 = L2toL3).
   }
 
-  // Surface (if from GWrouting=lateral connexion) ---------------------------------------------
+	// if(SrftoL1>0)
+	// 	cout << r << " " << c << " step = " << step << " : SrftoL1 = " << SrftoL1 <<
+	// 		", channel width = " << bsn.getChannelWidth()->matrix[r][c] << endl ;
 
-  if(step == 1){
+  //double d_old = 0;
+	if(step==0){
+		// reinitialize	
 
-    // Fluxes in
-    SnowtoSrf = bsn.getFluxSnowmelt()->matrix[r][c] * ctrl.dt;
-    LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c] * ctrl.dt ;
-    FinSrf = SnowtoSrf + LattoSrf;
+		for (unsigned int k = 0; k < _Ntrc ; k++){
+    	_tracers[k]._snowmelt->matrix[r][c] = sqrt(-1) ;
+    	_tracers[k]._infilt->matrix[r][c] = sqrt(-1) ;
+      _tracers[k]._GW1toChn->matrix[r][c] = sqrt(-1) ;
+			_tracers[k]._GW2toChn->matrix[r][c] = sqrt(-1) ;
+			_tracers[k]._GW3toChn->matrix[r][c] = sqrt(-1) ;
+      _tracers[k]._SrftoChn->matrix[r][c] = sqrt(-1) ;
+      _tracers[k]._recharge->matrix[r][c] = sqrt(-1) ;
+    }
+
+	}
+
+	// === Surface --------------------------------------------------
+
+	if(step == 1){ // if reinfiltrating after lateral flow
+
+  	// Fluxes in
+  	SnowtoSrf = bsn.getFluxSnowmelt()->matrix[r][c] * ctrl.dt;
+  	LattoSrf = bsn.getFluxLattoSrf()->matrix[r][c] * ctrl.dt;
+  	FinSrf = SnowtoSrf + LattoSrf;
 
     if(FinSrf > RNDOFFERR) {
 
-      pond_old = bsn.getPondingWater()->matrix[r][c] - FinSrf;
+    	pond_old = bsn.getPondingWater()->matrix[r][c] - FinSrf;
 
-      if(ctrl.sw_2H){
-	//d_old = _d2Hponding->matrix[r][c];
-	d2Hin = 0 ; // add component only if flux > 0 (to avoid nan propagation)
-	if(LattoSrf > RNDOFFERR)
-	  d2Hin += _Fd2HLattoSrf->matrix[r][c] / FinSrf ;
-	if(SnowtoSrf > RNDOFFERR)
-	  d2Hin += SnowtoSrf*_d2Hsnowmelt->matrix[r][c] / FinSrf ;
+      for (unsigned int k = 0; k < _Ntrc ; k++){
 
-	_d2Hponding->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d2Hponding->matrix[r][c], FinSrf, d2Hin, SrftoL1, mixmod) : d2Hin ;
-	
-	/*if(abs(_d2Hponding->matrix[r][c])>100)
-	  cout << r << " " << c << "| d2H-MixingRouting1 " <<
-	  "| dSrf_new:" << _d2Hponding->matrix[r][c] << "|dSrf_old:" << d_old <<
-	  "|d2Hin:" << d2Hin << endl;*/
-      }
+				//d_old = _d2Hponding->matrix[r][c];
+        Trc_in = 0 ; // add component only if flux > 0 (to avoid nan propagation)
 
-      if(ctrl.sw_18O){
-	// Update ponding
-	d18Oin = 0 ; // add component only if flux > 0 (to avoid nan propagation)
-	if(LattoSrf > RNDOFFERR)
-	  d18Oin += _Fd18OLattoSrf->matrix[r][c] / FinSrf ;
-	if(SnowtoSrf > RNDOFFERR)
-	  d18Oin += SnowtoSrf*_d18Osnowmelt->matrix[r][c] / FinSrf ;
+        if(LattoSrf > RNDOFFERR)
+          Trc_in += _tracers[k]._FLattoSrf->matrix[r][c] / FinSrf ;
+        if(SnowtoSrf > RNDOFFERR)
+        	Trc_in += SnowtoSrf*_tracers[k]._snowmelt->matrix[r][c] / FinSrf;
 
-	_d18Oponding->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _d18Oponding->matrix[r][c], FinSrf, d18Oin, SrftoL1, mixmod) : d18Oin;
-	
-	/*if(abs(_d18Oponding->matrix[r][c]>100))
-	  cout << r << " " << c << "| d18O-MixingRouting1 " <<
-	  "| dSrf_new:" << _d18Oponding->matrix[r][c] << "|dSrf_old:" << d_old <<
-	  "|d18Oin:" << d18Oin << endl;*/
-      }
+        _tracers[k]._ponding->matrix[r][c] = pond_old > RNDOFFERR ?
+				    InOutMix(pond_old, _tracers[k]._ponding->matrix[r][c],
+							FinSrf, Trc_in, SrftoL1, mixmod) : Trc_in ;
 
-      if(ctrl.sw_Cl){
-	// Update ponding
-	cClin = 0 ; // add component only if flux > 0 (to avoid nan propagation)
-	if(LattoSrf > RNDOFFERR)
-	  cClin += _FcClLattoSrf->matrix[r][c] / FinSrf ;
-	if(SnowtoSrf > RNDOFFERR)
-	  cClin += SnowtoSrf*_cClsnowmelt->matrix[r][c] / FinSrf ;
+				/*if(abs(_d2Hponding->matrix[r][c])>100)
+	  		cout << r << " " << c << "| d2H-MixingRouting1 " <<
+	  		"| dSrf_new:" << _d2Hponding->matrix[r][c] << "|dSrf_old:" << d_old <<
+	  		"|d2Hin:" << d2Hin << endl;*/
 
-	_cClponding->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _cClponding->matrix[r][c], FinSrf, cClin, SrftoL1, mixmod) : cClin;
-      }
+			}
+    }
+  } 
 
-      if(ctrl.sw_Age){
-	Agein = 0 ; // add component only if flux > 0 (to avoid nan propagation)
-	//d_old = _Ageponding->matrix[r][c];
-	if(LattoSrf > RNDOFFERR)
-	  Agein += _FAgeLattoSrf->matrix[r][c] / FinSrf ;
-	if(SnowtoSrf > RNDOFFERR)
-	  Agein += SnowtoSrf*_Agesnowmelt->matrix[r][c] / FinSrf ;
-
-	_Ageponding->matrix[r][c] = pond_old > RNDOFFERR ?
-	  InOutMix(pond_old, _Ageponding->matrix[r][c], FinSrf, Agein, SrftoL1, mixmod) : Agein ;
-      }
-    } // end if FinSrf > RNDOFFERR
-  } // end if step == 1...
+	// Signature used for infiltration (local and reported):
+  for (unsigned int k = 0; k < _Ntrc ; k++){
   
-  // Signature used for infiltration
-  if (step == 0 and ctrl.sw_channel_infilt and
-      ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0){
-    if(ctrl.sw_2H)
-      d2Hsurf = fSchan*_d2Hchannel->matrix[r][c]+(1-fSchan)*_d2Hponding->matrix[r][c];
-    if(ctrl.sw_18O)
-      d18Osurf = fSchan*_d18Ochannel->matrix[r][c]+(1-fSchan)*_d18Oponding->matrix[r][c];
-    if(ctrl.sw_Cl)
-      cClsurf = fSchan*_cClchannel->matrix[r][c]+(1-fSchan)*_cClponding->matrix[r][c];
-    if(ctrl.sw_Age)
-      Agesurf = fSchan*_Agechannel->matrix[r][c]+(1-fSchan)*_Ageponding->matrix[r][c];
-  } else{
-    if(ctrl.sw_2H)
-      d2Hsurf = _d2Hponding->matrix[r][c];
-    if(ctrl.sw_18O)
-      d18Osurf = _d18Oponding->matrix[r][c];
-    if(ctrl.sw_Cl)
-      cClsurf = _cClponding->matrix[r][c];
-    if(ctrl.sw_Age)
-      Agesurf = _Ageponding->matrix[r][c];
-  }
+  	// Signature of surface water to be used for infitlration: 
+  	// ponding, except if channel and channel infiltration allowed
+  	if (step == 0 && ctrl.sw_channel_infilt &&
+	    ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0)
+  	  Trc_srf[k] = fSchan * _tracers[k]._channel->matrix[r][c] + \
+				(1-fSchan)*_tracers[k]._ponding->matrix[r][c];
+  	else
+    	Trc_srf[k] = _tracers[k]._ponding->matrix[r][c];
 
-   // Infiltration signature: surface value initially
-  if(step == 0 && SrftoL1 > RNDOFFERR){
-  	if(ctrl.sw_2H)
-     _d2Hinfilt->matrix[r][c] = d2Hsurf ;
-   if(ctrl.sw_18O)
-     _d18Oinfilt->matrix[r][c] = d18Osurf ;
-   if(ctrl.sw_Cl)
-     _cClinfilt->matrix[r][c] = cClsurf ;
-   if(ctrl.sw_Age)
-     _Ageinfilt->matrix[r][c] = Agesurf ;
-  }
-  // Reinfiltration mixing if needed
-  if(step == 1 && SrftoL1 > RNDOFFERR){
-    // If reinfiltration, signal mixes with previous infiltration
-    if(ctrl.sw_2H)
-	   	_d2Hinfilt->matrix[r][c] = Inftot > SrftoL1 ? InputMix(Inftot - SrftoL1,
-  	    	_d2Hinfilt->matrix[r][c], SrftoL1, d2Hsurf) : d2Hsurf;
-   	if(ctrl.sw_18O)
-    	_d18Oinfilt->matrix[r][c] = Inftot > SrftoL1 ? InputMix(Inftot - SrftoL1,
-  	    	_d18Oinfilt->matrix[r][c], SrftoL1, d18Osurf) : d18Osurf ;
-   	if(ctrl.sw_Cl)
-    	_cClinfilt->matrix[r][c] = Inftot > SrftoL1 ? InputMix(Inftot - SrftoL1,
-  	    	_cClinfilt->matrix[r][c], SrftoL1, cClsurf) : cClsurf ;
-   	if(ctrl.sw_Age)
-    	_Ageinfilt->matrix[r][c] = Inftot > SrftoL1 ? InputMix(Inftot - SrftoL1,
-  	    	_Ageinfilt->matrix[r][c], SrftoL1, Agesurf) : Agesurf ;
+  	// Infiltration signature: surface value initially
+  	if(step == 0 && SrftoL1 > RNDOFFERR)
+     	_tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
+    // Reinfiltration mixing if needed
+  	if(step == 1 && SrftoL1 > RNDOFFERR){
+    	// Reinfiltration signal mixes with previous infiltration
+    	if(Inftot > SrftoL1)
+     		_tracers[k]._infilt->matrix[r][c] = InputMix(Inftot - SrftoL1,
+         	_tracers[k]._infilt->matrix[r][c], SrftoL1, Trc_srf[k]) ;
+     	else // reinfiltration only (no previous infiltration here)
+       	_tracers[k]._infilt->matrix[r][c] = Trc_srf[k] ;
+    }
   }
   
   // === Only if initial infitlration or reinfilt + non-channel
-  if(step == 0 or (step==1 and ctrl.sw_reinfilt and
-		   !(ctrl.sw_channel and bsn.getChannelWidth()->matrix[r][c] > 0))){
+  if(step == 0 || (step==1 && ctrl.sw_reinfilt)) { //&&
+   //!(ctrl.sw_channel && bsn.getChannelWidth()->matrix[r][c] > 0))){
 
-    // Layer 1 ------------------------------------------------------------------------
+		 // Loop on tracer types
+		for (unsigned int k = 0; k < _Ntrc ; k++){
 
-    // If two-pore domain activated, and different groundwater origin (MW2 instead of soil2)
-    if(ctrl.sw_TPD and SrftoL1>RNDOFFERR){
-      if(ctrl.sw_2H){
-	d_old = _d2H_TB1->matrix[r][c];
-	_d2H_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
-					  _d2H_TB1->matrix[r][c], SrftoTB1, d2Hsurf);
+			// One pore mode (soil-averaged) --------------------------------------
+			if (!ctrl.sw_TPD){
 
-	if(abs(_d2H_TB1->matrix[r][c])>300)
-	  cout << r << " " << c << "| d2H " <<
-	    "| dTB1_new:" << _d2H_TB1->matrix[r][c] << "| dTB1_old:" << d_old <<
-	    "| dSrf:" << d2Hsurf << "| SrftoTB1:" << SrftoTB1 << endl;
+				// Layer 1
+				if(SrftoL1>RNDOFFERR){
 
-	d_old = _d2H_MW1->matrix[r][c];
-	if(SrftoMW1 > RNDOFFERR)
-		_d2H_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
-			  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d2H_MW1->matrix[r][c],
-			  		   SrftoMW1, d2Hsurf, L1toL2, mixmod) : d2Hsurf ;
+					// cout << _TracerList[k] << ", C_ponding = " <<
+					// 		_tracers[k]._ponding->matrix[r][c] << ", C_infilttot = " <<
+					// 		_tracers[k]._infilt->matrix[r][c] << ", C_infilt = " <<
+					// 		_tracers[k]._infilt->matrix[r][c] << ", C_L1 = " <<
+					// 		_tracers[k]._soilL1->matrix[r][c] << ", CL1new = " ;
 
-	if(abs(_d2H_MW1->matrix[r][c])>300) // or (r==40 and c==92))
-	  cout << r << " " << c << "| d2H " <<
-	    "| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
-	    "| dSrf:" << d2Hsurf << "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
-      }
+					_tracers[k]._soilL1->matrix[r][c] = \
+				 		InOutMix(theta1_old*d1, _tracers[k]._soilL1->matrix[r][c],
+					 		SrftoL1, Trc_srf[k], L1toL2, mixmod);
 
-      if(ctrl.sw_18O){
-	d_old = _d18O_TB1->matrix[r][c];
-	_d18O_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
-					   _d18O_TB1->matrix[r][c], SrftoTB1, d18Osurf);
+					// cout << _tracers[k]._soilL1->matrix[r][c] << endl ;
 
-	if(abs(_d18O_TB1->matrix[r][c])>100)
-	  cout << r << " " << c << "| d18O " <<
-	    "| dTB1_new:" << _d18O_TB1->matrix[r][c] << "| dTB1_old:" << d_old <<
-	    "| dSrf:" << d18Osurf << "| SrftoTB1:" << SrftoTB1 << endl;
+				}
 
-	d_old = _d18O_MW1->matrix[r][c];
-	if(SrftoMW1 > RNDOFFERR)
-		_d18O_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
-		  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _d18O_MW1->matrix[r][c],
-			   SrftoMW1, d18Osurf, L1toL2, mixmod) : d18Osurf ;
+				// Layer 2
+				if (L1toL2 > RNDOFFERR)
+					_tracers[k]._soilL2->matrix[r][c] = \
+						InOutMix(theta2_old*d2, _tracers[k]._soilL2->matrix[r][c],
+			 				L1toL2, _tracers[k]._soilL1->matrix[r][c], L2toL3, mixmod);
 
-	if(abs(_d18O_MW1->matrix[r][c])>100) // or (r==40 and c==92))
-	  cout << r << " " << c << "| d18O " <<
-	    "| dMW1_new:" << _d18O_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
-	    "| dSrf:" << d18Osurf << "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
+				// Layer 3
+				if (L2toL3>RNDOFFERR){
+			 		_tracers[k]._soilL3->matrix[r][c] = \
+						InOutMix(theta3_old*d3, _tracers[k]._soilL3->matrix[r][c],
+					 		L2toL3, _tracers[k]._soilL2->matrix[r][c], Leak, mixmod);
 
-      }
+					// Recharge...to be updated (it's not only L2 to L3)?
+					if(step == 0 || (step == 1 && bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
+						_tracers[k]._recharge->matrix[r][c] = _tracers[k]._soilL2->matrix[r][c] ;
+					else
+			  		_tracers[k]._recharge->matrix[r][c] = \
+							InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
+			 				_tracers[k]._recharge->matrix[r][c], L2toL3, _tracers[k]._soilL2->matrix[r][c]);
+				}
 
-      if(ctrl.sw_Cl){
-	_cCl_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
-					   _cCl_TB1->matrix[r][c], SrftoTB1, cClsurf);
-		if(SrftoMW1 > RNDOFFERR)
-      	_cCl_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _cCl_MW1->matrix[r][c],
-		   SrftoMW1, cClsurf, L1toL2, mixmod) : cClsurf ;
-      }
 
-      if(ctrl.sw_Age){
-	_Age_TB1->matrix[r][c] = InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
-					  _Age_TB1->matrix[r][c], SrftoTB1, Agesurf);
-	if(SrftoMW1 > RNDOFFERR)
-	_Age_MW1->matrix[r][c] = std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1, _Age_MW1->matrix[r][c],
-		   SrftoMW1, Agesurf, L1toL2, mixmod) : Agesurf ;
-      }
-    } else if (SrftoL1>RNDOFFERR){ // Soil-averaged
-      if(ctrl.sw_2H){
-      	//d_old = _d2Hsoil1->matrix[r][c];
-	_d2Hsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d2Hsoil1->matrix[r][c],
-					   SrftoL1, d2Hsurf, L1toL2, mixmod);
+			} else {
 
-	//cout << "d2Hsoil1_t=" << d_old << ", d2Hsoil_t+1=" << _d2Hsoil1->matrix[r][c] <<
-	//			", d2Hsurface=" << _d2Hsurface->matrix[r][c] << ", SrftoL1=" << SrftoL1 << endl ;
-}
+				// Two-pore domain ------------------------------------------------
 
-      if(ctrl.sw_18O)
-	_d18Osoil1->matrix[r][c] = InOutMix(theta1_old*d1, _d18Osoil1->matrix[r][c],
-					    SrftoL1, d18Osurf, L1toL2, mixmod);
+				// Layer 1
+				if(SrftoL1>RNDOFFERR){
 
-      if(ctrl.sw_Cl)
-	_cClsoil1->matrix[r][c] = InOutMix(theta1_old*d1, _cClsoil1->matrix[r][c],
-					   SrftoL1, cClsurf, L1toL2, mixmod);
+      		//d_old = _d2H_TB1->matrix[r][c];
+	       	_tracers[k]._soilTB1->matrix[r][c] = \
+				 		InputMix(std::min<double>(theta1_old,theta_MW1)*d1,
+	         	_tracers[k]._soilTB1->matrix[r][c], SrftoTB1, Trc_srf[k]);
 
-      if(ctrl.sw_Age){
-      	//d_old = _Agesoil1->matrix[r][c];
-	_Agesoil1->matrix[r][c] = InOutMix(theta1_old*d1, _Agesoil1->matrix[r][c],
-					   SrftoL1, Agesurf, L1toL2, mixmod);
+					 /*	if(abs(_d2H_TB1->matrix[r][c])>300)
+		  	 		cout << r << " " << c << "| d2H " <<
+		    		"| dTB1_new:" << _d2H_TB1->matrix[r][c] << "| dTB1_old:" << d_old <<
+		    		"| dSrf:" << d2Hsurf << "| SrftoTB1:" << SrftoTB1 << endl;*/
 
-    }
-}
-    // Layer 2 ------------------------------------------------------------------------
+					//d_old = _d2H_MW1->matrix[r][c];
+	       	if(SrftoMW1 > RNDOFFERR)
+	         	_tracers[k]._soilMW1->matrix[r][c] = \
+							std::max<double>(0,theta1_old-theta_MW1) > RNDOFFERR ?
+	         		InOutMix(std::max<double>(0,theta1_old-theta_MW1)*d1,
+								_tracers[k]._soilMW1->matrix[r][c], SrftoMW1, Trc_srf[k],
+									L1toL2, mixmod) : Trc_srf[k] ;
 
-    // If two-pore domain activated: only MW1 percolates
-    if(ctrl.sw_TPD and L1toL2>RNDOFFERR){
-      if(ctrl.sw_2H){
-	_d2H_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					  _d2H_TB2->matrix[r][c],
-					  MW1toTB2, _d2H_MW1->matrix[r][c]);
-	if(MW1toMW2 > RNDOFFERR)
-	_d2H_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _d2H_MW2->matrix[r][c],
-		   MW1toMW2, _d2H_MW1->matrix[r][c], L2toL3, mixmod) : _d2H_MW1->matrix[r][c] ;
+					/*	if(abs(_d2H_MW1->matrix[r][c])>300) // or (r==40 && c==92))
+		  		cout << r << " " << c << "| d2H " <<
+		    	"| dMW1_new:" << _d2H_MW1->matrix[r][c] << "| dMW1_old:" << d_old <<
+		    	"| dSrf:" << d2Hsurf << "| SrftoMW1:" << SrftoMW1 << "| MW1toL2:" << L1toL2 << endl;
+	      	}*/
+	    	}
 
-      }
-      if(ctrl.sw_18O){
-	_d18O_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					   _d18O_TB2->matrix[r][c],
-					   MW1toTB2, _d18O_MW1->matrix[r][c]);
-		if(MW1toMW2 > RNDOFFERR)
-		_d18O_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  	InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _d18O_MW2->matrix[r][c],
-		  	 MW1toMW2, _d18O_MW1->matrix[r][c], L2toL3, mixmod) : _d18O_MW1->matrix[r][c] ;
-      }
+				// Layer 2
+   			if(L1toL2 > RNDOFFERR){
+		 			_tracers[k]._soilTB2->matrix[r][c] = \
+		 				InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
+       			_tracers[k]._soilTB2->matrix[r][c], MW1toTB2, _tracers[k]._soilMW1->matrix[r][c]);
 
-      if(ctrl.sw_Cl){
-	_cCl_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					  _cCl_TB2->matrix[r][c],
-					  MW1toTB2, _cCl_MW1->matrix[r][c]);
-		if(MW1toMW2 > RNDOFFERR)
-			_cCl_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  		InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _cCl_MW2->matrix[r][c],
-		   		MW1toMW2, _cCl_MW1->matrix[r][c], L2toL3, mixmod) : _cCl_MW1->matrix[r][c] ;
-      }
+		 			if(MW1toMW2 > RNDOFFERR)
+       			_tracers[k]._soilMW2->matrix[r][c] = \
+			 				std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
+       					InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _tracers[k]._soilMW2->matrix[r][c],
+         				MW1toMW2, _tracers[k]._soilMW1->matrix[r][c],
+									L2toL3, mixmod) : _tracers[k]._soilMW1->matrix[r][c] ;
 
-      if(ctrl.sw_Age){
-	_Age_TB2->matrix[r][c] = InputMix(std::min<double>(theta2_old,theta_MW2)*d2,
-					  _Age_TB2->matrix[r][c],
-					  MW1toTB2, _Age_MW1->matrix[r][c]);
-	if(MW1toMW2 > RNDOFFERR)
-		_Age_MW2->matrix[r][c] = std::max<double>(0,theta2_old-theta_MW2) > RNDOFFERR ?
-	  	InOutMix(std::max<double>(0,theta2_old-theta_MW2)*d2, _Age_MW2->matrix[r][c],
-		  	 MW1toMW2, _Age_MW1->matrix[r][c], L2toL3, mixmod) : _Age_MW1->matrix[r][c] ;
-      }
-    } else if (L1toL2 > RNDOFFERR){
-      if(ctrl.sw_2H)
-	_d2Hsoil2->matrix[r][c] = InOutMix(theta2_old*d2, _d2Hsoil2->matrix[r][c],
-					   L1toL2, _d2Hsoil1->matrix[r][c], L2toL3, mixmod);
+   			}
 
-      if(ctrl.sw_18O)
-	_d18Osoil2->matrix[r][c] = InOutMix(theta2_old*d2, _d18Osoil2->matrix[r][c],
-					    L1toL2, _d18Osoil1->matrix[r][c], L2toL3, mixmod);
+				// Layer 3
+				if(L2toL3>RNDOFFERR){
+					_tracers[k]._soilL3->matrix[r][c] = \
+						InOutMix(theta3_old*d3, _tracers[k]._soilL3->matrix[r][c],
+    					L2toL3, _tracers[k]._soilMW2->matrix[r][c], Leak, mixmod);
 
-      if(ctrl.sw_Cl)
-	_cClsoil2->matrix[r][c] = InOutMix(theta2_old*d2, _cClsoil2->matrix[r][c],
-					   L1toL2, _cClsoil1->matrix[r][c], L2toL3, mixmod);
+    			if(step == 0 || (step == 1 && bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3 < RNDOFFERR))
+      			_tracers[k]._recharge->matrix[r][c] = _tracers[k]._soilMW2->matrix[r][c] ;
+    			else
+      			_tracers[k]._recharge->matrix[r][c] = \
+							InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
+        			_tracers[k]._recharge->matrix[r][c], L2toL3, _tracers[k]._soilMW2->matrix[r][c]);
 
-      if(ctrl.sw_Age)
-	_Agesoil2->matrix[r][c] = InOutMix(theta2_old*d2, _Agesoil2->matrix[r][c],
-					   L1toL2, _Agesoil1->matrix[r][c], L2toL3, mixmod);
+ 				}
 
-    }
+			} // end if/else ctrl.sw_TPD
 
-    // Layer 3 ------------------------------------------------------------------------
+  		// -- Leakage : only if first infiltration (in SolveSurfaceFluxes)
+			if(step == 0 && Leak > RNDOFFERR){
+    		_tracers[k]._leakage->matrix[r][c] = _tracers[k]._soilL3->matrix[r][c];
+				/*
+				if(ctrl.sw_2H)
+				//_d2Hleakage->matrix[r][c] = _d2Hgroundwater->matrix[r][c];
+				_d2Hleakage->matrix[r][c] = _d2Hsoil3->matrix[r][c];
+				if(ctrl.sw_18O)
+				_d18Oleakage->matrix[r][c] = _d18Ogroundwater->matrix[r][c];
+				if(ctrl.sw_Cl)
+				_cClleakage->matrix[r][c] = _cClgroundwater->matrix[r][c];
+				if(ctrl.sw_Age)
+				_Ageleakage->matrix[r][c] = _Agegroundwater->matrix[r][c];
+				*/
+			}
 
-    // If two-pore domain activated: only MW2 percolates
-    if(ctrl.sw_TPD and L2toL3>RNDOFFERR){
-      if(ctrl.sw_2H){
-	_d2Hsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d2Hsoil3->matrix[r][c],
-					   L2toL3, _d2H_MW2->matrix[r][c], Leak, mixmod);
-	_d2HRecharge->matrix[r][c] = step == 0 ? _d2H_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _d2HRecharge->matrix[r][c], L2toL3, _d2H_MW2->matrix[r][c]);
-      }
+		} // end loop on _tracers
 
-      if(ctrl.sw_18O){
-	_d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
-					    L2toL3, _d18O_MW2->matrix[r][c], Leak, mixmod);
-	_d18ORecharge->matrix[r][c] = step == 0 ? _d18O_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _d18ORecharge->matrix[r][c], L2toL3, _d18O_MW2->matrix[r][c]);
-      }
+	} // end if step == 0 or reinfilt outside channel cell
 
-      if(ctrl.sw_Cl){
-	_cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
-					   L2toL3, _cCl_MW2->matrix[r][c], Leak, mixmod);
-	_cClRecharge->matrix[r][c] = step == 0 ? _cCl_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _cClRecharge->matrix[r][c], L2toL3, _cCl_MW2->matrix[r][c]);
-      }
-
-      if(ctrl.sw_Age){
-	_Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
-					   L2toL3, _Age_MW2->matrix[r][c], Leak, mixmod);
-	_AgeRecharge->matrix[r][c] = step == 0 ? _Age_MW2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _AgeRecharge->matrix[r][c], L2toL3, _Age_MW2->matrix[r][c]);
-      }
-
-    } else if (L2toL3>RNDOFFERR){
-
-      if(ctrl.sw_2H){
-	_d2Hsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d2Hsoil3->matrix[r][c],
-					   L2toL3, _d2Hsoil2->matrix[r][c], Leak, mixmod);
-
-	_d2HRecharge->matrix[r][c] = step == 0 ? _d2Hsoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _d2HRecharge->matrix[r][c], L2toL3, _d2Hsoil2->matrix[r][c]);
-      }
-      if(ctrl.sw_18O){
-	_d18Osoil3->matrix[r][c] = InOutMix(theta3_old*d3, _d18Osoil3->matrix[r][c],
-					    L2toL3, _d18Osoil2->matrix[r][c], Leak, mixmod);
-	_d18ORecharge->matrix[r][c] = step == 0 ? _d18Osoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _d18ORecharge->matrix[r][c], L2toL3, _d18Osoil2->matrix[r][c]);
-      }
-
-      if(ctrl.sw_Cl){
-	_cClsoil3->matrix[r][c] = InOutMix(theta3_old*d3, _cClsoil3->matrix[r][c],
-					   L2toL3, _cClsoil2->matrix[r][c], Leak, mixmod);
-	_cClRecharge->matrix[r][c] = step == 0 ? _cClsoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _cClRecharge->matrix[r][c], L2toL3, _cClsoil2->matrix[r][c]);
-      }
-
-      if(ctrl.sw_Age){
-	_Agesoil3->matrix[r][c] = InOutMix(theta3_old*d3, _Agesoil3->matrix[r][c],
-					   L2toL3, _Agesoil2->matrix[r][c], Leak, mixmod);
-	_AgeRecharge->matrix[r][c] = step == 0 ? _Agesoil2->matrix[r][c] :
-	  InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
-		   _AgeRecharge->matrix[r][c], L2toL3, _Agesoil2->matrix[r][c]);
-      }
-    }
-
-    // Groundwater ------------------------------------------------------------------------
-    /*
-      if(ctrl.sw_2H){
-      d_old = _d2Hgroundwater->matrix[r][c] ;
-      _d2Hgroundwater->matrix[r][c] = _d2Hsoil3->matrix[r][c];
-
-      if(abs(_d2Hgroundwater->matrix[r][c])>300)
-      cout << r << " " << c << "d2H : | L3_old:" << theta3_old*d3 << //"| L2toGW:" << L2toGW <<
-      "| d_GWnew:" << _d2Hgroundwater->matrix[r][c] << "| dGW_old:" << d_old <<
-      "| d_soil2:" << _d2Hsoil2->matrix[r][c] << endl;
-      }
-
-      if(ctrl.sw_18O){
-      d_old = _d18Ogroundwater->matrix[r][c] ;
-      _d18Ogroundwater->matrix[r][c] = _d18Osoil3->matrix[r][c];
-
-      if(abs(_d18Ogroundwater->matrix[r][c])>100)
-      cout << r << " " << c << "d18O : | L3_old:" << theta3_old*d3 << //"| L2toGW:" << L2toGW <<
-      "| d_GWnew:" << _d18Ogroundwater->matrix[r][c] << "| dGW_old:" << d_old <<
-      "| d_soil2:" << _d18Osoil2->matrix[r][c] << endl;
-      }
-
-      if(ctrl.sw_Cl)
-      _cClgroundwater->matrix[r][c] = _cClsoil3->matrix[r][c];
-
-      if(ctrl.sw_Age)
-      _Agegroundwater->matrix[r][c] = _Agesoil3->matrix[r][c];
-    */
-  }
-
-  // -- Leakage : only if first infiltration (in SolveSurfaceFluxes)
-  if(step == 0 and Leak > RNDOFFERR){
-    /*
-      if(ctrl.sw_2H)
-      //_d2Hleakage->matrix[r][c] = _d2Hgroundwater->matrix[r][c];
-      _d2Hleakage->matrix[r][c] = _d2Hsoil3->matrix[r][c];
-      if(ctrl.sw_18O)
-      _d18Oleakage->matrix[r][c] = _d18Ogroundwater->matrix[r][c];
-      if(ctrl.sw_Cl)
-      _cClleakage->matrix[r][c] = _cClgroundwater->matrix[r][c];
-      if(ctrl.sw_Age)
-      _Ageleakage->matrix[r][c] = _Agegroundwater->matrix[r][c];
-    */
-    if(ctrl.sw_2H)
-      _d2Hleakage->matrix[r][c] = _d2Hsoil3->matrix[r][c];
-    if(ctrl.sw_18O)
-      _d18Oleakage->matrix[r][c] = _d18Osoil3->matrix[r][c];
-    if(ctrl.sw_Cl)
-      _cClleakage->matrix[r][c] = _cClsoil3->matrix[r][c];
-    if(ctrl.sw_Age)
-      _Ageleakage->matrix[r][c] = _Agesoil3->matrix[r][c];
-  }
 }

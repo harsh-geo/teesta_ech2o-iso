@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -35,31 +35,44 @@ double Basin::SnowOutput(Atmosphere &atm, Control &ctrl, Tracking &trck,
 
 	double h = 0; // depth of snow water equivalent
 	double dh = 0; // depth of snow output - decrease in snow water equivalent depth
-
+  	
 	h = _snow->matrix[row][col] < RNDOFFERR ? 0.0 : _snow->matrix[row][col];
+
+	/*	if(row==153 and col==127){
+    	cout << endl ;
+        cout << "h = " << h << ", dh = " << dh << endl ;
+    }*/
 
 	_snow->matrix[row][col] = h;
 
+	//if there is no snowpack and latent heat of melt is null
 	if (h < RNDOFFERR or meltheat > RNDOFFERR) // meltheat should be negative
-	  //if there is no snowpack and latent heat of melt is null
 	  //_Temp_s->matrix[row][col];//_Temp_s->matrix[row][col] = 0;
 	  //	else
 	  return 0.0;
 
 	//transform latent heat of melt into snowmelt depth
-	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w)); 
-
+	dh = min<double>(h, -meltheat * ctrl.dt / (lat_heat_fus*rho_w));
 	//if (dh > h)//if this water energy equivalent is larger than the available snow pack
 	//	dh = h; //the water output equals the water in the remaining snowpack
 
+	/*if(row==153 and col==127){
+    	cout << endl ;
+        cout << "h = " << h << ", dh = " << dh << endl ;
+    }*/
 
-	_snow->matrix[row][col] -= dh ;
+	// Update snow water equivalent
+	_snow->matrix[row][col] -= dh;
 
-	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt ; 
-
-	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt ; 
+	// Report presence / absence of snow
+	if (_snow->matrix[row][col] > 0.005){
+		_IsSnow->matrix[row][col] = 1 ;
+	} else {
+		_IsSnow->matrix[row][col] = 0 ;
+	}
 
 	// Flux tracking after snowmelt
+	_FluxSnowmelt->matrix[row][col] = dh / ctrl.dt;
 	if(ctrl.sw_trck)
 	  trck.MixingV_snow(atm, *this, ctrl, h, dh, row, col);
 

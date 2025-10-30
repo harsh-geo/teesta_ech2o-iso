@@ -68,11 +68,15 @@ Options
      - Switches between different ways to prescribe horizontal saturated hydraulic conductivity maps. 0: vertically uniform; 1: exponentially-decreasing (surface value and shape factor maps); 2: one map for each subsurface layer. Corresponding maps are defined in a later section. 
    * - Porosity_profile
      - Switches between different ways to prescribe total porosity maps. 0: vertically uniform; 1: exponentially-decreasing (surface value and shape factor maps); 2: one map for each subsurface layer. Corresponding maps are defined in a later section.
+   * - Pedotransfer_Parameters_profile
+     - Switch to either uniform (= 0) or layer-dependent (= 1) peodtransfer parameters (Brooks-Corey air entry pressure and pore size distribution "lambda"). Corresponding maps are defined in a later section.
    * - Aerodyn_resist_opt
      - Switches between different aerodynamic resistance formulations. 0: Penman; 1: Thom and Oliver (1977)
    * - Soil_resistance_opt
-     - Switches between different soil resistance formulations. 0: No resistance; 1: Passerat de Silans et al. (1989); 2: Sellers et al. (1992); 3: Sakaguchi and Zeng (2009)
-     
+     - Switches between different soil resistance formulations. 0: No resistance; 1: Passerat de Silans et al. (1989); 2: Sellers et al. (1992); 3: Sakaguchi and Zeng (2009).
+   * - Uptake_Profile_opt
+     - Switch between ways to define root uptake profile. 0: reliant on structural root profile (exponential shape parameter Kroot in m-1). 1: Dynamic root uptake based on potential-based "easing" function from Fan et al (2017), only limited by a maximum uptake depth (depth Kroot in m). Kroot defined in SpeciesParams file.
+
 
 Time controls
 ^^^^^^^^^^^^^
@@ -364,7 +368,7 @@ S(ubs)urface parameters
      - Map file name
      - :math:`m^{3}~m^{-3}`
      - Layer 3's minimum allowed volumetric water content
-   * -
+* - **if Pedotransfer_Parameters_profile = 0**
      - 
      - 
      - 
@@ -376,6 +380,34 @@ S(ubs)urface parameters
      - Map file name
      - :math:`[-]`
      - Pore size distribution
+   * - **if Pedotransfer_Parameters_profile = 1**
+     - 
+     - 
+     - 
+   * - Air\_entry\_pressure
+     - Map file name
+     - :math:`m`
+     - Layer 1's soil air entry pressure
+   * - Brooks\_Corey\_lambda
+     - Map file name
+     - :math:`[-]`
+     - Layer 1's pore size distribution
+   * - Air\_entry\_pressure_Layer2
+     - Map file name
+     - :math:`m`
+     - Layer 2's soil air entry pressure
+   * - Brooks\_Corey\_lambda_Layer2
+     - Map file name
+     - :math:`[-]`
+     - Layer 2's pore size distribution
+   * - Air\_entry\_pressure_Layer3
+     - Map file name
+     - :math:`m`
+     - Layer 3's soil air entry pressure
+   * - Brooks\_Corey\_lambda_Layer3
+     - Map file name
+     - :math:`[-]`
+     - Layer 3's pore size distribution
    * - 
      - 
      - 
@@ -412,6 +444,10 @@ S(ubs)urface parameters
      - Map file name
      - :math:`m`
      - Depth of bottom of second soil thermal layer 
+   * - Temp\_at\_damp\_depth
+     - Map file name
+     - :math:`^{\circ}C`
+     - Soil temperature at damping depth
 
 
 Snow parameters
@@ -452,10 +488,18 @@ Channel parameters
      - Map file name
      - :math:`m`
      - Mask with width of channel network. Pixels with no channel must be <= 0. Positive numbers indicate the width of the channel in the pixel
-   * - channel\_gw\_transfer\_param
+   * - channel\_gw1\_transfer\_param
      - Map file name
      - :math:`m^{-1}`
-     - Coefficient controlling transfers of water from the subsurface system (here only layer 3) to the channel
+     - Coefficient controlling transfers of water from subsurface layer 1 to the channel
+   * - channel\_gw2\_transfer\_param
+     - Map file name
+     - :math:`m^{-1}`
+     - Coefficient controlling transfers of water from subsurface layer 2 to the channel
+   * - channel\_gw3\_transfer\_param
+     - Map file name
+     - :math:`m^{-1}`
+     - Coefficient controlling transfers of water from subsurface layer 3 to the channel
    * - mannings\_n
      - Map file name
      - :math:`sm^{-1/3}`
@@ -639,7 +683,7 @@ Simulation outputs: map report switches
      - :math:`m~s^{-1}`
      - Input precipitation
      - Pp
-   * - Report_Precip
+   * - Report_Irrig
      - :math:`m~s^{-1}`
      - Input irrigation (only if Irrigation_Input = 1)
      - Irg
@@ -703,6 +747,10 @@ Simulation outputs: map report switches
      - :math:`m^{3}~m^{-3}`
      - Volumetric water content for topmost subsurface layer
      - SWC1
+   * - Report_Pore_Relative_Humidity_L1
+     - :math:`-`
+     - Relative humidity of air in the soil pore in L1
+     - RHL1
    * - Report_Soil_Water_Content_L2
      - :math:`m^{3}~m^{-3}`
      - Volumetric water content for second subsurface layer 
@@ -827,10 +875,18 @@ Simulation outputs: map report switches
      - :math:`m~s^{-1}`
      - Incoming water in the saturated part (above field capacity) in all layers
      - Rchg
-   * - Report_GW_to_Channnel
-     - :math:`m~s^{-1}`
-     - Groundwater seepage rate in stream water
-     - GWChn
+   * - Report_GWseepage_Layer1_to_Channnel
+     - :math:`m`
+     - Groundwater seepage from layer 1 in stream water
+     - GW1Chn
+   * - Report_GWseepage_Layer2_to_Channnel
+     - :math:`m`
+     - Groundwater seepage from layer 2 in stream water
+     - GW2Chn
+   * - Report_GWseepage_Layer3_to_Channnel
+     - :math:`m`
+     - Groundwater seepage from layer 3 in stream water
+     - GW3Chn
    * - Report_Surface_to_Channel
      - :math:`m~s^{-1}`
      - Surface runoff contributing to stream water
@@ -855,10 +911,18 @@ Simulation outputs: map report switches
      - :math:`m~s^{-1}`
      - Incoming stream water
      - LChni
-   * - Report_Groundwater_Inflow
-     - :math:`m~s^{-1}`
-     - Lateral groundwater inflow
-     - LGWi 
+   * - Report_Groundwater_Inflow_Layer1
+     - :math:`m`
+     - Lateral groundwater inflow in layer 1
+     - LGW1i
+   * - Report_Groundwater_Inflow_Layer2
+     - :math:`m`
+     - Lateral groundwater inflow in layer 2
+     - LGW2i
+   * - Report_Groundwater_Inflow_Layer3
+     - :math:`m`
+     - Lateral groundwater inflow in layer 3
+     - LGW3i
    * - Report_Overland_Outflow
      - :math:`m~s^{-1}`
      - Surface run-off (excluding channel outflow)
@@ -867,10 +931,18 @@ Simulation outputs: map report switches
      - :math:`m`
      - Outgoing stream water
      - LChno
-   * - Report_Groundwater_Outflow
-     - :math:`m~s^{-1}`
-     - Lateral groundwater outflow
-     - LGWo
+   * - Report_Groundwater_Outflow_Layer1
+     - :math:`m`
+     - Lateral groundwater outflow in layer 1
+     - LGW1o
+   * - Report_Groundwater_Outflow_Layer2
+     - :math:`m`
+     - Lateral groundwater outflow in layer 2
+     - LGW2o
+   * - Report_Groundwater_Outflow_Layer3
+     - :math:`m`
+     - Lateral groundwater outflow in layer 3
+     - LGW3o
    * - *Hydro fluxes (time-cumulative)*
      - 
      -
@@ -915,10 +987,18 @@ Simulation outputs: map report switches
      - :math:`m`
      - Time-cumulative water transfer from the 2nd to the 3rd hydrological layer
      - PrcL3A
-   * - Report_GW_to_Channnel_acc
+   * - Report_GWseepage_Layer1_to_Channnel_acc
      - :math:`m`
-     - Time-cumulative groundwater seepage in stream water
-     - GWChnA
+     - Time-cumulative groundwater seepage from layer 1 in stream water
+     - GW1ChnA
+   * - Report_GWseepage_Layer2_to_Channnel_acc
+     - :math:`m`
+     - Time-cumulative groundwater seepage from layer 2 in stream water
+     - GW2ChnA
+   * - Report_GWseepage_Layer3_to_Channnel_acc
+     - :math:`m`
+     - Time-cumulative groundwater seepage from layer 3 in stream water
+     - GW3ChnA
    * - Report_Surface_to_Channel_acc
      - :math:`m`
      - Time-cumulative surface runoff contributing to stream water
@@ -943,10 +1023,18 @@ Simulation outputs: map report switches
      - :math:`m`
      - Time-cumulative incoming stream water
      - LChniA
-   * - Report_Groundwater_Inflow_acc
+   * - Report_Groundwater_Inflow_Layer1_acc
      - :math:`m`
-     - Time-cumulative lateral groundwater inflow
-     - LGWiA
+     - Time-cumulative lateral groundwater inflow in layer 1
+     - LGW1iA
+   * - Report_Groundwater_Inflow_Layer2_acc
+     - :math:`m`
+     - Time-cumulative lateral groundwater inflow in layer 2
+     - LGW2iA
+   * - Report_Groundwater_Inflow_Layer3_acc
+     - :math:`m`
+     - Time-cumulative lateral groundwater inflow in layer 3
+     - LGW3iA  
    * - Report_Overland_Outflow_acc
      - :math:`m`
      - Time-cumulative surface run-off (excluding channel outflow)
@@ -955,10 +1043,18 @@ Simulation outputs: map report switches
      - :math:`m`
      - Time-cumulative outgoing stream water
      - LChnoA
-   * - Report_Groundwater_Outflow_acc
+   * - Report_Groundwater_Outflow_Layer1_acc
      - :math:`m`
-     - Time-cumulative lateral groundwater outflow
-     - LGWoA
+     - Time-cumulative lateral groundwater outflow in layer 1
+     - LGW1oA
+   * - Report_Groundwater_Outflow_Layer2_acc
+     - :math:`m`
+     - Time-cumulative lateral groundwater outflow in layer 2
+     - LGW2oA
+   * - Report_Groundwater_Outflow_Layer3_acc
+     - :math:`m`
+     - Time-cumulative lateral groundwater outflow in layer 3
+     - LGW3oA  
    * - *Energy balance*
      -
      -
@@ -1190,6 +1286,10 @@ Simulation outputs: time series report switches
      - :math:`m^{3} m^{-3}`
      - Volumetric water content for topmost subsurface layer
      - SoilMoistureL1.tab
+   * - Ts_Pore_Relative_Humidity_L1
+     - :math:`-`
+     - Relative humidity of air in the soil pore in L1
+     - PoreRelHumid_L1.tab
    * - Ts_Soil_Water_Content_L2
      - :math:`m^{3} m^{-3}`
      - Volumetric water content for second subsurface layer 
@@ -1330,10 +1430,18 @@ Simulation outputs: time series report switches
      - :math:`m~s^{-1}`
      - Incoming stream water
      - ChnLatI.tab
-   * - Ts_Groundwater_Inflow
+   * - Ts_Groundwater_Inflow_Layer1
      - :math:`m~s^{-1}`
-     - Lateral groundwater inflow
-     - GWLatI.tab
+     - Lateral groundwater inflow in layer 1
+     - GW1LatI.tab
+   * - Ts_Groundwater_Inflow_Layer2
+     - :math:`m~s^{-1}`
+     - Lateral groundwater inflow in layer 2
+     - GW2LatI.tab
+   * - Ts_Groundwater_Inflow_Layer3
+     - :math:`m~s^{-1}`
+     - Lateral groundwater inflow in layer 3
+     - GW3LatI.tab
    * - Ts_Overland_Outflow
      - :math:`m~s^{-1}`
      - Surface run-off (excluding channel outflow)
@@ -1342,10 +1450,18 @@ Simulation outputs: time series report switches
      - :math:`m~s^{-1}`
      - Outgoing stream water
      - ChnLatO.tab
-   * - Ts_Groundwater_Outflow
+   * - Ts_Groundwater_Outflow_Layer1
      - :math:`m~s^{-1}`
-     - Lateral groundwater outflow
-     - GWLatO.tab
+     - Lateral groundwater outflow in layer 1
+     - GW1LatI.tab
+   * - Ts_Groundwater_Outflow_Layer2
+     - :math:`m~s^{-1}`
+     - Lateral groundwater outflow in layer 2
+     - GW2LatI.tab
+   * - Ts_Groundwater_Outflow_Layer3
+     - :math:`m~s^{-1}`
+     - Lateral groundwater outflow in layer 3
+     - GW3LatO.tab
    * - *Energy balance*
      -
      -

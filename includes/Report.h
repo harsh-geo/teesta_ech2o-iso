@@ -33,6 +33,7 @@
 
 #include "SortGrid.h"
 #include "InitConf.h"
+#include "Grid.h"
 
 //Map write defines
 #define WriteMapSeries(_var, _s, _tscount)  \
@@ -49,9 +50,17 @@ struct Report{
 	Report(){};
 	Report(Control &ctrl);
 
+  // Time series at given locations (Tsmask map)
 	int ReportTimeSeries(const grid *input, string filename, float timestep);
+  int RenameFile(string oldname);
+  // Lateral flow (discharge and GW outflow) at outlet(s)
 	int ReportVectCells(const vectCells *input, string filename, float timestep);
-	int RenameFile(string oldname);
+  // Multidimensional arrays (using netcdf)
+  int ReportMapsNCinit(string filepath, string filename, string group);
+  int ReportTsNCinit(string filepath, string filename, string group);
+  //void ReportArrayUpdate(const grid *input, string varname, const REAL8 (*varout)[ny][nx]);
+  grid* Report2ncVar(string varname, REAL8 &conv_factor);
+  vector<grid*> Report2ncVarVeg(string varname, REAL8 &conv_factor, UINT4 N_V);
 
 };
 #endif /* REPORT_H_ */

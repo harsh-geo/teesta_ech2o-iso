@@ -47,7 +47,7 @@ double Budget::AccountFluxes(const grid *map, const Basin *b) {
 
     result += (map->matrix[r][c] * dx * dx * dt);
   }
-
+  
   return result;
 }
 
@@ -92,6 +92,29 @@ double Budget::AccountFluxes(const vectCells *timeseries, const Basin *b) {
   return result;
 }
 
+// --- Vegetation fluxes
+double Budget::AccountVegFluxes(const grid *map, const Basin *b) {
+
+  UINT4 length = b->getSortedGrid().cells.size();
+  UINT4 r, c;
+  REAL8 result = 0;
+  REAL8 dx = b->getCellSize();
+
+#pragma omp parallel for      \
+  default(shared) private(r,c)      \
+  reduction (+:result)
+
+  for (UINT4 i = 0; i < length; i++) {
+
+    r = b->getSortedGrid().cells[i].row;
+    c = b->getSortedGrid().cells[i].col;
+
+      result += (map->matrix[r][c] * dx * dx);
+    }
+
+  return result;
+}
+
 // --- Tracking : uses two maps (or vectors) to multiply -----------------------------------
 
 double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Basin *b) {
@@ -119,6 +142,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Basin
 }
 
 // Precip isotopes
+
 double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Atmosphere *a) {
 
   UINT4 zones = a->getSortedGrid().size();
@@ -145,6 +169,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Atmos
 }
 
 // Precip age: it's 0 at entry, but the budgets must account for aging previously-input precip!
+
 double Budget::AccountTrckFluxes(const grid *map, const Atmosphere *a){
 
   UINT4 zones = a->getSortedGrid().size();
@@ -163,7 +188,8 @@ double Budget::AccountTrckFluxes(const grid *map, const Atmosphere *a){
       c = a->getSortedGrid()[i].cells[j].col;
 
       if(map->matrix[r][c] == map->matrix[r][c])
-      result += map->matrix[r][c] * dx * dx * dt * dt / 86400;
+        result += map->matrix[r][c] * dx * dx * dt * dt / 86400;
+
     }
 
   return result;
@@ -209,10 +235,6 @@ double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Basi
         numer += map1->matrix[r][c] * map2->matrix[r][c];
         denom += map1->matrix[r][c];
       }
-
-      // cout << r << " " << c << " " <<
-      //    map1->matrix[r][c] << " " << map2->matrix[r][c] << " " <<
-      //  numer << " " << denom << " " << numer/ denom << endl ;
 
     }
   }
@@ -329,8 +351,10 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
 			      const grid* evapI, const grid* CevapI,
 			      const grid* evapT, const grid* CevapT,
 			      const grid* leakage, const grid* Cleakage,
-			      const vectCells *OvlndOut, const vectCells *CovlndOut,
-			      const vectCells *GWOut, const vectCells *CgwOut,
+			      const vectCells *OvlndOut, const vectCells *COvlndOut,
+            const vectCells *GW1Out, const vectCells *CGW1Out,
+            const vectCells *GW2Out, const vectCells *CGW2Out,
+            const vectCells *GW3Out, const vectCells *CGW3Out,
 			      const Basin *b)
 {
 
@@ -344,7 +368,7 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
   REAL8 denom2 = 0;
   REAL8 dx = b->getCellSize();
 
-#pragma omp parallel default(shared) private(r,c)
+#pragma omp parallel default(shared) private(r, c)
 
   {
 #pragma omp for reduction (+:numer1, denom1)
@@ -380,12 +404,20 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
 
     for (UINT4 j = 0; j < length2; j++) {
       if(OvlndOut->cells[j].val > RNDOFFERR){
-        numer2 +=  OvlndOut->cells[j].val * CovlndOut->cells[j].val ;
+        numer2 +=  OvlndOut->cells[j].val * COvlndOut->cells[j].val ;
         denom2 +=  OvlndOut->cells[j].val ;
       }
-      if(GWOut->cells[j].val > RNDOFFERR){
-        numer2 +=  GWOut->cells[j].val * CgwOut->cells[j].val;
-        denom2 +=  GWOut->cells[j].val ;
+      if(GW1Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW1Out->cells[j].val * CGW1Out->cells[j].val;
+        denom2 +=  GW1Out->cells[j].val ;
+      }
+      if(GW2Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW2Out->cells[j].val * CGW2Out->cells[j].val;
+        denom2 +=  GW2Out->cells[j].val ;
+      }
+      if(GW3Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW3Out->cells[j].val * CGW3Out->cells[j].val;
+        denom2 +=  GW3Out->cells[j].val ;
       }
     }
   }
@@ -400,10 +432,12 @@ double Budget::AccountTrckOut(const grid* evapS, const grid* CevapS,
  return result;
 }
 
-// -- Flux-weighted average across outputs (for cCl)
+// -- Flux-weighted average across outputs (for Cl)
 double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
-			      const vectCells *OvlndOut, const vectCells *CovlndOut,
-			      const vectCells *GWOut, const vectCells *CgwOut,
+			      const vectCells *OvlndOut, const vectCells *COvlndOut,
+            const vectCells *GW1Out, const vectCells *CGW1Out,
+            const vectCells *GW2Out, const vectCells *CGW2Out,
+            const vectCells *GW3Out, const vectCells *CGW3Out,
 			      const Basin *b)
 {
 
@@ -437,12 +471,20 @@ double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
 
     for (UINT4 j = 0; j < length2; j++) {
       if(OvlndOut->cells[j].val > RNDOFFERR){
-        numer2 +=  OvlndOut->cells[j].val * CovlndOut->cells[j].val ;
+        numer2 +=  OvlndOut->cells[j].val * COvlndOut->cells[j].val ;
         denom2 +=  OvlndOut->cells[j].val ;
       }
-      if(GWOut->cells[j].val > RNDOFFERR){
-        numer2 +=  GWOut->cells[j].val * CgwOut->cells[j].val;
-        denom2 +=  GWOut->cells[j].val ;
+      if(GW1Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW1Out->cells[j].val * CGW1Out->cells[j].val;
+        denom2 +=  GW1Out->cells[j].val ;
+      }
+      if(GW2Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW2Out->cells[j].val * CGW2Out->cells[j].val;
+        denom2 +=  GW2Out->cells[j].val ;
+      }
+      if(GW3Out->cells[j].val > RNDOFFERR){
+        numer2 +=  GW3Out->cells[j].val * CGW3Out->cells[j].val;
+        denom2 +=  GW3Out->cells[j].val ;
       }
     }
   }

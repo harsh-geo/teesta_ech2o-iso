@@ -74,6 +74,10 @@ Atmosphere::Atmosphere(Control &ctrl){
     _d2Hprecip = NULL;
     _d18Oprecip = NULL;
     _cClprecip = NULL;
+
+    _d2Hair = NULL ;
+    _d18Oair = NULL ;
+
     _d2Hirrig = NULL;
     _d18Oirrig = NULL;
     _cClirrig = NULL;
@@ -99,6 +103,18 @@ Atmosphere::Atmosphere(Control &ctrl){
     if(ctrl.sw_trck && ctrl.sw_Cl){
       _cClprecip = new grid(*_zones);
       *_cClprecip = *_zones;
+    }
+
+    if(ctrl.sw_trck and ctrl.sw_frac){
+      if(ctrl.sw_2H and ctrl.toggle_dair == 1){
+        _d2Hair = new grid(*_zones);
+        *_d2Hair = *_zones;
+      }
+
+      if(ctrl.sw_18O and ctrl.toggle_dair == 1){
+        _d18Oair = new grid(*_zones);
+        *_d18Oair = *_zones;
+      }
     }
 
     // Irrigation
@@ -164,16 +180,29 @@ Atmosphere::Atmosphere(Control &ctrl){
 
       // Tracking
       if(ctrl.sw_trck and ctrl.sw_2H){
-	ifd2Hprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2Hprecip).c_str(), ios::binary);
-	if(errno!=0) throw ctrl.fn_d2Hprecip;}
+
+	ifd2Hprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_precip).c_str(), ios::binary);
+	if(errno!=0) throw ctrl.fn_d2H_precip;}
 
       if(ctrl.sw_trck and ctrl.sw_18O){
-	ifd18Oprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18Oprecip).c_str(), ios::binary);
-	if(errno!=0) throw ctrl.fn_d18Oprecip;}
+	ifd18Oprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_precip).c_str(), ios::binary);
+	if(errno!=0) throw ctrl.fn_d18O_precip;}
 
       if(ctrl.sw_trck and ctrl.sw_Cl){
-	ifcClprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_cClprecip).c_str(), ios::binary);
-	if(errno!=0) throw ctrl.fn_cClprecip;}
+	ifcClprecip.open((ctrl.path_ClimMapsFolder + ctrl.fn_cCl_precip).c_str(), ios::binary);
+	if(errno!=0) throw ctrl.fn_cCl_precip;}
+
+      if(ctrl.sw_trck and ctrl.sw_frac){
+
+        if(ctrl.sw_2H and ctrl.toggle_dair == 1){
+  ifd2Hair.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_air).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_d2H_air;}
+
+      if(ctrl.sw_18O and ctrl.toggle_dair == 1){
+  ifd18Oair.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_air).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_d18O_air;}
+      }
+
 
     // Irrigation inputs
     if(ctrl.sw_irrig){
@@ -183,16 +212,19 @@ Atmosphere::Atmosphere(Control &ctrl){
         throw ctrl.fn_irrig;
       // Tracking
       if(ctrl.sw_trck and ctrl.sw_2H){
-  ifd2Hirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2Hirrig).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_d2Hirrig;}
+  ifd2Hirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_irrig).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_d2H_irrig;
+}
 
       if(ctrl.sw_trck and ctrl.sw_18O){
-  ifd18Oirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18Oirrig).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_d18Oirrig;}
+  ifd18Oirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_irrig).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_d18O_irrig;
+}
 
       if(ctrl.sw_trck and ctrl.sw_Cl){
-  ifcClirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_cClirrig).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_cClirrig;}
+  ifcClirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_cCl_irrig).c_str(), ios::binary);
+  if(errno!=0) throw ctrl.fn_cCl_irrig;
+}
     }
 
     }
@@ -222,33 +254,66 @@ Atmosphere::Atmosphere(Control &ctrl){
 	  //Initiate Climate map returns the number of data written
 #pragma omp section
 	  {
-	    if (InitiateClimateMap(ifLdown, *_Ldown)
-		!= _vSsortedGridTotalCellNumber)
+	    if (InitiateClimateMap(ifLdown, *_Ldown) != _vSsortedGridTotalCellNumber)
 	      throw string("incoming longwave");
+
+	    // Tracking: build d2H maps
+	    if(ctrl.sw_trck and ctrl.sw_2H)
+	      
+	      if(InitiateClimateMap(ifd2Hprecip, *_d2Hprecip)
+		 != _vSsortedGridTotalCellNumber)
+		throw string("2H in precip");
+        
+
 	  }
 #pragma omp section
 	  {
-	    if (InitiateClimateMap(ifSdown, *_Sdown)
-		!= _vSsortedGridTotalCellNumber)
+	    if (InitiateClimateMap(ifSdown, *_Sdown) != _vSsortedGridTotalCellNumber)
 	      throw string("short wave");
+	       // Tracking: build d2H maps
+	    if(ctrl.sw_trck and ctrl.sw_2H){
+	      if(ctrl.sw_irrig)
+            if(InitiateClimateMap(ifd2Hirrig, *_d2Hirrig)
+	       != _vSsortedGridTotalCellNumber)
+              throw string("2H in irrigation");
+        }
 	  }
 #pragma omp section
 	  {
-	    if (InitiateClimateMap(ifTp, *_Tp)
-		!= _vSsortedGridTotalCellNumber)
+	    if (InitiateClimateMap(ifTp, *_Tp) != _vSsortedGridTotalCellNumber)
 	    throw string("average air temperature");
 	  }
 #pragma omp section
 	  {
-	    if (InitiateClimateMap(ifMaxTp, *_MaxTp)
-		!= _vSsortedGridTotalCellNumber)
+	   if (InitiateClimateMap(ifMaxTp, *_MaxTp) != _vSsortedGridTotalCellNumber)
 	      throw string("maximum air temperature");
+
+      // Tracking: build d2H in air moisture maps
+      if(ctrl.sw_trck and ctrl.sw_frac){
+        if(ctrl.sw_2H and ctrl.toggle_dair == 1){
+          if(InitiateClimateMap(ifd2Hair, *_d2Hair) != _vSsortedGridTotalCellNumber)
+            throw string("2H air signature");
+        }
+      }
 	  }
 
 #pragma omp section
 	  {
-	    if (InitiateClimateMap(ifPrecip, *_Precip)
-		!= _vSsortedGridTotalCellNumber)
+	    if (InitiateClimateMap(ifMinTp, *_MinTp) != _vSsortedGridTotalCellNumber)
+	      throw string("minimum air temperature");
+
+      // Tracking: build d18O in air moisture maps
+      if(ctrl.sw_trck and ctrl.sw_frac){
+        if(ctrl.sw_18O and ctrl.toggle_dair == 1){
+          if(InitiateClimateMap(ifd18Oair, *_d18Oair) != _vSsortedGridTotalCellNumber)
+            throw string("18O air signature");
+        }
+      }
+	  }
+
+#pragma omp section
+	  {
+	    if (InitiateClimateMap(ifPrecip, *_Precip) != _vSsortedGridTotalCellNumber)
 	      throw string("precipitation");
 	    AdjustPrecip(); // adjust precipitation with the isohyet map
 
@@ -256,41 +321,20 @@ Atmosphere::Atmosphere(Control &ctrl){
         if (InitiateClimateMap(ifIrrig, *_Irrig)
             != _vSsortedGridTotalCellNumber)
             throw string("irrigation");
-	  }
-
-#pragma omp section
-	  {
-	    if (InitiateClimateMap(ifMinTp, *_MinTp)
-		!= _vSsortedGridTotalCellNumber)
-	      throw string("minimum air temperature");
-
-        // Tracking: build d2H maps
-        if(ctrl.sw_trck and ctrl.sw_2H){
-          if(InitiateClimateMap(ifd2Hprecip, *_d2Hprecip)
-            != _vSsortedGridTotalCellNumber)
-            throw string("2H in precip");
-          if(ctrl.sw_irrig)
-            if(InitiateClimateMap(ifd2Hirrig, *_d2Hirrig)
-              != _vSsortedGridTotalCellNumber)
-              throw string("2H in irrigation");
-        }
 
 	  }
 
 #pragma omp section
 	  {
-	    if (InitiateClimateMap(ifRelHumid, *_Rel_humid)
-		!= _vSsortedGridTotalCellNumber)
+	    if (InitiateClimateMap(ifRelHumid, *_Rel_humid)	!= _vSsortedGridTotalCellNumber)
 	      throw string("relative humidity");
 
-	    // Tracking: build d2H maps
+	    // Tracking: build d18O maps
 	    if(ctrl.sw_trck and ctrl.sw_18O){
-        if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip)
-		        != _vSsortedGridTotalCellNumber)
-		         throw string("18O signature");
+        if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip) != _vSsortedGridTotalCellNumber)
+		         throw string("18O in precip");
           if(ctrl.sw_irrig)
-            if(InitiateClimateMap(ifd18Oirrig, *_d18Oirrig)
-              != _vSsortedGridTotalCellNumber)
+            if(InitiateClimateMap(ifd18Oirrig, *_d18Oirrig) != _vSsortedGridTotalCellNumber)
               throw string("18O in irrigation");
       }
 
@@ -313,7 +357,7 @@ Atmosphere::Atmosphere(Control &ctrl){
       }
 
 	  } //sections
-	}
+  }
       } catch (string &e) {
 #pragma omp critical
 	{
@@ -350,11 +394,15 @@ Atmosphere::Atmosphere(Control &ctrl){
     delete _Rel_humid;
     delete _Wind_speed;
     if(_d2Hprecip)
-    delete _d2Hprecip;
+      delete _d2Hprecip;
     if(_d18Oprecip)
-    delete _d18Oprecip;
+      delete _d18Oprecip;
     if(_cClprecip)
-    delete _cClprecip;
+      delete _cClprecip;
+    if(_d2Hair)
+      delete _d2Hair;
+    if(_d18Oair)
+      delete _d18Oair;
     if(_d2Hirrig)
       delete _d2Hirrig;
     if(_d18Oirrig)

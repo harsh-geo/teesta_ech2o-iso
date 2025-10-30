@@ -17,12 +17,12 @@ Configuration files
 The configuration files present the main communication interface with
 the model. They are plain text files with pairs of
 keys and values. The values indicate options, paths to folders, or name
-of files that contain information needed by |ech2o|-iso. 
+of files that contain information needed by |ech2o|-iso.
 There are two configuration files:
 
 * The *main configuration file* (defaut name: config.ini), called in the execution command of |ech2o|-iso.  The list of keywords in the current version of the main configuration file (v1.7) is shown `here <http://ech2o-iso.readthedocs.io/en/latest/Keywords.html>`_.
 * The *tracking configuration file* (default name: configTrck.ini), whose location is defined in main configuration file and read *only if* water isotopes and/or age tracking is activated (keyword ``Tracking`` set to 1). The list of keywords in the current version of the tracking configuration file (v1.0) is shown `here <http://ech2o-iso.readthedocs.io/en/latest/KeywordsTrck.html>`_.
-  
+
 The easiest way to set the configuration files is to generate templates that can subsequently be
 edited. To generate a configuration file template, navigate to the
 ``CaseStudy`` folder and use the following command:
@@ -32,7 +32,7 @@ edited. To generate a configuration file template, navigate to the
     ech2o_iso -g config.ini
 
 where the ``-g`` option indicates that we wish to generate a main configuration
-file with the name ``config.ini``. 
+file with the name ``config.ini``.
 A tracking configuration file with the default name ``configTrck.ini``
 is also generated.
 
@@ -138,7 +138,7 @@ To display it in 3D you can type::
 
     aguila -3 DEM.map
 
-These maps will form the core of the database from 
+These maps will form the core of the database from
 other necessary maps can be derived.
 
 Delineating the drainage network
@@ -296,7 +296,7 @@ properties:
 
 ::
 
-    pcrcalc soildepth.map = topind.map 
+    pcrcalc soildepth.map = topind.map
     	/areaaverage(topind.map,nominal(unit.map))
     pcrcalc Khsat.map = 1 / (soildepth.map * 36000)
     pcrcalc poros.map = 1 / (1 + exp(1e-2 * topind.map))
@@ -307,7 +307,7 @@ temperature of 10\ :math:`^{\circ}C` throughout the basin:
 
 ::
 
-    pcrcalc Init_SWE.map = unit.map * 0 
+    pcrcalc Init_SWE.map = unit.map * 0
     pcrcalc Init_soilmoisture.L1.map = poros.map * 5e-1
     pcrcalc Init_soilmoisture.L2.map = poros.map * 5e-1
     pcrcalc Init_soilmoisture.L3.map = poros.map * 5e-1
@@ -392,8 +392,9 @@ Table 1.
    CanopyWatEffic , :math:`gc.m^{-1}` , 800
    Kroot , :math:`m^{-1}` , 10
    vegtype , [-] , 0
-   DeadGrassLeafTurnoverRate , :math:`s^{-1}` , 0
+   DeadGrassLeafTurnoverRate , :math:`s^{-1}` , 8.56E-09
    DeadGrassLeafTurnoverTempAdjustment , :math:`^{\circ}C` , 0
+   MaximumLAI , :math:`m^2.m^{-2}` , 7
 
 The parameters are listed in the order they should appear in the
 vegetation configuration file. Make sure you include in the first line
@@ -418,7 +419,7 @@ We can create the patch map using the *unit.map*:
 
 ::
 
-    pcrcalc patches.map = unit.map 
+    pcrcalc patches.map = unit.map
 
 The vegetation variables needed to run the model are the proportion of
 canopy coverage, the stem density, the leaf area index, the age, the
@@ -581,13 +582,13 @@ EXISTS. ECH2O-iso WILL NOT CREATE THE FOLDER IF IT DOES NOT EXIST AND WILL
 TERMINATE THE RUN WHEN IT ATTEMPTS TO WRITE TO THE NON-EXISTING FOLDER.**
 
 Open the configuration file in a text editor and replace the default
-input file names with the correct filenames ; for instance for soil moisture keys 
+input file names with the correct filenames ; for instance for soil moisture keys
 
 ::
 
-    Soil_moisture_1 = Init_soilmoisture.L1.map 
-    Soil_moisture_2 = Init_soilmoisture.L2.map 
-    Soil_moisture_3 = Init_soilmoisture.L3.map 
+    Soil_moisture_1 = Init_soilmoisture.L1.map
+    Soil_moisture_2 = Init_soilmoisture.L2.map
+    Soil_moisture_3 = Init_soilmoisture.L3.map
 
 Once the database is complete and the configuration file correctly set
 we are ready to run |ech2o|-iso. This is simply done by navigating to the
@@ -639,7 +640,7 @@ You can even drape them to the DEM. Assuming you are in the folder:
 
     aguila -3 ..\spatial\DEM.map + SWE00000.001+365
 
-    
+
 In addition, a file called ``BasinSummary.txt`` is created in the
 output folder. This file contains summary information with more details
 than the screen report, although expressing stores and fluxes in
@@ -713,7 +714,7 @@ be one map per species:
 
 To initiate leaf area index, species proportion in each cell, tree
 density, age of stands, root mass, tree height and basal area,
-respectively. The value for *n* is the species id within [0, ``NumSpecies`` -1], 
+respectively. The value for *n* is the species id within [0, ``NumSpecies`` -1],
 where ``NumSpecies`` is the number of species being simulated.
 
 To run the model in a loop we create a batch file that runs the model,
@@ -735,7 +736,7 @@ contents into a new file ``spinup.bat``:
 
     start /w ech2o_iso config.ini
 
-    ping -w 1000 1.1.1.1 
+    ping -w 1000 1.1.1.1
 
     echo finishing and copying files after iteration %COUNT%
 
@@ -757,11 +758,11 @@ contents into a new file ``spinup.bat``:
     type .\Outputs\lai_0.tab >> .\Outputs\laiaccum.txt
     type .\Outputs\NPP_0.tab >> .\Outputs\NPPaccum.txt
     type .\Outputs\SoilMoistureAv.tab >> .\Outputs\SWCaccum.txt
-    
+
     set /A COUNT=%COUNT%+1
 
-    goto loop 
-  
+    goto loop
+
 
 Run the batch file by typing ``spinup.bat``. This file will spinup the model until you
 stop it pressing . Let the model spin for a period of 5 or 10 years.
@@ -773,5 +774,3 @@ production and soil moisture, the batch file will append the results in
 a file that contains the time series for the entire spinup period.
 Plotting this file in Excel will let us evaluate if the state variables
 are equilibrated at the end of the spinup period.
-
-

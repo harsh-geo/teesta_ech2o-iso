@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -29,6 +29,7 @@
  */
 
 #include "Sativa.h"
+#include <vector>
 
 Basin *oBasin  = NULL;
 Atmosphere *oAtmosphere  = NULL;
@@ -38,7 +39,5 @@ Report *oReport  = NULL;
 Tracking *oTracking  = NULL;
 
 ofstream ofSummary;
-ofstream ofd2HSummary;
-ofstream ofd18OSummary;
-ofstream ofcClSummary;
-ofstream ofAgeSummary;
+ofstream ofVegSummary;
+vector<shared_ptr<ofstream>> ofTrcSummary;

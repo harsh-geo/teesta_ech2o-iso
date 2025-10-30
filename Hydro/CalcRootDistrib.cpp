@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -39,13 +39,13 @@ int Basin::CalcRootDistrib(){
   REAL8 k, d1, d2, d, d95;
   REAL8 p_veg = 0;
   REAL8 p = 0;
-  
+
   nsp = fForest->getNumSpecies();
 
 #pragma omp parallel default(none)		\
   private(s,r,c,k,d,d1,d2,d95,frac1,frac2,p,p_veg)	\
   shared(nsp)
-  { 
+  {
 #pragma omp for nowait
 
     for (UINT4 j = 0; j < _vSortedGrid.cells.size(); j++)
@@ -56,16 +56,16 @@ int Basin::CalcRootDistrib(){
 	d = _soildepth->matrix[r][c];
 	d1 = _depth_layer1->matrix[r][c];
 	d2 = _depth_layer2->matrix[r][c];
-	d95 = 0; 
+	d95 = 0;
 
 	p_veg = 0;
-	
+
 	for (s = 0; s < nsp; s++) {
 
 	  if (s == nsp - 1) { //if this is bare ground set fracs to 0
 	    frac1 = 0;
 	    frac2 = 0;
-	  } 
+	  }
 	  else {
 
 	    // use exponential profile
@@ -86,7 +86,7 @@ int Basin::CalcRootDistrib(){
 
 	    // Average over species fraction
 	    _Zroot95->matrix[r][c] += p*d95 ;
-	    
+
 	    p_veg += p;
 
 	  }
@@ -102,7 +102,7 @@ int Basin::CalcRootDistrib(){
 	_ProotzoneL2->matrix[r][c] = p_veg > RNDOFFERR ? _ProotzoneL2->matrix[r][c] / p_veg : 0;
 	_ProotzoneL3->matrix[r][c] = p_veg > RNDOFFERR ? _ProotzoneL3->matrix[r][c] / p_veg : 0;
 	_Zroot95->matrix[r][c] = p_veg > RNDOFFERR ? _Zroot95->matrix[r][c] / p_veg : 0;
-	
+
 	/*
 	k = _Kroot->matrix[r][c];
 	_rootfrac1->matrix[r][c] = (1 - expl(-k*d1))/(1-expl(-k*d));

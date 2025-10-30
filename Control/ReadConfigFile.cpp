@@ -71,9 +71,11 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
     sw_irrig = Config.read<bool>("Irrigation_Input");
 
+    toggle_fRWU = Config.read<bool>("Uptake_Profile_opt");
 
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");
+    sw_zPTF = Config.read<bool>("Pedotransfer_Parameters_profile");
 
     // Vegetation dynamics
     toggle_veg_dyn = Config.read<int>("Vegetation_dynamics");
@@ -85,7 +87,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     // If there is water tracking, another config file will be read
     if(sw_trck){
       Config.readInto(fn_tracking, "TrackingConfig");
-      ReadConfigTrck(fn_tracking);
+      ReadConfigTrck(fn_tracking, MapOutputType, TsOutputType);
       cout <<"+ Water tracking is activated: "<< fn_tracking << " read ok... " << "\n";
     }
 
@@ -121,6 +123,13 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_climzones, "ClimateZones");
     Config.readInto(fn_patches, "ForestPatches");
 
+    Config.readInto(fn_soildepth, "Soil_depth");
+    Config.readInto(fn_depth_layer1, "Depth_soil_layer_1");
+    Config.readInto(fn_depth_layer2, "Depth_soil_layer_2");
+    //Config.readInto(fn_root_fraction_lay1, "Fraction_roots_soil_layer_1");
+    //Config.readInto(fn_root_fraction_lay2, "Fraction_roots_soil_layer_2");
+    //Config.readInto(fn_Kroot, "Root_profile_coeff");
+
     Config.readInto(fn_Ksat0, "Horiz_Hydraulic_Conductivity");
     if(toggle_Ksat==1)
       Config.readInto(fn_kKsat, "Horiz_Hydraulic_Conductivity_Profile_Coeff");
@@ -129,6 +138,10 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
       Config.readInto(fn_KsatL3, "Horiz_Hydraulic_Conductivity_Layer3");
     }
     Config.readInto(fn_kvkh, "Vert_Horz_Anis_ratio");
+    if(toggle_Ksat==1 or toggle_Ksat==2){
+      Config.readInto(fn_kvkhL2, "Vert_Horz_Anis_ratio_Layer2");
+      Config.readInto(fn_kvkhL3, "Vert_Horz_Anis_ratio_Layer3");
+    }
     Config.readInto(fn_randrough, "Terrain_Random_Roughness");
     Config.readInto(fn_slope, "Slope");
     Config.readInto(fn_poros0, "Porosity");
@@ -138,12 +151,20 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     if(toggle_Poros == 2){
       Config.readInto(fn_porosL2, "Porosity_Layer2");
       Config.readInto(fn_porosL3, "Porosity_Layer3");
+    }
+
+    if(toggle_Poros==1 or toggle_Poros==2){
       Config.readInto(fn_theta_rL2, "Residual_soil_moisture_Layer2");
       Config.readInto(fn_theta_rL3, "Residual_soil_moisture_Layer3");
     }
     Config.readInto(fn_psi_ae, "Air_entry_pressure");
     Config.readInto(fn_BClambda, "Brooks_Corey_lambda");
-    Config.readInto(fn_soildepth, "Soil_depth");
+    if(sw_zPTF){
+        Config.readInto(fn_psi_aeL2, "Air_entry_pressure_Layer2");
+        Config.readInto(fn_psi_aeL3, "Air_entry_pressure_Layer3");
+        Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");
+        Config.readInto(fn_BClambdaL3, "Brooks_Corey_lambda_Layer3");
+    }
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
     Config.readInto(fn_paramWp, "Veget_water_use_param2");
     Config.readInto(fn_snowCf, "Snow_Melt_Coeff");
@@ -165,7 +186,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Config.readInto(fn_ldd, "local_drain_direc");
     Config.readInto(fn_chwidth, "channel_width");
     if(sw_channel){
-      Config.readInto(fn_chgwparam, "channel_gw_transfer_param");
+      Config.readInto(fn_chgw1param, "channel_gw_transfer_param_Layer1");
+      Config.readInto(fn_chgw2param, "channel_gw_transfer_param_Layer2");
+      Config.readInto(fn_chgw3param, "channel_gw_transfer_param_Layer3");
       Config.readInto(fn_chmanningn, "mannings_n");
     }
 
@@ -181,12 +204,6 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     // INitial state
     Config.readInto(fn_streamflow, "Streamflow");
     Config.readInto(fn_soilmoist, "Soil_moisture_1");
-
-    Config.readInto(fn_depth_layer1, "Depth_soil_layer_1");
-    Config.readInto(fn_depth_layer2, "Depth_soil_layer_2");
-    //Config.readInto(fn_root_fraction_lay1, "Fraction_roots_soil_layer_1");
-    //Config.readInto(fn_root_fraction_lay2, "Fraction_roots_soil_layer_2");
-    //Config.readInto(fn_Kroot, "Root_profile_coeff");
     Config.readInto(fn_soilmoist2, "Soil_moisture_2");
     Config.readInto(fn_soilmoist3, "Soil_moisture_3");
     Config.readInto(fn_bedrock_leak, "Soil_bedrock_leakance");
@@ -208,6 +225,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     // Set t_step (could not do it before reading config file with dt !)
     current_t_step = current_ts_count * dt;
 
+    Rep_VegSummary = Config.read<bool>("Report_Vegetation_Summary");
     Rep_Long_Rad_Down = Config.read<bool>("Report_Long_Rad_Down");
     Rep_Short_Rad_Down = Config.read<bool>("Report_Short_Rad_Down");
     Rep_Precip = Config.read<bool>("Report_Precip");
@@ -228,10 +246,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Soil_Water_Content_Average = Config.read<bool>("Report_Soil_Water_Content_Average");
     Rep_Soil_Water_Content_12 = Config.read<bool>("Report_Soil_Water_Content_Up");
     Rep_Soil_Water_Content_L1 = Config.read<bool>("Report_Soil_Water_Content_L1");
+    Rep_Pore_Rel_Humidity_L1 = Config.read<bool>("Report_Pore_Relative_Humidity_L1");
     Rep_Soil_Water_Content_L2 = Config.read<bool>("Report_Soil_Water_Content_L2");
     Rep_Soil_Water_Content_L3 = Config.read<bool>("Report_Soil_Water_Content_L3");
     Rep_WaterTableDepth = Config.read<bool>("Report_WaterTableDepth");
     Rep_WaterTableDepth_p = Config.read<bool>("Report_WaterTableDepth_perched");
+    Rep_WaterTableDepth_L1 = Config.read<bool>("Report_WaterTableDepth_L1");
+    Rep_WaterTableDepth_L2 = Config.read<bool>("Report_WaterTableDepth_L2");
+    Rep_WaterTableDepth_L3 = Config.read<bool>("Report_WaterTableDepth_L3");
     // Time-constant outputs: only reported once
     Rep_RootZone_in_L1 = Config.read<bool>("Report_RootZone_in_L1");
     Rep_RootZone_in_L2 = Config.read<bool>("Report_RootZone_in_L2");
@@ -267,6 +289,15 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     Rep_GPP_sum = Config.read<bool>("Report_GPP_sum");
     Rep_NPP_sum = Config.read<bool>("Report_NPP_sum");
+    Rep_RootAlloc_sum = Config.read<bool>("Report_Root_Allocation_sum");
+    Rep_StemAlloc_sum = Config.read<bool>("Report_Stem_Allocation_sum");
+    Rep_LeafAlloc_sum = Config.read<bool>("Report_Leaf_Allocation_sum");
+    Rep_RootMass_sum = Config.read<bool>("Report_Root_Biomass_sum");
+    Rep_StemMass_sum = Config.read<bool>("Report_Stem_Biomass_sum");
+    Rep_LeafMass_sum = Config.read<bool>("Report_Leaf_Biomass_sum");
+    Rep_RootDecay_sum = Config.read<bool>("Report_Root_Decay_sum");
+    Rep_LeafFall_sum = Config.read<bool>("Report_Leaf_Fall_sum");
+
     Rep_Veget_frac = Config.read<bool>("Report_Veget_frac");
     Rep_Stem_Density = Config.read<bool>("Report_Stem_Density");
     Rep_RootFrac1Species = Config.read<bool>("Report_RootFracL1_species");
@@ -291,7 +322,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_Esoil = Config.read<bool>("Report_Esoil");
 
     // Internal fluxes
-    Rep_GWtoChn = Config.read<bool>("Report_GW_to_Channel");
+    Rep_GW1toChn = Config.read<bool>("Report_GWseepage_Layer1_to_Channel");
+    Rep_GW2toChn = Config.read<bool>("Report_GWseepage_Layer2_to_Channel");
+    Rep_GW3toChn = Config.read<bool>("Report_GWseepage_Layer3_to_Channel");
     Rep_SrftoChn = Config.read<bool>("Report_Surface_to_Channel");
     Rep_Throughfall = Config.read<bool>("Report_Throughfall");
     Rep_Infilt = Config.read<bool>("Report_Infiltration");
@@ -304,10 +337,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_ReturnL2 = Config.read<bool>("Report_Return_Flow_to_Layer2");
     Rep_LattoSrf = Config.read<bool>("Report_Overland_Inflow");
     Rep_LattoChn = Config.read<bool>("Report_Stream_Inflow");
-    Rep_LattoGW = Config.read<bool>("Report_Groundwater_Inflow");
+    Rep_LattoGW1 = Config.read<bool>("Report_Groundwater_Inflow_Layer1");
+    Rep_LattoGW2 = Config.read<bool>("Report_Groundwater_Inflow_Layer2");
+    Rep_LattoGW3 = Config.read<bool>("Report_Groundwater_Inflow_Layer3");
     Rep_ChntoLat = Config.read<bool>("Report_Stream_Outflow");
     Rep_SrftoLat = Config.read<bool>("Report_Overland_Outflow");
-    Rep_GWtoLat = Config.read<bool>("Report_Groundwater_Outflow");
+    Rep_GW1toLat = Config.read<bool>("Report_Groundwater_Outflow_Layer1");
+    Rep_GW2toLat = Config.read<bool>("Report_Groundwater_Outflow_Layer2");
+    Rep_GW3toLat = Config.read<bool>("Report_Groundwater_Outflow_Layer3");
     // Cumulative
     Rep_Infiltacc = Config.read<bool>("Report_Infiltration_acc");
     Rep_Exfiltacc = Config.read<bool>("Report_Return_Flow_Surface_acc");
@@ -325,11 +362,17 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     Rep_TranspiL3acc = Config.read<bool>("Report_Transpiration_Layer3_acc");
     Rep_LattoSrfacc = Config.read<bool>("Report_Overland_Inflow_acc");
     Rep_LattoChnacc = Config.read<bool>("Report_Stream_Inflow_acc");
-    Rep_LattoGWacc = Config.read<bool>("Report_Groundwater_Inflow_acc");
+    Rep_LattoGW1acc = Config.read<bool>("Report_Groundwater_Inflow_Layer1_acc");
+    Rep_LattoGW2acc = Config.read<bool>("Report_Groundwater_Inflow_Layer2_acc");
+    Rep_LattoGW3acc = Config.read<bool>("Report_Groundwater_Inflow_Layer3_acc");
     Rep_ChntoLatacc = Config.read<bool>("Report_Stream_Outflow_acc");
     Rep_SrftoLatacc = Config.read<bool>("Report_Overland_Outflow_acc");
-    Rep_GWtoLatacc = Config.read<bool>("Report_Groundwater_Outflow_acc");
-    Rep_GWtoChnacc = Config.read<bool>("Report_GW_to_Channel_acc");
+    Rep_GW1toLatacc = Config.read<bool>("Report_Groundwater_Outflow_Layer1_acc");
+    Rep_GW2toLatacc = Config.read<bool>("Report_Groundwater_Outflow_Layer2_acc");
+    Rep_GW3toLatacc = Config.read<bool>("Report_Groundwater_Outflow_Layer3_acc");
+    Rep_GW1toChnacc = Config.read<bool>("Report_GWseepage_Layer1_to_Channel_acc");
+    Rep_GW2toChnacc = Config.read<bool>("Report_GWseepage_Layer2_to_Channel_acc");
+    Rep_GW3toChnacc = Config.read<bool>("Report_GWseepage_Layer3_to_Channel_acc");
     Rep_SrftoChnacc = Config.read<bool>("Report_Surface_to_Channel_acc");
 
     Config.readInto(fn_rep_mask, "TS_mask");
@@ -354,10 +397,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Soil_Water_Content_Average = Config.read<bool>("Ts_Soil_Water_Content_Average");
     RepTs_Soil_Water_Content_12 = Config.read<bool>("Ts_Soil_Water_Content_Up");
     RepTs_Soil_Water_Content_L1 = Config.read<bool>("Ts_Soil_Water_Content_L1");
+    RepTs_Pore_Rel_Humidity_L1 = Config.read<bool>("Ts_Pore_Relative_Humidity_L1");
     RepTs_Soil_Water_Content_L2 = Config.read<bool>("Ts_Soil_Water_Content_L2");
     RepTs_Soil_Water_Content_L3 = Config.read<bool>("Ts_Soil_Water_Content_L3");
     RepTs_WaterTableDepth = Config.read<bool>("Ts_WaterTableDepth");
     RepTs_WaterTableDepth_p = Config.read<bool>("Ts_WaterTableDepth_perched");
+    RepTs_WaterTableDepth_L1 = Config.read<bool>("Ts_WaterTableDepth_L1");
+    RepTs_WaterTableDepth_L2 = Config.read<bool>("Ts_WaterTableDepth_L2");
+    RepTs_WaterTableDepth_L3 = Config.read<bool>("Ts_WaterTableDepth_L3");
     RepTs_Field_Capacity_L1 = Config.read<bool>("Ts_Field_Capacity_L1");
     RepTs_Field_Capacity_L2 = Config.read<bool>("Ts_Field_Capacity_L2");
     RepTs_Field_Capacity_L3 = Config.read<bool>("Ts_Field_Capacity_L3");
@@ -377,6 +424,7 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Snow_Heat = Config.read<bool>("Ts_Snow_Heat");
     RepTs_Soil_Temperature = Config.read<bool>("Ts_Soil_Temperature");
     RepTs_Skin_Temperature = Config.read<bool>("Ts_Skin_Temperature");
+
     RepTs_Total_ET = Config.read<bool>("Ts_Total_ET");
     RepTs_Transpiration_sum = Config.read<bool>("Ts_Transpiration_sum");
     RepTs_Transpi_sum_L1 = Config.read<bool>("Ts_Transpiration_Layer1");
@@ -388,6 +436,15 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
 
     RepTs_GPP_sum = Config.read<bool>("Ts_GPP_sum");
     RepTs_NPP_sum = Config.read<bool>("Ts_NPP_sum");
+    RepTs_RootAlloc_sum = Config.read<bool>("Ts_Root_Allocation_sum");
+    RepTs_StemAlloc_sum = Config.read<bool>("Ts_Stem_Allocation_sum");
+    RepTs_LeafAlloc_sum = Config.read<bool>("Ts_Leaf_Allocation_sum");
+    RepTs_RootMass_sum = Config.read<bool>("Ts_Root_Biomass_sum");
+    RepTs_StemMass_sum = Config.read<bool>("Ts_Stem_Biomass_sum");
+    RepTs_LeafMass_sum = Config.read<bool>("Ts_Leaf_Biomass_sum");
+    RepTs_RootDecay_sum = Config.read<bool>("Ts_Root_Decay_sum");
+    RepTs_LeafFall_sum = Config.read<bool>("Ts_Leaf_Fall_sum");
+
     RepTs_Veget_frac = Config.read<bool>("Ts_Veget_frac");
     RepTs_Stem_Density = Config.read<bool>("Ts_Stem_Density");
     RepTs_RootFrac1Species = Config.read<bool>("Ts_RootFracL1_species");
@@ -411,7 +468,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     RepTs_Esoil = Config.read<bool>("Ts_Esoil");
 
     // Internal vertical fluxes
-    RepTs_GWtoChn = Config.read<bool>("Ts_GW_to_Channel");
+    RepTs_GW1toChn = Config.read<bool>("Ts_GWseepage_Layer1_to_Channel");
+    RepTs_GW2toChn = Config.read<bool>("Ts_GWseepage_Layer2_to_Channel");
+    RepTs_GW3toChn = Config.read<bool>("Ts_GWseepage_Layer3_to_Channel");
     RepTs_SrftoChn = Config.read<bool>("Ts_Surface_to_Channel");
     RepTs_Throughfall = Config.read<bool>("Ts_Throughfall");
     RepTs_Infilt = Config.read<bool>("Ts_Infiltration");
@@ -425,10 +484,14 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     // Lateral fluxes
     RepTs_LattoSrf = Config.read<bool>("Ts_Overland_Inflow");
     RepTs_LattoChn = Config.read<bool>("Ts_Stream_Inflow");
-    RepTs_LattoGW = Config.read<bool>("Ts_Groundwater_Inflow");
+    RepTs_LattoGW1 = Config.read<bool>("Ts_Groundwater_Inflow_Layer1");
+    RepTs_LattoGW2 = Config.read<bool>("Ts_Groundwater_Inflow_Layer2");
+    RepTs_LattoGW3 = Config.read<bool>("Ts_Groundwater_Inflow_Layer3");
     RepTs_ChntoLat = Config.read<bool>("Ts_Stream_Outflow");
     RepTs_SrftoLat = Config.read<bool>("Ts_Overland_Outflow");
-    RepTs_GWtoLat = Config.read<bool>("Ts_Groundwater_Outflow");
+    RepTs_GW1toLat = Config.read<bool>("Ts_Groundwater_Outflow_Layer1");
+    RepTs_GW2toLat = Config.read<bool>("Ts_Groundwater_Outflow_Layer2");
+    RepTs_GW3toLat = Config.read<bool>("Ts_Groundwater_Outflow_Layer3");
 
   }
   catch(ConfigFile::file_not_found &fn){

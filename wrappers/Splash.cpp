@@ -59,7 +59,6 @@ void Splash(int argc, char* argv[]){
   cout << "|| "<< VERSION << "                                                         |" << endl;
   cout << "||__________________________________________________________________________|" <<endl;
 
-
      if (argc==3 && strcmp(argv[1],"-g")==0 ){
     	GenerateConfigTemplate(argv[2]);
 	cout << "Writing configuration file template in " << argv[2] << endl;

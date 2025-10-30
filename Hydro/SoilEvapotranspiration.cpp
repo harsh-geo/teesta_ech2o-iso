@@ -52,12 +52,13 @@ void Basin::SoilEvapotranspiration(REAL8 LE, //input latent heat
 	etp = min<REAL8>(1/rs , LE/(rho_w*le));
 	ETP = etp * dt;
 
-	if ((theta - theta_r) * sd < ETP){ //makes sure we are not evaporating more that it is available above residual theta
+	if(theta <= theta_r){ // to avoid negative etp if for some reason theta went below theta_r earlier in the run...
+		ETP = 0 ;
+		etp = 0 ;
+	} else if ((theta - theta_r) * sd < ETP){ //makes sure we are not evaporating more that it is available above residual theta
 		ETP = (theta - theta_r) * sd;
 		etp = ETP / dt;
 	}
-
-
-
+	
 	theta -= ETP / sd;
 }

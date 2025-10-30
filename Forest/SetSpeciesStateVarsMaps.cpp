@@ -30,11 +30,12 @@
 
 #include "Forest.h"
 
-void Forest::SetStateVarsMaps(Control &ctrl){
+void Forest::SetStateVarsMaps(Basin &bas, Control &ctrl){
 
   UINT4 r,c;
   stringstream fn;
-
+  REAL8 height ;
+  REAL8 gamma, phi;
 
   //for PCRASTER maps
 
@@ -48,7 +49,7 @@ void Forest::SetStateVarsMaps(Control &ctrl){
           throw fn.str();
 
         if(ctrl.toggle_veg_dyn!=2){
-          // Initial LAI (not needed in LAi-forced mode i.e. veg_dyn=2)
+          // Initial LAI (already been intialized in LAi-forced mode i.e. veg_dyn=2)
           fn.str(""); fn << "lai_" << j << ".map";
           if(_species[j]._LAI->PCRMap2grid(ctrl.path_BasinFolder + fn.str())==-1)
             throw fn.str();
@@ -98,15 +99,48 @@ void Forest::SetStateVarsMaps(Control &ctrl){
   {
     r = _vSortedGrid.cells[k].row;
     c = _vSortedGrid.cells[k].col;
+
+    // roots = 0 ;
+    // stems = 0 ;
+    // leaves = 0 ;
+
     _species[_Nsp-1]._fraction->matrix[r][c] = 1;
 
-		//cout << r << ", " << c << ": [" ;
+    // cout << r << ", " << c << ": [" ;
+    // cout << bas.getRootMass_all()->matrix[r][c] << "," ;
+    // cout << bas.getStemMass_all()->matrix[r][c] << "," ;
+    // cout << bas.getLeafMass_all()->matrix[r][c] << "," ;
     for(UINT4 j = 0; j < _Nsp - 1; j++){
-      //cout << _species[j]._fraction->matrix[r][c] << "," ;
+      // cout << _species[j]._Height->matrix[r][c] << "," ;
+      // Initial stem biomass
+      if(_species[j].vegtype !=1 ){
+        height = _species[j]._Height->matrix[r][c] ;
+        gamma = _species[j].WoodDensity;
+        phi = _species[j].TreeShapePar;
+        // From Bossel et al., 1986 (TreeDyn3) * stem density
+        _species[j]._StemMass->matrix[r][c] = \
+	  gamma *_species[j]._BasalArea->matrix[r][c] * phi *	\
+	  height * _species[j]._StemDensity->matrix[r][c];
+      }
+      // Initial leaf biomass
+      _species[j]._LeafMass->matrix[r][c] = \
+            _species[j]._LAI->matrix[r][c] / _species[j].SLA ;
+      // Summed values
+      // roots += _species[j]._RootMass->matrix[r][c]*_species[j]._fraction->matrix[r][c] ;
+			// stems += _species[j]._StemMass->matrix[r][c]*_species[j]._fraction->matrix[r][c] ;
+			// leaves += _species[j]._LeafMass->matrix[r][c]*_species[j]._fraction->matrix[r][c] ;
+
+      // Bare soil fraction: substract species fractions
       _species[_Nsp-1]._fraction->matrix[r][c] -= _species[j]._fraction->matrix[r][c];
     }
+    // bas.setRootMass_all(r, c, roots);
+    // bas.setStemMass_all(r, c, stems);
+    // bas.setLeafMass_all(r, c, leaves);
+    // cout << bas.getRootMass_all()->matrix[r][c] << "," ;
+    // cout << bas.getStemMass_all()->matrix[r][c] << "," ;
+    // cout << bas.getLeafMass_all()->matrix[r][c] << "," ;
 
-	  //cout << _species[_Nsp-1]._fraction->matrix[r][c] << "]" << endl;
+	  // cout << _species[_Nsp-1]._fraction->matrix[r][c] << "]" << endl;
 
     if(_species[_Nsp-1]._fraction->matrix[r][c] < 0){
       cerr << "Proportion of species is larger than 1 in cell row: " << r << " col: " << c << endl;

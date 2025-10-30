@@ -53,13 +53,12 @@ class Forest {
 
   Grove *_species;
 
-
   vectCells SortGrid();
 
   void checkForestDatabase();
 
-  int SetStateVarsTabs(Control &ctrl);
-  void SetStateVarsMaps(Control &ctrl);
+  int SetStateVarsTabs(Basin &bsn, Control &ctrl);
+  void SetStateVarsMaps(Basin &bsn, Control &ctrl);
   int SetSpeciesParameters(Control &ctrl);
 
   // For LAI input ----------------------------------------------
@@ -68,39 +67,59 @@ class Forest {
   int UpdateLAIMap(ifstream & ifHandle, grid & ClimMap);
   // LAI data file handles
   ifstream ifLAI;
-  // -------------------------------------------------------------
+
+  // For Tracking ------------------------------------------------
+  vector<string> _TracerList ; // Names
+  UINT4 _Ntrc; // Quantity
 
 
   /*State variables*/
 
-  int GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, REAL8 fw, REAL8 T, REAL8 usablewater);
-  int GrowStem(UINT4 spec, UINT4 row, UINT4 col);
-  int GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 T, REAL8 waterusable, REAL8 dt);
+  int GrowTrees(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, REAL8 fa, REAL8 ft, REAL8 fw,
+    REAL8 T, REAL8 usablewater, int veg_dyn);
+  int GrowStem(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn);
+  int GrowLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt,
+    REAL8 T, REAL8 waterusable, int veg_dyn);
   int GrowRoots(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt);
 
-  int GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt);
-  int GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt);
+  int GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, int veg_dyn);
+  int GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn);
 
-  double NetRadCanopy(Atmosphere &atm, const double &Ts, REAL8 emiss, REAL8 albedo, REAL8 Kbeers, REAL8 lai, int row, int col);
-  double LatHeatCanopy(Basin &bas, Atmosphere &atm, double soilrelhumid, double ra, const double &Ts, int row, int col);
+  double NetRadCanopy(Atmosphere &atm, const double &Ts, REAL8 emiss,
+    REAL8 albedo, REAL8 Kbeers, REAL8 lai, int row, int col);
+  double LatHeatCanopy(Basin &bas, Atmosphere &atm, double soilrelhumid,
+    double ra, const double &Ts, int row, int col);
   double SensHeatCanopy(Atmosphere &atm, double ra, const double &Ts, int row, int col);
 
 public:
 
   Forest();
-  Forest(Control & ctrl);
+  Forest(Basin & bas, Control & ctrl);
   ~Forest();
 
-  int CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm, const Control &ctrl, const double &lwp, double &dgsdlwp, UINT4 j, UINT4 r, UINT4 c);
+  int CalculateCanopyConduct(const Basin &bas, const Atmosphere &atm,
+    const Control &ctrl, const double &lwp, double &dgsdlwp,
+    UINT4 j, UINT4 r, UINT4 c);
 
   UINT4 SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
 				 REAL8 theta_r1, REAL8 theta_r2, REAL8 theta_r3,
 				 REAL8 froot1, REAL8 froot2, REAL8 froot3, REAL8 rootdepth,
 				 REAL8 psiae, REAL8 bclambda,
-				 REAL8 ra, REAL8 &DelCanStor, REAL8 &evap_a, REAL8 &transp_a,
+				 REAL8 ra, REAL8 &DelCanStor, REAL8 &evap_a,
+				 REAL8 &transpL1_a, REAL8 &transpL2_a, REAL8 &transpL3_a,
 				 REAL8 &LE_a, REAL8 &H_a, REAL8 &netR_a,
 				 REAL8 p, UINT4 s, UINT4 r, UINT4 c);
-  int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor, REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
+  UINT4 NoSperryEnergyWaterBalance(Basin &bas, Atmosphere &atm, Control &ctrl,
+				   REAL8 rootdepth, REAL8 Sold, REAL8 denom, REAL8 RWUmax,
+				   REAL8 psiae, REAL8 bclambda, REAL8 ra,
+				   REAL8 airTP, REAL8 airRH, REAL8 fA, REAL8 fB, REAL8 fC,
+				   REAL8 LAI, REAL8 albedo, REAL8 emissivity, REAL8 BeerK,
+				   REAL8 lwp_low, REAL8 lwp_high, REAL8 gamma, REAL8 leavesurfRH,
+				   REAL8 &evap_a, REAL8 &transp_a,// REAL8 &lambda,
+				   REAL8 &LET, REAL8 &LE, REAL8 &H, REAL8 &netR, REAL8 &Tc, REAL8 &gc,
+				   UINT4 l, REAL8 p, UINT4 s, UINT4 r, UINT4 c);
+  int CanopyInterception(Atmosphere &atm, Control &ctrl, REAL8 &DelCanStor,
+    REAL8 &D, UINT4 s, UINT4 r, UINT4 c);
   int GrowForest(Basin &bas, const Atmosphere &atm, const Control &ctrl);
 
 
@@ -262,6 +281,12 @@ public:
   grid *getRootMassSpeciesMap(UINT4 n) const {
     return _species[n]._RootMass;
   }
+  grid *getStemMassSpeciesMap(UINT4 n) const {
+    return _species[n]._StemMass;
+  }
+  grid *getLeafMassSpeciesMap(UINT4 n) const {
+      return _species[n]._LeafMass;
+  }
 
   grid *getCanopyTempSpeciesMap(UINT4 n) const {
     return _species[n]._Temp_c;
@@ -330,92 +355,125 @@ public:
 
   // -- Tracking
   // getters
-  grid *getd2Hcanopy(UINT4 n) const {
-    return _species[n]._d2Hcanopy;
+  grid *getcanopyTracers(UINT4 n, UINT4 k) const {
+    //return _species[n]._tracersV[k]._canopy;
+    // Grove *spe = &_species[n];
+    return (&_species[n])->_Trccanopy[k];
+    //return _species[n]->_Trccanopy[k];
+    //Grove *spe = &_species[n]; //ACHTUNG ACHTUNG! MEMORY LEAK??!?!?!
+    //return spe->MaxCanStorageParamt * spe->_LAI->matrix[row][col];
   }
-  grid *getd2HevapT(UINT4 n) const {
-    return _species[n]._d2HevapT;
+  grid *getevapTTracers(UINT4 n, UINT4 k) const {
+    //return _species[n]._tracersV[k]._evapT;
+    return (&_species[n])->_TrcevapT[k];
   }
-  grid *getd2HevapI(UINT4 n) const {
-    return _species[n]._d2HevapI;
+  grid *getevapITracers(UINT4 n, UINT4 k) const {
+    //return _species[n]._tracersV[k]._evapI;
+    return (&_species[n])->_TrcevapI[k];
   }
-  grid *getd2HevapS(UINT4 n) const {
-    return _species[n]._d2HevapS;
-  }
-
-  grid *getd18Ocanopy(UINT4 n) const {
-    return _species[n]._d18Ocanopy;
-  }
-  grid *getd18OevapT(UINT4 n) const {
-    return _species[n]._d18OevapT;
-  }
-  grid *getd18OevapI(UINT4 n) const {
-    return _species[n]._d18OevapI;
-  }
-  grid *getd18OevapS(UINT4 n) const {
-    return _species[n]._d18OevapS;
+  grid *getevapSTracers(UINT4 n, UINT4 k) const {
+    //return _species[n]._tracersV[k]._evapS;
+    return (&_species[n])->_TrcevapS[k];
   }
 
-  grid *getcClcanopy(UINT4 n) const {
-    return _species[n]._cClcanopy;
+  // grid *getd2Hcanopy(UINT4 n) const {
+  //   return _species[n]._d2Hcanopy;
+  // }
+  // grid *getd2HevapT(UINT4 n) const {
+  //   return _species[n]._d2HevapT;
+  // }
+  // grid *getd2HevapI(UINT4 n) const {
+  //   return _species[n]._d2HevapI;
+  // }
+  // grid *getd2HevapS(UINT4 n) const {
+  //   return _species[n]._d2HevapS;
+  // }
+  //
+  // grid *getd18Ocanopy(UINT4 n) const {
+  //   return _species[n]._d18Ocanopy;
+  // }
+  // grid *getd18OevapT(UINT4 n) const {
+  //   return _species[n]._d18OevapT;
+  // }
+  // grid *getd18OevapI(UINT4 n) const {
+  //   return _species[n]._d18OevapI;
+  // }
+  // grid *getd18OevapS(UINT4 n) const {
+  //   return _species[n]._d18OevapS;
+  // }
+  //
+  // grid *getcClcanopy(UINT4 n) const {
+  //   return _species[n]._cClcanopy;
+  // }
+  //
+  // grid *getAgecanopy(UINT4 n) const {
+  //   return _species[n]._Agecanopy;
+  // }
+  // grid *getAgeevapS(UINT4 n) const {
+  //   return _species[n]._AgeevapS;
+  // }
+  // grid *getAgeevapI(UINT4 n) const {
+  //   return _species[n]._AgeevapI;
+  // }
+  // grid *getAgeevapT(UINT4 n) const {
+  //   return _species[n]._AgeevapT;
+  // }
+  //
+  // // setters
+  void setcanopyTracers(UINT4 n, UINT4 k, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._Trccanopy[k]->matrix[row][col] = value;
   }
-
-  grid *getAgecanopy(UINT4 n) const {
-    return _species[n]._Agecanopy;
+  void setevapSTracers(UINT4 n, UINT4 k, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._TrcevapS[k]->matrix[row][col] = value;
   }
-  grid *getAgeevapS(UINT4 n) const {
-    return _species[n]._AgeevapS;
+  void setevapITracers(UINT4 n, UINT4 k, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._TrcevapI[k]->matrix[row][col] = value;
   }
-  grid *getAgeevapI(UINT4 n) const {
-    return _species[n]._AgeevapI;
+  void setevapTTracers(UINT4 n, UINT4 k, UINT4 row, UINT4 col, REAL8 value) {
+    _species[n]._TrcevapT[k]->matrix[row][col] = value;
   }
-  grid *getAgeevapT(UINT4 n) const {
-    return _species[n]._AgeevapT;
-  }
-
-  // setters
-  void setd2Hcanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d2Hcanopy->matrix[row][col] = value;
-  }
-  void setd2HevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d2HevapS->matrix[row][col] = value;
-  }
-  void setd2HevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d2HevapI->matrix[row][col] = value;
-  }
-  void setd2HevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d2HevapT->matrix[row][col] = value;
-  }
-
-  void setd18Ocanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d18Ocanopy->matrix[row][col] = value;
-  }
-  void setd18OevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d18OevapS->matrix[row][col] = value;
-  }
-  void setd18OevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d18OevapI->matrix[row][col] = value;
-  }
-  void setd18OevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._d18OevapT->matrix[row][col] = value;
-  }
-
-  void setcClcanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._cClcanopy->matrix[row][col] = value;
-  }
-
-  void setAgecanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._Agecanopy->matrix[row][col] = value;
-  }
-  void setAgeevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._AgeevapS->matrix[row][col] = value;
-  }
-  void setAgeevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._AgeevapI->matrix[row][col] = value;
-  }
-  void setAgeevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
-    _species[n]._AgeevapT->matrix[row][col] = value;
-  }
+  // void setd2Hcanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d2Hcanopy->matrix[row][col] = value;
+  // }
+  // void setd2HevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d2HevapS->matrix[row][col] = value;
+  // }
+  // void setd2HevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d2HevapI->matrix[row][col] = value;
+  // }
+  // void setd2HevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d2HevapT->matrix[row][col] = value;
+  // }
+  //
+  // void setd18Ocanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d18Ocanopy->matrix[row][col] = value;
+  // }
+  // void setd18OevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d18OevapS->matrix[row][col] = value;
+  // }
+  // void setd18OevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d18OevapI->matrix[row][col] = value;
+  // }
+  // void setd18OevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._d18OevapT->matrix[row][col] = value;
+  // }
+  //
+  // void setcClcanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._cClcanopy->matrix[row][col] = value;
+  // }
+  //
+  // void setAgecanopy(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._Agecanopy->matrix[row][col] = value;
+  // }
+  // void setAgeevapS(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._AgeevapS->matrix[row][col] = value;
+  // }
+  // void setAgeevapI(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._AgeevapI->matrix[row][col] = value;
+  // }
+  // void setAgeevapT(UINT4 n, UINT4 row, UINT4 col, REAL8 value) {
+  //   _species[n]._AgeevapT->matrix[row][col] = value;
+  // }
 
   //external interface that updates all LAI maps by calling UpdateLAIMap
   int AdvanceLAIMaps();

@@ -7,7 +7,7 @@ CPP_SRCS += \
 ../wrappers/CalculateBudgets.cpp \
 ../wrappers/CreateWorld.cpp \
 ../wrappers/CrunchWorld.cpp \
-../wrappers/Report2maps.cpp \
+../wrappers/Report2files.cpp \
 ../wrappers/Report2screen.cpp \
 ../wrappers/SolveTimeStep.cpp \
 ../wrappers/Splash.cpp \
@@ -17,7 +17,7 @@ OBJS += \
 ./wrappers/CalculateBudgets.o \
 ./wrappers/CreateWorld.o \
 ./wrappers/CrunchWorld.o \
-./wrappers/Report2maps.o \
+./wrappers/Report2files.o \
 ./wrappers/Report2screen.o \
 ./wrappers/SolveTimeStep.o \
 ./wrappers/Splash.o \
@@ -27,7 +27,7 @@ CPP_DEPS += \
 ./wrappers/CalculateBudgets.d \
 ./wrappers/CreateWorld.d \
 ./wrappers/CrunchWorld.d \
-./wrappers/Report2maps.d \
+./wrappers/Report2files.d \
 ./wrappers/Report2screen.d \
 ./wrappers/SolveTimeStep.d \
 ./wrappers/Splash.d \

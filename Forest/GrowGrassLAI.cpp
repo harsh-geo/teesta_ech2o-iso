@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -30,34 +30,36 @@
 
 #include "Forest.h"
 
-int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt){
+int Forest::GrowGrassLAI(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
 
 	REAL8 SLA_g = _species[spec].SLA;
+	REAL8 GreenLaiAlloc = _species[spec]._Del_LeafMass->matrix[row][col] * dt * SLA_g;
 
 	REAL8 DryLeafTurnoverRate = _species[spec].Fprn;
 	REAL8 DryLeafTurnoverRateAdjustmentParam = _species[spec].Fpra;
 	REAL8 DryDecayAdjustment = min<REAL8>(max<REAL8>(_species[spec]._Temp_c->matrix[row][col]
 											/ DryLeafTurnoverRateAdjustmentParam, 0), 1);
 
-	REAL8 GreenLaiDecay;
-	REAL8 DryLaiDecay;
+	// Dry leaf decay = leaf fall ; use SLA_g?
+	_species[spec]._LeafFall->matrix[row][col] = DryLeafTurnoverRate * \
+				DryDecayAdjustment * _species[spec]._grassLAI_d->matrix[row][col] / SLA_g ;
 
-	GreenLaiDecay = _species[spec].LeafTurnover * dt * _species[spec]._grassLAI_g->matrix[row][col];
+	// Update vegetation status only in fully dynamics mode
+	if(veg_dyn == 1 or veg_dyn == 3){
 
-	DryLaiDecay = DryLeafTurnoverRate * DryDecayAdjustment * dt * _species[spec]._grassLAI_d->matrix[row][col];
+		REAL8 GreenLaiDecay = _species[spec].LeafTurnover * dt *_species[spec]._grassLAI_g->matrix[row][col];
 
-	_species[spec]._grassLAI_g->matrix[row][col] += max<REAL8>(-0.95*_species[spec]._grassLAI_g->matrix[row][col],
-			_species[spec]._Del_FoliageMass->matrix[row][col] * SLA_g - GreenLaiDecay);
+		// Green leaf decay cannot result in more than 95% net loss of LAI_g in one go
+		_species[spec]._grassLAI_g->matrix[row][col] += max<REAL8>(-0.95*_species[spec]._grassLAI_g->matrix[row][col],
+						GreenLaiAlloc - GreenLaiDecay);
 
-    _species[spec]._grassLAI_d->matrix[row][col] += GreenLaiDecay - DryLaiDecay;
+	  _species[spec]._grassLAI_d->matrix[row][col] +=
+				GreenLaiDecay - _species[spec]._LeafFall->matrix[row][col] * SLA_g * dt;
 
+		_species[spec]._LAI->matrix[row][col] =
+				_species[spec]._grassLAI_g->matrix[row][col] +
+				_species[spec]._grassLAI_d->matrix[row][col];
+	}
 
-	_species[spec]._LAI->matrix[row][col] =
-			_species[spec]._grassLAI_g->matrix[row][col] +
-			_species[spec]._grassLAI_d->matrix[row][col];
-
-
-		return EXIT_SUCCESS;
+	return EXIT_SUCCESS;
 }
-
-

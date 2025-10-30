@@ -50,13 +50,14 @@ int Forest::SetSpeciesParameters(Control &ctrl){
     cout << "ERROR: number of species in config.ini ("<< _Nsp-1 <<") larger than that provided in table " << ctrl.fn_paramtable << " (" << _tableParams->r << ")" << endl;
     throw(EXIT_FAILURE);
   }
-  if(_tableParams->c !=40){
-    cout << "ERROR: number of parameters in " << ctrl.fn_paramtable << " is different from the 40 parameters expected"  << endl;
+  if(_tableParams->c !=41){
+    cout << "ERROR: number of parameters in " << ctrl.fn_paramtable << " is different from the 41 parameters expected"  << endl;
     throw(EXIT_FAILURE);
   }
 
 
   for(UINT4 i = 0; i < _tableParams->r; i++){
+
     _species[i].ID = _tableParams->matrix[i][0];
     // veg_typ = 0 ~ coniferous trees, 1 = grass, 2 ~ broadleaf
     _species[i].vegtype = _tableParams->matrix[i][37];
@@ -75,9 +76,9 @@ int Forest::SetSpeciesParameters(Control &ctrl){
       // Sprn -> coefficient n for allocation of NPP to stems (-)
       // Spra -> coefficient a for allocation of NPP to stems (-)
       _species[i].Fprn = _tableParams->matrix[i][8];
-    _species[i].Fpra = _tableParams->matrix[i][9];
-    _species[i].Sprn = _tableParams->matrix[i][10];
-    _species[i].Spra = _tableParams->matrix[i][11];
+      _species[i].Fpra = _tableParams->matrix[i][9];
+      _species[i].Sprn = _tableParams->matrix[i][10];
+      _species[i].Spra = _tableParams->matrix[i][11];
     }
     if(_species[i].vegtype == 1){ // Grass
       // Fprn -> dead grass leaf turnover rate (s-1)
@@ -97,13 +98,13 @@ int Forest::SetSpeciesParameters(Control &ctrl){
       // Spra -> NOT USED
     }
 
-    /*
-    cout << "Veg type = " << _species[i].vegtype <<
+    /*cout << "Veg type = " << _species[i].vegtype <<
       ", Fprn = " << _species[i].Fprn <<
       ", Fpra = " << _species[i].Fpra <<
       ", Sprn = " << _species[i].Sprn <<
       ", Spra = " << _species[i].Spra << endl ;
     */
+
     _species[i].gs_light_coeff = _tableParams->matrix[i][12];
     _species[i].gs_vpd_coeff = _tableParams->matrix[i][13];
     _species[i].gs_lwp_low = _tableParams->matrix[i][14];
@@ -132,6 +133,8 @@ int Forest::SetSpeciesParameters(Control &ctrl){
     _species[i].KBeers = _tableParams->matrix[i][34];
     _species[i].beta = _tableParams->matrix[i][35];
     _species[i].Kroot = _tableParams->matrix[i][36];
+
+    _species[i].LAImax = _tableParams->matrix[i][40]; // Maximum LAI
 
   }
 

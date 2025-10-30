@@ -2,7 +2,7 @@
 # Automatically-generated file. Do not edit!
 ################################################################################
 
-# Add inputs and outputs from these tool invocations to the build variables 
+# Add inputs and outputs from these tool invocations to the build variables
 CPP_SRCS += \
 ../Constructors/AtmosphConstruct.cpp \
 ../Constructors/BasinConstruct.cpp \
@@ -11,7 +11,8 @@ CPP_SRCS += \
 ../Constructors/GroveConstruct.cpp \
 ../Constructors/ReportConstruct.cpp \
 ../Constructors/checkForestDatabase.cpp \
-../Constructors/TrackingConstruct.cpp 
+../Constructors/TracerConstruct.cpp \
+../Constructors/TrackingConstruct.cpp
 
 OBJS += \
 ./Constructors/AtmosphConstruct.o \
@@ -21,7 +22,8 @@ OBJS += \
 ./Constructors/GroveConstruct.o \
 ./Constructors/ReportConstruct.o \
 ./Constructors/checkForestDatabase.o \
-./Constructors/TrackingConstruct.o 
+./Constructors/TracerConstruct.o \
+./Constructors/TrackingConstruct.o
 
 CPP_DEPS += \
 ./Constructors/AtmosphConstruct.d \
@@ -31,6 +33,7 @@ CPP_DEPS += \
 ./Constructors/GroveConstruct.d \
 ./Constructors/ReportConstruct.d \
 ./Constructors/checkForestDatabase.d \
+./Constructors/TracerConstruct.d \
 ./Constructors/TrackingConstruct.d
 
 
@@ -41,5 +44,3 @@ Constructors/%.o: ../Constructors/%.cpp
 	g++ -DCPU_LITTLE_ENDIAN -I"../includes" -O3 -Wall -c -fmessage-length=0 -fopenmp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -o "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
-
-

@@ -18,6 +18,7 @@ CPP_SRCS += \
 ../Forest/LatHeatCanopy.cpp \
 ../Forest/MapGetters.cpp \
 ../Forest/NetRadCanopy.cpp \
+../Forest/NoSperryEnergyWaterBalance.cpp \
 ../Forest/SensHeatCanopy.cpp \
 ../Forest/SetSpeciesParameters.cpp \
 ../Forest/SetSpeciesStateVars.cpp \
@@ -40,6 +41,7 @@ OBJS += \
 ./Forest/LatHeatCanopy.o \
 ./Forest/MapGetters.o \
 ./Forest/NetRadCanopy.o \
+./Forest/NoSperryEnergyWaterBalance.o \
 ./Forest/SensHeatCanopy.o \
 ./Forest/SetSpeciesParameters.o \
 ./Forest/SetSpeciesStateVars.o \
@@ -62,6 +64,7 @@ CPP_DEPS += \
 ./Forest/LatHeatCanopy.d \
 ./Forest/MapGetters.d \
 ./Forest/NetRadCanopy.d \
+./Forest/NoSperryEnergyWaterBalance.d \
 ./Forest/SensHeatCanopy.d \
 ./Forest/SetSpeciesParameters.d \
 ./Forest/SetSpeciesStateVars.d \

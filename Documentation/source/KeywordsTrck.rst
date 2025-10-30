@@ -21,8 +21,25 @@ Options
    * - water\_Age
      - Boolean switch to turn water age tracking on (1) or off (0)
    * - water\_frac
-     - Boolean switch to turn evaporative fractionation (for :math:`^2H` and :math:`^{18}O` in the topsoil on (1) or off (0)
-
+     - Boolean switch to turn evaporative fractionation (for :math:`^2H` and :math:`^{18}O` in the topsoil) on (1) or off (0)
+   * - water\_fMelt
+     - Boolean switch for snowmelt fraction
+   * - water\_fGWlat
+     - Boolean switch for tracking the fraction of water that once laterally flowed (gw in L1, L2 or L3)
+   * - water\_fGWlat1
+     - Boolean switch for tracking the fraction of water that once laterally flowed in L1
+   * - water\_fGWlat2
+     - Boolean switch for tracking the fraction of water that once laterally flowed in L2
+   * - water\_fGWlat3
+     - Boolean switch for tracking the fraction of water that once laterally flowed in L3
+   * - water\_fGWseep
+     - Boolean switch for tracking the stream water fraction that seeped from groundwater (L1, L2 or L3)
+   * - water\_fGWseep1
+     - Boolean switch for tracking the stream water fraction that seeped from L1
+   * - water\_fGWseep2
+     - Boolean switch for tracking the stream water fraction that seeped from L2
+   * - water\_fGWseep3
+     - Boolean switch for tracking the stream water fraction that seeped from L3
 
 Toggle switches
 ^^^^^^^^^^^^^^^
@@ -44,6 +61,8 @@ Toggle switches
      - Choice of turbulent factor *n* in kinetic fractionation. 0: *n* =1; 1: *n* depends on soil water content, following Mathieu and Bariac (1996)
    * - Fractionation_kinetic_diffusion
      - Ratio of isotopologues' diffusivities (:math:`D_{^1H^2H ^{16}O}/D_{H_2 ^{16}O}` and :math:`D_{H_2 ^{18}O}/D_{H_2 ^{16}O}`). 0: follows Merlivat (1978); 1: follows Vogt (1976); 2: empirical model by Merlivat and Jouzel (1979) adapted by Haese et al. (2013)
+   * - Signature_air_moisture
+     - Isotopic signatures of ambient air moisture. 0: derived from the precipitation with equilibrium assmuption (Gat, 1995 + Gibson and Reid, 2014). 1: Read from dedicated input time series.
 
 
 Two-pore domain
@@ -116,10 +135,29 @@ Climate information for tracers
      - :math:`mg\ L^{-1}`
      - Chloride concentration of irrigation
 
+.. list-table:: if ``Signature_air_moisture`` is set to 1
+   :header-rows: 1
+   :stub-columns: 0
+   :widths: 15 30 10 45
+   :align: left
+
+   * - Keyword
+     - Type
+     - Unit
+     - Description
+   * - d2H_air
+     - Binary climate file name
+     - ‰
+     - Deuterium signature of ambient air mositure
+   * - d18O_air
+     - Binary climate file name
+     - ‰ 
+     - Oxygen 18 signature of ambient air moisture
+
 
 Initial conditions for water tracers
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-.. list-table:: Files must be located in ``Maps_Folder``. Only necessary if the corresponding tracking switches (``water_2H``, ``water_18O``, ``water_Cl``, ``water_Age``) are set to 1. **Important** : Below, *trc* is either *d2H*, *d18O*, *cCl* or *Age*
+.. list-table:: Files must be located in ``Maps_Folder``. Only necessary if the corresponding tracking switches ``water_``*trc* are set to 1, with *trc* being either *d2H*, *d18O*, *cCl*, *Age*, *fMelt*, *fGWlat*, *fGWlat1*, *fGWlat2*, *fGWlat3*, *fGWseep*, *fGWseep1*, *fGWseep2*, *fGWseep3*.
    :header-rows: 1
    :stub-columns: 0
    :widths: 15 20 30 35
@@ -135,25 +173,25 @@ Initial conditions for water tracers
      - Initial snowpack signature
    * - init\_\ *trc*\ _surface
      - Map file name
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Initial surface (channel and ponding) signature
    * - init\_\ *trc*\ _soil1
      - Map file name
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Initial signature in hydrological layer 1
    * - init\_\ *trc*\ _soil2
      - Map file name
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Initial signature in hydrological layer 2
    * - init\_\ *trc*\ _soil3
      - Map file name
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Initial signature in hydrological layer 3
 
 
 Simulation outputs: map report switches
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-.. list-table:: Only relevant if the corresponding tracking switches (``water_2H``, ``water_18O``, ``water_Cl``, ``water_Age``) are set to 1. **Important** : Below, *trc* is either *d2H*, *d18O*, *cCl* or *Age*
+.. list-table:: Only relevant if the corresponding tracking switches ``water_``*trc* are set to 1, with *trc* being either *d2H*, *d18O*, *cCl*, *Age*, *fMelt*, *fGWlat*, *fGWlat1*, *fGWlat2*, *fGWlat3*, *fGWseep*, *fGWseep1*, *fGWseep2*, *fGWseep3*.
    :header-rows: 1
    :stub-columns: 0
    :widths: 25 20 30 25
@@ -162,128 +200,124 @@ Simulation outputs: map report switches
    * - Keyword
      - Unit
      - Description
-     - File root (*d2H*, *d18O*, *cCl*, *Age*)
+     - File root
    * - Rep\_\ *trc*\ precip
-     - ‰, mg/L
+     - ‰ or mg/L
      - Precipitation signature (climate input)
-     - dHpcp, dOpcp, Clpcp
+     - dH/dO/Cl + pcp
    * - Rep\_\ *trc*\ irrig
-     - ‰, mg/L, or days
+     - ‰ or mg/L
      - Irrigation signature (climate input)
-     - dHirg, dOirg, Clirg
+     - dH/dO/Cl + irg
+    * - Rep\_\ *trc*\ air
+     - ‰
+     - Ambient air moisture signature (calculated or climate input)
+     - dH/dO + air
    * - Rep\_\ *trc*\ canopy
      - ‰, mg/L, or days
      - Signature of intercepted water storage of species :math:`k`
-     - dHcnp\ :math:`k`\_, dOcnp\ :math:`k`\_, ClCs\ :math:`k`\_, AgeCs\ :math:`k`\_
+     - dH/dO/Cl/Age + Cs\ :math:`k`\_
    * - Rep\_\ *trc*\ canopy_sum
      - ‰, mg/L, or days
      - Signature of intercepted water storage, summed over species fractions
-     - dHcnp, dOcnp, Clcnp, Agecnp
+     - dH/dO/Cl/Age + cnp
    * - Rep\_\ *trc*\ snowpack
      - ‰, mg/L, or days
      - Snowpack signature
-     - dHsnw, dOsnw, Clsnw, Agesnw
+     - dH/dO/Cl/Age + snw
    * - Rep\_\ *trc*\ snowmelt
      - ‰, mg/L, or days
      - Snowmelt signature
-     - dHsnwm, dOsnwm, Clsnwm, Agesnwm
+     - dH/dO/Cl/Age + snwm
    * - Rep\_\ *trc*\ ponding
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Surface ponding signature
-     - dHpnd, dOpnd, Clpnd, Agepnd 
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + pnd
    * - Rep\_\ *trc*\ channel
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Stream water signature
-     - dHchn, dOchn, Clchn, Agechn
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + chn
    * - Rep\_\ *trc*\ infilt
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature of surface infiltration
-     - dHinf, dOinf, Clinf, Ageinf
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + inf
    * - Rep\_\ *trc*\ soil1
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature in 1st hydrological layer
-     - dHsL1, dOsL1, ClsL1, AgesL1
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + L1
    * - Rep\_\ *trc*\ soil2
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature in 2nd hydrological layer
-     - dHsL2, dOsL2, ClsL2, AgesL2
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + L2
    * - Rep\_\ *trc*\ soil3
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature in 3rd hydrological layer
-     - dHsL3, dOsL3, ClsL3, AgesL3
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + L3
    * - Rep\_\ *trc*\ soilUp
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Storage-weighted average water signature in 2 uppermost hydrological layers
-     - dHsUp, dOsUp, ClsUp, AgesUp
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + Up
    * - Rep\_\ *trc*\ soilAv
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Storage-weighted average water signature in the subsurface layers
-     - dHsAv, dOsAv, ClsAv, AgesAv
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + sAv
    * - Rep\_\ *trc*\ groundwater
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of water above field capacity in subsurface layers (storage-weighted)
-     - dHgw, dOgw, Agegw, Clgw
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + gw
    * - Rep\_\ *trc*\ watertable
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of water in the shallowest layer with storage above field capacity
-     - dHgwt, dOgwt, Agegwt, Clgwt
+     - dH/dO/Cl/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + gwt
    * - Rep\_\ *trc*\ evapS
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of water directly evaporated from the soil under species :math:`k`
-     - dHeS\ :math:`k`\_, dOeS\ :math:`k`\_, CleS\ :math:`k`\_, AgeS\ :math:`k`\_
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + S\ :math:`k`\_
    * - Rep\_\ *trc*\ evapS_sum
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of water directly evaporated from the soil, averaged over species fractions (including bare soil)
-     - dHeS, dOeS, CleS, AgeeS
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + eS
    * - Rep\_\ *trc*\ evapI
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of evaporated canopy interception in species :math:`k`
-     - dHeI\ :math:`k`\_, dOeI\ :math:`k`\_, CleI\ :math:`k`\_, AgeI\ :math:`k`\_
+     - dH/dO/Age + I\ :math:`k`\_
    * - Rep\_\ *trc*\ evapI_sum
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of evaporated canopy interception, averaged over species fractions
-     - dHeI, dOeI, CleI, AgeeI
+     - dH/dO/Age + eI
    * - Rep\_\ *trc*\ evapT
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of root-uptaken water in species :math:`k`
-     - dHeT\ :math:`k`\_, dOeT\ :math:`k`\_, CleT\ :math:`k`\_, AgeT\ :math:`k`\_
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + T\ :math:`k`\_
    * - Rep\_\ *trc*\ evapT_sum
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of root-uptaken water, summed over species fractions
-     - dHeT, dOeT, CleT, AgeeT
-   * - Rep\_\ *trc*\ GWtoChn
-     - ‰, mg/L, or days
-     - Signature of groundwater seepage to stream
-     - dHGWQ, dOGWQ, ClGWQ, AgeGWQ
-   * - Rep\_\ *trc*\ SrftoChn
-     - ‰, mg/L, or days
-     - Signature of runoff contribution to stream
-     - dHSrfQ, dOSrfQ, ClSrfQ, AgeSrfQ
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + eT
    * - If *water_two-pore_domain* set to 1
      - 
      -
      - 
    * - Rep\_\ *trc*\ soil1_MobileWater
-     - ‰, mg/L, or days
+     - ‰, mg/L, days, or fraction
      - Signature of mobile water in 1st hydrological layer
-     - dHMW1, dOMW1, ClMW1, AgeMW1
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + MW1
    * - Rep\_\ *trc*\ soil2_MobileWater
-     - ‰, mg/L, or days
+     - ‰, mg/L, days, or fraction
      - Signature of mobile water in 2nd hydrological layer
-     - dHMW2, dOMW2, ClMW2, AgeMW2
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + MW2
    * - Rep\_\ *trc*\ soil1_TightlyBound
-     - ‰, mg/L, or days
+     - ‰, mg/L, days, or fraction
      - Signature of tightly-bound water in 1st hydrological layer
-     - dHTB1, dOTB1, ClTB1, AgeTB1
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + TB1
    * - Rep\_\ *trc*\ soil2_TightlyBound
-     - ‰, mg/L, or days
+     - ‰, mg/L, days, or fraction
      - Signature of tightly-bound water in 2nd hydrological layer
-     - dHTB2, dOTB2, ClTB2, AgeTB2
+     - dH/dO/Age/fM/fGW/fGW1/fGW2/fGW3/fGWs/fGWs1/fGWs2/fGWs3 + TB2
 
 
 Simulation outputs: time series report switches
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-.. list-table:: Written outputs file are time series tables at cells identified in ``TS_mask`` (see main configuration file). In the output files, the order of columns might differ from that of locations IDs specified in ``TS_mask``, please check the output files' header. Only relevant if the corresponding tracking switches are set to 1 (``water_2H``, ``water_18O``, ``water_Cl``, ``water_Age``). **Important** : Below, *trc* is either *d2H*, *d18O*, *cCl* or *Age*
+.. list-table:: Written outputs file are time series tables at cells identified in ``TS_mask`` (see main configuration file). In the output files, the order of columns might differ from that of locations IDs specified in ``TS_mask``, please check the output files' header. Only relevant if the corresponding tracking switches ``water_``*trc* are set to 1, with *trc* being either *d2H*, *d18O*, *cCl*, *Age*, *fMelt*, *fGWlat*, *fGWlat1*, *fGWlat2*, *fGWlat3*, *fGWseep*, *fGWseep1*, *fGWseep2*, *fGWseep3*.
    :header-rows: 1
    :stub-columns: 0
    :widths: 25 20 30 25
@@ -301,6 +335,10 @@ Simulation outputs: time series report switches
      - ‰, mg/L, or days
      - Irrigation signature (climate input)
      - *trc*\ \_irrig.tab
+   * - Ts\_\ *trc*\ air
+     - ‰
+     - Ambient air moisture signature (calculated or climate input)
+     - dH/dO + air
    * - Ts\_\ *trc*\ canopy
      - ‰, mg/L, or days
      - Signature of intercepted water storage of species :math:`k`
@@ -318,54 +356,54 @@ Simulation outputs: time series report switches
      - Snowmelt signature
      - *trc*\ \_snowmelt.tab
    * - Ts\_\ *trc*\ ponding
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Surface ponding signature
      - *trc*\ \_ponding.tab
    * - Ts\_\ *trc*\ channel
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Stream water signature
      - *trc*\ \_channel.tab
    * - Ts\_\ *trc*\ infilt
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature of surface infiltration
      - *trc*\ \_infilt.tab
    * - Ts\_\ *trc*\ soil1
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature in 1st hydrological layer
      - *trc*\ \_soilL1.tab
    * - Ts\_\ *trc*\ soil2
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature in 2nd hydrological layer
      - *trc*\ \_soilL2.tab
    * - Ts\_\ *trc*\ soil3
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Water signature in 3rd hydrological layer
      - *trc*\ \_soilL3.tab
    * - Ts\_\ *trc*\ soilUp
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Storage-weighted average water signature in 2 uppermost hydrological layers
      - *trc*\ \_soilUp.tab
    * - Ts\_\ *trc*\ soilAv
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Storage-weighted average water signature in the subsurface layers
      - *trc*\ \_soilAv.tab
    * - Ts\_\ *trc*\ groundwater
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of water above field capacity in subsurface layers (storage-weighted)
      - *trc*\ \_groundwater.tab
    * - Ts\_\ *trc*\ watertable
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of water in the shallowest layer with storage above field capacity
      - *trc*\ \_watertable.tab
    * - Ts\_\ *trc*\ evapS
-     - ‰ or days
+     - ‰, days or fraction
      - Signature of water directly evaporated from the soil under species :math:`k`
      - *trc*\ evapS\_\ :math:`k`\ .tab
    * - Ts\_\ *trc*\ evapS_sum
-     - ‰ or days
+     - ‰ , days or fraction
      - Signature of water directly evaporated from the soil, averaged over species fractions (including bare soil)
      - *trc*\ \_evapS.tab
-   * - Ts\_\ *trc*\ evapS.tab
+   * - Ts\_\ *trc*\ evapI.tab
      - ‰ or days
      - Signature of evaporated canopy interception in species :math:`k`
      - *trc*\ evapI\_\ :math:`k`\ .tab
@@ -374,38 +412,30 @@ Simulation outputs: time series report switches
      - Signature of evaporated canopy interception, averaged over species fractions
      - *trc*\ \_evapI.tab
    * - Ts\_\ *trc*\ evapT
-     - ‰ or days
+     - ‰ , days or fraction
      - Signature of root-uptaken water in species :math:`k`
      - *trc*\ evapT\_\ :math:`k`\ .tab
    * - Ts\_\ *trc*\ evapT_sum
-     - ‰ or days
+     - ‰ , days or fraction
      - Signature of root-uptaken water, summed over species fractions
      - *trc*\ \_evapT.tab
-   * - Ts\_\ *trc*\ GWtoChn
-     - ‰, mg/L, or days
-     - Signature of groundwater seepage to stream
-     - *trc*\ \_GWtoChn.tab
-   * - Ts\_\ *trc*\ SrftoChn
-     - ‰, mg/L, or days
-     - Signature of runoff contribution to stream
-     - *trc*\ \_SrftoChn.tab
    * - If *water_two-pore_domain* set to 1
      - 
      -
      - 
    * - Ts\_\ *trc*\ soil1_MobileWater
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of mobile water in 1st hydrological layer
      - *trc*\ \_MW1.tab
    * - Ts\_\ *trc*\ soil2_MobileWater
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of mobile water in 2nd hydrological layer
      - *trc*\ \_MW2.tab
    * - Ts\_\ *trc*\ soil1_TightlyBound
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of tightly-bound water in 1st hydrological layer
      - *trc*\ \_TB1.tab
    * - Ts\_\ *trc*\ soil2_TightlyBound
-     - ‰, mg/L, or days
+     - ‰, mg/L, days or fraction
      - Signature of tightly-bound water in 2nd hydrological layer
      - *trc*\ \_TB2.tab

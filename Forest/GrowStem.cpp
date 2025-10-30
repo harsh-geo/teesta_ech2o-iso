@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -30,15 +30,15 @@
 
 #include "Forest.h"
 
-int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
+int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col, REAL8 dt, int veg_dyn){
 
 	REAL8 delD;
 
-	REAL8 numTrees = _dx * _dx * _species[spec]._fraction->matrix[row][col] *
-	  _species[spec]._StemDensity->matrix[row][col];
+	//REAL8 numTrees = _dx * _dx * _species[spec]._fraction->matrix[row][col] *
+	//  _species[spec]._StemDensity->matrix[row][col];
 	REAL8 H = _species[spec]._Height->matrix[row][col];
 	REAL8 D = 2 * powl(_species[spec]._BasalArea->matrix[row][col] / PI, 0.5);
-	REAL8 G = _species[spec]._Del_StemMass->matrix[row][col] / _species[spec]._StemDensity->matrix[row][col]; //average mass increment per individual tree (grams per tree)
+	REAL8 G = _species[spec]._Del_StemMass->matrix[row][col] * dt / _species[spec]._StemDensity->matrix[row][col]; //average mass increment per individual tree (grams per tree)
 	REAL8 gamma = _species[spec].WoodDensity;
 	REAL8 phi = _species[spec].TreeShapePar;
 	REAL8 lambda = _species[spec].Crown2Stem;
@@ -49,7 +49,10 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 	REAL8 Stc; //relative coverage of the stand (m2 m-2) to calculate competition
 	REAL8 Fhd = 0;
 
-	Stc = (PI*0.25) * (lambda * D) * (lambda * D) * numTrees / (_dx * _dx); // Check if division by _fraction is necessary here
+	// Check if division by _fraction is necessary here --> it is
+	// Numtrees/(dx*dx*frac) = StemDensity
+	// Stc = (PI*0.25) * (lambda * D) * (lambda * D) * numTrees / (_dx * _dx * );
+	Stc = (PI*0.25)*(lambda*D)*(lambda*D)*_species[spec]._StemDensity->matrix[row][col];
 
 	if (Stc < 1 && H/D >= Fhdmin)
 		Fhd = Fhdmin;
@@ -65,12 +68,17 @@ int Forest::GrowStem(UINT4 spec, UINT4 row, UINT4 col){
 
 	delD = 4*G /( gamma*PI*phi*D*D*(2*(H/D)+Fhd) );
 	D+=delD;
-	_species[spec]._BasalArea->matrix[row][col] =
-			D * D * 0.25 * PI;
-			//powl(delD * 0.5, 2.0) * PI / 1000;
 
-	_species[spec]._Height->matrix[row][col] += Fhd * delD;
-
+	// Update *theoretical* stem Biomass (regardless if BasalArea/Height are updated)
+	_species[spec]._StemMass->matrix[row][col] += _species[spec]._Del_StemMass->matrix[row][col] * dt ;
+	// Update tree basal area; only in fully dynamic mode
+	if(veg_dyn == 1 || (veg_dyn == 3 && _species[spec].vegtype != 0)){
+	  _species[spec]._BasalArea->matrix[row][col] =	D * D * 0.25 * PI;
+	// Update tree height: only in fully dynamic mode, as it impacts energy balance
+	// and root water uptake if toggle_fRWU = 1
+	//if(veg_dyn == 1)
+	  _species[spec]._Height->matrix[row][col] += Fhd * delD;
+	}
 
 	return EXIT_SUCCESS;
 }

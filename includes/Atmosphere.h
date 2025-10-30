@@ -66,7 +66,9 @@ class Atmosphere{
   grid *_d2Hprecip; //Isotopic signature of precipitation (2H per mil)
   grid *_d18Oprecip; //Isotopic signature of precipitation (18O per mil)
   grid *_cClprecip; // Chloride concentration in precipitation (mg L-1)
-
+  grid *_d2Hair; //Isotopic signature of ambient air moisture (2H per mil)
+  grid *_d18Oair; //Isotopic signature of ambient air moisture (18O per mil)
+  //grid *_Vrtprecip; // Virtual tracer in precipitation (0-1)
   grid *_Irrig ; // Irrigation intensity in m.s-1
   grid *_d2Hirrig; //Isotopic signature of precipitation (2H per mil)
   grid *_d18Oirrig; //Isotopic signature of precipitation (18O per mil)
@@ -91,7 +93,9 @@ class Atmosphere{
   ifstream ifd2Hprecip;
   ifstream ifd18Oprecip;
   ifstream ifcClprecip;
-
+  ifstream ifd2Hair;
+  ifstream ifd18Oair;
+  //ifstream ifVrtprecip;
   ifstream ifIrrig ;
   ifstream ifd2Hirrig;
   ifstream ifd18Oirrig;
@@ -176,6 +180,18 @@ class Atmosphere{
   {
     return _cClprecip;
   }
+  grid *getd2Hair() const
+  {
+    return _d2Hair;
+  }
+  grid *getd18Oair() const
+  {
+    return _d18Oair;
+  }
+  // grid *getVrtprecip() const
+  // {
+  //   return _Vrtprecip;
+  // }
   grid *getd2Hirrig() const
   {
     return _d2Hirrig;

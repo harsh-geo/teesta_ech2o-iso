@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -34,6 +34,7 @@ void Budget::TotalPrecipitation(const grid* map, const Atmosphere *b)
 {
   precipitation += AccountFluxes(map, b);
 }
+
 void Budget::TotalIrrigation(const grid* map, const Atmosphere *b)
 {
   irrigation += AccountFluxes(map, b);
@@ -56,7 +57,7 @@ void Budget::TotalInfiltration(const grid *map, const Basin *b)
 
 void Budget::TotalEvaporation(const grid* map, const Basin *b)
 {
-	evaporation += AccountFluxes(map, b);
+  evaporation += AccountFluxes(map, b);
 }
 
 void Budget::TotalEvaporationI(const grid* map, const Basin *b)
@@ -94,9 +95,17 @@ void Budget::TotalSrftoChn(const grid *map, const Basin *b)
   srftochn += AccountFluxes(map, b);
 }
 
-void Budget::TotalGWtoChn(const grid *map, const Basin *b)
+void Budget::TotalGW1toChn(const grid *map, const Basin *b)
 {
-  gwtochn += AccountFluxes(map, b) ;
+  gw1tochn += AccountFluxes(map, b) ;
+}
+void Budget::TotalGW2toChn(const grid *map, const Basin *b)
+{
+  gw2tochn += AccountFluxes(map, b) ;
+}
+void Budget::TotalGW3toChn(const grid *map, const Basin *b)
+{
+  gw3tochn += AccountFluxes(map, b) ;
 }
 
 void Budget::TotalOvlndFlow(const vectCells *timeseries, const Basin *b)
@@ -104,8 +113,15 @@ void Budget::TotalOvlndFlow(const vectCells *timeseries, const Basin *b)
   ovlndflow += AccountFluxes(timeseries, b);
 }
 
-void Budget::TotalGrndFlow(const vectCells *timeseries, const Basin *b)
+void Budget::TotalGrndFlow1(const vectCells *timeseries, const Basin *b)
 {
-  gwtrflow += AccountFluxes(timeseries, b);
+  gw1trflow += AccountFluxes(timeseries, b);
 }
-
+void Budget::TotalGrndFlow2(const vectCells *timeseries, const Basin *b)
+{
+  gw2trflow += AccountFluxes(timeseries, b);
+}
+void Budget::TotalGrndFlow3(const vectCells *timeseries, const Basin *b)
+{
+  gw3trflow += AccountFluxes(timeseries, b);
+}

@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -40,29 +40,27 @@
 
 #include "Forest.h"
 
-int Forest::GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt){
+int Forest::GrowGrass(UINT4 j, UINT4 r, UINT4 c, REAL8 dt, int veg_dyn){
 
-	REAL8 lai_g, lai_d, lai_max;
+	REAL8 lai_g, lai_d; //, lai_max;
 	REAL8 nr, nf;
 
 		   	lai_g = _species[j]._grassLAI_g->matrix[r][c];
 		   	lai_d = _species[j]._grassLAI_d->matrix[r][c];
-		   	lai_max = 5; //assumes lai_max is 5 as per Istanbulloglu (2012) eq 15a
+		   	//lai_max = 5; //assumes lai_max is 5 as per Istanbulloglu (2012) eq 15a
 
-
-		   	nf = 1 - ( lai_g / (lai_max - lai_d) );
+		   	nf = 1 - ( lai_g / (_species[j].LAImax - lai_d) );
 		   	nr = 1 - nf;
 
-
-		   	//Increase root Mass
+		   	// Allocation to root Mass
 		   	_species[j]._Del_RootMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nr;
-		   	//IncraseFoliageMass
-		   	_species[j]._Del_FoliageMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nf;
+		   	// Allocation to leaf mass
+		   	_species[j]._Del_LeafMass->matrix[r][c] = _species[j]._NPP->matrix[r][c] * nf;
 
-		   	GrowGrassLAI(j, r, c, dt); //Increase LAI of species j in r,c cell
-		   	GrowRoots(j, r, c, dt); //Increase root density of species j in r,c cell
+				// Update LAI of species j in r,c cell
+		   	GrowGrassLAI(j, r, c, dt, veg_dyn);
+				// Update root biomass density of species j in r,c cell
+		   	GrowRoots(j, r, c, dt);
 
 	return EXIT_SUCCESS;
 }
-
-

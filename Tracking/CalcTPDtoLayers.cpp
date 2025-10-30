@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -38,6 +38,7 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
   UINT4 length = bsn.getSortedGrid().cells.size();
   double theta1, theta2;
   double theta_MW1, theta_MW2;
+  //double d1, d2;
 
 #pragma omp parallel default(none)		\
   private(  r,c, theta1, theta2, theta_MW1, theta_MW2),	\
@@ -50,46 +51,23 @@ int Tracking::CalcTPDtoLayers(Basin &bsn, Control &ctrl){
       theta2 = bsn.getSoilMoist2()->matrix[r][c];
       theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
       theta_MW2 = bsn.getMoistureMW2()->matrix[r][c];
+      //d1 = bsn.getSoilDepth1()->matrix[r][c];
+      //d2 = bsn.getSoilDepth2()->matrix[r][c];
 
-      // d2H
-      if(ctrl.sw_2H){
-	_d2Hsoil1->matrix[r][c] = (std::min<double>(theta_MW1,theta1)*_d2H_TB1->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW1)*_d2H_MW1->matrix[r][c])
-	  / theta1;
+      for (unsigned int k = 0; k < _Ntrc; k++){
 
-	_d2Hsoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_d2H_TB2->matrix[r][c] +
-				   std::max<double>(0,theta2-theta_MW2)*_d2H_MW2->matrix[r][c])
-	  / theta2;
+        // in L1
+        _tracers[k]._soilL1->matrix[r][c] = \
+        (std::min<double>(theta_MW1,theta1)*_tracers[k]._soilTB1->matrix[r][c] +
+           std::max<double>(0,theta1-theta_MW1)*_tracers[k]._soilMW1->matrix[r][c]) / theta1 ;
+
+        // in L2
+        _tracers[k]._soilL2->matrix[r][c] = \
+        (std::min<double>(theta_MW2,theta2)*_tracers[k]._soilTB2->matrix[r][c] +
+          std::max<double>(0,theta2-theta_MW2)*_tracers[k]._soilMW2->matrix[r][c]) / theta2 ;
+
       }
-      // d18O
-      if(ctrl.sw_18O){
-	_d18Osoil1->matrix[r][c] = (std::min<double>(theta_MW1,theta1)*_d18O_TB1->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW1)*_d18O_MW1->matrix[r][c])
-	  / theta1;
-	_d18Osoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_d18O_TB2->matrix[r][c] +
-				   std::max<double>(0,theta2-theta_MW2)*_d18O_MW2->matrix[r][c])
-	  / theta2;
-	}
-      // Chloride
-      if(ctrl.sw_Cl){
-	_cClsoil1->matrix[r][c] = (std::min<double>(theta_MW1,theta1)*_cCl_TB1->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW1)*_cCl_MW1->matrix[r][c])
-	  / theta1;
-	_cClsoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_cCl_TB2->matrix[r][c] +
-				   std::max<double>(0,theta2-theta_MW2)*_cCl_MW2->matrix[r][c])
-	  / theta2;
-	}
-      // Age
-      if(ctrl.sw_Age){
-	_Agesoil1->matrix[r][c] = (std::min<double>(theta_MW1,theta1)*_Age_TB1->matrix[r][c] +
-				   std::max<double>(0,theta1-theta_MW1)*_Age_MW1->matrix[r][c])
-	  / theta1;
-	_Agesoil2->matrix[r][c] = (std::min<double>(theta_MW2,theta2)*_Age_TB2->matrix[r][c] +
-				   std::max<double>(0,theta2-theta_MW2)*_Age_MW2->matrix[r][c])
-	  / theta2;
-
-      }      
     }
-  
+
   return EXIT_SUCCESS;
 }

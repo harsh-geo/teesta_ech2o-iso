@@ -131,24 +131,25 @@ double Budget::AccountTrckStorages2(const grid *map1, const grid *map2, const Ba
         numer += map1->matrix[r][c]* map2->matrix[r][c];
         denom += map1->matrix[r][c];
       }
+
     }
   }
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
-  
+
   return result;
 }
 
 
 // -- Volume-weighted average across the entire domain
 double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
-				 const grid *mapSnow, const grid *mapCSnow,
-				 const grid *mapSponding, const grid *mapCponding,
-         const grid *mapSchannel, const grid *mapCchannel,
-				 const grid *mapL1, const grid *mapCL1,
-				 const grid *mapL2, const grid *mapCL2,
-				 const grid *mapL3, const grid *mapCL3,
+ const grid *mapSnow, const grid *mapCSnow,
+ const grid *mapSponding, const grid *mapCponding,
+ const grid *mapSchannel, const grid *mapCchannel,
+ const grid *mapL1, const grid *mapCL1,
+ const grid *mapL2, const grid *mapCL2,
+ const grid *mapL3, const grid *mapCL3,
 				 //const grid *mapGW, const grid *mapCGW,
-				 const Basin *b)
+ const Basin *b)
 {
 
   UINT4 length = b->getSortedGrid().cells.size();
@@ -159,12 +160,12 @@ double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
 
 
 #pragma omp parallel default(shared) private(r,c)
-{
+  {
 #pragma omp for reduction (+:numer, denom)
     for (UINT4 i = 0; i< length; i++){
 
-    r = b->getSortedGrid().cells[i].row;
-    c = b->getSortedGrid().cells[i].col;
+      r = b->getSortedGrid().cells[i].row;
+      c = b->getSortedGrid().cells[i].col;
 
       if(mapCanopy->matrix[r][c] > RNDOFFERR){
         numer += mapCanopy->matrix[r][c]* mapCCanopy->matrix[r][c] ;
@@ -188,7 +189,6 @@ double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
       mapL3->matrix[r][c]* mapCL3->matrix[r][c] ;
       denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] +
       mapL3->matrix[r][c] ;
-
     }
   }
 
@@ -199,10 +199,10 @@ double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
 
 // -- Volume-weighted average across the soil domain (including GW)
 double Budget::AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const grid *mappL1,
-				   const grid *mapL2, const grid *mapCL2, const grid *mappL2,
-				   const grid *mapL3, const grid *mapCL3, const grid *mappL3,
+ const grid *mapL2, const grid *mapCL2, const grid *mappL2,
+ const grid *mapL3, const grid *mapCL3, const grid *mappL3,
 				   //const grid *mapGW, const grid *mapCGW,
-				   const Basin *b)
+ const Basin *b)
 {
   UINT4 length = b->getSortedGrid().cells.size();
   UINT4 r, c;
@@ -220,28 +220,28 @@ double Budget::AccountTrckRootZone(const grid *mapL1, const grid *mapCL1, const 
       c = b->getSortedGrid().cells[i].col;
 
       numer += mapL1->matrix[r][c] * mapCL1->matrix[r][c] * mappL1->matrix[r][c] +
-	mapL2->matrix[r][c]* mapCL2->matrix[r][c] * mappL2->matrix[r][c] +
+      mapL2->matrix[r][c]* mapCL2->matrix[r][c] * mappL2->matrix[r][c] +
 	mapL3->matrix[r][c]* mapCL3->matrix[r][c] * mappL3->matrix[r][c] ; //+
 	 //mapGW->matrix[r][c]* mapCGW->matrix[r][c]) * mappL3->matrix[r][c] ;
 
-      denom += mapL1->matrix[r][c] * mappL1->matrix[r][c] +
-	mapL2->matrix[r][c]* mappL2->matrix[r][c] +
+  denom += mapL1->matrix[r][c] * mappL1->matrix[r][c] +
+  mapL2->matrix[r][c]* mappL2->matrix[r][c] +
 	//(mapL3->matrix[r][c] + mapGW->matrix[r][c])* mappL3->matrix[r][c] ;
-	mapL3->matrix[r][c] * mappL3->matrix[r][c] ;
-    }
-  }
-  result = numer / denom ;
+  mapL3->matrix[r][c] * mappL3->matrix[r][c] ;
+}
+}
+result = numer / denom ;
 
-  return result;
+return result;
 }
 
 
 // -- Volume-weighted average across the soil domain (including GW)
 double Budget::AccountTrckVadose(const grid *mapL1, const grid *mapCL1,
-				 const grid *mapL2, const grid *mapCL2,
-				 const grid *mapL3, const grid *mapCL3,
+ const grid *mapL2, const grid *mapCL2,
+ const grid *mapL3, const grid *mapCL3,
 				 //const grid *mapGW, const grid *mapCGW,
-				 const Basin *b)
+ const Basin *b)
 {
   UINT4 length = b->getSortedGrid().cells.size();
   UINT4 r, c;
@@ -259,15 +259,15 @@ double Budget::AccountTrckVadose(const grid *mapL1, const grid *mapCL1,
       c = b->getSortedGrid().cells[i].col;
 
       numer += mapL1->matrix[r][c]* mapCL1->matrix[r][c] +
-	mapL2->matrix[r][c]* mapCL2->matrix[r][c] +
-	mapL3->matrix[r][c]* mapCL3->matrix[r][c] ; //+
-	//mapGW->matrix[r][c]* mapCGW->matrix[r][c] ;
+      mapL2->matrix[r][c]* mapCL2->matrix[r][c] +
+	     mapL3->matrix[r][c]* mapCL3->matrix[r][c] ; //+
+	   //mapGW->matrix[r][c]* mapCGW->matrix[r][c] ;
 
       denom += mapL1->matrix[r][c] + mapL2->matrix[r][c] +
-	mapL3->matrix[r][c] ; //+ mapGW->matrix[r][c] ;
+	       mapL3->matrix[r][c] ; //+ mapGW->matrix[r][c] ;
+      }
     }
-  }
-  result = numer / denom ;
+    result = numer / denom ;
 
-  return result;
-}
+    return result;
+  }

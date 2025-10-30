@@ -36,10 +36,8 @@
 
 void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &theta1,
 				    double &theta2, double &theta3, double &pond,
-				    double &gw, double &leak,  double dt,
+				    double &gw1, double &gw2, double &gw3, double &leak,  double dt,
 				    int r, int c) {
-
-
 
 	double theta_r1 = _theta_rL1->matrix[r][c];
 	double theta_r2 = _theta_rL2->matrix[r][c];
@@ -50,11 +48,10 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double poros1 = _porosityL1->matrix[r][c];
 	double poros2 = _porosityL2->matrix[r][c];
 	double poros3 = _porosityL3->matrix[r][c];
-	double KvKh = _KvKs->matrix[r][c];
-	double Ks1 = _KsatL1->matrix[r][c] * KvKh;
-	double Ks2 = _KsatL2->matrix[r][c] * KvKh;
-	double Ks3 = _KsatL3->matrix[r][c] * KvKh;
-	double L = _bedrock_leak->matrix[r][c];
+	double Ks1 = _KsatL1->matrix[r][c] * _KvKsL1->matrix[r][c];
+	double Ks2 = _KsatL2->matrix[r][c] * _KvKsL2->matrix[r][c];
+	double Ks3 = _KsatL3->matrix[r][c] * _KvKsL3->matrix[r][c];
+	double fLeak = _bedrock_leak->matrix[r][c];
 
 	//depth of soil layers
 	double depth = _soildepth->matrix[r][c];
@@ -62,19 +59,18 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	double d2 = _depth_layer2->matrix[r][c];
 	double d3 = depth - d1 - d2;
 
-	double  x[3] = {};
-
-	double L1 = theta1*d1;
-	double L2 = theta2*d2;
-	double L3 = theta3*d3;
-
-	x[0] = L1;
-	x[1] = L2;
-	x[2] = L3;
+	double V1 = theta1*d1;
+	double V2 = theta2*d2;
+	double V3 = theta3*d3;
+	
+	double  V[3] = {};	
+	V[0] = V1;
+	V[1] = V2;
+	V[2] = V3;
 
 	double a1 = dt*Ks1/(poros1-theta_r1);
 	double a2 = dt*Ks2/(poros2-theta_r2);
-	double a3 = dt*Ks3/(poros3-theta_r3);
+	double a3 = dt*Ks3*fLeak/(poros3-theta_r3);
 
 	double exc1 = 0;
 	double drg1 = 0;
@@ -84,43 +80,36 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	// == Gravitational drainage -------------------------------------------------
 
 	// -- First layer + updating the layer below
-	if(x[0]/d1>thetafc1){
-	  x[0] =( L1 + a1* theta_r1) / (1 + a1/d1);
-	  //check if too much drainage
-	  if(x[0]/d1 < thetafc1)
-	    x[0] = thetafc1 * d1;
+	if(V1/d1 > thetafc1){
+		// max ensure drainage does not decrase V below fc
+		V[0] = max<double>((V1+a1*theta_r1) / (1 + a1/d1), thetafc1 * d1);
 
-	  drg1 = L1 - x[0];
-	  L2 += drg1;
-	  x[1]=L2;
+	  	drg1 = V1 - V[0];
+	  	V2 += drg1;
+	  	V[1] = V2;
 	}
 
 	// -- Second layer + updating the layer below
-	if(L2/d2>thetafc2){
-	  x[1] =(L2 + a2* theta_r2) / (1 + a2/d2);
-	  //check if too much drainage
-	  if(x[1]/d2 < thetafc2)
-	    x[1] = thetafc2 * d2;
-
-	  drg2 = L2 - x[1];
-	  L3 += drg2;
-	  x[2]=L3;
+	if(V2/d2 > thetafc2){
+		// max ensure drainage does not decrase V below fc
+  		V[1] = max<double>((V2 + a2* theta_r2) / (1 + a2/d2), thetafc2 * d2);
+	  	
+	  	drg2 = V2 - V[1];
+	  	V3 += drg2;
+	  	V[2] = V3;
 	}
 
 	// -- Third layer
-	if(L3/d3>thetafc3){
-	  x[2] =(L3 + L*a3* theta_r3) / (1 +L* a3/d3);
-	  //check if too much drainage
-	  if(x[2]/d3 < thetafc3)
-	    x[2] = thetafc3 * d3;
+	if(V3/d3 > thetafc3){
+		// max ensure drainage does not decrase V below fc
+  		V[2] = max<double>((V3 + a3* theta_r3) / (1 + a3/d3), thetafc3 * d3);
 
-	  drg3 = L3 - x[2];
+	  	drg3 = V3 - V[2];
 	}
 
-
-	theta1 = x[0]/d1;
-	theta2 = x[1]/d2;
-	theta3 = x[2]/d3;
+	theta1 = V[0]/d1;
+	theta2 = V[1]/d2;
+	theta3 = V[2]/d3;
 
 	// -- Check if it creates over-filling -> cascading adjustment
 
@@ -150,14 +139,14 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	    _FluxSrftoL1->matrix[r][c] = max<REAL8>(0.0, _FluxSrftoL1->matrix[r][c] - exc1/dt);
 	}
 	if(drg1 > RNDOFFERR){
-	  _FluxPercolL2->matrix[r][c] += drg1/dt ;
+	  _FluxPercolL2->matrix[r][c] += drg1 /dt ;
 	  if(ctrl.sw_trck)
-	    _FluxL1toL2->matrix[r][c] += drg1/dt;
+	    _FluxL1toL2->matrix[r][c] += drg1 / dt ;
 	}
 	if(drg2 > RNDOFFERR){
-	  _FluxPercolL3->matrix[r][c] += drg2/dt ;
+	  _FluxPercolL3->matrix[r][c] += drg2 / dt ;
 	  if(ctrl.sw_trck)
-	    _FluxL2toL3->matrix[r][c] += drg2/dt ;
+	    _FluxL2toL3->matrix[r][c] += drg2 / dt ;
 	}
 
 	// -- Bedrock leakage
@@ -166,7 +155,11 @@ void Basin::SoilWaterRedistribution(Control &ctrl, const double &F, double &thet
 	// -- Gravitational water in L3
 	// (matrices are updated in SolveSurfaceFluxes.cpp)
 	_FluxRecharge->matrix[r][c] += \
-	  max<double>(0, max<double>(0,(theta3 - thetafc3) * d3) - gw) / dt;
-	gw = max<double>(0,(theta3 - thetafc3) * d3);
+	(std::max<double>(0,	max<double>(0,(theta1-thetafc1)*d1)-gw1)+
+	std::max<double>(0,	max<double>(0,(theta2-thetafc2)*d2)-gw2)+
+	std::max<double>(0,	max<double>(0,(theta3-thetafc3)*d3)-gw3))/dt;
 
+	gw1 = max<double>(0,(theta1 - thetafc1) * d1);
+	gw2 = max<double>(0,(theta2 - thetafc2) * d2);
+	gw3 = max<double>(0,(theta3 - thetafc3) * d3);
 }

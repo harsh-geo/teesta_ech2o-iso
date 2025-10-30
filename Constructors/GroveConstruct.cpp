@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -44,9 +44,13 @@ Grove::Grove(){
 	_BasalArea = NULL;
 	_Height = NULL;
 	_RootMass = NULL;
-	_Del_FoliageMass = NULL;
+	_StemMass = NULL;
+	_LeafMass = NULL;
+	_Del_LeafMass = NULL;
 	_Del_StemMass = NULL;
 	_Del_RootMass = NULL;
+	_RootDecay = NULL;
+	_LeafFall = NULL;
 	_Temp_c = NULL;
 	_NetR_Can = NULL;
 	_LatHeat_CanE = NULL;
@@ -64,20 +68,28 @@ Grove::Grove(){
 	_theta_wp1 = NULL;
 	_theta_wp2 = NULL;
 	_theta_wp3 = NULL;
-	
+
 	// Tracking
-	_d2Hcanopy = NULL;
-	_d18Ocanopy = NULL;
-	_cClcanopy = NULL;
-	_Agecanopy = NULL;
-	_d2HevapT = NULL;
-	_d18OevapT = NULL;
-	_AgeevapT = NULL;
-	_d2HevapI = NULL;
-	_d18OevapI = NULL;
-	_AgeevapI = NULL;
-	_d2HevapS = NULL;
-	_d18OevapS = NULL;
-	_AgeevapS = NULL;
+	// _Trccanopy = NULL ;
+	// _TrcevapT = NULL ;
+	// _TrcevapI = NULL ;
+	// _TrcevapS = NULL ;
+	//_tracers = NULL ;
+	// _d2Hcanopy = NULL;
+	// _d18Ocanopy = NULL;
+	// _cClcanopy = NULL;
+	// _Agecanopy = NULL;
+	// _d2HevapT = NULL;
+	// _d18OevapT = NULL;
+	// _AgeevapT = NULL;
+	// _d2HevapI = NULL;
+	// _d18OevapI = NULL;
+	// _AgeevapI = NULL;
+	// _d2HevapS = NULL;
+	// _d18OevapS = NULL;
+	// _AgeevapS = NULL;
+
+	// NetCDF writing
+	_outNC = NULL ;
 
 }

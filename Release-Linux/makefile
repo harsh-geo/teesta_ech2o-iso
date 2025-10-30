@@ -9,7 +9,7 @@ RM := rm -rf
 # All of the sources participating in the build are defined here
 -include sources.mk
 -include wrappers/subdir.mk
--include Tracking/subdir.mk	
+-include Tracking/subdir.mk
 -include Report/subdir.mk
 -include Radiation/subdir.mk
 -include ParsingFunctions/subdir.mk
@@ -49,7 +49,7 @@ endif
 
 -include ../makefile.defs
 
-# Add inputs and outputs from these tool invocations to the build variables 
+# Add inputs and outputs from these tool invocations to the build variables
 
 # All Target
 all: ech2o_iso
@@ -58,6 +58,7 @@ all: ech2o_iso
 ech2o_iso: $(OBJS) $(USER_OBJS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: GCC C++ Linker'
+	#g++ -L"/sur/local/lib64" -L"../lib" -L"/home/skuppel/miniconda3/envs/pcraster39/lib/" -fopenmp -o "ech2o_iso" $(OBJS) $(USER_OBJS) $(LIBS)
 	g++ -L"../lib" -L"/usr/local/lib" -fopenmp -o "ech2o_iso" $(OBJS) $(USER_OBJS) $(LIBS)
 	@echo 'Finished building target: $@'
 	@echo ' '

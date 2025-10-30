@@ -33,6 +33,7 @@
 
 int Table2Grid(std::string fname, grid *pnt){
 
+
 			ifstream input;
 			UINT4 rows, cols;
 			REAL8 values;

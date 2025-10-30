@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -31,7 +31,7 @@
 #ifndef SATIVA_H_
 #define SATIVA_H_
 
-#define VERSION "V 2.0"
+#define VERSION "V 3.0"
 
 #include "Basin.h"
 #include "Atmosphere.h"
@@ -47,10 +47,20 @@ extern Report *oReport;
 extern Tracking *oTracking;
 
 extern ofstream ofSummary;
-extern ofstream ofd2HSummary;
-extern ofstream ofd18OSummary;
-extern ofstream ofcClSummary;
-extern ofstream ofAgeSummary;
+extern ofstream ofVegSummary;
+//extern vector<ofstream*> ofTrcSummary;
+extern vector<shared_ptr<ofstream>> ofTrcSummary;
+// extern ofstream ofTrc_d2H;
+// extern ofstream ofTrc_d18O;
+// extern ofstream ofTrc_cCl;
+// extern ofstream ofTrc_Age;
+// extern ofstream ofTrc_fMelt;
+// extern ofstream ofTrc_fGWlat1;
+// extern ofstream ofTrc_fGWlat2;
+// extern ofstream ofTrc_fGWlat3;
+// extern ofstream ofTrc_fGWseep1;
+// extern ofstream ofTrc_fGWseep2;
+// extern ofstream ofTrc_fGWseep3;
 
 void Splash(int argc, char* argv[]);
 int CreateWorld(char* argv[]);
@@ -59,6 +69,8 @@ int CalculateBudgets();
 int Report2Screen();
 int Report2Maps();
 int Report2Ts();
+int Report2ncMaps(int nc_init);
+int Report2ncTs(int nc_init);
 int CrunchWorld();
 
 void GenerateConfigTemplate(const char *fn);

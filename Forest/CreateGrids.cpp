@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -45,9 +45,13 @@ int Grove::CreateGrids(grid *base){
 		_BasalArea = new grid (*base);
 		_Height = new grid (*base);
 		_RootMass = new grid (*base);
-		_Del_FoliageMass = new grid (*base);
+		_StemMass = new grid (*base);
+		_LeafMass = new grid (*base);
+		_Del_LeafMass = new grid (*base);
 		_Del_StemMass = new grid (*base);
 		_Del_RootMass = new grid (*base);
+		_LeafFall = new grid (*base);
+		_RootDecay = new grid (*base);
 		_Temp_c = new grid(*base);
 		_NetR_Can = new grid (*base);
 		_LatHeat_CanE = new grid (*base);
@@ -66,6 +70,10 @@ int Grove::CreateGrids(grid *base){
   		_theta_wp2 = new grid (*base);
   		_theta_wp3 = new grid (*base);
 
+  		// Temporary grid for veg-dependent netcdf
+  		// output writing
+  		_outNC = new grid(*base);
+
 	}catch(const exception& e){
 
 		cerr << "Failed allocate memory for Grove grid object \n" << e.what() << endl;
@@ -76,65 +84,25 @@ int Grove::CreateGrids(grid *base){
 }
 
 
-int Grove::CreateGridsd2H(grid *base){
+int Grove::CreateGridsTracers(grid *base, UINT4 Ntrc){
 
 	try{
-		_d2Hcanopy = new grid (*base);
-		_d2HevapI = new grid (*base);
-		_d2HevapT = new grid (*base);
-		_d2HevapS = new grid (*base);
+
+		_Trccanopy.clear() ;
+		_TrcevapS.clear() ;
+		_TrcevapI.clear() ;
+		_TrcevapT.clear() ;
+
+			for (unsigned int k = 0; k < Ntrc; k++){
+				_Trccanopy.push_back(new grid (*base)) ;
+				_TrcevapS.push_back(new grid (*base)) ;
+				_TrcevapI.push_back(new grid (*base)) ;
+				_TrcevapT.push_back(new grid (*base)) ;
+			}
 
 	}catch(const exception& e){
 
-		cerr << "Failed allocate memory for Grove grid (2H) object \n" << e.what() << endl;
-		exit(EXIT_FAILURE);
-	}
-
-	return EXIT_SUCCESS;
-}
-
-int Grove::CreateGridsd18O(grid *base){
-
-	try{
-		_d18Ocanopy = new grid (*base);
-		_d18OevapI = new grid (*base);
-		_d18OevapT = new grid (*base);
-		_d18OevapS = new grid (*base);
-
-	}catch(const exception& e){
-
-		cerr << "Failed allocate memory for Grove grid (18O) object \n" << e.what() << endl;
-		exit(EXIT_FAILURE);
-	}
-
-	return EXIT_SUCCESS;
-}
-
-int Grove::CreateGridscCl(grid *base){
-
-	try{
-		_cClcanopy = new grid (*base);
-
-	}catch(const exception& e){
-
-		cerr << "Failed allocate memory for Grove grid (Cl) object \n" << e.what() << endl;
-		exit(EXIT_FAILURE);
-	}
-
-	return EXIT_SUCCESS;
-}
-
-int Grove::CreateGridsAge(grid *base){
-
-	try{
-		_Agecanopy = new grid (*base);
-		_AgeevapI = new grid (*base);
-		_AgeevapT = new grid (*base);
-		_AgeevapS = new grid (*base);
-
-	}catch(const exception& e){
-
-		cerr << "Failed allocate memory for Grove grid (Age) object \n" << e.what() << endl;
+		cerr << "Failed allocate memory for Grove grid (tracer) object \n" << e.what() << endl;
 		exit(EXIT_FAILURE);
 	}
 

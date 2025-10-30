@@ -33,6 +33,7 @@
 
 #include <fstream>
 #include "Grid.h"
+#include <vector>
 
 struct Grove {
 
@@ -60,7 +61,7 @@ struct Grove {
   veg_type = 2 (~deciduous trees)
   Fprn -> minimum root allocation factor (-)
   Fpra -> minimum stem allocation factor (-)
-  Sprn -> allocation parameter (modulates water and light effect)
+  Sprn -> allocation parameter (modulates water and temeprature effect)
   Spra -> NOT USED
   */
   REAL8 Fprn;
@@ -68,8 +69,8 @@ struct Grove {
   REAL8 Sprn;
   REAL8 Spra;
 
-  REAL8 gs_light_coeff; //curvature coefficient for light factor in stomatal conductance
-  REAL8 gs_vpd_coeff; //curvature coefficient for vapor pressure deficit factor in stomatal conductance
+  REAL8 gs_light_coeff; //curvature coefficient for light factor in stomatal conductance (W m-2)
+  REAL8 gs_vpd_coeff; //curvature coefficient for vapor pressure deficit factor in stomatal conductance (Pa-1)
   REAL8 gs_lwp_low; //lwp level for complete closure on stomatal conductance (- m of head)
   REAL8 gs_lwp_high; //lwp level for no hydrologic control on stomatal conductance (- m of head)
   REAL8 WiltingPoint; // wilting point for the species in (-m of head)
@@ -93,12 +94,15 @@ struct Grove {
   REAL8 sperry_c; // Sperry model shape exponent (m)
   REAL8 sperry_Kp; // Sperry model hydraulic conductivity tissue (ms-1) used to calculate conductaance using DBH and plant height
   REAL8 RAI_a; // parameter to scale effective RAI as per Daly et al. (2004). Coupled Dynamics of Photosynthesis,.... J Hydromet.
+
   UINT4 vegtype; // 0 = evergreen tree . 1 = grass . 2 = deciduous tree
   REAL8 MaxLeafTurnoverWaterStress; //maximum leaf turnover rate due to water stress (s-1)
   REAL8 LeafTurnoverWaterStressShpParam; //Shape parameter leaf turnover rate due to water stress (-)
   REAL8 MaxLeafTurnoverColdStress; //maximum leaf turnover rate due to cold stress (s-1)
   REAL8 ColdStressTemp; //maximum leaf turnover rate due to cold stress (C)
   REAL8 LeafTurnoverColdStressShpParam; //Shape  parameter leaf turnover rate due to cold stress (-)
+
+  REAL8 LAImax; // Maximum leaf area index reachable (m2 m-2)
 
   /*state variables*/
   grid *_fraction;
@@ -108,14 +112,18 @@ struct Grove {
   grid *_grassLAI_d;//Leaf area index of dry grass
   grid *_AGE; //stand age in years
   grid *_CanopyConductance;//canopy conductance in m s-1
-  grid *_GPP; //gross primary production in gCm-2
-  grid *_NPP; //net primary production in gCm-2
+  grid *_GPP; //gross primary production in gC m-2 s-1
+  grid *_NPP; //net primary production in gC m-2 s-1
   grid *_BasalArea; //Average stem cross-sectional area (m2)
   grid *_Height; //tree height (m)
-  grid *_RootMass; //density of roots gC m-2
-  grid *_Del_FoliageMass; //increment of leaf mass gCm-2
+  grid *_RootMass; // biomass density of roots gC m-2
+  grid *_StemMass; // biomass density of stem gC m-2
+  grid *_LeafMass; // biomass density of leaf gC m-2
+  grid *_Del_LeafMass; //increment of leaf mass gCm-2
   grid *_Del_StemMass; //increment of stem mass gCm-2
   grid *_Del_RootMass; //increment of root mass gCm-2
+  grid *_RootDecay; // loss of root mass gC m-2
+  grid *_LeafFall; // loss of leaf mass gC m-2
   grid *_Temp_c; //canopy temperature C
   grid *_NetR_Can;//canopy net radiation Wm-2
   grid *_LatHeat_CanE;//Canopy latent heat E interception Wm-2
@@ -137,31 +145,40 @@ struct Grove {
   ifstream ifLAI; // LAI files handle
 
   // Tracking
-  grid *_d2Hcanopy; // d2H of interception water
-  grid *_d18Ocanopy; // d18O of interception water
-  grid *_cClcanopy; // cCl of interception water
-  grid *_Agecanopy; // Age of interception water
+  //TracerVeg *_tracersV;
+  vector<grid*> _Trccanopy;
+  vector<grid*> _TrcevapI;
+  vector<grid*> _TrcevapS;
+  vector<grid*> _TrcevapT;
+  // grid *_d2Hcanopy; // d2H of interception water
+  // grid *_d18Ocanopy; // d18O of interception water
+  // grid *_cClcanopy; // cCl of interception water
+  // grid *_Agecanopy; // Age of interception water
+  //
+  // grid *_d2HevapT; // d2H of transpirated water
+  // grid *_d18OevapT; // d18O of transpirated water
+  // grid *_AgeevapT; // Age of transpirated water
+  //
+  // grid *_d2HevapI; // d2H of evaporated interception
+  // grid *_d18OevapI; // d18O of evaporated interception
+  // grid *_AgeevapI; // Age of evaporated interception
+  //
+  // grid *_d2HevapS; // d2H of evaporated soil water (below each canopy type)
+  // grid *_d18OevapS; // d18O of evaporated soil water (below each canopy type)
+  // grid *_AgeevapS; // Age of evaporated soil water (below each canopy type)
 
-  grid *_d2HevapT; // d2H of transpirated water
-  grid *_d18OevapT; // d18O of transpirated water
-  grid *_AgeevapT; // Age of transpirated water
-
-  grid *_d2HevapI; // d2H of evaporated interception
-  grid *_d18OevapI; // d18O of evaporated interception
-  grid *_AgeevapI; // Age of evaporated interception
-
-  grid *_d2HevapS; // d2H of evaporated soil water (below each canopy type)
-  grid *_d18OevapS; // d18O of evaporated soil water (below each canopy type)
-  grid *_AgeevapS; // Age of evaporated soil water (below each canopy type)
+  // NetCDf report stuff
+  grid *_outNC ;
 
   Grove();
   ~Grove();
 
   int CreateGrids(grid *base);
-  int CreateGridsd2H(grid *base);
-  int CreateGridsd18O(grid *base);
-  int CreateGridscCl(grid *base);
-  int CreateGridsAge(grid *base);
+  int CreateGridsTracers(grid *base, UINT4 Ntrc);
+  // int CreateGridsd2H(grid *base);
+  // int CreateGridsd18O(grid *base);
+  // int CreateGridscCl(grid *base);
+  // int CreateGridsAge(grid *base);
 
 };
 

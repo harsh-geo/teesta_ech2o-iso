@@ -2,7 +2,7 @@
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
  *
- *     This file is part of ech2o, a hydrologic model developed at the 
+ *     This file is part of ech2o, a hydrologic model developed at the
  *     University of Montana.
  *
  *     Ech2o is free software: you can redistribute it and/or modify
@@ -53,6 +53,8 @@ class Basin {
   UINT4 _NRows;
   UINT4 _NCols;
   REAL8 _dx;
+  REAL8 _south,_west;
+  REAL8 _nodata;
 
   //DEM map, which acts as the base map setting the geometry of the basin
   grid *_DEM;
@@ -65,17 +67,17 @@ class Basin {
   grid *_porosity0; // Reference maximum volumetric water content (m3.m-3)
   // Layer-integrated maximum volumetric water content in L1, L2, and L3 (m3.m-3)
   grid *_porosityL1, *_porosityL2, *_porosityL3 ; // poros = poros0*exp(-z/kporos)
-  grid *_kporos; // coefficient for exponential profile of porosity, in m 
+  grid *_kporos; // coefficient for exponential profile of porosity, in m
   grid *_Ksat0; // Reference saturated hydraulic conductivity in m s-1
   // Layer-integrated saturated hydraulic conductivity in L1, L2, and L3 (m.s-1)
   grid *_KsatL1, *_KsatL2, *_KsatL3 ; // Horizontal saturated hydraulic conductivities (m s-1)
   grid *_kKsat; // coefficient for exponential profile of Ksat, in m
-  grid *_KvKs; //vertical to horiontal Ks anisotropy ratio
-  grid *_bedrock_leak; // Fraction of _KsatL3*KvKs for deep drainage / leakage (0-1)
+  grid *_KvKsL1, *_KvKsL2,*_KvKsL3 ; //vertical to horiontal Ks anisotropy ratio
+  grid *_bedrock_leak; // Fraction of _KsatL3*KvKsL3 for deep drainage / leakage (0-1)
   grid *_random_roughness; //terrain roughness to calculate aerodynamic resistance (m)
   grid *_theta_rL1, *_theta_rL2, *_theta_rL3; //residual soil moisture volumetric in each layer (initially the same for all layers, corrected in case theta_rL* > porosityL*).
-  grid *_psi_ae; // soil air entry pressure in m
-  grid *_BClambda; //Brooks and Corey lambda parameter
+  grid *_psi_aeL1, *_psi_aeL2, *_psi_aeL3; // soil air entry pressure in m
+  grid *_BClambdaL1, *_BClambdaL2, *_BClambdaL3; //Brooks and Corey lambda parameter
   grid *_soildepth; //soil depth m
   grid *_depth_layer1; //depth of layer 1. 0.1 m by default
   grid *_depth_layer2; //depth of layer 2. Depth of layer 3 is calculated form depth
@@ -84,13 +86,15 @@ class Basin {
   //grid *_rootfrac2; //fraction of roots in soil layer 2. For layer three it is calculated from layer 1 and 2
   grid *_Zroot95 ;
   grid *_ProotzoneL1, *_ProotzoneL2, *_ProotzoneL3;
-  
+
   grid *_fieldcapL1, *_fieldcapL2, *_fieldcapL3; //field capacity layer 1 (volumetric)
   grid *_paramWc; //empirical parameter in water efficiency function for GPP calculation (see Landsberg and Waring, 1997 or TRIPLEX paper)
   grid *_paramWp; ////empirical parameter in water efficiency function for GPP calculation (see Landsberg and Waring, 1997 or TRIPLEX paper)
   grid *_meltCoeff; //snowmelt coefficient m s-1 C-1
   grid *_channelwidth; //width of channel in m. 0 if no channel
-  grid *_chGWparam; //subsurface to channel water transfer parameter [dimensionless]
+  grid *_chGW1param; //subsurface to channel water transfer parameter [dimensionless]
+  grid *_chGW2param; //subsurface to channel water transfer parameter [dimensionless]
+  grid *_chGW3param; //subsurface to channel water transfer parameter [dimensionless]
   grid *_Manningn; //manning's n
 
   grid *_ldd; //local drain direction (steepest 8 neighbor algorithm)
@@ -112,7 +116,9 @@ class Basin {
   grid *_Schannel; // channel storage in m
   grid *_infilt_cap; //infilt capacity m s-1
   grid *_IsSaturated; // Saturated locations
+  grid *_IsSnow; // Snow-covered pixels
   grid *_soilmoist1; // average volumetric soil moisture over layer 1 or over entire soil profile
+  grid *_porerelhum1; // average relative humidity in the iar of soil pores (layer 1)
   grid *_soilmoist2; //average volumetric soil moisture of the second soil layer
   grid *_soilmoist3; //average volumetric soil moisture of the bottom soil layer
   grid *_soilmoist_12; //average volumetric soil moisture of the two upper layers
@@ -121,10 +127,15 @@ class Basin {
   grid *_SoilWaterDepthL1; //soil moisture depth (m) for the first layer
   grid *_SoilWaterDepthL2; //soil moisture depth (m) for the second layer
   grid *_SoilWaterDepthL3; //soil moisture depth (m) non-gravitational in the third layer
-  grid *_WaterTableDepth; //reconstructed WTD (ignoring perched aquifers)
+  grid *_WaterTableDepth; //reconstructed WTD (ignoring, blending perched aquifers) - m
   grid *_WaterTableDepth_p; //reconstructed WTD (including perched aquifers) - m
+  grid *_WaterTableDepth_L1; //reconstructed WTD in L1 - m
+  grid *_WaterTableDepth_L2; //reconstructed WTD in L2 - m
+  grid *_WaterTableDepth_L3; //reconstructed WTD in L3 - m
+  // grid *_WaterTableDepth_int; //reconstructed WTD (ignoring perched aquifers)
+  // grid *_WaterTableDepth2_int; //reconstructed WTD (including perched aquifers)
   grid *_SoilSatDeficit; //soil saturation deficit (1 full deficit - 0 saturation)
-  
+
   grid *_Evaporation; //actual evaporation and transpiration in m s-1
   grid *_EvaporationS_all; //actual soil evaporation in m s-1
   grid *_EvaporationI_all; //actual evaporation from summed vegetation in m s-1
@@ -137,7 +148,9 @@ class Basin {
   //grid *_Schannel_old; //water stored in the channel at the beginning of the time step (0 if not channel, m)
   grid *_GrndWater; //water stored in the gw system at the end of the time step (m)
   grid *_GrndWater2; //water stored along the continuum gw system from the surface (e.g. perched aquifers, m)
-  grid *_GWupstreamBC; //gw flux upstream boundary condition (m2.s-1)
+  grid *_GW1upstreamBC; //L1 gw flux upstream boundary condition (m2.s-1)
+  grid *_GW2upstreamBC; //L2 gw flux upstream boundary condition (m2.s-1)
+  grid *_GW3upstreamBC; //L3 gw flux upstream boundary condition (m2.s-1)
 
   grid *_netrad_srf; // Surface-level net radiation for the soil surface Wm-2
   grid *_netrad_veg; // canopy-level net radiation summed at the top of the canopy Wm-2
@@ -155,10 +168,10 @@ class Basin {
 
   grid *_Disch_old;// streamflow out of each channel cell at the beginning of hte time step (m3 s-1)
   grid *_Disch_upstreamBC; //upstream boundary condition (m3s-1)
-  vectCells _OvlndOutput; //vector containing water output for each cell with no drainage (ldd value of 5). The vectCell structure contains the row and col
-  //of the cell with no output and the area draining to that cell m3s-1
-  vectCells _GwtrOutput; //vector containing water output for each cell with no drainage (ldd value of 5). The vectCell structure contains the row and col
-  //of the cell with no output and the area draining to that cell m3s-1 ???
+  //vector containing water output for each cell with no drainage (ldd value of 5). The vectCell structure contains the row and col
+  vectCells _OvlndOutput; //of the cell with no output and the area draining to that cell m3s-1
+  //vector containing water output for each cell with no drainage (ldd value of 5). The vectCell structure contains the row and col
+  vectCells _Gw1trOutput, _Gw2trOutput, _Gw3trOutput; //of the cell with no output and the area draining to that cell m3s-1 ???
 
   // ---------------------------------------------------------------------------------------
   // Head and moisture defining tightly-bound -> mobile transition
@@ -191,15 +204,21 @@ class Basin {
   grid *_FluxTranspiL2; // Transpiration withdrawal from L2 -> m s-1
   grid *_FluxTranspiL3; // Transpiration withdrawal from L3 -> m s-1
   // Other intra-cell fluxes
-  grid *_FluxGWtoChn; // groundwater seepage to channel -> m s-1
+  grid *_FluxGW1toChn; // groundwater seepage from L1 to channel -> m s-1
+  grid *_FluxGW2toChn; // groundwater seepage from L2 to channel -> m s-1
+  grid *_FluxGW3toChn; // groundwater seepage from L3 to channel -> m s-1
   grid *_FluxSrftoChn; // overland flow to channel -> m s-1
   // Lateral (inter-cell), for report only
   grid *_FluxLattoChn; //Channel input
   grid *_FluxLattoSrf; //Lateral overland input
-  grid *_FluxLattoGW; //Lateral GW input
+  grid *_FluxLattoGW1; //Lateral GW input in L1
+  grid *_FluxLattoGW2; //Lateral GW input in L2
+  grid *_FluxLattoGW3; //Lateral GW input in L3
   grid *_FluxChntoLat; //Lateral stream output (m)
   grid *_FluxSrftoLat; //Lateral overland output
-  grid *_FluxGWtoLat; //Lateral overland output
+  grid *_FluxGW1toLat; //Lateral overland output from L1
+  grid *_FluxGW2toLat; //Lateral overland output from L2
+  grid *_FluxGW3toLat; //Lateral overland output from L3
 
   // Cumulated fluxes, in meters, for map report only
   grid *_AccInfilt; // Infiltration from surface to first layer
@@ -212,11 +231,17 @@ class Basin {
   grid *_AccLeakage; // timstep-cumulated deep drainage out of the system
   grid *_AccLattoChn; //Channel input
   grid *_AccLattoSrf; //Lateral overland input
-  grid *_AccLattoGW; //Lateral GW input
+  grid *_AccLattoGW1; //Lateral GW input L1
+  grid *_AccLattoGW2; //Lateral GW input L2
+  grid *_AccLattoGW3; //Lateral GW input L3
   grid *_AccChntoLat; //Lateral overland output
   grid *_AccSrftoLat; //Lateral overland output
-  grid *_AccGWtoLat; //Lateral groundwater output
-  grid *_AccGWtoChn; //Groundwater seepage to channel
+  grid *_AccGW1toLat; //Lateral groundwater output L1
+  grid *_AccGW2toLat; //Lateral groundwater output L2
+  grid *_AccGW3toLat; //Lateral groundwater output L3
+  grid *_AccGW1toChn; //Groundwater seepage L1 to channel
+  grid *_AccGW2toChn; //Groundwater seepage L2 to channel
+  grid *_AccGW3toChn; //Groundwater seepage L3 to channel
   grid *_AccSrftoChn; //Overland to channel
   grid *_AccEvaporationI; // Evaporated interception
   grid *_AccEvaporationS; // Soil evaporation
@@ -224,17 +249,25 @@ class Basin {
   grid *_AccTranspiL1; // Transpiration withdrawal from L1
   grid *_AccTranspiL2; // Transpiration withdrawal from L2
   grid *_AccTranspiL3; // Transpiration withdrawal from L3
-  // --------------------------------------------------------------------------------------
+    // --------------------------------------------------------------------------------------
 
   // Vegetation-summed vegetation state
   grid *_GPP_all; // gross primary production in gC m-2
   grid *_NPP_all; // net primary production in gC m-2
+  grid *_RootMass_all; // root biomass (gC m-2)
+  grid *_StemMass_all; // stem biomass (gC m-2)
+  grid *_LeafMass_all;  // leaf biomass (gC m-2)
+  grid *_RootAlloc_all; // biomass allocation to roots (gC m-2)
+  grid *_StemAlloc_all; // biomass allocation to trunk (gC m-2)
+  grid *_LeafAlloc_all; // biomass allocation to leaf (gC m-2)
+  grid *_RootDecay_all; // root biomass loss (gC m-2)
+  grid *_LeafFall_all; // leaf biomass loss (gC m-2)
   // --------------------------------------------------------------------------------------
 
   vectCells SortGridLDD();
 
-  void CheckMaps(Control &ctrl); 
-  // Check maps mainly to make sure no nodata values are in the domain. 
+  void CheckMaps(Control &ctrl);
+  // Check maps mainly to make sure no nodata values are in the domain.
      // Also sets slope to MIN_SLOPE for pixels with 0 slope.
 
   int CalcCatchArea();
@@ -243,6 +276,7 @@ class Basin {
   int CalcFieldCapacity();
   int CalcWiltingPoint();
   int CalcInitialStreamStorage(Control &ctrl);
+  int CalcInitialVegetationState();
   int CalcRootDistrib();
   int CalcTPDMoisture(Control &ctrl);
 
@@ -270,9 +304,10 @@ class Basin {
   //Hydrologic processes
 
   void Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta, double &theta2,
-			double &theta3, double &pond, double &gw, double dt, int r, int c, int step);
+			double &theta3, double &pond, double &gw1, double &gw2, double &gw3, double dt, int r, int c, int step);
   void SoilWaterRedistribution(Control &ctrl, const double &F, double &theta1,
-			       double &theta2, double &theta3, double &pond, double &gw, double &leak, double dt,
+			       double &theta2, double &theta3, double &pond,
+             double &gw1, double &gw2, double &gw3, double &leak, double dt,
 			       int r, int c);
   void Infilt_Richards(Control &ctrl, double &f, double &F, double &theta1,
 		       double &theta2, double &theta3, double &leak, double &pond, double &percolat,
@@ -281,7 +316,7 @@ class Basin {
 				REAL8 ra,	REAL8 rs, REAL8 rc, REAL8 Kbeers, REAL8 lai, REAL8 emis_can,
 				REAL8 Temp_can, REAL8 &nrad, REAL8 &latheat, REAL8 &sensheat,
 				REAL8 &grndheat, REAL8 &snowheat, REAL8 &meltheat, REAL8 &Tsold,
-				REAL8 &etp, REAL8 &pond, REAL8 &theta, REAL8 &Ts1, REAL8 &Tdold,
+				REAL8 &etp, REAL8 &pond, REAL8 &theta, REAL8 &Ts1, REAL8 &Tdold, REAL8 &RHpores,
 				REAL8 p, UINT4 r, UINT4 c, UINT4 s);
 
   //This functions updates soil moisture by solving the local soil water balance
@@ -338,16 +373,36 @@ public:
   int LateralRouting(Atmosphere &atm, Control &ctrl, Tracking &trck);
   int CalculateGrndWaterVol();
   int CalculateWaterTableDepth(Control &ctrl);
-  int CalculateSatArea(Control &ctrl);
+  int CalculateWaterTableDepth_layer(Control &ctrl, int layer);
 
   int CalcFracMobileWater();
 
   int AdvanceLAIMaps();
-  
+
   //Getters
 
   REAL8 getCellSize() const {
     return _dx;
+  }
+
+  UINT4 getNumRows() const {
+    return _NRows;
+  }
+
+  UINT4 getNumCols() const {
+    return _NCols;
+  }
+
+  REAL8 getSouthCoord() const {
+    return _south;
+  }
+
+  REAL8 getWestCoord() const {
+    return _west;
+  }
+
+  REAL8 getModelnodata() const {
+    return _nodata;
   }
 
   const vectCells &getSortedGrid() const {
@@ -358,9 +413,16 @@ public:
     return &_OvlndOutput;
   }
 
-  const vectCells *getGwtrOutput() const {
-    return &_GwtrOutput;
+  const vectCells *getGw1trOutput() const {
+    return &_Gw1trOutput;
   }
+  const vectCells *getGw2trOutput() const {
+    return &_Gw2trOutput;
+  }
+  const vectCells *getGw3trOutput() const {
+    return &_Gw3trOutput;
+  }
+
 
   grid *getDEM() const {
     return _DEM;
@@ -402,7 +464,7 @@ public:
   grid *getSensHeat_srf() const {
     return _sensheat_srf;
   }
-  
+
   grid *getSensHeat_veg() const {
     return _sensheat_veg;
   }
@@ -440,7 +502,7 @@ public:
   }
   grid *getChannelWater() const {
     return _Schannel;
-  } 
+  }
   /* grid *getPondingWater_old() const { */
   /*    return _ponding_old; */
   /* } */
@@ -454,8 +516,14 @@ public:
   grid *getSatArea() const {
     return _IsSaturated;
   }
+  grid *getSnowArea() const {
+    return _IsSnow;
+  }
   grid *getSoilMoist1() const {
     return _soilmoist1;
+  }
+  grid *getPoreRelHum1() const {
+    return _porerelhum1;
   }
   grid *getSoilMoist2() const {
     return _soilmoist2;
@@ -565,7 +633,7 @@ public:
       r = _vSortedGrid.cells[j].row;
       c = _vSortedGrid.cells[j].col;
       _SoilWaterDepthL1->matrix[r][c] = _soilmoist1->matrix[r][c] * _depth_layer1->matrix[r][c];
-    }	  
+    }
     return _SoilWaterDepthL1;
   }
 
@@ -577,7 +645,7 @@ public:
       r = _vSortedGrid.cells[j].row;
       c = _vSortedGrid.cells[j].col;
       _SoilWaterDepthL2->matrix[r][c] = _soilmoist2->matrix[r][c] * _depth_layer2->matrix[r][c];
-    }	  
+    }
     return _SoilWaterDepthL2;
   }
 
@@ -593,11 +661,11 @@ public:
       d3 = _soildepth->matrix[r][c]-_depth_layer1->matrix[r][c]-_depth_layer2->matrix[r][c];
       //_SoilWaterDepthL3->matrix[r][c] = min<double>(_soilmoist3->matrix[r][c],fc3) * d3;
       _SoilWaterDepthL3->matrix[r][c] = _soilmoist3->matrix[r][c] * d3;
-    }	  
+    }
     return _SoilWaterDepthL3;
   }
 
-  
+
   grid *getInitGroundwater() const {
     int r, c;
     double fc1, fc2, fc3, d3;
@@ -614,7 +682,7 @@ public:
 	max<double>(0,_soilmoist1->matrix[r][c] - fc1) * _depth_layer1->matrix[r][c] +
 	max<double>(0,_soilmoist2->matrix[r][c] - fc2) * _depth_layer2->matrix[r][c] +
 	max<double>(0,_soilmoist3->matrix[r][c] - fc3) * d3;
-    }	  
+    }
     return _GrndWater;
   }
 
@@ -661,7 +729,7 @@ public:
       // sum up each small rectangle
       _WaterTableDepth->matrix[r][c] =  area*(1-theta/eta3)/denom;
       } else
-      _WaterTableDepth->matrix[r][c] = 
+      _WaterTableDepth->matrix[r][c] =
       d1 + d2 + (d-d1-d2)*(eta3 - theta)/(eta3 - fc3);
       // If layer 3 saturated...
       } else{
@@ -697,12 +765,11 @@ public:
       }
       }
       }
-   
     return _WaterTableDepth;
     }*/
-  
+
   grid * getSaturationDeficit() const {
-    
+
     int r, c;
     for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
       r = _vSortedGrid.cells[j].row;
@@ -744,7 +811,7 @@ public:
   grid *getProotzoneL3() const {
     return _ProotzoneL3;
   }
-	
+
   grid *getParamWc() const {
     return _paramWc;
   }
@@ -771,11 +838,23 @@ public:
   grid *getSoilMoistR3() const {
     return _theta_rL3;
   }
-  grid *getPsiAE() const {
-    return _psi_ae;
+  grid *getPsiAEL1() const {
+    return _psi_aeL1;
   }
-  grid *getBClambda() const {
-    return _BClambda;
+  grid *getPsiAEL2() const {
+    return _psi_aeL2;
+  }
+  grid *getPsiAEL3() const {
+    return _psi_aeL3;
+  }
+  grid *getBClambdaL1() const {
+    return _BClambdaL1;
+  }
+  grid *getBClambdaL2() const {
+    return _BClambdaL2;
+  }
+  grid *getBClambdaL3() const {
+    return _BClambdaL3;
   }
 
   grid *getFieldCapacityL1() const {
@@ -802,6 +881,21 @@ public:
   grid *getWaterTableDepth_p() const {
     return _WaterTableDepth_p;
   }
+  grid *getWaterTableDepth_L1() const {
+    return _WaterTableDepth_L1;
+  }
+  grid *getWaterTableDepth_L2() const {
+    return _WaterTableDepth_L2;
+  }
+  grid *getWaterTableDepth_L3() const {
+    return _WaterTableDepth_L3;
+  }
+  /* grid *getWaterTableDepth_int() const { */
+  /*   return _WaterTableDepth_int; */
+  /* } */
+  /* grid *getWaterTableDepth2_int() const { */
+  /*   return _WaterTableDepth2_int; */
+  /* } */
 
   grid *getGrndWater() const {
     return _GrndWater;
@@ -825,7 +919,7 @@ public:
   grid *getFluxLeakage() const{
     return _Leakage;
   }
-  
+
   // Internal fluxes
   grid *getFluxThroughfall() const {
     return _FluxThroughfall;
@@ -854,8 +948,14 @@ public:
   grid *getFluxL3toL2() const {
     return _FluxL3toL2;
   }
-  grid *getFluxLattoGW() const {
-    return _FluxLattoGW;
+  grid *getFluxLattoGW1() const {
+    return _FluxLattoGW1;
+  }
+  grid *getFluxLattoGW2() const {
+    return _FluxLattoGW2;
+  }
+  grid *getFluxLattoGW3() const {
+    return _FluxLattoGW3;
   }
   grid *getFluxLattoSrf() const {
     return _FluxLattoSrf;
@@ -863,8 +963,14 @@ public:
   grid *getFluxLattoChn() const {
     return _FluxLattoChn;
   }
-  grid *getFluxGWtoLat() const {
-    return _FluxGWtoLat;
+  grid *getFluxGW1toLat() const {
+    return _FluxGW1toLat;
+  }
+  grid *getFluxGW2toLat() const {
+    return _FluxGW2toLat;
+  }
+  grid *getFluxGW3toLat() const {
+    return _FluxGW3toLat;
   }
   grid *getFluxChntoLat() const {
     return _FluxChntoLat;
@@ -872,8 +978,14 @@ public:
   grid *getFluxSrftoLat() const {
     return _FluxSrftoLat;
   }
-  grid *getFluxGWtoChn() const {
-    return _FluxGWtoChn;
+  grid *getFluxGW1toChn() const {
+    return _FluxGW1toChn;
+  }
+  grid *getFluxGW2toChn() const {
+    return _FluxGW2toChn;
+  }
+  grid *getFluxGW3toChn() const {
+    return _FluxGW3toChn;
   }
   grid *getFluxSrftoChn() const {
     return _FluxSrftoChn;
@@ -913,8 +1025,14 @@ public:
   grid *getAccL3toL2() const {
     return _AccL3toL2;
   }
-  grid *getAccLattoGW() const {
-    return _AccLattoGW;
+  grid *getAccLattoGW1() const {
+    return _AccLattoGW1;
+  }
+  grid *getAccLattoGW2() const {
+    return _AccLattoGW2;
+  }
+  grid *getAccLattoGW3() const {
+    return _AccLattoGW3;
   }
   grid *getAccLattoSrf() const {
     return _AccLattoSrf;
@@ -925,14 +1043,26 @@ public:
   grid *getAccSrftoLat() const {
     return _AccSrftoLat;
   }
-  grid *getAccGWtoLat() const {
-    return _AccGWtoLat;
+  grid *getAccGW1toLat() const {
+    return _AccGW1toLat;
+  }
+  grid *getAccGW2toLat() const {
+    return _AccGW2toLat;
+  }
+  grid *getAccGW3toLat() const {
+    return _AccGW3toLat;
   }
   grid *getAccChntoLat() const {
     return _AccChntoLat;
   }
-  grid *getAccGWtoChn() const {
-    return _AccGWtoChn;
+  grid *getAccGW1toChn() const {
+    return _AccGW1toChn;
+  }
+  grid *getAccGW2toChn() const {
+    return _AccGW2toChn;
+  }
+  grid *getAccGW3toChn() const {
+    return _AccGW3toChn;
   }
   grid *getAccSrftoChn() const {
     return _AccSrftoChn;
@@ -969,12 +1099,60 @@ public:
   grid *getNPP_all() const {
     return _NPP_all;
   }
+  grid *getRootMass_all() const {
+    return _RootMass_all;
+  }
+  grid *getStemMass_all() const {
+    return _StemMass_all;
+  }
+  grid *getLeafMass_all() const {
+    return _LeafMass_all;
+  }
+  grid *getRootAlloc_all() const {
+    return _RootAlloc_all;
+  }
+  grid *getStemAlloc_all() const {
+    return _StemAlloc_all;
+  }
+  grid *getLeafAlloc_all() const {
+    return _LeafAlloc_all;
+  }
+  grid *getRootDecay_all() const {
+    return _RootDecay_all;
+  }
+  grid *getLeafFall_all() const {
+    return _LeafFall_all;
+  }
   // Setters
   void setGPP_all(UINT4 row, UINT4 col, REAL8 value) {
     _GPP_all->matrix[row][col] = value;
   }
   void setNPP_all(UINT4 row, UINT4 col, REAL8 value) {
     _NPP_all->matrix[row][col] = value;
+  }
+  void setRootAlloc_all(UINT4 row, UINT4 col, REAL8 value) {
+    _RootAlloc_all->matrix[row][col] = value;
+  }
+  void setStemAlloc_all(UINT4 row, UINT4 col, REAL8 value) {
+    _StemAlloc_all->matrix[row][col] = value;
+  }
+  void setLeafAlloc_all(UINT4 row, UINT4 col, REAL8 value) {
+    _LeafAlloc_all->matrix[row][col] = value;
+  }
+  void setRootMass_all(UINT4 row, UINT4 col, REAL8 value) {
+    _RootMass_all->matrix[row][col] = value;
+  }
+  void setStemMass_all(UINT4 row, UINT4 col, REAL8 value) {
+    _StemMass_all->matrix[row][col] = value;
+  }
+  void setLeafMass_all(UINT4 row, UINT4 col, REAL8 value) {
+    _LeafMass_all->matrix[row][col] = value;
+  }
+  void setRootDecay_all(UINT4 row, UINT4 col, REAL8 value) {
+    _RootDecay_all->matrix[row][col] = value;
+  }
+  void setLeafFall_all(UINT4 row, UINT4 col, REAL8 value) {
+    _LeafFall_all->matrix[row][col] = value;
   }
   // Addition tracking
   // ---------------------------------
@@ -1019,6 +1197,10 @@ public:
 
   grid *getRootMass(UINT4 n) const;
 
+  grid *getStemMass(UINT4 n) const;
+
+  grid *getLeafMass(UINT4 n) const;
+
   grid *getCanopyTemp(UINT4 n) const;
 
   grid *getCanopyNetRad(UINT4 n) const;
@@ -1047,33 +1229,16 @@ public:
   // Addition tracking
   // ---------------------------------
   // -- Getters of fTracking getters
+  grid *getcanopyTracers(UINT4 n, UINT4 k) const;
+  grid *getevapSTracers(UINT4 n, UINT4 k) const;
+  grid *getevapITracers(UINT4 n, UINT4 k) const ;
+  grid *getevapTTracers(UINT4 n, UINT4 k) const ;
 
-  // 2H
-  grid *getd2Hcanopy(UINT4 n) const ;
-  grid *getd2HevapI(UINT4 n) const ;
-  grid *getd2HevapT(UINT4 n) const ;
-  grid *getd2HevapS(UINT4 n) const ;
-
-  // 18O
-  grid *getd18Ocanopy(UINT4 n) const ;
-  grid *getd18OevapI(UINT4 n) const ;
-  grid *getd18OevapT(UINT4 n) const ;
-  grid *getd18OevapS(UINT4 n) const ;
-
-  // Cl-
-  grid *getcClcanopy(UINT4 n) const ;
-
-  // Age
-  grid *getAgecanopy(UINT4 n) const ;
-  grid *getAgeevapI(UINT4 n) const ;
-  grid *getAgeevapT(UINT4 n) const ;
-  grid *getAgeevapS(UINT4 n) const ;
-  
   //setters
-  void setAgecanopy(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
-  void setAgeevapS(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
-  void setAgeevapI(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
-  void setAgeevapT(UINT4 n, UINT4 r, UINT4 c, REAL8 value) const;
+  void setcanopyTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
+  void setevapSTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
+  void setevapITracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
+  void setevapTTracers(UINT4 n, UINT4 k, UINT4 r, UINT4 c, REAL8 value) const;
 };
 
 #endif /* BASIN_H_ */

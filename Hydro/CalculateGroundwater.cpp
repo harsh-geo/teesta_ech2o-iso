@@ -57,7 +57,8 @@ int Basin::CalculateGrndWaterVol() {
     theta2 = _soilmoist2->matrix[r][c];
     theta3 = _soilmoist3->matrix[r][c];
 
-    _GrndWater->matrix[r][c] = \
+
+    _GrndWater->matrix[r][c] =	\
       std::max<double>(0, theta1 - fc1)* d1 +
       std::max<double>(0, theta2 - fc2)* d2 +
       std::max<double>(0, theta3 - fc3)* d3 ;
@@ -133,22 +134,22 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
         _WaterTableDepth->matrix[r][c] = std::min<double>(d, d - hGW);
 
 	// Depth to water table including perched aquifers (top-down)
-	      if(_soilmoist1->matrix[r][c] - fc1 > RNDOFFERR) {
-	           // (Perched) water table within L1
+	if(_soilmoist1->matrix[r][c] - fc1 > RNDOFFERR) {
+	  // (Perched) water table within L1
 	  _WaterTableDepth_p->matrix[r][c] =
-	           d1*std::min<double>(1.0,(eta1-_soilmoist1->matrix[r][c])/(eta1-fc1));
-	       }
-	         else if(_soilmoist2->matrix[r][c] - fc2 > RNDOFFERR) {
-	            // (Perched)   water table within L2
+	    d1*std::min<double>(1.0,(eta1-_soilmoist1->matrix[r][c])/(eta1-fc1));
+	}
+	else if(_soilmoist2->matrix[r][c] - fc2 > RNDOFFERR) {
+	  // (Perched)   water table within L2
 	  _WaterTableDepth_p->matrix[r][c] =
-	              d1 + d2*std::min<double>(1.0,
-				              (eta2 - _soilmoist2->matrix[r][c])/(eta2 -fc2));
-	         } else if(_soilmoist3->matrix[r][c] - fc3 > RNDOFFERR) {
+	    d1 + d2*std::min<double>(1.0,
+				     (eta2 - _soilmoist2->matrix[r][c])/(eta2 -fc2));
+	} else if(_soilmoist3->matrix[r][c] - fc3 > RNDOFFERR) {
 	  _WaterTableDepth_p->matrix[r][c] =
-	             d1+d2+ (d-d1-d2)*std::min<double>(1.0,
-					            (eta3-_soilmoist3->matrix[r][c])/
+	    d1+d2+ (d-d1-d2)*std::min<double>(1.0,
+					      (eta3-_soilmoist3->matrix[r][c])/
 					                 (eta3 - fc3));
-	         } else
+	} else
 	  _WaterTableDepth_p->matrix[r][c] = d;
       }
 
@@ -157,7 +158,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
       // iteratively goes from bottom (n bins) until reaching GW volume
       else{
 
-	fact = 1 - powl(_psi_ae->matrix[r][c]/3.36,1/_BClambda->matrix[r][c]);
+	fact = 1 - powl(_psi_aeL1->matrix[r][c]/3.36,1/_BClambdaL1->matrix[r][c]);
 	phi0 = _porosity0->matrix[r][c];
 	kphi = _kporos->matrix[r][c];
 	H_old = 0.0;  //  iterative WTD
@@ -189,6 +190,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
 	}
 	else if(_soilmoist2->matrix[r][c] - fc2 > RNDOFFERR) {
 	  // Wate table within L2
+	  fact = 1 - powl(_psi_aeL2->matrix[r][c]/3.36,1/_BClambdaL2->matrix[r][c]);
 	  th_r = _theta_rL2->matrix[r][c];
 	  theta = _soilmoist2->matrix[r][c];
 	  hGW = d2 * std::max<double>(0.0,theta - fc2) ; // saturated "volume"
@@ -212,6 +214,7 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
 	}
 	else if (_soilmoist3->matrix[r][c] - fc3 > RNDOFFERR) {
 	  // Water table within L3
+	  fact = 1 - powl(_psi_aeL3->matrix[r][c]/3.36,1/_BClambdaL3->matrix[r][c]);
 	  th_r = _theta_rL3->matrix[r][c];
 	  theta = _soilmoist3->matrix[r][c];
 	  hGW = (d -d1 - d2)*(theta - fc3) ; // saturated "volume"
@@ -250,6 +253,141 @@ int Basin::CalculateWaterTableDepth(Control &ctrl) {
       } // End porosity cases
 
     } // end cases where there is non-zero
+
+  } // end loop on pixels
+
+  return EXIT_SUCCESS;
+
+} // end pragma
+
+int Basin::CalculateWaterTableDepth_layer(Control &ctrl, int layer) {
+
+  // Works from top to bottom, so that WTD may reflect perched, transient
+  // water table
+
+  int r, c, i;
+  double theta, eta, fc, psi_ae, BClambda ;
+  double d, z_top, wtd ;
+  double nstep, step, H, H_old, hGW, phi_z, thr_z;
+  double factL;
+  double th_r, phi0, kphi;
+
+#pragma omp parallel for					\
+  default(none) private(r, c, i, fc, theta, eta, psi_ae, BClambda, \
+			d, z_top, wtd,					\
+			nstep,step, H, H_old, hGW,			\
+			factL, phi_z, thr_z, th_r, phi0, kphi)	\
+  shared(ctrl, layer, std::cout)
+
+  for (unsigned int j = 0; j < _vSortedGrid.cells.size(); j++) {
+
+    r = _vSortedGrid.cells[j].row;
+    c = _vSortedGrid.cells[j].col;
+    switch(layer)
+      {
+      case 1:
+	fc = _fieldcapL1->matrix[r][c];
+	eta = _porosityL1->matrix[r][c];
+	z_top = 0 ;
+	d = _depth_layer1->matrix[r][c];
+	theta = _soilmoist1->matrix[r][c];
+	break;
+      case 2:
+	fc = _fieldcapL2->matrix[r][c];
+	eta = _porosityL2->matrix[r][c];
+	z_top = _depth_layer1->matrix[r][c];
+	d = _depth_layer2->matrix[r][c];
+	theta = _soilmoist2->matrix[r][c] ;
+	break;
+      case 3:
+	fc = _fieldcapL3->matrix[r][c];
+	eta = _porosityL3->matrix[r][c];
+	z_top = _depth_layer1->matrix[r][c] + _depth_layer2->matrix[r][c];
+	d = _soildepth->matrix[r][c] - z_top;
+	theta = _soilmoist3->matrix[r][c] ;
+	break;
+      default:
+	cout << "Wrong layer value for WTD calculation!! Things might break" << endl;
+	break;
+      }
+
+    // If the profile is entirely saturated,
+    // then the water table intersects the surface
+    if(eta - theta < RNDOFFERR) {
+      wtd = z_top ;
+    }
+
+    else{
+
+      if(ctrl.toggle_Poros!=1) {
+        // Constant or layer-prescribed porosity
+        // use linear assumptions (poros constant across the layer)
+
+        // Equivalent water height in each layers, summed
+        hGW = d*(std::max<double>(theta, fc)-fc)/(eta-fc);
+
+        // Equivalent depth
+	wtd = z_top+std::min<double>(d, d - hGW);
+      }
+      
+      // Exponential porosity profile case:
+      // Calculate taking into account the variable porosity along depth
+      // iteratively goes from bottom (n bins) until reaching GW volume
+      else{
+	
+	if(layer == 1){
+	  psi_ae = _psi_aeL1->matrix[r][c] ;
+	  BClambda = _BClambdaL1->matrix[r][c];
+	}
+	if(layer == 2){
+	  psi_ae = _psi_aeL2->matrix[r][c] ;
+	  BClambda = _BClambdaL2->matrix[r][c];
+	}
+	if(layer == 3){
+	  psi_ae = _psi_aeL3->matrix[r][c] ;
+	  BClambda = _BClambdaL3->matrix[r][c];
+	}
+    
+	factL = 1 - powl(psi_ae/3.36,1/BClambda);
+	phi0 = _porosity0->matrix[r][c];
+	kphi = _kporos->matrix[r][c];
+	H_old = 0.0;  //  iterative WTD
+	H = 0.0;  // iterative WTD
+	i = 0;
+	
+	if(theta - fc > RNDOFFERR) {
+	  hGW = d * std::max<double>(0.0,theta - fc) ; // saturated "volume"
+	  // step min: 5mm, max step numbers: 1000
+	  nstep = std::min<double>(1000, std::ceil(d/0.005));
+	  step = d / nstep;  // bins height
+	  do {
+	    H_old = H ;
+	    phi_z = phi0*expl(-(d+z_top-(i+0.5)*step)/kphi);
+	    thr_z = std::min<double>(th_r , phi_z / 4);
+	    H += step * factL*(phi_z-thr_z);
+	    i += 1;
+	  } while ( H <= hGW and i <= 1000) ;
+	  // Interpolate between current and previous bins' depths
+	  if(i == 1) // close to bottom
+	    wtd = std::min<double>(d+z_top, d+z_top - step*0.5*hGW/H);
+	  else
+	    wtd = std::min<double>(d+z_top, d+z_top - step*(i-0.5-(H - hGW)/(H - H_old)));
+	}
+	
+	else
+	  wtd = d+z_top ;
+
+      } // End porosity cases
+
+    } // end cases where there is non-zero
+    
+    if(layer == 1)
+      _WaterTableDepth_L1->matrix[r][c] = wtd ;
+    if(layer == 2)
+      _WaterTableDepth_L2->matrix[r][c] = wtd ; 
+    if(layer == 3)
+      _WaterTableDepth_L3->matrix[r][c] = wtd ; 
+   
 
   } // end loop on pixels
 

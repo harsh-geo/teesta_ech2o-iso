@@ -31,7 +31,7 @@
 #include "Basin.h"
 
 void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
-			     double &theta2, double &theta3, double &pond, double &gw,
+			     double &theta2, double &theta3, double &pond, double &gw1, double &gw2, double &gw3,
 			     double dt, int r, int c, int step) //time step
 {
 
@@ -41,14 +41,16 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
   double ef_poros3 = _porosityL3->matrix[r][c];
   double theta_r1 = _theta_rL1->matrix[r][c];
 
-  double KvKh = _KvKs->matrix[r][c];
+  double KvKh = _KvKsL1->matrix[r][c];
   double Ks1 = _KsatL1->matrix[r][c] * KvKh;
-  double psi = _psi_ae->matrix[r][c];
+  double psi = _psi_aeL1->matrix[r][c];
 
   double DT = dt; //secs
   double tp = 0; //ponding time in secs
   int k = 0;
 
+  double fc1 = _fieldcapL1->matrix[r][c];
+  double fc2 = _fieldcapL2->matrix[r][c];
   double fc3 = _fieldcapL3->matrix[r][c];
 
   if(ctrl.sw_trck){
@@ -112,6 +114,7 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
       theta3 = ef_poros3;
     }
 
+
     // Internal fluxes
     if(inp*DT - exc3 > RNDOFFERR){
       _FluxInfilt->matrix[r][c] += inp - exc3/DT ;
@@ -129,13 +132,21 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
 	_FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT;
     }
 
+    // Increment reacharge only if called from GWrouting.cpp,
+    // otherwise recharge is calculated in SoilWaterRedistribution.cpp
     if(step == 1){
-      _FluxRecharge->matrix[r][c] +=					\
-	std::max<double>(0, max<double>(0,(theta3 - fc3) * d3) - gw)/DT;
-      gw = max<double>(0,(theta3 - fc3) * d3);
+      _FluxRecharge->matrix[r][c] += \
+	(std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
+	 std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
+	 std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3))/DT;
+
+      gw1 = max<double>(0,(theta  - fc1) * d1);
+      gw2 = max<double>(0,(theta2 - fc2) * d2);
+      gw3 = max<double>(0,(theta3 - fc3) * d3);
     }
 
-    return;
+
+			return;
 
   } else if (inp > Ks1) {
     i = min<double>(inp, f);
@@ -218,8 +229,13 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
   // otherwise recharge is calculated in SoilWaterRedistribution.cpp
   if(step == 1){
     _FluxRecharge->matrix[r][c] += \
-      max<double>(0, max<double>(0,(theta3 - fc3) * d3) - gw)/DT;
-    gw = max<double>(0,(theta3 - fc3) * d3);
+      (std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
+       std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
+       std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3))/DT;
+
+    gw1 = max<double>(0,(theta - fc1) * d1);
+    gw2 = max<double>(0,(theta2 - fc2) * d2);
+    gw3 = max<double>(0,(theta3 - fc3) * d3);
   }
 
   //	if(theta > fc){

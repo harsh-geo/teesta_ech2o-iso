@@ -41,6 +41,7 @@ int Report::RenameFile(string oldname){
 	if(errno != 0 && errno != 2)
 	{
 		cout << "error: " << errno << " for file " << oldname << endl ;
+
 		perror("error");
 		throw (EXIT_FAILURE);
 	}
