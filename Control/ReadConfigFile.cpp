@@ -165,7 +165,6 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
         Config.readInto(fn_BClambdaL2, "Brooks_Corey_lambda_Layer2");
         Config.readInto(fn_BClambdaL3, "Brooks_Corey_lambda_Layer3");
     }
-
     Config.readInto(fn_paramWc, "Veget_water_use_param1");
     Config.readInto(fn_paramWp, "Veget_water_use_param2");
     Config.readInto(fn_snowCf, "Snow_Melt_Coeff");

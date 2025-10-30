@@ -54,7 +54,6 @@ struct Control{
   float current_t_step; //current time step (seconds)
   unsigned int current_ts_count; //current count of time step
 
-
   /*Control switches*/
   // Maps to be read are ASCII (grass) or PCRASTER (csf)
   string MapType;
@@ -606,6 +605,7 @@ struct Control{
   bool Rep_Frac_MW12;
 
   vector<bool> Rep_Trc_precip;
+  vector<bool> Rep_Trc_irrig;
   vector<bool> Rep_Trc_air;
   vector<bool> Rep_Trc_canopy;
   vector<bool> Rep_Trc_canopy_sum;
@@ -644,6 +644,7 @@ struct Control{
   bool RepTs_Frac_MW12;
 
   vector<bool> RepTs_Trc_precip;
+  vector<bool> RepTs_Trc_irrig;
   vector<bool> RepTs_Trc_air;
   vector<bool> RepTs_Trc_canopy;
   vector<bool> RepTs_Trc_canopy_sum;

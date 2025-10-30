@@ -65,7 +65,6 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
   double MW1toTB2 = 0;
   double MW1toMW2 = 0;
 
-
 	if(ctrl.sw_TPD){
     //theta_r = bsn.getSoilMoistR()->matrix[r][c];
     theta_MW1 = bsn.getMoistureMW1()->matrix[r][c];
@@ -193,7 +192,6 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 
 				}
 
-
 				// Layer 2
 				if (L1toL2 > RNDOFFERR)
 					_tracers[k]._soilL2->matrix[r][c] = \
@@ -214,6 +212,7 @@ void Tracking::MixingV_down(Basin &bsn, Control &ctrl,
 							InputMix(std::max<double>(0.0,bsn.getFluxRecharge()->matrix[r][c]*ctrl.dt - L2toL3),
 			 				_tracers[k]._recharge->matrix[r][c], L2toL3, _tracers[k]._soilL2->matrix[r][c]);
 				}
+
 
 			} else {
 

@@ -68,6 +68,8 @@ int CreateWorld(char* argv[]){
   ofSummary << "Precip\t";
   ofSummary << "TFall\t";
   ofSummary << "Intrcp\t";
+  if(oControl->sw_irrig)
+    ofSummary << "Irrig\t";
   ofSummary << "Snpack\t";
   ofSummary << "Snmelt\t";
   ofSummary << "Surface\t";
@@ -156,6 +158,8 @@ int CreateWorld(char* argv[]){
       // Headers for Basin*Summary
       *ofTrcSummary[k] << "Precip\t";
       *ofTrcSummary[k] << "Intrcp\t";
+      if(oControl->sw_irrig)
+        *ofTrcSummary[k] << "Irrig\t";
       *ofTrcSummary[k] << "Snpack\t";
       *ofTrcSummary[k] << "Snmelt\t";
       *ofTrcSummary[k] << "Surface\t";

@@ -22,223 +22,224 @@
 *    Marco Maneta, Sylvain Kuppel
 *******************************************************************************/
 /*
-* Infilt_GreenAmpt.cpp
-*
-*  Created on: Oct 12, 2009
-*      Author: Marco Maneta
-*/
+ * Infilt_GreenAmpt.cpp
+ *
+ *  Created on: Oct 12, 2009
+ *      Author: Marco Maneta
+ */
 
 #include "Basin.h"
 
 void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
-	double &theta2, double &theta3, double &pond, double &gw1, double &gw2, double &gw3,
-	double dt, int r, int c, int step) //time step
-	{
+			     double &theta2, double &theta3, double &pond, double &gw1, double &gw2, double &gw3,
+			     double dt, int r, int c, int step) //time step
+{
 
-		double fF, dfF = 0;
-		double ef_poros1 = _porosityL1->matrix[r][c];
-		double ef_poros2 = _porosityL2->matrix[r][c];
-		double ef_poros3 = _porosityL3->matrix[r][c];
-		double theta_r1 = _theta_rL1->matrix[r][c];
+  double fF, dfF = 0;
+  double ef_poros1 = _porosityL1->matrix[r][c];
+  double ef_poros2 = _porosityL2->matrix[r][c];
+  double ef_poros3 = _porosityL3->matrix[r][c];
+  double theta_r1 = _theta_rL1->matrix[r][c];
 
-		double KvKh = _KvKsL1->matrix[r][c];
-		double Ks1 = _KsatL1->matrix[r][c] * KvKh;
-		double psi = _psi_aeL1->matrix[r][c];
+  double KvKh = _KvKsL1->matrix[r][c];
+  double Ks1 = _KsatL1->matrix[r][c] * KvKh;
+  double psi = _psi_aeL1->matrix[r][c];
 
-		double DT = dt; //secs
-		double tp = 0; //ponding time in secs
-		int k = 0;
+  double DT = dt; //secs
+  double tp = 0; //ponding time in secs
+  int k = 0;
 
-		double fc1 = _fieldcapL1->matrix[r][c];
-		double fc2 = _fieldcapL2->matrix[r][c];
-		double fc3 = _fieldcapL3->matrix[r][c];
+  double fc1 = _fieldcapL1->matrix[r][c];
+  double fc2 = _fieldcapL2->matrix[r][c];
+  double fc3 = _fieldcapL3->matrix[r][c];
 
-		if(ctrl.sw_trck){
-			_FluxL1toL2->matrix[r][c] = 0;
-			_FluxL2toL3->matrix[r][c] = 0;
-		}
+  if(ctrl.sw_trck){
+    _FluxL1toL2->matrix[r][c] = 0;
+    _FluxL2toL3->matrix[r][c] = 0;
+  }
 
-		double inp = pond / dt; //inp is potential water input in ms-1
+  double inp = pond / dt; //inp is potential water input in ms-1
 
-		if (inp < RNDOFFERR){
-			if (ctrl.sw_trck)
-			_FluxSrftoL1->matrix[r][c] = 0;
+  if (inp < RNDOFFERR){
+    if (ctrl.sw_trck)
+      _FluxSrftoL1->matrix[r][c] = 0;
+    return;
+  }
+
+  double S = (theta - theta_r1) / (ef_poros1 - theta_r1);
+  double dtheta = (1 - S) * ef_poros1;
+
+  if (dtheta < RNDOFFERR) { //if there is no room for more water
+    if(ctrl.sw_trck)
+      _FluxSrftoL1->matrix[r][c] = 0;
+    f = 0;
+    return;
+  }
+
+  double d1 = _depth_layer1->matrix[r][c]; //_soildepth->matrix[r][c];
+  double d2 = _depth_layer2->matrix[r][c];
+  double d3 = this->_soildepth->matrix[r][c] - d1 - d2;
+
+  double F1, Fp;
+  double psidtheta = fabs(psi) * dtheta;
+
+  double deltaF = 0;
+  double i = 0;
+
+  double exc1 = 0;
+  double exc2 = 0;
+  double exc3 = 0;
+
+  F = theta * d1; // / ef_poros;
+  f = Ks1 * ((psidtheta / F) + 1); //infiltration capacity at time t
+
+  if (inp <= Ks1) {
+    F += inp * DT;
+    theta = F / d1; //* ef_poros / d1; //cf. line 27 of this file
+    pond = 0;
+
+    if (theta > ef_poros1) {
+      exc1 = (theta - ef_poros1) * d1;
+      theta2 += exc1 / d2 ;
+      theta = ef_poros1;
+    }
+    if (theta2 > ef_poros2) {
+      exc2 = (theta2 - ef_poros2) * d2;
+      theta3 += exc2 / d3;
+      theta2 = ef_poros2;
+    }
+    if (theta3 > ef_poros3) {
+      exc3 = (theta3 - ef_poros3) * d3;
+      pond += exc3;
+      theta3 = ef_poros3;
+    }
+
+
+    // Internal fluxes
+    if(inp*DT - exc3 > RNDOFFERR){
+      _FluxInfilt->matrix[r][c] += inp - exc3/DT ;
+      if(ctrl.sw_trck) // For tracking
+	_FluxSrftoL1->matrix[r][c] = inp - exc3/DT ;
+    }
+    if(exc1 - exc3 > RNDOFFERR) {
+      _FluxPercolL2->matrix[r][c] += (exc1 - exc3)/DT;
+      if(ctrl.sw_trck) // For tracking
+	_FluxL1toL2->matrix[r][c] = (exc1 - exc3)/DT;
+    }
+    if(exc2 - exc3 > RNDOFFERR) {
+      _FluxPercolL3->matrix[r][c] += (exc2 - exc3)/DT;
+      if(ctrl.sw_trck) // For tracking
+	_FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT;
+    }
+
+    // Increment reacharge only if called from GWrouting.cpp,
+    // otherwise recharge is calculated in SoilWaterRedistribution.cpp
+    if(step == 1){
+      _FluxRecharge->matrix[r][c] += \
+	(std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
+	 std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
+	 std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3))/DT;
+
+      gw1 = max<double>(0,(theta  - fc1) * d1);
+      gw2 = max<double>(0,(theta2 - fc2) * d2);
+      gw3 = max<double>(0,(theta3 - fc3) * d3);
+    }
+
+
 			return;
-		}
 
-		double S = (theta - theta_r1) / (ef_poros1 - theta_r1);
-		double dtheta = (1 - S) * ef_poros1;
+  } else if (inp > Ks1) {
+    i = min<double>(inp, f);
+    tp = (Ks1 * psidtheta) / (i * (i - Ks1));
 
-		if (dtheta < RNDOFFERR) { //if there is no room for more water
-			if(ctrl.sw_trck)
-			_FluxSrftoL1->matrix[r][c] = 0;
-			f = 0;
-			return;
-		}
+    if (tp > DT) { //if time to ponding does not happen within the time step everything infiltrates
+      deltaF = i * DT;
+    } else {
+      //if(inp >= f) //if input intensity is larger than infiltration capacity at time 0, ponding occurs the entire time step
+      //tp = 0;
 
-		double d1 = _depth_layer1->matrix[r][c]; //_soildepth->matrix[r][c];
-		double d2 = _depth_layer2->matrix[r][c];
-		double d3 = this->_soildepth->matrix[r][c] - d1 - d2;
+      Fp = i * tp;
 
-		double F1, Fp;
-		double psidtheta = fabs(psi) * dtheta;
+      //S = (theta + (Fp / d1)  - thetar)/(ef_poros - thetar); //updates relative soil moisture with moisture infiltrated before ponding
+      //psidtheta = fabs(psi) * (1 - S) * ef_poros;//to recalculate infiltration after ponding using N-R with correct suction forces
 
-		double deltaF = 0;
-		double i = 0;
+      F1 = Ks1 * DT; //initial guess
+      k = 0;
 
-		double exc1 = 0;
-		double exc2 = 0;
-		double exc3 = 0;
+      do {
+	deltaF = F1;
+	fF = deltaF - Fp - Ks1 * (DT - tp)
+	  - psidtheta
+	  * log((psidtheta + deltaF) / (psidtheta + Fp));
+	dfF = deltaF / (psidtheta + deltaF);
+	F1 -= fF / dfF;
+	k++;
+      } while (fabs(deltaF - F1) > 0.00001 && k < MAX_ITER);
 
-		F = theta * d1; // / ef_poros;
-		f = Ks1 * ((psidtheta / F) + 1); //infiltration capacity at time t
+      if (k >= MAX_ITER)
+	cout << "WARNING: Max no iterations reached for G&A solution "
+	     << endl;
+      //deltaF += Fp;
+      //		cout << "GA case 1 or 2 ocurring " << Fp << " " << deltaF << endl;
+    }
+  }
 
-		if (inp <= Ks1) {
-			F += inp * DT;
-			theta = F / d1; //* ef_poros / d1; //cf. line 27 of this file
-			pond = 0;
+  F += deltaF;
+  f = Ks1 * ((psidtheta / F) + 1);
+  theta = F / d1;			//* ef_poros / d1; //cf. line 27 of this file
+  pond -= deltaF;
 
-			if (theta > ef_poros1) {
-				exc1 = (theta - ef_poros1) * d1;
-				theta2 += exc1 / d2 ;
-				theta = ef_poros1;
-			}
-			if (theta2 > ef_poros2) {
-				exc2 = (theta2 - ef_poros2) * d2;
-				theta3 += exc2 / d3;
-				theta2 = ef_poros2;
-			}
-			if (theta3 > ef_poros3) {
-				exc3 = (theta3 - ef_poros3) * d3;
-				pond += exc3;
-				theta3 = ef_poros3;
-			}
+  if (theta > ef_poros1) {
+    exc1 = (theta - ef_poros1) * d1;
+    theta2 += exc1 / d2;
+    theta = ef_poros1;
+  }
+  if (theta2 > ef_poros2) {
+    exc2 = (theta2 - ef_poros2) * d2;
+    theta3 += exc2 / d3;
+    theta2 = ef_poros2;
+  }
+  if (theta3 > ef_poros3) {
+    exc3 = (theta3 - ef_poros3) * d3;
+    pond += exc3;
+    theta3 = ef_poros3;
+  }
 
-			// Internal fluxes
-			if(inp*DT - exc3 > RNDOFFERR){
-				_FluxInfilt->matrix[r][c] += inp - exc3/DT ;
-				if(ctrl.sw_trck) // For tracking
-				_FluxSrftoL1->matrix[r][c] = inp - exc3/DT ;
-			}
-			if(exc1 - exc3 > RNDOFFERR) {
-				_FluxPercolL2->matrix[r][c] += (exc1 - exc3)/DT;
-				if(ctrl.sw_trck) // For tracking
-				_FluxL1toL2->matrix[r][c] = (exc1 - exc3)/DT;
-			}
-			if(exc2 - exc3 > RNDOFFERR) {
-				_FluxPercolL3->matrix[r][c] += (exc2 - exc3)/DT;
-				if(ctrl.sw_trck) // For tracking
-				_FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT;
-			}
+  if(pond < RNDOFFERR)
+    pond=0;
 
-			// Increment reacharge only if called from GWrouting.cpp,
-			// otherwise recharge is calculated in SoilWaterRedistribution.cpp
-			if(step == 1){
-				_FluxRecharge->matrix[r][c] += \
-				(std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
-				std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
-				std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3))/DT;
+  // Internal fluxes
+  if(inp*DT - exc3 > RNDOFFERR) {
+    _FluxInfilt->matrix[r][c] += (deltaF - exc3)/DT ;
+    if(ctrl.sw_trck) // For tracking
+      _FluxSrftoL1->matrix[r][c] = (deltaF - exc3)/DT ;
+  }
+  if(exc1 - exc3 > RNDOFFERR) {
+    _FluxPercolL2->matrix[r][c] += (exc1 - exc3)/DT ;
+    if(ctrl.sw_trck) // For tracking
+      _FluxL1toL2->matrix[r][c] = (exc1 - exc3)/DT ;
+  }
+  if(exc2 - exc3 > RNDOFFERR) {
+    _FluxPercolL3->matrix[r][c] += (exc2 - exc3)/DT ;
+    if(ctrl.sw_trck) // For tracking
+      _FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT ;
+  }
 
-				gw1 = max<double>(0,(theta  - fc1) * d1);
-				gw2 = max<double>(0,(theta2 - fc2) * d2);
-				gw3 = max<double>(0,(theta3 - fc3) * d3);
-			}
+  // Increment reacharge only if called from GWrouting.cpp,
+  // otherwise recharge is calculated in SoilWaterRedistribution.cpp
+  if(step == 1){
+    _FluxRecharge->matrix[r][c] += \
+      (std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
+       std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
+       std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3))/DT;
 
+    gw1 = max<double>(0,(theta - fc1) * d1);
+    gw2 = max<double>(0,(theta2 - fc2) * d2);
+    gw3 = max<double>(0,(theta3 - fc3) * d3);
+  }
 
-			return;
-
-		} else if (inp > Ks1) {
-			i = min<double>(inp, f);
-			tp = (Ks1 * psidtheta) / (i * (i - Ks1));
-
-			if (tp > DT) { //if time to ponding does not happen within the time step everything infiltrates
-				deltaF = i * DT;
-			} else {
-				//if(inp >= f) //if input intensity is larger than infiltration capacity at time 0, ponding occurs the entire time step
-				//tp = 0;
-
-				Fp = i * tp;
-
-				//S = (theta + (Fp / d1)  - thetar)/(ef_poros - thetar); //updates relative soil moisture with moisture infiltrated before ponding
-				//psidtheta = fabs(psi) * (1 - S) * ef_poros;//to recalculate infiltration after ponding using N-R with correct suction forces
-
-				F1 = Ks1 * DT; //initial guess
-				k = 0;
-
-				do {
-					deltaF = F1;
-					fF = deltaF - Fp - Ks1 * (DT - tp)
-					- psidtheta
-					* log((psidtheta + deltaF) / (psidtheta + Fp));
-					dfF = deltaF / (psidtheta + deltaF);
-					F1 -= fF / dfF;
-					k++;
-				} while (fabs(deltaF - F1) > 0.00001 && k < MAX_ITER);
-
-				if (k >= MAX_ITER)
-				cout << "WARNING: Max no iterations reached for G&A solution "
-				<< endl;
-				//deltaF += Fp;
-				//		cout << "GA case 1 or 2 ocurring " << Fp << " " << deltaF << endl;
-			}
-
-		}
-		F += deltaF;
-		f = Ks1 * ((psidtheta / F) + 1);
-		theta = F / d1;			//* ef_poros / d1; //cf. line 27 of this file
-		pond -= deltaF;
-
-		if (theta > ef_poros1) {
-			exc1 = (theta - ef_poros1) * d1;
-			theta2 += exc1 / d2;
-			theta = ef_poros1;
-		}
-		if (theta2 > ef_poros2) {
-			exc2 = (theta2 - ef_poros2) * d2;
-			theta3 += exc2 / d3;
-			theta2 = ef_poros2;
-		}
-		if (theta3 > ef_poros3) {
-			exc3 = (theta3 - ef_poros3) * d3;
-			pond += exc3;
-			theta3 = ef_poros3;
-		}
-
-		if(pond < RNDOFFERR)
-		pond=0;
-
-		// Internal fluxes
-		if(inp*DT - exc3 > RNDOFFERR) {
-			_FluxInfilt->matrix[r][c] += (deltaF - exc3)/DT ;
-			if(ctrl.sw_trck) // For tracking
-			_FluxSrftoL1->matrix[r][c] = (deltaF - exc3)/DT ;
-		}
-		if(exc1 - exc3 > RNDOFFERR) {
-			_FluxPercolL2->matrix[r][c] += (exc1 - exc3)/DT;
-			if(ctrl.sw_trck) // For tracking
-			_FluxL1toL2->matrix[r][c] = (exc1 - exc3)/DT;
-		}
-		if(exc2 - exc3 > RNDOFFERR) {
-			_FluxPercolL3->matrix[r][c] += (exc2 - exc3)/DT;
-			if(ctrl.sw_trck) // For tracking
-			_FluxL2toL3->matrix[r][c] = (exc2 - exc3)/DT ;
-		}
-
-		// Increment reacharge only if called from GWrouting.cpp,
-		// otherwise recharge is calculated in SoilWaterRedistribution.cpp
-		if(step == 1){
-			_FluxRecharge->matrix[r][c] += \
-			(std::max<double>(0,	max<double>(0,(theta -fc1)*d1)-gw1)+
-			std::max<double>(0,	max<double>(0,(theta2-fc2)*d2)-gw2)+
-			std::max<double>(0,	max<double>(0,(theta3-fc3)*d3)-gw3))/DT;
-
-			gw1 = max<double>(0,(theta - fc1) * d1);
-			gw2 = max<double>(0,(theta2 - fc2) * d2);
-			gw3 = max<double>(0,(theta3 - fc3) * d3);
-		}
-
-			//	if(theta > fc){
-			//		percolat += (theta - fc) * d1;
-			//		theta = fc;
-			//	}
-		}
+  //	if(theta > fc){
+  //		percolat += (theta - fc) * d1;
+  //		theta = fc;
+  //	}
+}

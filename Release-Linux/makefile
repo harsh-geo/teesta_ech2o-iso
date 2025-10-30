@@ -58,7 +58,8 @@ all: ech2o_iso
 ech2o_iso: $(OBJS) $(USER_OBJS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: GCC C++ Linker'
-	g++ -L"/sur/local/lib64" -L"../lib" -L"/home/skuppel/miniconda3/envs/pcraster39/lib/" -fopenmp -o "ech2o_iso" $(OBJS) $(USER_OBJS) $(LIBS)
+	#g++ -L"/sur/local/lib64" -L"../lib" -L"/home/skuppel/miniconda3/envs/pcraster39/lib/" -fopenmp -o "ech2o_iso" $(OBJS) $(USER_OBJS) $(LIBS)
+	g++ -L"../lib" -L"/usr/local/lib" -fopenmp -o "ech2o_iso" $(OBJS) $(USER_OBJS) $(LIBS)
 	@echo 'Finished building target: $@'
 	@echo ' '
 	$(MAKE) --no-print-directory post-build

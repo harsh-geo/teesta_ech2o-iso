@@ -42,7 +42,6 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
   h_eff = h - snow_in + dh ;
 
-  
   /*if(r==153 and c==127){
     cout << endl ;
     cout << _TracerList[0] << " " << _TracerList[1] << endl ;
@@ -141,7 +140,7 @@ void Tracking::MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl,
       else if(_TracerList[k] == "fMelt")
       	C_melt = 1.0 ;
       else
-	C_melt = InputMix(dh_eff, C_pack, snow_in, 0.0);
+	       C_melt = InputMix(dh_eff, C_pack, snow_in, 0.0);
 
       _tracers[k]._snowmelt->matrix[r][c] = C_melt ;
 

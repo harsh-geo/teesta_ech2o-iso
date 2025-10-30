@@ -307,60 +307,109 @@ If water isotope or chloride tracking is activated, the corresponding climate in
 
 **Table 2.** Variables and associated units of climate forcings used by |ech2o|-iso.
 
-+------------------------------+------------------------+---------------------------------------------+
-| Variable                     | Unit                   | Comment                                     |
-+==============================+========================+=============================================+
-| Precipitation                | :math:`ms^{1}`         | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Average air temperature      | :math:`^{\circ}C`      | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Maximum air temperature      | :math:`^{\circ}C`      | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Minimum air temperature      | :math:`^{\circ}C`      | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Relative Humidity            | fraction of saturation | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Wind speed                   | :math:`ms^{-1}`        | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Incoming long wave radiation | :math:`Wm^{-2}`        | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Incoming solar radiation     | :math:`Wm^{-2}`        | \-                                          |
-+------------------------------+------------------------+---------------------------------------------+
-| Deuterium content in precip  | ‰                      | | Needed only if ``Tracking = 1``  an       |
-|                              |                        | | ``water_dD = 1`` in configuration files   |
-+------------------------------+------------------------+---------------------------------------------+
-| Oxygen 18 content in precip  | ‰                      | | Needed only if ``Tracking = 1`` and       |
-|                              |                        | | ``water_d18O = 1`` in configuration files |
-+------------------------------+------------------------+---------------------------------------------+
-| Chloride content in precip   | :math:`mgL^{-1}`       | | Needed only if ``Tracking = 1`` and       |
-|                              |                        | | ``water_cCl = 1``  in configuration files |
-+------------------------------+------------------------+---------------------------------------------+
+.. list-table:: maps and binary files must be placed in ``Clim_Maps_Folder``
+   :header-rows: 1
+   :stub-columns: 0
+   :widths: 25 25 10 40
+   :align: left
 
-Two additional files in CSF PCRaster map format are necessary in
-``Clim_Maps_Folder``, one is a map with the temperature threshold (in
-:math:`^\circ C`) for rain to snow transition. This map can be constant
-or the threshold can change in space. The second file is a convenience
+   * - Variable
+     - Unit
+     - Comment
+   * - Precipitation
+     - :math:`ms^{-1}`
+     - \-
+   * - Average air temperature
+     - :math:`^{\circ}C`
+     - \-
+   * - Maximum air temperature
+     - :math:`^{\circ}C`
+     - \-
+   * - Minimum aur temperature
+     - :math:`^{\circ}C`
+     - \-
+   * - Relative air humidity
+     - :math:`kPa~kPa^{-1}`
+     - \-
+   * - Wind speed
+     - :math:`ms^{-1}`
+     - Wind speed
+   * - Incoming longwave radiation
+     - :math:`Wm^{-2}`
+     - \-
+   * - Incoming solar radiation
+     - :math:`Wm^{-2}`
+     - \-
+   * - Deuterium signature of precipitation
+     - ‰
+     - if ``Tracking = 1`` and ``water_2H = 1`` in configuration files
+   * - Oxygen 18 signature of precipitation
+     - ‰ 
+     - if ``Tracking = 1`` and ``water_18O = 1`` in configuration files
+   * - Chloride concentration of precipitation
+     - :math:`mg\ L^{-1}`
+     - if ``Tracking = 1`` and ``water_Cl = 1`` in configuration files
+   * - Irrigation
+     - :math:`ms^{-1}`
+     - if ``Irrigation_Input = 1`` in configuration files
+   * - Deuterium signature of irrigation
+     - ‰
+     - if ``Irrigation_Input = 1``, ``Tracking = 1``, ``water_2H = 1`` in configuration files
+   * - Oxygen 18 signature of irrigation
+     - ‰ 
+     - if ``Irrigation_Input = 1``, ``Tracking = 1`` and ``water_18O = 1`` in configuration files
+   * - Chloride concentration of irrigation
+     - :math:`mg\ L^{-1}`
+     - if ``Irrigation_Input = 1``, ``Tracking = 1`` and ``water_Cl = 1`` in configuration files
+   * - Deuterium signature of ambient air moisture
+     - ‰
+     - if ``Tracking = 1`` and ``water_2H = 1``, ``Signature_air_moisture = 1`` and ``water_frac = 1``in configuration files
+   * - Oxygen 18 signature of ambient air moisture
+     - ‰ 
+     - if ``Tracking = 1`` and ``water_2H = 1``, ``Signature_air_moisture = 1`` and ``water_frac = 1``in configuration files
+
+
+One additional information is necessary in ``Clim_Maps_Folder``:
+``Isohyet_map`` is a file in CSF PCRaster map format a convenience
 map of precipitation multiplication factors that permits to manipulate
 and improve the spatial distribution of precipitation even when using
 coarse climate zones. The precipitation assigned to a pixel in the
 climate zone from the corresponding *.bin* file will be multiplied by
 the factor specified in the same pixel of this map before being used in
-.
+the simulation. It can be uniformly equal to 1 if precipitation is 
+defined enoguh with climate zones (or uniform).
 
 Forest and species data
 -----------------------
 
-In this version is designed to simulate evergreen vegetation and a
-herbaceous understory. It is also designed to broad types of vegetation
-(e.g. firs, pines) with a general functional behavior instead of
+This model is designed to simulate broad types of ligneous (evergreen and deciduous)
+and herbaceous vegetation types, with a general functional behavior instead of
 simulating specific species. Multiple vegetation types can be simulated,
 the number of them is supplied in the ``Number_of_Species`` keyword of
 the configuration file.
 
 |ech2o|-iso needs two types of information to set up the ecological module:
 
-1. vegetation parameters,
+1. vegetation parameters
 2. initial condition of the state variables tracked.
+
+
+Leaf area index forcing
+-----------------------
+
+If forced vegetation foliar dynamics are activated (i.e. ``Vegetation_dynamics`` 
+set to 2 in the configuration file), then forcing files with time series of 
+leaf area index (LAI) must be provided in the ``Clim_Maps_Folder`` directory, one
+for each species up the number given by the ``Number_of_Species`` keyword.
+The format of the LAI forcing files is the same as the climate files (see above
+section), with one LAI time series per climate zone (the columns can be identical).
+The names of the LAI forcing files should shared a common prefix across species, 
+only differenciated with a suffix indicating the species number - 1, e.g.
+prefix_0.bin,...,prefix_NumSpecies-1.bin (similarly the the vegetation 
+initialization maps, see below). This prefix is given in the configuration file 
+to the keyword ``TimeSeries_LAI`` (the model adds ``_`` (species#) ``.bin``).
+In this case, the initial lai tables or maps (see below) are not needed.
+
 
 Vegetation Parameters file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -462,10 +511,10 @@ gs\_vpd\_coeff
     Exponential decay parameter controlling stomatal sensitivity to vapor pressure deficit, in :math:`Pa^{-1}`. Typical value around 0.0005
 
 gs_psi_low
-    Soil moisture suction potential beyond which stomatal conductance is zero. Typical value around 153 m of suction head.
+    Soil moisture suction potential beyond which stomatal conductance is zero (in :math:`m` of head). Typical value around 153.
 
 gs_psi_high
-    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture. Typical value around 3.36 m of suction head.
+    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture (in :math:`m` of head). Typical value around 3.36.
 
 WiltingPnt
     Soil moisture suction potential at permanent wilting point. Typical value around 153 m of suction head.
@@ -533,7 +582,8 @@ CanopyWatEffic
     Water use efficiency of the canopy, in grams of carbon assimilated per meter of transpired water, :math:`gCm^{-1}`
 
 Kroot
-    Exponential root profile coefficient, :math:`m^{-1}`
+    If dynamic uptake profile (``Uptake_Profile_opt``) not activated ( = 0), exponential root profile coefficient, :math:`m^{-1}`.
+    If dynamic uptake profile activated ( = 1), maximum root uptak depth, in :math:`m`.
 
 vegtype
     Switch that indicates if the vegetation type is coniferous trees (0), herbaceous (1) or boradleaf trees (2)

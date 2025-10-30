@@ -137,7 +137,7 @@ void Basin::CheckMaps(Control &ctrl) {
 	_BClambdaL2->matrix[r][c] = 2;
 	throw string("WARNING: Brooks and Corey lambda map in L2 is too small, switching to minimum value of 2...\n");
       }
-            // Initial check of theta_r using L2
+      // Initial check of theta_r using L2
       if (_theta_rL2->matrix[r][c] == _theta_rL2->nodata)
 	throw string("residual moisture map (L2) contains no data values inside the valid domain...\n");
       if (_theta_rL2->matrix[r][c] <= 0)
@@ -153,7 +153,7 @@ void Basin::CheckMaps(Control &ctrl) {
 	_BClambdaL3->matrix[r][c] = 2;
 	throw string("WARNING: Brooks and Corey lambda map in L3 is too small, switching to minimum value of 2...\n");
       }
-            // Initial check of theta_r using L3
+      // Initial check of theta_r using L3
       if (_theta_rL3->matrix[r][c] == _theta_rL3->nodata)
 	throw string("residual moisture map (L3) contains no data values inside the valid domain...\n");
       if (_theta_rL3->matrix[r][c] <= 0)
@@ -164,24 +164,24 @@ void Basin::CheckMaps(Control &ctrl) {
 
       // Compare theta_rL* and porosityL* (and nudge if needed, to avoid inconsistencies when
       // exponential profile or layer-specific toggle are on)
-      if (_theta_rL1->matrix[r][c] > 0.2 * _porosityL1->matrix[r][c]) {
-	string e("WARNING: Topsoil residual soil moisture is > 0.2*topsoil porosity, let's tone it down...\n") ;
-	cout << "WARNING: Topsoil residual soil moisture is > 0.2*topsoil porosity, let's tone it down...\n" << endl ;
+      if (_theta_rL1->matrix[r][c] > 0.5 * _porosityL1->matrix[r][c]) {
+	string e("WARNING: Topsoil residual soil moisture is > 0.5*topsoil porosity, let's tone it down...\n") ;
+	cout << "WARNING: Topsoil residual soil moisture is > 0.5*topsoil porosity, let's tone it down...\n" << endl ;
 	//cout << e;
-	_theta_rL1->matrix[r][c] = 0.2 * _porosityL1->matrix[r][c];
+	_theta_rL1->matrix[r][c] = 0.5 * _porosityL1->matrix[r][c];
       }
-      if (_theta_rL2->matrix[r][c] > 0.2 * _porosityL2->matrix[r][c]) {
-	string e("WARNING: Residual soil moisture in layer 2 is > 0.2*(L2's) porosity, let's tone it down...\n") ;
-	cout << "WARNING: Residual soil moisture in layer 2 is > 0.2*(L2's) porosity, let's tone it down...\n" << endl ;
+      if (_theta_rL2->matrix[r][c] > 0.5 * _porosityL2->matrix[r][c]) {
+	string e("WARNING: Residual soil moisture in layer 2 is > 0.5*(L2's) porosity, let's tone it down...\n") ;
+	cout << "WARNING: Residual soil moisture in layer 2 is > 0.5*(L2's) porosity, let's tone it down...\n" << endl ;
 	//cout << e;
-	_theta_rL2->matrix[r][c] = 0.2 * _porosityL2->matrix[r][c];
+	_theta_rL2->matrix[r][c] = 0.5 * _porosityL2->matrix[r][c];
 	//
       }
-      if (_theta_rL3->matrix[r][c] > 0.2 * _porosityL3->matrix[r][c]) {
-	string e("WARNING: Residual soil moisture in layer 3 is > 0.2*(L3's) porosity, let's tone it down...\n") ;
-	cout << "WARNING: Residual soil moisture in layer 3 is > 0.2*(L3's) porosity, let's tone it down...\n" << endl ;
+      if (_theta_rL3->matrix[r][c] > 0.5 * _porosityL3->matrix[r][c]) {
+	string e("WARNING: Residual soil moisture in layer 3 is > 0.5*(L3's) porosity, let's tone it down...\n") ;
+	cout << "WARNING: Residual soil moisture in layer 3 is > 0.5*(L3's) porosity, let's tone it down...\n" << endl ;
 	//cout << e;
-	_theta_rL3->matrix[r][c] = 0.2 * _porosityL3->matrix[r][c];
+	_theta_rL3->matrix[r][c] = 0.5 * _porosityL3->matrix[r][c];
 	//
       }
 

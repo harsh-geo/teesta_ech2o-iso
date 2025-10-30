@@ -39,6 +39,14 @@ void Budget::TotalPrecipitation_tracers(UINT4 n, const grid* map1,
   //precipitation_tracers = AccountTrckFluxes(map1, map2, atm);
 }
 
+void Budget::TotalIrrigation_tracers(UINT4 n, const grid* map1,
+  const grid* map2, const Atmosphere *atm)
+{
+  irrigation_trc[n] += AccountTrckFluxes(map1, map2, atm);
+  //precipitation_tracers = AccountTrckFluxes(map1, map2, atm);
+}
+
+
 void Budget::TotalEvaporationI_tracers(UINT4 n,
   const grid* map1, const grid* map2, const Basin *b)
 {
@@ -81,6 +89,12 @@ void Budget::InstPrecipitation_tracers(UINT4 n, const grid* map1, const grid* ma
 {
   Cprecip[n] = AccountTrckFluxes2(map1, map2, b);
 }
+
+void Budget::InstIrrigation_tracers(UINT4 n, const grid* map1, const grid* map2, const Basin *b)
+{
+  Cirrig[n] = AccountTrckFluxes2(map1, map2, b);
+}
+
 
 void Budget::InstSnowmelt_tracers(UINT4 n, const grid* map1, const grid* map2, const Basin *b)
 {

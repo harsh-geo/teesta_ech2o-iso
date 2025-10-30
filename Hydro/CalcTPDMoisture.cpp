@@ -44,7 +44,7 @@ int Basin::CalcTPDMoisture(Control &ctrl){
       r = _vSortedGrid.cells[j].row;
       c = _vSortedGrid.cells[j].col;
       
-      // Lower limit is field capacity for now (more often much higher).
+      // Higher limit is field capacity for now (more often much higher).
       // It's necessary since GW is here part of MW only.
       // It could be improved / made more flexible
       _moist_MW1->matrix[r][c] = 
@@ -55,7 +55,7 @@ int Basin::CalcTPDMoisture(Control &ctrl){
 
       _moist_MW2->matrix[r][c] = 
 	std::min<double>(_fieldcapL2->matrix[r][c],
-			 powl(_psi_aeL2->matrix[r][c] / _psi_MW->matrix[r][c], 
+			 powl(_psi_aeL1->matrix[r][c] / _psi_MW->matrix[r][c], 
 			      1/_BClambdaL2->matrix[r][c])
 			 * (_porosityL2->matrix[r][c] - _theta_rL2->matrix[r][c]) + _theta_rL2->matrix[r][c]);
       

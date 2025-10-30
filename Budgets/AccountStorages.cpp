@@ -70,6 +70,7 @@ double Budget::AccountStorages(const grid *map1, const grid *map2, const Basin *
 
     if(map1->matrix[r][c] > RNDOFFERR)
       result += (map1->matrix[r][c]*map2->matrix[r][c]*dx*dx);
+
   }
 /*  if(result == 0)
     result = sqrt(-1) ;
@@ -190,6 +191,7 @@ double Budget::AccountTrckDomain(const grid *mapCanopy, const grid *mapCCanopy,
       mapL3->matrix[r][c] ;
     }
   }
+
   result = numer / denom ;
   return result;
 

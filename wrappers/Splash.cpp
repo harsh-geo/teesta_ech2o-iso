@@ -32,34 +32,32 @@
 #include <string.h>
 
 void message(){
-	cout << "USAGE: ech2o <config.ini>" << endl;
+	cout << "USAGE: ech2o_iso <config.ini>" << endl;
 	cout << "\twhere config.ini is a valid ech2o configuration file" << endl;
-	cout << "OR: ech2o -g <output_file>" << endl;
+	cout << "OR: ech2o_iso -g <output_file>" << endl;
 	cout << "\tto write two configuration file templates:" << endl;
 	cout << "\t<output_file> + its tracking-specific counterpart." << endl;
 }
 
 void Splash(int argc, char* argv[]){
 
-  cout << " ______________________________________________________________________________|" << endl;
-  cout << "||                                                                             |" << endl;
-  cout << "  ------------                  --       --       -------------                |" << endl;
-  cout << "  888888888888                  88       88       8888888888888                |" << endl;
-  cout << "  88                            88       88       88         88                |" << endl;
-  cout << "  88            -------------   88       88       88         88                |" << endl;
-  cout << "  888888888     8888888888888   88888888888       88         88                |" << endl;
-  cout << "  888888888     88              88888888888       88         88                |" << endl;
-  cout << "  88            88              88       88 8888  88         88                |" << endl;
-  cout << "  88            88              88       88    88 88         88                |" << endl;
-  cout << "  888888888888  8888888888888   88       88   88  8888888888888  === ==== ===  |" << endl;
-  cout << "  ------------  -------------   --      -- 888    --------------- 8  88   8 8  |" << endl;
-  cout << "                                           8888888                8    88 8 8  |" << endl;
-  cout << "                                                                 *** **** ***  |" << endl;
-  cout << "|| ECOHYDROLOGICAL MODEL, isotopes and age tracking (EcH2O-iso)                |" << endl;
-  cout << "|| University of Montana (USA), University of Aberdeen (UK), and beyond...     |" << endl;
-  cout << "|| Development version                                                         |" << endl;
-  cout << "||_____________________________________________________________________________|" <<endl;
-
+  cout << " ___________________________________________________________________________|" << endl;
+  cout << "||                                                                          |" << endl;
+  cout << "  ------------                --       --      -------------                |" << endl;
+  cout << "  888888888888                88       88      8888888888888                |" << endl;
+  cout << "  88                          88       88      88         88                |" << endl;
+  cout << "  88            -----------   88       88      88         88                |" << endl;
+  cout << "  888888888     88888888888   88888888888      88         88                |" << endl;
+  cout << "  888888888     88            88888888888      88         88                |" << endl;
+  cout << "  88            88            88       88      88         88                |" << endl;
+  cout << "  88            88            88       88 8888 88         88                |" << endl;
+  cout << "  888888888888  88888888888   88       88   88 8888888888888  888 8888 888  |" << endl;
+  cout << "  ------------  -----------   --      --  88   --------------- 8  88   8 8  |" << endl;
+  cout << "                                          8888                 8    88 8 8  |" << endl;
+  cout << "                                                              888 8888 888  |" << endl;
+  cout << "|| An EcoHydrological, tracer-enabled model (EcH2O-iso)                     |" << endl;
+  cout << "|| "<< VERSION << "                                                         |" << endl;
+  cout << "||__________________________________________________________________________|" <<endl;
 
      if (argc==3 && strcmp(argv[1],"-g")==0 ){
     	GenerateConfigTemplate(argv[2]);

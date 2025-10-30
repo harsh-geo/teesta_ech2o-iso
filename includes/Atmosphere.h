@@ -204,7 +204,7 @@ class Atmosphere{
   {
     return _cClirrig;
   }
-  
+
   //setter
   void setPrecip(UINT4 row, UINT4 col, REAL8 value)
   {

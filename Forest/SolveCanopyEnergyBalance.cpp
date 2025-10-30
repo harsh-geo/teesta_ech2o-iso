@@ -1,3 +1,4 @@
+
 /*******************************************************************************
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>
@@ -41,7 +42,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 				       REAL8 &DelCanStor, REAL8 &evap_a,
 				       REAL8 &transp_a, REAL8 &transp2_a, REAL8 &transp3_a,
 				       REAL8 &LE_a, REAL8 &H_a, REAL8 &netR_a,
-				       REAL8 p, UINT4 s, UINT4 r, UINT4 c) {
+               REAL8 p, UINT4 s, UINT4 r, UINT4 c) {
 
   //some constants
   //const REAL8 grav = 9.8;
@@ -64,7 +65,6 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
   REAL8 z; //terrain height
   REAL8 gamma; //psychrometric constant
   //REAL8 f1, f2, f3; //root fractions
-  //REAL8 f1n ,f2n, f3n;  // "effective" root fraction using 95% rooting depth (rootdepth)
 
   //REAL8 lambda, lat_heat_vap ; // J.kg-1
   //REAL8 ra_t; //resistance to transpiration ra_t = ra + 1/gc
@@ -154,6 +154,7 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
 
     airTp = atm.getTemperature()->matrix[r][c];
     rho_a = AirDensity(airTp); //kgm-3
+    //lat_heat_vap = LatHeatVap(airTp); // J.kg-1
     
     z = bas.getDEM()->matrix[r][c];
     gamma = PsychrometricConst(101325, z, airTp);
@@ -199,8 +200,6 @@ UINT4 Forest::SolveCanopyEnergyBalance(Basin &bas, Atmosphere &atm, Control &ctr
     // Soil to root conductance.
     // Adapted from Rodriguez-Iturbe and Porporato (eq 6.4, page 181) for units of hydraulic head
     // ??
-
-    // int k = 0;
 
     // === System to solve the canopy-level energy balance
 

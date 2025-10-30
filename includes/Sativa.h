@@ -31,7 +31,7 @@
 #ifndef SATIVA_H_
 #define SATIVA_H_
 
-#define VERSION "V 2.0"
+#define VERSION "V 3.0"
 
 #include "Basin.h"
 #include "Atmosphere.h"

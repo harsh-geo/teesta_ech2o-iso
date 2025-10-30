@@ -95,6 +95,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   _GW3upstreamBC->reset();
   _Disch_upstreamBC->reset();
   // Infilt, Percol and Recharge
+  _FluxSnowmelt->reset();
   _FluxInfilt->reset();
   _FluxPercolL2->reset();
   _FluxPercolL3->reset();
@@ -104,9 +105,9 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
   // Tracking: initial reset of lateral output signatures
   if(ctrl.sw_trck)
-  trck.OutletVals(*this, ctrl, 0, 0, 0);
+    trck.OutletVals(*this, ctrl, 0, 0, 0);
 
-  #pragma omp parallel default(shared) \
+#pragma omp parallel default(shared)					\
   private(r, c, ra, rs, Ts, Tsold, Tdold, LAI, BeersK, Temp_can, emis_can, \
     evap, infcap, accinf, theta, theta2, theta3, ponding, fSchan, leak, \
     gw1, gw2, gw3, za, z0u, zdu, z0o, zdo, wind, treeheight,			\
@@ -116,7 +117,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
       //thre = omp_get_num_threads();
       //#pragma omp single
       //printf("\nnum threads %d: ", thre);
-      #pragma omp for nowait
+  #pragma omp for nowait
       for (unsigned int j = 0; j < _vSortedGrid.cells.size() ; j++)
       {
         r = _vSortedGrid.cells[j].row;
@@ -146,7 +147,7 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
         d2 = _depth_layer2->matrix[r][c];
         d3 = _soildepth->matrix[r][c] - d1 - d2;
 
-        //gravity water in L1-3 at time t
+	//gravity water in L1-3 at time t
         gw1 = std::max<double>(0, (theta -fc1)*d1);
         gw2 = std::max<double>(0, (theta2-fc2)*d2);
         gw3 = std::max<double>(0, (theta3-fc3)*d3);
@@ -173,7 +174,6 @@ int Basin::SolveSurfaceFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
               fSchan = _Schannel->matrix[r][c] / ponding ;
         } else
           ponding = _ponding->matrix[r][c];
-
 
         Infilt_GreenAmpt(ctrl, infcap, accinf, theta, theta2, theta3, ponding,
           gw1, gw2, gw3, dt, r, c, 0);

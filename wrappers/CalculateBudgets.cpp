@@ -34,6 +34,8 @@ int CalculateBudgets(){
 
   oBudget->TotalPrecipitation(oAtmosphere->getPrecipitation(), oAtmosphere);
   oBudget->TotalThroughfall(oBasin->getFluxThroughfall(), oBasin);
+  if(oControl->sw_irrig)
+    oBudget->TotalIrrigation(oAtmosphere->getIrrigation(), oAtmosphere);
   oBudget->TotalSnowmelt(oBasin->getFluxSnowmelt(), oBasin);
   oBudget->TotalInfiltration(oBasin->getFluxInfilt(), oBasin);
   oBudget->TotalEvaporation(oBasin->getEvaporation(), oBasin);
@@ -51,7 +53,6 @@ int CalculateBudgets(){
   oBudget->TotalGrndFlow1(oBasin->getGw1trOutput(), oBasin);
   oBudget->TotalGrndFlow2(oBasin->getGw2trOutput(), oBasin);
   oBudget->TotalGrndFlow3(oBasin->getGw3trOutput(), oBasin);
-
   oBudget->TotalStorage(oBasin->getCanopyStorage(),
 			oBasin->getSnowWaterEquiv(),
 			oBasin->getPondingWater(), // ponding always=0, might change in later versions
@@ -93,12 +94,21 @@ int CalculateBudgets(){
         if(oTracking->getTracerList()[k] == "2H"){
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd2Hprecip(), oAtmosphere);
+        if(oControl->sw_irrig)
+             oBudget->TotalIrrigation_tracers(k, oAtmosphere->getIrrigation(), 
+                oAtmosphere->getd2Hirrig(), oAtmosphere);
         } else if(oTracking->getTracerList()[k] == "18O"){
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getd18Oprecip(), oAtmosphere);
+          if(oControl->sw_irrig)
+             oBudget->TotalIrrigation_tracers(k, oAtmosphere->getIrrigation(), 
+                oAtmosphere->getd18Oirrig(), oAtmosphere);
         } else if(oTracking->getTracerList()[k] == "Cl"){
           oBudget->TotalPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                     oAtmosphere->getcClprecip(), oAtmosphere);
+          if(oControl->sw_irrig)
+             oBudget->TotalIrrigation_tracers(k, oAtmosphere->getIrrigation(), 
+                oAtmosphere->getcClirrig(), oAtmosphere);
         }
 
       oBudget->TotalEvaporationS_tracers(k, oBasin->getEvaporationS_all(), oTracking->getevapSTracers_sum(k),
@@ -130,12 +140,21 @@ int CalculateBudgets(){
       if(oTracking->getTracerList()[k] == "2H"){
         oBudget->InstPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                   oAtmosphere->getd2Hprecip(), oBasin);
+        if(oControl->sw_irrig)
+         oBudget->InstIrrigation_tracers(k, oAtmosphere->getIrrigation(), 
+                oAtmosphere->getd2Hirrig(), oBasin);
       } else if(oTracking->getTracerList()[k] == "18O"){
         oBudget->InstPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                   oAtmosphere->getd18Oprecip(), oBasin);
+        if(oControl->sw_irrig)
+         oBudget->InstIrrigation_tracers(k, oAtmosphere->getIrrigation(), 
+                oAtmosphere->getd18Oirrig(), oBasin);
       } else if(oTracking->getTracerList()[k] == "Cl"){
         oBudget->InstPrecipitation_tracers(k, oAtmosphere->getPrecipitation(),
                   oAtmosphere->getcClprecip(), oBasin);
+        if(oControl->sw_irrig)
+         oBudget->InstIrrigation_tracers(k, oAtmosphere->getIrrigation(), 
+                oAtmosphere->getcClirrig(), oBasin);
       }
 
       oBudget->InstSnowmelt_tracers(k, oBasin->getFluxSnowmelt(), oTracking->getsnowmeltTracers(k),
@@ -172,7 +191,7 @@ int CalculateBudgets(){
 			   oBasin->getGw1trOutput(), oTracking->getGw1trOutputTracers(k),
          oBasin->getGw2trOutput(), oTracking->getGw2trOutputTracers(k),
          oBasin->getGw3trOutput(), oTracking->getGw3trOutputTracers(k),
-			   oBasin);
+	   oBasin);
 
       oBudget->InstSrftoChn_tracers(k, oBasin->getFluxSrftoChn(), oTracking->getSrftoChnTracers(k), oBasin);
       oBudget->InstGW1toChn_tracers(k, oBasin->getFluxGW1toChn(), oTracking->getGW1toChnTracers(k), oBasin);
@@ -181,7 +200,6 @@ int CalculateBudgets(){
       oBudget->InstRecharge_tracers(k, oBasin->getFluxRecharge(), oTracking->getrechargeTracers(k), oBasin);
 
     }
-
 
   } // ---------------------------------------------------------------------------------------------
   // Mass balance check

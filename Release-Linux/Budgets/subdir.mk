@@ -36,7 +36,6 @@ CPP_DEPS += \
 ./Budgets/TotalStorage.d \
 ./Budgets/TotalVegetation.d
 
-
 # Each subdirectory must supply rules for building sources it contributes
 Budgets/%.o: ../Budgets/%.cpp
 	@echo 'Building file: $<'

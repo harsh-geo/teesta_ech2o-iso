@@ -31,7 +31,7 @@
 #include "Basin.h"
 
 void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
-			    double &rain, double &p, int r, int c) //time step
+			    double &rain, double &irrig, double &p, int r, int c) //time step
 {
 
   double dt = ctrl.dt;
@@ -47,16 +47,31 @@ void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
 		C_in = 0.0 ;
 
-  	if(_TracerList[k] == "2H") // Deuterium
-			C_in = atm.getd2Hprecip()->matrix[r][c] ;
-		if(_TracerList[k] == "18O") // Oxygen 18
-			C_in = atm.getd18Oprecip()->matrix[r][c] ;
-		if(_TracerList[k] == "Cl") // Chloride
-			C_in = atm.getcClprecip()->matrix[r][c] ;
+  	if(_TracerList[k] == "2H"){ // Deuterium
+      if(ctrl.sw_irrig)
+        C_in = (rain*atm.getd2Hprecip()->matrix[r][c] + \
+            irrig*atm.getd2Hirrig()->matrix[r][c])/(rain+irrig) ;
+      else
+			  C_in = atm.getd2Hprecip()->matrix[r][c] ;
+    }
+		if(_TracerList[k] == "18O") { // Oxygen 18
+		 if(ctrl.sw_irrig)
+        C_in = (rain*atm.getd18Oprecip()->matrix[r][c] + \
+            irrig*atm.getd18Oirrig()->matrix[r][c])/(rain+irrig) ;
+      else
+        C_in = atm.getd18Oprecip()->matrix[r][c] ;
+    }
+		if(_TracerList[k] == "Cl") { // Chloride
+      if(ctrl.sw_irrig)
+        C_in = (rain*atm.getcClprecip()->matrix[r][c] + \
+            irrig*atm.getcClirrig()->matrix[r][c])/(rain+irrig) ;
+      else
+        C_in = atm.getcClprecip()->matrix[r][c] ;
+    }
 
     _tracers[k]._ponding->matrix[r][c] = pond_old > RNDOFFERR ?
       	InputMix(pond_old, _tracers[k]._ponding->matrix[r][c],
-        	rain*p*dt, C_in) : C_in ;
+        	(rain+irrig)*p*dt, C_in) : C_in ;
 
 	} // end loop trcers
 

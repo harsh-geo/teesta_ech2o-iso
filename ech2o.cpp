@@ -22,14 +22,7 @@
  *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
- * sativa.cpp
- *
- *  Created on: Feb 19, 2010
- *      Author: Marco Maneta
- */
-
-/*
- * main.cpp
+ * ech2o.cpp
  *
  *  Created on: May 21, 2009
  *      Author: Marco Maneta
@@ -94,7 +87,7 @@ int main(int argc, char* argv[]) {
 	  }
 	}
 
-      }
+}
 
 	cout << "\nEnd time step " << oControl->current_ts_count;
 	cout << "\nSimulation time " << oControl->current_t_step

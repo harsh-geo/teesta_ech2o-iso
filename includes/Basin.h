@@ -168,10 +168,8 @@ class Basin {
 
   grid *_Disch_old;// streamflow out of each channel cell at the beginning of hte time step (m3 s-1)
   grid *_Disch_upstreamBC; //upstream boundary condition (m3s-1)
-
   //vector containing water output for each cell with no drainage (ldd value of 5). The vectCell structure contains the row and col
   vectCells _OvlndOutput; //of the cell with no output and the area draining to that cell m3s-1
-
   //vector containing water output for each cell with no drainage (ldd value of 5). The vectCell structure contains the row and col
   vectCells _Gw1trOutput, _Gw2trOutput, _Gw3trOutput; //of the cell with no output and the area draining to that cell m3s-1 ???
 
@@ -500,7 +498,7 @@ public:
   }
 
   grid *getPondingWater() const {
-    return _ponding;
+    return _ponding ;
   }
   grid *getChannelWater() const {
     return _Schannel;
@@ -767,7 +765,6 @@ public:
       }
       }
       }
-
     return _WaterTableDepth;
     }*/
 
@@ -790,12 +787,12 @@ public:
 	UpdateSoilWaterPotential();
 
 	return _psi;
-	}*/
+	}
 
   grid *getInfiltCap() const {
     return _infilt_cap;
-  }
-
+  }*/
+	
   //grid *getRootFrac1() const {
   //	return _rootfrac1;
   //}
@@ -900,7 +897,6 @@ public:
   /*   return _WaterTableDepth2_int; */
   /* } */
 
-
   grid *getGrndWater() const {
     return _GrndWater;
   }
@@ -952,7 +948,6 @@ public:
   grid *getFluxL3toL2() const {
     return _FluxL3toL2;
   }
-
   grid *getFluxLattoGW1() const {
     return _FluxLattoGW1;
   }

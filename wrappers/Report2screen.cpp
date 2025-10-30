@@ -36,13 +36,14 @@ int Report2Screen(){
   REAL8 dx = oBasin->getCellSize();
   REAL8 area = ncell * dx * dx;
 
-
   // ==== Splash screen --------------------------------------------------------
   // For the splash screen, using mm for flux and stores
   // makes things more obvious than m3 for visual check
 
   printf("\nPrecipitation (mm):  %.2f \t", 1000 * oBudget->precipitation / area);
   printf("Throughfall (mm): %.2f \n", 1000 * oBudget->throughfall / area);
+  if(oControl->sw_irrig)
+    printf("Irrigation (mm):  %.2f \n", 1000 * oBudget->irrigation / area);
   printf("Interception (mm): %.2f \t", 1000 * oBudget->canopy /area);
   printf("Snow storage (SWE, mm): %.2f \n", 1000 * oBudget->snowpack / area);
   printf("Surface water (mm): %.2f \t", 1000 * (oBudget->channel+oBudget->ponding) / area);
@@ -55,7 +56,7 @@ int Report2Screen(){
   printf("Evap. interception (mm): %.2f \t", 1000 * oBudget->evaporationI / area);
   printf("Transpiration (mm): %.2f \n", 1000 * oBudget->transpiration / area);
   //printf("In-domain recharge (mm): %.2f \t", 1000 * oBudget->recharge / area);
-  printf("Surface exfiltration (mm): %.2f \t", 1000 * oBudget->exfiltration / area);
+  printf("Surf. exfiltration (mm): %.2f \t", 1000 * oBudget->exfiltration / area);
   printf("Bottom drainage output (mm): %.2f \n", 1000 * oBudget->leakage /area);
   printf("Runoff to stream (mm): %.2f \t", 1000 * oBudget->srftochn / area);
   printf("GW seepage to stream (mm): %.2f \n",
@@ -98,6 +99,8 @@ int Report2Screen(){
   ofSummary << oBudget->precipitation << "\t";
   ofSummary << oBudget->throughfall << "\t";
   ofSummary << oBudget->canopy << "\t";
+  if(oControl->sw_irrig)
+    ofSummary << oBudget->irrigation << "\t";
   ofSummary << oBudget->snowpack << "\t";
   ofSummary << oBudget->snowmelt << "\t";
   ofSummary << (oBudget->channel+oBudget->ponding) << "\t";
@@ -164,6 +167,8 @@ int Report2Screen(){
 
       *ofTrcSummary[k] << oBudget->Cprecip[k] << "\t";
       *ofTrcSummary[k] << oBudget->Ccanopy[k] << "\t";
+      if(oControl->sw_irrig)
+        *ofTrcSummary[k] << oBudget->Cirrig[k] << "\t";  
       *ofTrcSummary[k] << oBudget->Csnowpack[k] << "\t";
       *ofTrcSummary[k] << oBudget->Csnowmelt[k] << "\t";
       *ofTrcSummary[k] << oBudget->Cchannel[k] << "\t";

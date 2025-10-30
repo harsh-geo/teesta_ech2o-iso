@@ -115,7 +115,10 @@ int Control::ReadConfigTrck(string confilename,
       if(AllTrc[k] == "2H" && sw_2H){
         // Precipitation input
         ConfigTrck.readInto(fn_d2H_precip, "d2H_precip");
-        // Ambient air moisture input 
+        // Irrigation input (if activated)
+	if(sw_irrig)
+	  ConfigTrck.readInto(fn_d2H_irrig, "d2H_irrig");
+	// Ambient air moisture input 
         if(sw_frac == 1)
           ConfigTrck.readInto(fn_d2H_air, "d2H_air");
         // Initial values
@@ -135,6 +138,9 @@ int Control::ReadConfigTrck(string confilename,
       if(AllTrc[k] == "18O" && sw_18O){
         // Precipitation input
         ConfigTrck.readInto(fn_d18O_precip, "d18O_precip");
+	// Irrigation input (if activated)
+	if(sw_irrig)
+	  ConfigTrck.readInto(fn_d18O_irrig, "d18O_irrig");
         // Ambient air moisture input 
         if(sw_frac == 1)
           ConfigTrck.readInto(fn_d18O_air, "d18O_air");
@@ -155,6 +161,9 @@ int Control::ReadConfigTrck(string confilename,
       if(AllTrc[k] == "Cl" && sw_Cl){
         // Precipitation input
         ConfigTrck.readInto(fn_cCl_precip, "cCl_precip");
+	// Irrigation input (if activated)
+	if(sw_irrig)
+	  ConfigTrck.readInto(fn_cCl_irrig, "cCl_irrig");
         // Initial values
         //ConfigTrck.readInto(fn_cClcanopy, "init_cCl_canopy");
         ConfigTrck.readInto(fn_cCl_snowpack, "init_cCl_snowpack");
@@ -326,8 +335,11 @@ int Control::ReadConfigTrck(string confilename,
         // ------------------ Report maps
 
         // Precip: only relevant for isotopes and Cl
-        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl")
+        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl"){
           Rep_Trc_precip.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_precip"));
+	       if(sw_irrig)
+	         Rep_Trc_irrig.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_irrig"));
+	}
         else
           Rep_Trc_precip.push_back(false);
 
@@ -427,8 +439,11 @@ int Control::ReadConfigTrck(string confilename,
         // ------------------ Report time series
 
         // Precip: only relevant for isotopes and Cl
-        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl")
+        if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl"){
           RepTs_Trc_precip.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_precip"));
+	        if(sw_irrig)
+	           RepTs_Trc_irrig.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_irrig"));
+	}
         else
           RepTs_Trc_precip.push_back(false);
 
@@ -529,6 +544,7 @@ int Control::ReadConfigTrck(string confilename,
     } // end loop on tracers
 
   } // end try
+
   catch(ConfigFile::file_not_found &fn){
     cout << "Tracking file " << fn.filename << " not found\n";
     exit(EXIT_SUCCESS);

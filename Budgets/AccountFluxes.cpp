@@ -72,6 +72,7 @@ double Budget::AccountFluxes(const grid *map, const Atmosphere *b) {
     }
 
   return result;
+
 }
 
 double Budget::AccountFluxes(const vectCells *timeseries, const Basin *b) {
@@ -161,6 +162,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Atmos
 
       if(map1->matrix[r][c] > RNDOFFERR)
         result += (map1->matrix[r][c] * map2->matrix[r][c] * dx * dx * dt);
+
     }
 
   return result;
@@ -187,6 +189,7 @@ double Budget::AccountTrckFluxes(const grid *map, const Atmosphere *a){
 
       if(map->matrix[r][c] == map->matrix[r][c])
         result += map->matrix[r][c] * dx * dx * dt * dt / 86400;
+
     }
 
   return result;
@@ -235,9 +238,42 @@ double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Basi
 
     }
   }
+
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
 
   return result;
+}
+
+// Precip isotopes
+double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Atmosphere *a) {
+
+  UINT4 zones = a->getSortedGrid().size();
+  UINT4 r, c;
+  REAL8 result = 0;
+  REAL8 numer = 0;
+  REAL8 denom = 0;
+
+#pragma omp parallel default(shared) private(r,c) \
+
+  {
+#pragma omp for reduction (+:numer, denom)
+
+  for (UINT4 i = 0; i < zones; i++)
+    for (UINT4 j = 0; j < a->getSortedGrid()[i].cells.size(); j++) {
+
+      r = a->getSortedGrid()[i].cells[j].row;
+      c = a->getSortedGrid()[i].cells[j].col;
+
+      if(map1->matrix[r][c] > RNDOFFERR){
+        numer += map1->matrix[r][c] * map2->matrix[r][c];
+        denom += map1->matrix[r][c];
+      }
+
+    }
+  }
+  result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
+
+  return result ;
 }
 
 double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells *timeseries2) {
@@ -263,6 +299,7 @@ double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells 
       }
     }
   }
+
   result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
 
   return result;
@@ -449,7 +486,6 @@ double Budget::AccountTrckOut(const grid* leakage, const grid* Cleakage,
         numer2 +=  GW3Out->cells[j].val * CGW3Out->cells[j].val;
         denom2 +=  GW3Out->cells[j].val ;
       }
-
     }
   }
 

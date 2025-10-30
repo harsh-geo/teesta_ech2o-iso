@@ -109,7 +109,7 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getSoilMoist_12(), "SWCup", oControl->current_ts_count);
   if(oControl->Rep_Soil_Water_Content_L1)
     WriteMapSeries(oBasin->getSoilMoist1(), "SWC1_", oControl->current_ts_count);
-  if(oControl->RepTs_Pore_Rel_Humidity_L1)
+  if(oControl->Rep_Pore_Rel_Humidity_L1)
     WriteMapSeries(oBasin->getPoreRelHum1(), "RHL1", oControl->current_ts_count);
   if(oControl->Rep_Soil_Water_Content_L2)
     WriteMapSeries(oBasin->getSoilMoist2(), "SWC2_", oControl->current_ts_count);
@@ -330,6 +330,21 @@ if(oControl->Rep_TranspiL3acc)
 	      nameTrc = "fM" ;
       if(nameTrc == "fGWlat")
 	      nameTrc = "fG";
+      if(nameTrc == "fGWlat1")
+        nameTrc = "fG1";
+      if(nameTrc == "fGWlat2")
+        nameTrc = "fG2";
+      if(nameTrc == "fGWlat3")
+        nameTrc = "fG3";
+      if(nameTrc == "fGWseep")
+        nameTrc = "fGs";
+      if(nameTrc == "fGWseep1")
+        nameTrc = "fGs1";
+      if(nameTrc == "fGWseep2")
+        nameTrc = "fGs2";
+      if(nameTrc == "fGWseep3")
+        nameTrc = "fGs3";
+
 
       if(oControl->Rep_Trc_precip[k]){
         if(nameTrc == "d2H")

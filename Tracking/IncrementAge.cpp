@@ -89,6 +89,7 @@ int Tracking::IncrementAge(Basin &bsn, Control &ctrl, int k){
 	_tracers[k]._snowmelt->matrix[r][c] += dt;
 	_tracers[k]._infilt->matrix[r][c] += dt;
 	_tracers[k]._recharge->matrix[r][c] += dt;
+
 	for (s = 0; s < nsp - 1; s++){
 	  bsn.setevapSTracers(s, k, r, c, bsn.getevapSTracers(s, k)->matrix[r][c] + dt);
 	  bsn.setevapITracers(s, k, r, c, bsn.getevapITracers(s, k)->matrix[r][c] + dt);

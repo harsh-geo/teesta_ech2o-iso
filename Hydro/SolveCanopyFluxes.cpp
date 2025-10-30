@@ -44,7 +44,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 snow = 0; //amount of snow reaching the ground ms-1
   REAL8 rain = 0;//amount of rain reaching the ground ms-1
   REAL8 snow_rain_thres = 0; //temperature threshold for snow rain transition, degC
-  
+
   REAL8 ra; //soil aerodynamic resistance
   
   
@@ -62,6 +62,8 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   REAL8 D = 0; // throughfall (amount of water that actually reach the ground)
   REAL8 DelCanStor = 0; //Canopy interception for one species at this time step
   REAL8 C_Intrcp = 0 ; // signature of intercepted water at this time step
+  
+  REAL8 irrig = 0 ; // irrigation (if applicable)
   
   //soil parameters
   vector<REAL8> theta_r(3), psi_ae(3), bclambda(3);
@@ -126,7 +128,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
   
 #pragma omp parallel					\
   private( s, r,c, p,  treeheight, wind, za, z0o, zdo,			\
-	   maxTp, minTp, snow, rain, snow_rain_thres, evap,		\
+	   maxTp, minTp, snow, rain, irrig, snow_rain_thres, evap,	\
 	   transp, transpL1, transpL2, transpL3,			\
 	   LE, H, netR, evap_f, transp_f, D, DelCanStor,		\
 	   theta, theta_available, ra,					\
@@ -191,6 +193,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	}
       }
       
+      // Add Irrigation (otherwise stays to 0 )-----------------------------
+      irrig = ctrl.sw_irrig ? atm.getIrrigation()->matrix[r][c] : 0.0 ;
+
       // --- LOOP ON SPECIES --------------------------------------
       for (s = 0; s < nsp; s++) {
 	
@@ -211,9 +216,9 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	transpL1 = transpL2 = transpL3 = transp = 0;
 	LE = H = 0 ;
 	netR = 0;
-	
+
 	if (s == nsp - 1) { //if this is bare ground set D to precip and skip the tree stuff
-	  
+
 	  D = atm.getPrecipitation()->matrix[r][c];
 	  
 	} else {
@@ -351,10 +356,10 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 				 getCanopyTemp(s)->matrix[r][c],
 				 atm.getTemperature()->matrix[r][c], ctrl.toggle_ra,
 				 false);
-	  
+
 	  // Canopy interception and throughfall
 	  fForest->CanopyInterception(atm, ctrl, DelCanStor, D, s, r, c);
-	  
+
 	  // Tracking: canopy storage
 	  if (ctrl.sw_trck && DelCanStor > RNDOFFERR){
 	    
@@ -400,14 +405,14 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 
 	  // Canopy evap-related update etc.
 	  _CanopyStorage->matrix[r][c] += DelCanStor * p;
-	  
+
 	  _latheat_veg->matrix[r][c] += LE * p ;
 	  _sensheat_veg->matrix[r][c] += H * p ;
 	  _netrad_veg->matrix[r][c] += netR * p ;
-	  
+
 	  if (_CanopyStorage->matrix[r][c] < RNDOFFERR)
 	    _CanopyStorage->matrix[r][c] = 0.0;
-	  
+
 	  evap_f += evap * p; //evaporation at t=t+1
 	  // ---------------------------
 
@@ -589,7 +594,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	maxTp = atm.getMaxTemperature()->matrix[r][c];
 	minTp = atm.getMinTemperature()->matrix[r][c];
 	snow_rain_thres = atm.getSnowRainTempThreshold()->matrix[r][c];
-	
+
 	if(maxTp <= snow_rain_thres){
 	  snow = D;
 	  rain = 0;
@@ -600,7 +605,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  snow = D * max<REAL8>(0.0, (snow_rain_thres - minTp) /(maxTp - minTp));
 	  rain = D - snow;
 	}
-	
+
 	// Total throughfall
 	_FluxThroughfall->matrix[r][c] += (rain+snow) * p ;
 	// Water tracking
@@ -610,20 +615,19 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  _FluxCnptoSnow->matrix[r][c] += snow * p;
 	  
 	  // Mix in surface pool from rain throughfall
-	  if(rain > RNDOFFERR)
-	    trck.MixingV_through(atm, *this, ctrl, rain, p, r, c);
+	  if(rain+irrig > RNDOFFERR)
+	    trck.MixingV_through(atm, *this, ctrl, rain, irrig, p, r, c);
 	}
-	
+
 	_snow->matrix[r][c] +=  snow * dt * p;
-	_ponding->matrix[r][c] += rain * dt * p;
-	
-      } //end loop over species
-      
+	_ponding->matrix[r][c] += (rain+irrig) * dt * p;
+
+      } //end for over species
+
       // Cumulative values of layer contribution to transpiration
       _AccTranspiL1->matrix[r][c] += _FluxTranspiL1->matrix[r][c] * dt;
       _AccTranspiL2->matrix[r][c] += _FluxTranspiL2->matrix[r][c] * dt;
       _AccTranspiL3->matrix[r][c] += _FluxTranspiL3->matrix[r][c] * dt;
-      
       // Vegetation-summed values
       _Evaporation->matrix[r][c] = evap_f + transp_f; //total evaporation for the entire cell
       _Transpiration_all->matrix[r][c]  = transp_f ;

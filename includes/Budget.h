@@ -64,6 +64,7 @@ struct Budget {
   //water inputs
   double precipitation; //m3
   double snowfall; //m3
+  double irrigation; // m3
 
   //water outputs
   double evaporation; //m3
@@ -102,6 +103,7 @@ struct Budget {
   double AccountRelArea(const grid *map, const Basin *b);
 
   void TotalPrecipitation(const grid* map, const Atmosphere *b);
+  void TotalIrrigation(const grid* map, const Atmosphere *b);
   void TotalThroughfall(const grid* map, const Basin *b);
   void TotalSnowmelt(const grid* map, const Basin *b);
   void TotalInfiltration(const grid* map, const Basin*b);
@@ -115,6 +117,7 @@ struct Budget {
   void TotalGW1toChn(const grid* map, const Basin*b);
   void TotalGW2toChn(const grid* map, const Basin*b);
   void TotalGW3toChn(const grid* map, const Basin*b);
+  void TotalGWtoChn(const grid* map, const Basin*b);
   void TotalSrftoChn(const grid* map, const Basin*b);
   void TotalOvlndFlow(const vectCells *timeseries, const Basin *b);
   void TotalGrndFlow1(const vectCells *timeseries, const Basin*b);
@@ -135,7 +138,6 @@ struct Budget {
 			const Basin *b);
   void TotalSaturationArea(const grid* map, const Basin*b);
   void TotalSnowArea(const grid* map, const Basin*b);
-
   void MassBalanceError(const Control *ctrl, const Tracking *trck);
 
   // (Living) vegetation stores and fluxes ------------------------------------
@@ -166,6 +168,7 @@ struct Budget {
   double AccountTrckFluxes2(const grid *map1, const grid *map2, const Basin *b);
   double AccountTrckFluxes(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const grid *map, const Atmosphere *b);//, const Control *ctrl);
+  double AccountTrckFluxes2(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckFluxes2(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckStorages(const grid *map1, const grid *map2, const Basin *b);
@@ -210,6 +213,7 @@ struct Budget {
 			const Basin *b);
 
   void TotalPrecipitation_tracers(UINT4 n, const grid* map1, const grid* map2, const Atmosphere *b);
+  void TotalIrrigation_tracers(UINT4 n, const grid* map1, const grid* map2, const Atmosphere *b);
   void TotalEvaporationS_tracers(UINT4 n, const grid* map1, const grid* map2, const Basin *b);
   void TotalEvaporationI_tracers(UINT4 n, const grid* map1, const grid* map2, const Basin *b);
   void TotalTranspiration_tracers(UINT4 n, const grid* map1, const grid* map2, const Basin *b);
@@ -229,6 +233,7 @@ struct Budget {
 			 const grid *GWater, const grid *Cgwater,
 			const Basin *b);//, const Control *ctrl);
   void InstPrecipitation_tracers(UINT4 n, const grid* precip, const grid* Cprecip, const Basin *b);
+  void InstIrrigation_tracers(UINT4 n, const grid* precip, const grid* Cprecip, const Basin *b);
   void InstSnowmelt_tracers(UINT4 n, const grid* snowmelt, const grid* Csnowmelt, const Basin *b);
   void InstInfiltration_tracers(UINT4 n, const grid* infilt, const grid* Cinfilt, const Basin *b);
   void InstExfiltration_tracers(UINT4 n, const grid* exfilt, const grid* Cexfilt, const Basin *b);
@@ -271,13 +276,14 @@ struct Budget {
   vector<double> soilL1_trc, soilL2_trc, soilL3_trc, grndwater_trc; //m3.'tracer-unit'
   //water inputs
   vector<double> precipitation_trc;
+  vector<double> irrigation_trc;
   //water outputs
   vector<double> evaporationS_trc, evaporationI_trc, transpiration_trc; //m3
   vector<double> leakage_trc, ovlndflow_trc;
   vector<double> gw1trflow_trc, gw2trflow_trc, gw3trflow_trc; //m3
 
   // Values specificially for BasinCSummary.txt
-  vector<double> Cprecip, Csnowmelt, Cinfilt, Cexfilt ;
+  vector<double> Cprecip, Cirrig, Csnowmelt, Cinfilt, Cexfilt ;
   vector<double> Cgw1tochn, Cgw2tochn, Cgw3tochn, Csrftochn, Crecharge;
   vector<double> Ccanopy, Csnowpack, Cponding, Cchannel;
   vector<double> CsoilL1, CsoilL2, CsoilL3, Cgrndwater;
@@ -306,6 +312,7 @@ struct Budget {
     //gravwater = 0;
     grndwater = 0;
     precipitation = 0;
+    irrigation = 0;
     snowfall = 0;
     throughfall = 0 ;
     snowmelt = 0 ;
@@ -332,7 +339,7 @@ struct Budget {
 
     //calculate initial storages
     initsnowpack = AccountStorages(b->getSnowWaterEquiv(), b);
-    initponding = AccountStorages(b->getPondingWater(), b);
+    initponding = 0 ; //AccountStorages(b->getPondingWater(), b);
     initchannel = AccountStorages(b->getChannelWater(), b);
     //initvadose = AccountStorages(b->getSoilWaterDepth(), b);
     initL1 = AccountStorages(b->getSoilWaterDepthL1(), b);
@@ -376,6 +383,7 @@ struct Budget {
       soilL3_trc.clear();
       grndwater_trc.clear();
       precipitation_trc.clear();
+      irrigation_trc.clear();
       evaporationS_trc.clear();
       evaporationI_trc.clear();
       transpiration_trc.clear();
@@ -386,6 +394,7 @@ struct Budget {
       gw3trflow_trc.clear();
       // Values for BasinCSummary.txt
       Cprecip.clear();
+      Cirrig.clear();
       Ccanopy.clear() ;
       Csnowpack.clear();
       Csnowmelt.clear();
@@ -435,6 +444,7 @@ struct Budget {
         soilL3_trc.push_back(0);
         grndwater_trc.push_back(0);
         precipitation_trc.push_back(0);
+        irrigation_trc.push_back(0);
         evaporationS_trc.push_back(0);
         evaporationI_trc.push_back(0);
         transpiration_trc.push_back(0);
@@ -445,6 +455,7 @@ struct Budget {
         gw3trflow_trc.push_back(0);
         // Values for BasinCSummary.txt
         Cprecip.push_back(0);
+        Cirrig.push_back(0);
         Ccanopy.push_back(0) ;
         Csnowpack.push_back(0);
         Csnowmelt.push_back(0);

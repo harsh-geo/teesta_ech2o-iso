@@ -158,7 +158,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Maps below this line to be contained in folder pointed by Maps_Folder" << endl;
     ofOut << "#" << endl;
 
-    ofOut << "# Site geometry : Digital Elevation Model and slope:" << endl;
+    ofOut << "# -- Site geometry" << endl << endl ;
     ofOut << "DEM = DEM.map" << endl;
     ofOut << "Slope = slope.map " << endl ;
     ofOut << "#" << endl << "# Local drainage direction" << endl << "#" << endl;
@@ -184,10 +184,10 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "Vert_Horz_Anis_ratio_Layer2 = KvKh.map " << endl ;
     ofOut << "Vert_Horz_Anis_ratio_Layer3 = KvKh.map " << endl << endl;
 
-
     ofOut << "# porosity: full profile / top-of-profile / L1 value (resp.) " << endl ;
     ofOut << "# if Porosity_profile = 0 / 1 / 2 (resp.)" << endl;
     ofOut << "Porosity = poros.map " << endl;
+    ofOut << "Residual_soil_moisture = theta_r.map " << endl;
     ofOut << "# if Porosity_profile = 1" << endl;
     ofOut << "Porosity_Profile_Coeff = kporos.map" << endl;
     ofOut << "# if Porosity_profile = 2" << endl;
@@ -199,7 +199,6 @@ void GenerateConfigTemplate(const char *fn){
 
     ofOut << "Air_entry_pressure = psi_ae.map " << endl;
     ofOut << "Brooks_Corey_lambda = BClambda.map " << endl;
-    ofOut << "Residual_soil_moisture = theta_r.map " << endl;
     ofOut << "# if pedotransfer param profile = 1" << endl;
     ofOut << "Air_entry_pressure_Layer2 = psi_ae.map" << endl;
     ofOut << "Air_entry_pressure_Layer3 = psi_ae.map" << endl;

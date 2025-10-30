@@ -237,7 +237,7 @@ Basin::Basin(Control &ctrl)
     _soilmoist_12 = new grid(*_DEM); //average volumetric soil moisture of the upper two layers
     _ponding = new grid(*_DEM);
     _Schannel = new grid(*_DEM);
-    _infilt_cap = new grid(*_DEM); //infilt cap m h-1
+    //_infilt_cap = new grid(*_DEM); //infilt cap m h-1
     _SoilWaterDepth = new grid(*_DEM); //soil moisture depth m
     _SoilWaterDepthL1 = new grid(*_DEM); //soil moisture depth L1 m
     _SoilWaterDepthL2 = new grid(*_DEM); //soil moisture depth L2 m
@@ -249,6 +249,7 @@ Basin::Basin(Control &ctrl)
     _WaterTableDepth_L3 = new grid(*_DEM); //reconstructed WTD in L3 - m
     // _WaterTableDepth_int = new grid(*_DEM); //reconstructed WTD in meters
     // _WaterTableDepth2_int = new grid(*_DEM); //reconstructed WTD in meters
+
     _SoilSatDeficit = new grid(*_DEM); //soil moisture including water below and above field capacity
     _GravityWater = new grid(*_DEM); //soil water storage beyond
     //_ponding_old = new grid(*_DEM); //surface storage at teh beginning of the time step
@@ -265,14 +266,13 @@ Basin::Basin(Control &ctrl)
     _Transpiration_all = new grid(*_DEM); //transpiration from summed
     _Evaporation = new grid(*_DEM); //actual evaporation in
     _Leakage = new grid(*_DEM); //bedrock leakage flux
-
     _FluxThroughfall = new grid(*_DEM); // total throughfall (liquid+snow)
     _FluxSnowmelt = new grid(*_DEM); // snowpack to surface
     _FluxInfilt = new grid(*_DEM); // surface to L1 (summed over timestep)
     _FluxExfilt = new grid(*_DEM); // L1 to surface (return flow)
-    _FluxPercolL2 = new grid(*_DEM); // L1 to L2 (summed over timestep)
+    _FluxPercolL2 = new grid(*_DEM); // L1 to L2
     _FluxL2toL1 = new grid(*_DEM); // capillary + return flow, L2 to L1
-    _FluxPercolL3 = new grid(*_DEM); // L2 to L3 (summed over timestep)
+    _FluxPercolL3 = new grid(*_DEM); // L2 to L3
     _FluxRecharge = new grid(*_DEM); // Recharge to GW
     _FluxL3toL2 = new grid(*_DEM); // return from L3 to L2
     _FluxTranspiL1 = new grid(*_DEM);
@@ -510,7 +510,7 @@ Basin::Basin(Control &ctrl)
 	delete _Temp_d;
       if(_ponding)
 	delete _ponding;
-  if(_Schannel)
+    if(_Schannel)
   delete _Schannel;
       if(_Ksat0)
 	delete _Ksat0;
@@ -543,16 +543,16 @@ Basin::Basin(Control &ctrl)
       if(_porosityL3)
 	delete _porosityL3;
       if(_psi_aeL1)
-	delete _psi_aeL1;
+  delete _psi_aeL1;
 if(_psi_aeL2)
   delete _psi_aeL2;
 if(_psi_aeL3)
   delete _psi_aeL3;
       if(_BClambdaL1)
-	delete _BClambdaL1;
-if(_BClambdaL2)
+  delete _BClambdaL1;
+    if(_BClambdaL2)
   delete _BClambdaL2;
-if(_BClambdaL3)
+    if(_BClambdaL3)
   delete _BClambdaL3;
       if(_theta_rL1)
 	delete _theta_rL1;
@@ -560,8 +560,8 @@ if(_BClambdaL3)
 	delete _theta_rL2;
       if(_theta_rL3)
 	delete _theta_rL3;
-      if(_infilt_cap)
-	delete _infilt_cap;
+      //if(_infilt_cap)
+	//delete _infilt_cap;
       if(_soilmoist1)
 	delete _soilmoist1;
       if(_porerelhum1)

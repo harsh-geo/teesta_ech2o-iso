@@ -35,6 +35,11 @@ void Budget::TotalPrecipitation(const grid* map, const Atmosphere *b)
   precipitation += AccountFluxes(map, b);
 }
 
+void Budget::TotalIrrigation(const grid* map, const Atmosphere *b)
+{
+  irrigation += AccountFluxes(map, b);
+}
+
 void Budget::TotalThroughfall(const grid* map, const Basin *b)
 {
   throughfall += AccountFluxes(map, b);

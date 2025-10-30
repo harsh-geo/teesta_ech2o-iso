@@ -41,6 +41,9 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
 
   inputs = precipitation + initsnowpack + initponding + initchannel +
     initL1 + initL2 + initL3 ; //+ initGW;
+  if(ctrl->sw_irrig)
+    inputs += irrigation ;
+
   outputs = evaporationS + evaporationI + transpiration +
     ovlndflow + gw1trflow + gw2trflow +gw3trflow +leakage;
   ds = canopy + snowpack + ponding + channel +
@@ -51,7 +54,8 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
   else
     MBErr = 0;
 
-  //cout << endl << MBErr << " " << inputs << endl;
+  //cout << MBErr << " " << inputs << endl;
+  //cout << "In: " << inputs << ", Out: " << outputs << ", dS:" << ds << endl ;
 
   // Vegetation state and Fluxes
   if(ctrl->Rep_VegSummary){
@@ -65,7 +69,6 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
       MBErr_veg = 100/inputs*(inputs-outputs - ds);
     else
       MBErr_veg = 0;
-
   }
 
   // Tracking -------------
@@ -78,7 +81,8 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
       // If age tracer: Ageing initial storage and "past" fluxes
       if(trck->getTracerList()[k] == "Age"){
         precipitation_trc[k] += precipitation * ctrl->dt / 86400;
-        //irrigation_trc[k] += irrigation * ctrl->dt / 86400;
+        if(ctrl->sw_irrig)
+          irrigation_trc[k] += irrigation * ctrl->dt / 86400;
         initsnowpack_trc[k] += initsnowpack * ctrl->dt / 86400 ;
         initponding_trc[k] += initponding * ctrl->dt / 86400;
         initchannel_trc[k] += initchannel * ctrl->dt / 86400;
@@ -97,6 +101,8 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
 
       inputs_trc = precipitation_trc[k] + initsnowpack_trc[k] + initponding_trc[k] +
         initchannel_trc[k] + initL1_trc[k] + initL2_trc[k] + initL3_trc[k] ; //+ initGW_trc[k];
+      if(ctrl->sw_irrig)
+        inputs_trc += irrigation_trc[k] ;
 
       outputs_trc = evaporationS_trc[k] + evaporationI_trc[k] + transpiration_trc[k] +
         ovlndflow_trc[k] + gw1trflow_trc[k] + gw2trflow_trc[k] + gw3trflow_trc[k] + leakage_trc[k];
@@ -111,5 +117,6 @@ void Budget::MassBalanceError(const Control *ctrl, const Tracking *trck)
 
     }
     //cout << MBErr_trc[k] << " " << inputs << endl;
+
   }
 }

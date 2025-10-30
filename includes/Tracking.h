@@ -96,7 +96,8 @@ class Tracking {
 
   void MixingV_snow(Atmosphere &atm, Basin &bsn, Control &ctrl, double &h, double &dh, int r, int c);
 
-  void MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl, double &rain, double &p, int r, int c);
+  void MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
+        double &rain, double &irrig, double &p, int r, int c);
 
   void FCdownstream(Basin &bsn, Control &ctrl,
 		    //double &Qk1, double &dtdx, double &dx,
