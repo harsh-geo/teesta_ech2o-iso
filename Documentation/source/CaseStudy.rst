@@ -172,7 +172,7 @@ karst area or similar), so if we see internal flow sinks it may be due
 to errors in the DEM that to some extent can be corrected with some of
 the functions in PCRaster (see PCRaster documentation for this).
 
-A map of the channel width of the channel is provided in the folder 
+A map of the width of the channel is provided in the folder 
 ``Spatial``. Inspect it using aguila and observe that cells with a channel
 have a positive number indicating the width of the channel in meters and
 cells without a channel have attribute 0 or nodata. This is what the model
@@ -530,8 +530,8 @@ file is required, the corresponding binary files must be generated::
 
 If the tracking of deuterium and/or oxygen 18 is activated, the corresponding binary files must be generated::
 
-    asc2c d2H.txt d2H.bin
-    asc2c d18O.txt d18O.bin
+    asc2c d2H_precip.txt d2H_precip.bin
+    asc2c d18O_precip.txt d18O_precip.bin
 
 And with irrigation activated::
 

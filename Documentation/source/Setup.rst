@@ -390,7 +390,7 @@ the configuration file.
 
 |ech2o|-iso needs two types of information to set up the ecological module:
 
-1. vegetation parameters
+1. vegetation parameters,
 2. initial condition of the state variables tracked.
 
 
@@ -511,10 +511,10 @@ gs\_vpd\_coeff
     Exponential decay parameter controlling stomatal sensitivity to vapor pressure deficit, in :math:`Pa^{-1}`. Typical value around 0.0005
 
 gs_psi_low
-    Soil moisture suction potential beyond which stomatal conductance is zero (in :math:`m` of head). Typical value around 153.
+    Soil moisture suction potential beyond which stomatal conductance is zero (in :math:`m` of suction head). Typical value around 153.
 
 gs_psi_high
-    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture (in :math:`m` of head). Typical value around 3.36.
+    Soil moisture suction potential below which stomatal conductance is not limited by soil moisture (in :math:`m` of suction head). Typical value around 3.36.
 
 WiltingPnt
     Soil moisture suction potential at permanent wilting point. Typical value around 153 m of suction head.

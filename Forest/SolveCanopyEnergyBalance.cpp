@@ -1,4 +1,3 @@
-
 /*******************************************************************************
  * Ech2o, a spatially-distributed, ecohydrologic simulator
  * Copyright (c) 2016 Marco Maneta <marco.maneta@umontana.edu>

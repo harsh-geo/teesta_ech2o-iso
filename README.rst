@@ -115,6 +115,12 @@ or further references documenting previous & subsequent developments and/or appl
 - Yang, X., et al. (2023). Upscaling tracer-aided ecohydrological modeling to larger catchments: Implications for process representation and heterogeneity in landscape organization. Water Resources Research, 59, e2022WR033033. [`link <https://doi.org/10.1029/2022WR033033>`_].
 - Wu, S., et al. (2023). Integrating tracers and soft data into multi-criteria calibration: Implications from distributed modeling in a riparian wetland. Water Resources Research, 59, e2023WR035509. [`link <https://doi.org/10.1029/2023WR035509>`_].
 - Ackerer, J., et al. (2023).  Exploring the critical zone heterogeneity and the hydrological diversity using an integrated ecohydrological model in three contrasted long-term observatories. Water Resources Research, 59, e2023WR035672. [`link <https://doi.org/10.1029/2023WR035672>`_].
+|
+- Luo, S., Tetzlaff, D., Smith, A., & Soulsby, C. (2024). Assessing impacts of alternative land use strategies on water partitioning, storage and ages in drought-sensitive lowland catchments using tracer-aided ecohydrological modelling. Hydrological Processes, 38(4), e15126. [`link <https://doi.org/10.1002/hyp.15126>`_]
+|
+- Attou, T., Kuppel, S., Kharrou, M. H., Ezzahar, J., Bouchaou, L., Ait Brahim, Y., ... & Chehbouni, A. (2025). A process-based modelling of groundwater recharge under contrasting irrigation methods in semi-arid crops. Agricultural Water Management, 316, 109584.  [`link https://doi.org/10.1016/j.agwat.2025.109584>`_]
+-  Wu, S., Tetzlaff, D., Yang, X., Sauter, T., & Soulsby, C. (2025). Hydrological connectivity dominates NO3-N cycling in complex landscapes – Insights from integration of isotopes and water quality modeling. Water Resources Research, 61, e2025WR040525. [`link https://doi.org/10.1029/2025WR040525>`_]
+-  Snarski, J. W., Kuppel, S., Caridad, C., & Knighton, J. (2025). Growing season precipitation percolates to groundwater past older water in storage across a temperate agricultural catchment. Water Resources Research, 61, e2024WR038869. [`link https://doi.org/10.1029/2024WR038869>`_]
 
 **Contacts**
 

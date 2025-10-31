@@ -55,7 +55,7 @@ int Basin::CalcTPDMoisture(Control &ctrl){
 
       _moist_MW2->matrix[r][c] = 
 	std::min<double>(_fieldcapL2->matrix[r][c],
-			 powl(_psi_aeL1->matrix[r][c] / _psi_MW->matrix[r][c], 
+			 powl(_psi_aeL2->matrix[r][c] / _psi_MW->matrix[r][c], 
 			      1/_BClambdaL2->matrix[r][c])
 			 * (_porosityL2->matrix[r][c] - _theta_rL2->matrix[r][c]) + _theta_rL2->matrix[r][c]);
       

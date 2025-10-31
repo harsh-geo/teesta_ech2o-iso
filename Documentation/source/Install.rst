@@ -15,7 +15,7 @@ For now, pre-compiled executables are provided in the ``CaseStudy`` folder ; not
  The current version of |ech2o|-iso does not have a configure script. The Makefile has been generated for the gnu c++ compiler and does not check for dependencies. MINGW is necessary to compile in Windows. 
 
 
-1. Dependencies
+2 Dependencies
 ^^^^^^^^^^^^^^^^
 
 * Change directory to your workspace and clone the latest version of the source files from the git repository:
@@ -46,7 +46,7 @@ or download from
 and compile from source. Then replace the old libcsf64 library in the ``lib`` directory with the newly compiled library. Make sure you change the name of the new library so it has the same name as the old one. 
    
 
-2. Making ``ech2o_iso``
+3. Making ``ech2o_iso``
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 * Open a command line terminal
@@ -59,7 +59,7 @@ and compile from source. Then replace the old libcsf64 library in the ``lib`` di
    If compiling for Windows, edit the objects.mk file and substitute item ``-lcsf64`` for ``-llibcsf64`` so that ``make`` will link against the correct static library. Save and close the editor
    If compiling for Mac, edit the objects.mk file and substitute item ``-lcsf64`` for ``-lcsfosx`` so that ``make`` will link against the correct static library. Save and close the editor
 
-3. Making ``asc2c``
+4. Making ``asc2c``
 ^^^^^^^^^^^^^^^^^^^^
 
 * Open a command line terminal 

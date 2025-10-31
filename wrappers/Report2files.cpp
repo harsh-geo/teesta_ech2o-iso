@@ -91,8 +91,6 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getCanopyStorage(), "Cs", oControl->current_ts_count);
   if(oControl->Rep_SWE)
     WriteMapSeries(oBasin->getSnowWaterEquiv(), "SWE", oControl->current_ts_count);
-  if(oControl->Rep_Melt)
-    WriteMapSeries(oBasin->getFluxSnowmelt(), "Melt", oControl->current_ts_count);
   //if(oControl->Rep_Infilt_Cap)
   //  WriteMapSeries(oBasin->getInfiltCap(), "If", oControl->current_ts_count);
   if(oControl->Rep_Streamflow)
@@ -193,6 +191,10 @@ int Report2Maps(){
       WriteMapSeries(oBasin->getLeafFall_all(), "Dleaf", oControl->current_ts_count);
 
   // Internal vertical fluxes
+  if (oControl->Rep_Throughfall)
+    WriteMapSeries(oBasin->getFluxThroughfall(), "ThFall", oControl->current_ts_count);
+  if(oControl->Rep_Melt)
+    WriteMapSeries(oBasin->getFluxSnowmelt(), "Melt", oControl->current_ts_count);
   if(oControl->Rep_GW1toChn)
     WriteMapSeries(oBasin->getFluxGW1toChn(), "GW1Chn", oControl->current_ts_count);
   if(oControl->Rep_GW2toChn)
@@ -201,8 +203,6 @@ int Report2Maps(){
     WriteMapSeries(oBasin->getFluxGW3toChn(), "GW3Chn", oControl->current_ts_count);
   if(oControl->Rep_SrftoChn)
     WriteMapSeries(oBasin->getFluxSrftoChn(), "SrfChn", oControl->current_ts_count);
-  if(oControl->Rep_Throughfall)
-    WriteMapSeries(oBasin->getFluxThroughfall(), "ThFall", oControl->current_ts_count);
   if(oControl->Rep_Infilt)
     WriteMapSeries(oBasin->getFluxInfilt(), "Inf", oControl->current_ts_count);
   if(oControl->Rep_Exfilt)
@@ -353,6 +353,16 @@ if(oControl->Rep_TranspiL3acc)
           WriteMapSeries(oAtmosphere->getd18Oprecip(), nameTrc+"pcp", oControl->current_ts_count);
         if(nameTrc == "cCl")
           WriteMapSeries(oAtmosphere->getcClprecip(), nameTrc+"pcp", oControl->current_ts_count);
+      }
+      if(oControl->sw_irrig){
+	if(oControl->Rep_Trc_irrig[k]){
+	  if(nameTrc == "d2H")
+	    WriteMapSeries(oAtmosphere->getd2Hirrig(), nameTrc+"irg", oControl->current_ts_count);
+	  if(nameTrc == "d18O")
+	    WriteMapSeries(oAtmosphere->getd18Oirrig(), nameTrc+"irg", oControl->current_ts_count);
+	  if(nameTrc == "cCl")
+	    WriteMapSeries(oAtmosphere->getcClirrig(), nameTrc+"irg", oControl->current_ts_count);
+	}
       }
       if(oControl->Rep_Trc_air[k])
         WriteMapSeries(oTracking->getairTracers(k), nameTrc+"air", oControl->current_ts_count);
@@ -707,14 +717,6 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SWE.tab",
 			      oControl->current_ts_count);
   }
-  if(oControl->RepTs_Melt){
-
-    if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "Snowmelt.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxSnowmelt(),
-			      oControl->path_ResultsFolder + "Snowmelt.tab",
-			      oControl->current_ts_count);
-  }
   /*if(oControl->RepTs_Infilt_Cap){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "InfiltCap.tab");
@@ -1063,6 +1065,20 @@ int Report2Ts(){
   }
 
   // Some vertical - lateral fluxes
+  if (oControl->RepTs_Throughfall){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "Throughfall.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxThroughfall(),
+			      oControl->path_ResultsFolder + "Throughfall.tab",
+			      oControl->current_ts_count);
+  }
+  if(oControl->RepTs_Melt){
+    if(oControl->GetTimeStep() <= oControl->report_times)
+      oReport->RenameFile(oControl->path_ResultsFolder + "Snowmelt.tab");
+    oReport->ReportTimeSeries(oBasin->getFluxSnowmelt(),
+			      oControl->path_ResultsFolder + "Snowmelt.tab",
+			      oControl->current_ts_count);
+  }
   if(oControl->RepTs_GW1toChn){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "GW1toChn.tab");
@@ -1091,13 +1107,7 @@ int Report2Ts(){
 			      oControl->path_ResultsFolder + "SrftoChn.tab",
 			      oControl->current_ts_count);
   }
-  if(oControl->RepTs_Throughfall){
-    if(oControl->GetTimeStep() <= oControl->report_times)
-      oReport->RenameFile(oControl->path_ResultsFolder + "Throughfall.tab");
-    oReport->ReportTimeSeries(oBasin->getFluxThroughfall(),
-            oControl->path_ResultsFolder + "Throughfall.tab",
-            oControl->current_ts_count);
-  }
+
   if(oControl->RepTs_Infilt){
     if(oControl->GetTimeStep() <= oControl->report_times)
       oReport->RenameFile(oControl->path_ResultsFolder + "Infilt.tab");
@@ -1306,6 +1316,23 @@ int Report2Ts(){
         if(nameTrc == "cCl")
           oReport->ReportTimeSeries(oAtmosphere->getcClprecip(),
             oControl->path_ResultsFolder+"cCl_precip.tab", oControl->current_ts_count);
+      }
+
+      // irrig: case by case, for physical tracers
+      if(oControl->sw_irrig){
+	if(oControl->RepTs_Trc_irrig[k]){
+	  if(oControl->GetTimeStep() <= oControl->report_times)
+	    oReport->RenameFile(oControl->path_ResultsFolder + nameTrc+"_irrig.tab");
+	  if(nameTrc == "d2H")
+	    oReport->ReportTimeSeries(oAtmosphere->getd2Hirrig(),
+				      oControl->path_ResultsFolder+"d2H_irrig.tab", oControl->current_ts_count);
+	  if(nameTrc == "d18O")
+	    oReport->ReportTimeSeries(oAtmosphere->getd18Oirrig(),
+				      oControl->path_ResultsFolder+"d18O_irrig.tab", oControl->current_ts_count);
+	  if(nameTrc == "cCl")
+	    oReport->ReportTimeSeries(oAtmosphere->getcClirrig(),
+				      oControl->path_ResultsFolder+"cCl_irrig.tab", oControl->current_ts_count);
+	}
       }
 
       // ambient air moisture (only happens for d2H and d18O, in practice)

@@ -42,7 +42,12 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
   double theta_r1 = _theta_rL1->matrix[r][c];
 
   double KvKh = _KvKsL1->matrix[r][c];
-  double Ks1 = _KsatL1->matrix[r][c] * KvKh;
+  double Ks1; // = _KsatL1->matrix[r][c] * KvKh;
+  if(ctrl.toggle_Ksat!=1)
+    Ks1 = _KsatL1->matrix[r][c] * KvKh;
+  else
+    Ks1 = _Ksat0->matrix[r][c] * KvKh;
+
   double psi = _psi_aeL1->matrix[r][c];
 
   double DT = dt; //secs
@@ -146,7 +151,7 @@ void Basin::Infilt_GreenAmpt(Control &ctrl, double &f, double &F, double &theta,
     }
 
 
-			return;
+    return;
 
   } else if (inp > Ks1) {
     i = min<double>(inp, f);

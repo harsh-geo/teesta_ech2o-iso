@@ -133,7 +133,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Basin
     r = b->getSortedGrid().cells[i].row;
     c = b->getSortedGrid().cells[i].col;
 
-    if(map1->matrix[r][c] > RNDOFFERR)
+    if(map1->matrix[r][c] > RNDOFFERR and map2->matrix[r][c] == map2->matrix[r][c])
       result +=  (map1->matrix[r][c] * map2->matrix[r][c] *dx*dx*dt);
 
   }
@@ -160,7 +160,7 @@ double Budget::AccountTrckFluxes(const grid *map1, const grid *map2, const Atmos
       r = a->getSortedGrid()[i].cells[j].row;
       c = a->getSortedGrid()[i].cells[j].col;
 
-      if(map1->matrix[r][c] > RNDOFFERR)
+      if(map1->matrix[r][c] > RNDOFFERR and map2->matrix[r][c] == map2->matrix[r][c])
         result += (map1->matrix[r][c] * map2->matrix[r][c] * dx * dx * dt);
 
     }
@@ -204,7 +204,7 @@ double Budget::AccountTrckFluxes(const vectCells *timeseries1, const vectCells *
   reduction (+:result)
 
   for (UINT4 i = 0; i < length; i++){
-    if(timeseries1->cells[i].val > RNDOFFERR)
+    if(timeseries1->cells[i].val > RNDOFFERR and timeseries2->cells[i].val == timeseries2->cells[i].val)
       result +=  (timeseries1->cells[i].val * timeseries2->cells[i].val * dt);
   }
 
@@ -231,40 +231,7 @@ double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Basi
       r = b->getSortedGrid().cells[i].row;
       c = b->getSortedGrid().cells[i].col;
 
-      if(map1->matrix[r][c] > RNDOFFERR){
-        numer += map1->matrix[r][c] * map2->matrix[r][c];
-        denom += map1->matrix[r][c];
-      }
-
-    }
-  }
-
-  result = denom > RNDOFFERR ? numer / denom : sqrt(-1) ;
-
-  return result;
-}
-
-// Precip isotopes
-double Budget::AccountTrckFluxes2(const grid *map1, const grid *map2, const Atmosphere *a) {
-
-  UINT4 zones = a->getSortedGrid().size();
-  UINT4 r, c;
-  REAL8 result = 0;
-  REAL8 numer = 0;
-  REAL8 denom = 0;
-
-#pragma omp parallel default(shared) private(r,c) \
-
-  {
-#pragma omp for reduction (+:numer, denom)
-
-  for (UINT4 i = 0; i < zones; i++)
-    for (UINT4 j = 0; j < a->getSortedGrid()[i].cells.size(); j++) {
-
-      r = a->getSortedGrid()[i].cells[j].row;
-      c = a->getSortedGrid()[i].cells[j].col;
-
-      if(map1->matrix[r][c] > RNDOFFERR){
+      if(map1->matrix[r][c] > RNDOFFERR and map2->matrix[r][c] == map2->matrix[r][c]){
         numer += map1->matrix[r][c] * map2->matrix[r][c];
         denom += map1->matrix[r][c];
       }
@@ -291,7 +258,7 @@ double Budget::AccountTrckFluxes2(const vectCells *timeseries1, const vectCells 
 #pragma omp for reduction (+:numer, denom)
 
     for (UINT4 i = 0; i < length; i++){
-      if(timeseries1->cells[i].val > RNDOFFERR){
+      if(timeseries1->cells[i].val > RNDOFFERR and timeseries2->cells[i].val == timeseries2->cells[i].val){
         numer +=  timeseries1->cells[i].val * timeseries2->cells[i].val;
         //cout << timeseries1->cells[i].val << endl;
         //cout << timeseries2->cells[i].val << endl;

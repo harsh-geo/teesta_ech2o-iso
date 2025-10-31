@@ -36,43 +36,53 @@ void Tracking::MixingV_through(Atmosphere &atm, Basin &bsn, Control &ctrl,
 
   double dt = ctrl.dt;
   double pond_old = bsn.getPondingWater()->matrix[r][c];
-	double C_in = 0 ;
+  double C_in = 0 ;
 
   // This assumes that throughfall is the same as the same-day water
   // (= excess from storage capacity), i.e., there is no spill-over
   // from previously stored intercepted water
 
-	// loop on _tracers --------------------------------------------
-	for (unsigned int k = 0; k < _Ntrc; k++){
+  // loop on _tracers --------------------------------------------
+  for (unsigned int k = 0; k < _Ntrc; k++){
 
-		C_in = 0.0 ;
+    // Initialize (before melt, and surface processes)	
+    _tracers[k]._snowmelt->matrix[r][c] = sqrt(-1) ;
+    _tracers[k]._infilt->matrix[r][c] = sqrt(-1) ;
+    _tracers[k]._GW1toChn->matrix[r][c] = sqrt(-1) ;
+    _tracers[k]._GW2toChn->matrix[r][c] = sqrt(-1) ;
+    _tracers[k]._GW3toChn->matrix[r][c] = sqrt(-1) ;
+    _tracers[k]._SrftoChn->matrix[r][c] = sqrt(-1) ;
+    _tracers[k]._recharge->matrix[r][c] = sqrt(-1) ;
+    
+    
+    C_in = 0.0 ;
 
-  	if(_TracerList[k] == "2H"){ // Deuterium
+    if(_TracerList[k] == "2H"){ // Deuterium
       if(ctrl.sw_irrig)
         C_in = (rain*atm.getd2Hprecip()->matrix[r][c] + \
-            irrig*atm.getd2Hirrig()->matrix[r][c])/(rain+irrig) ;
+		irrig*atm.getd2Hirrig()->matrix[r][c])/(rain+irrig) ;
       else
-			  C_in = atm.getd2Hprecip()->matrix[r][c] ;
+	C_in = atm.getd2Hprecip()->matrix[r][c] ;
     }
-		if(_TracerList[k] == "18O") { // Oxygen 18
-		 if(ctrl.sw_irrig)
+    if(_TracerList[k] == "18O") { // Oxygen 18
+      if(ctrl.sw_irrig)
         C_in = (rain*atm.getd18Oprecip()->matrix[r][c] + \
-            irrig*atm.getd18Oirrig()->matrix[r][c])/(rain+irrig) ;
+		irrig*atm.getd18Oirrig()->matrix[r][c])/(rain+irrig) ;
       else
         C_in = atm.getd18Oprecip()->matrix[r][c] ;
     }
-		if(_TracerList[k] == "Cl") { // Chloride
+    if(_TracerList[k] == "Cl") { // Chloride
       if(ctrl.sw_irrig)
         C_in = (rain*atm.getcClprecip()->matrix[r][c] + \
-            irrig*atm.getcClirrig()->matrix[r][c])/(rain+irrig) ;
+		irrig*atm.getcClirrig()->matrix[r][c])/(rain+irrig) ;
       else
         C_in = atm.getcClprecip()->matrix[r][c] ;
     }
 
     _tracers[k]._ponding->matrix[r][c] = pond_old > RNDOFFERR ?
-      	InputMix(pond_old, _tracers[k]._ponding->matrix[r][c],
-        	(rain+irrig)*p*dt, C_in) : C_in ;
+      InputMix(pond_old, _tracers[k]._ponding->matrix[r][c],
+	       (rain+irrig)*p*dt, C_in) : C_in ;
 
-	} // end loop trcers
+  } // end loop trcers
 
 }

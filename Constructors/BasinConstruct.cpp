@@ -268,7 +268,7 @@ Basin::Basin(Control &ctrl)
     _Leakage = new grid(*_DEM); //bedrock leakage flux
     _FluxThroughfall = new grid(*_DEM); // total throughfall (liquid+snow)
     _FluxSnowmelt = new grid(*_DEM); // snowpack to surface
-    _FluxInfilt = new grid(*_DEM); // surface to L1 (summed over timestep)
+    _FluxInfilt = new grid(*_DEM); // surface to L1
     _FluxExfilt = new grid(*_DEM); // L1 to surface (return flow)
     _FluxPercolL2 = new grid(*_DEM); // L1 to L2
     _FluxL2toL1 = new grid(*_DEM); // capillary + return flow, L2 to L1

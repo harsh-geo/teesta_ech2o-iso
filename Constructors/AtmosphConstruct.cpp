@@ -195,37 +195,37 @@ Atmosphere::Atmosphere(Control &ctrl){
       if(ctrl.sw_trck and ctrl.sw_frac){
 
         if(ctrl.sw_2H and ctrl.toggle_dair == 1){
-  ifd2Hair.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_air).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_d2H_air;}
+	  ifd2Hair.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_air).c_str(), ios::binary);
+	  if(errno!=0) throw ctrl.fn_d2H_air;}
 
-      if(ctrl.sw_18O and ctrl.toggle_dair == 1){
-  ifd18Oair.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_air).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_d18O_air;}
+	if(ctrl.sw_18O and ctrl.toggle_dair == 1){
+	  ifd18Oair.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_air).c_str(), ios::binary);
+	  if(errno!=0) throw ctrl.fn_d18O_air;}
       }
 
 
-    // Irrigation inputs
-    if(ctrl.sw_irrig){
-      ifIrrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_irrig).c_str(),
-        ios::binary);
-      if (errno != 0)
-        throw ctrl.fn_irrig;
-      // Tracking
-      if(ctrl.sw_trck and ctrl.sw_2H){
-  ifd2Hirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_irrig).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_d2H_irrig;
-}
+      // Irrigation inputs
+      if(ctrl.sw_irrig){
+	ifIrrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_irrig).c_str(),
+		     ios::binary);
+	if (errno != 0)
+	  throw ctrl.fn_irrig;
+	// Tracking
+	if(ctrl.sw_trck and ctrl.sw_2H){
+	  ifd2Hirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d2H_irrig).c_str(), ios::binary);
+	  if(errno!=0) throw ctrl.fn_d2H_irrig;
+	}
 
-      if(ctrl.sw_trck and ctrl.sw_18O){
-  ifd18Oirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_irrig).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_d18O_irrig;
-}
+	if(ctrl.sw_trck and ctrl.sw_18O){
+	  ifd18Oirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_d18O_irrig).c_str(), ios::binary);
+	  if(errno!=0) throw ctrl.fn_d18O_irrig;
+	}
 
-      if(ctrl.sw_trck and ctrl.sw_Cl){
-  ifcClirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_cCl_irrig).c_str(), ios::binary);
-  if(errno!=0) throw ctrl.fn_cCl_irrig;
-}
-    }
+	if(ctrl.sw_trck and ctrl.sw_Cl){
+	  ifcClirrig.open((ctrl.path_ClimMapsFolder + ctrl.fn_cCl_irrig).c_str(), ios::binary);
+	  if(errno!=0) throw ctrl.fn_cCl_irrig;
+	}
+      }
 
     }
     catch (string e){
@@ -245,8 +245,8 @@ Atmosphere::Atmosphere(Control &ctrl){
     //   need_threads ++ ;
     // if(ctrl.sw_trck and ctrl.sw_Cl)
     //   need_threads ++ ;
-#pragma omp parallel num_threads(need_threads) default(none) \
-    shared(cout, errCount, ctrl) if (number_threads > 1)
+#pragma omp parallel num_threads(need_threads) default(none)	\
+  shared(cout, errCount, ctrl) if (number_threads > 1)
     {
       try {
 #pragma omp sections
@@ -270,31 +270,31 @@ Atmosphere::Atmosphere(Control &ctrl){
 	  {
 	    if (InitiateClimateMap(ifSdown, *_Sdown) != _vSsortedGridTotalCellNumber)
 	      throw string("short wave");
-	       // Tracking: build d2H maps
+	    // Tracking: build d2H maps
 	    if(ctrl.sw_trck and ctrl.sw_2H){
 	      if(ctrl.sw_irrig)
-            if(InitiateClimateMap(ifd2Hirrig, *_d2Hirrig)
-	       != _vSsortedGridTotalCellNumber)
-              throw string("2H in irrigation");
-        }
+		if(InitiateClimateMap(ifd2Hirrig, *_d2Hirrig)
+		   != _vSsortedGridTotalCellNumber)
+		  throw string("2H in irrigation");
+	    }
 	  }
 #pragma omp section
 	  {
 	    if (InitiateClimateMap(ifTp, *_Tp) != _vSsortedGridTotalCellNumber)
-	    throw string("average air temperature");
+	      throw string("average air temperature");
 	  }
 #pragma omp section
 	  {
-	   if (InitiateClimateMap(ifMaxTp, *_MaxTp) != _vSsortedGridTotalCellNumber)
+	    if (InitiateClimateMap(ifMaxTp, *_MaxTp) != _vSsortedGridTotalCellNumber)
 	      throw string("maximum air temperature");
 
-      // Tracking: build d2H in air moisture maps
-      if(ctrl.sw_trck and ctrl.sw_frac){
-        if(ctrl.sw_2H and ctrl.toggle_dair == 1){
-          if(InitiateClimateMap(ifd2Hair, *_d2Hair) != _vSsortedGridTotalCellNumber)
-            throw string("2H air signature");
-        }
-      }
+	    // Tracking: build d2H in air moisture maps
+	    if(ctrl.sw_trck and ctrl.sw_frac){
+	      if(ctrl.sw_2H and ctrl.toggle_dair == 1){
+		if(InitiateClimateMap(ifd2Hair, *_d2Hair) != _vSsortedGridTotalCellNumber)
+		  throw string("2H air signature");
+	      }
+	    }
 	  }
 
 #pragma omp section
@@ -302,13 +302,13 @@ Atmosphere::Atmosphere(Control &ctrl){
 	    if (InitiateClimateMap(ifMinTp, *_MinTp) != _vSsortedGridTotalCellNumber)
 	      throw string("minimum air temperature");
 
-      // Tracking: build d18O in air moisture maps
-      if(ctrl.sw_trck and ctrl.sw_frac){
-        if(ctrl.sw_18O and ctrl.toggle_dair == 1){
-          if(InitiateClimateMap(ifd18Oair, *_d18Oair) != _vSsortedGridTotalCellNumber)
-            throw string("18O air signature");
-        }
-      }
+	    // Tracking: build d18O in air moisture maps
+	    if(ctrl.sw_trck and ctrl.sw_frac){
+	      if(ctrl.sw_18O and ctrl.toggle_dair == 1){
+		if(InitiateClimateMap(ifd18Oair, *_d18Oair) != _vSsortedGridTotalCellNumber)
+		  throw string("18O air signature");
+	      }
+	    }
 	  }
 
 #pragma omp section
@@ -317,10 +317,9 @@ Atmosphere::Atmosphere(Control &ctrl){
 	      throw string("precipitation");
 	    AdjustPrecip(); // adjust precipitation with the isohyet map
 
-      if(ctrl.sw_irrig)
-        if (InitiateClimateMap(ifIrrig, *_Irrig)
-            != _vSsortedGridTotalCellNumber)
-            throw string("irrigation");
+	    if(ctrl.sw_irrig)
+	      if (InitiateClimateMap(ifIrrig, *_Irrig) != _vSsortedGridTotalCellNumber)
+		throw string("irrigation");
 
 	  }
 
@@ -331,12 +330,12 @@ Atmosphere::Atmosphere(Control &ctrl){
 
 	    // Tracking: build d18O maps
 	    if(ctrl.sw_trck and ctrl.sw_18O){
-        if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip) != _vSsortedGridTotalCellNumber)
-		         throw string("18O in precip");
-          if(ctrl.sw_irrig)
-            if(InitiateClimateMap(ifd18Oirrig, *_d18Oirrig) != _vSsortedGridTotalCellNumber)
-              throw string("18O in irrigation");
-      }
+	      if(InitiateClimateMap(ifd18Oprecip, *_d18Oprecip) != _vSsortedGridTotalCellNumber)
+		throw string("18O in precip");
+	      if(ctrl.sw_irrig)
+		if(InitiateClimateMap(ifd18Oirrig, *_d18Oirrig) != _vSsortedGridTotalCellNumber)
+		  throw string("18O in irrigation");
+	    }
 
 	  }
 #pragma omp section
@@ -347,17 +346,17 @@ Atmosphere::Atmosphere(Control &ctrl){
 
 	    // Tracking: build cCl maps
 	    if(ctrl.sw_trck and ctrl.sw_Cl){
-        if(InitiateClimateMap(ifcClprecip, *_cClprecip)
-          != _vSsortedGridTotalCellNumber)
-          throw string("Cl concentration");
-        if(ctrl.sw_irrig)
-          if(InitiateClimateMap(ifcClirrig, *_cClirrig)
-            != _vSsortedGridTotalCellNumber)
-            throw string("cCl in irrigation");
-      }
+	      if(InitiateClimateMap(ifcClprecip, *_cClprecip)
+		 != _vSsortedGridTotalCellNumber)
+		throw string("Cl concentration");
+	      if(ctrl.sw_irrig)
+		if(InitiateClimateMap(ifcClirrig, *_cClirrig)
+		   != _vSsortedGridTotalCellNumber)
+		  throw string("cCl in irrigation");
+	    }
 
 	  } //sections
-  }
+	}
       } catch (string &e) {
 #pragma omp critical
 	{
@@ -414,5 +413,5 @@ Atmosphere::Atmosphere(Control &ctrl){
       delete _isohyet;
 
     throw;
-    }
+  }
 }

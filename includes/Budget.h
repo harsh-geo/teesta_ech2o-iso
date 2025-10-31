@@ -117,7 +117,6 @@ struct Budget {
   void TotalGW1toChn(const grid* map, const Basin*b);
   void TotalGW2toChn(const grid* map, const Basin*b);
   void TotalGW3toChn(const grid* map, const Basin*b);
-  void TotalGWtoChn(const grid* map, const Basin*b);
   void TotalSrftoChn(const grid* map, const Basin*b);
   void TotalOvlndFlow(const vectCells *timeseries, const Basin *b);
   void TotalGrndFlow1(const vectCells *timeseries, const Basin*b);
@@ -168,7 +167,6 @@ struct Budget {
   double AccountTrckFluxes2(const grid *map1, const grid *map2, const Basin *b);
   double AccountTrckFluxes(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const grid *map, const Atmosphere *b);//, const Control *ctrl);
-  double AccountTrckFluxes2(const grid *map1, const grid *map2, const Atmosphere *b);
   double AccountTrckFluxes(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckFluxes2(const vectCells *timeseries1, const vectCells *timeseries2);
   double AccountTrckStorages(const grid *map1, const grid *map2, const Basin *b);

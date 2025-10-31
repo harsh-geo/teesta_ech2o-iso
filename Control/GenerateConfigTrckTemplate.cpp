@@ -52,7 +52,7 @@ void GenerateConfigTrckTemplate(const char *fn){
     ofOut << "# " << endl << "# Units (inputs and outputs): " << endl;
     ofOut << "# - Deuterium ratios (d2H):        permille" << endl;
     ofOut << "# - Oxygen 18 ratios (d18O):       permille" << endl;
-    ofOut << "# - Chloride concentration (cCl):  mg.L-1" << endl;
+    ofOut << "# - Chloride concentrations (cCl): mg.L-1" << endl;
     ofOut << "# - Water age:                     days" << endl ;
     ofOut << "# - Artificial tracers (f*):      fraction" << endl << endl;
 

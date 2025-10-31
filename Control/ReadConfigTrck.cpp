@@ -337,11 +337,13 @@ int Control::ReadConfigTrck(string confilename,
         // Precip: only relevant for isotopes and Cl
         if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl"){
           Rep_Trc_precip.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_precip"));
-	       if(sw_irrig)
-	         Rep_Trc_irrig.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_irrig"));
-	}
-        else
+	  if(sw_irrig)
+	    Rep_Trc_irrig.push_back(ConfigTrck.read<bool>("Rep_"+nameTrc+"_irrig"));
+	} else {
           Rep_Trc_precip.push_back(false);
+	  if(sw_irrig)
+	    Rep_Trc_irrig.push_back(false);
+	}
 
         // Ambient air: only relevant for isotopes and Cl
         if(nameTrc == "d2H" || nameTrc == "d18O")
@@ -441,11 +443,13 @@ int Control::ReadConfigTrck(string confilename,
         // Precip: only relevant for isotopes and Cl
         if(nameTrc == "d2H" || nameTrc == "d18O" || nameTrc == "cCl"){
           RepTs_Trc_precip.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_precip"));
-	        if(sw_irrig)
-	           RepTs_Trc_irrig.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_irrig"));
-	}
-        else
+	  if(sw_irrig)
+	    RepTs_Trc_irrig.push_back(ConfigTrck.read<bool>("Ts_"+nameTrc+"_irrig"));
+	} else {
           RepTs_Trc_precip.push_back(false);
+	  if(sw_irrig)
+	    RepTs_Trc_irrig.push_back(false);
+	}
 
         // Ambient air: only relevant for isotopes and Cl
         if(nameTrc == "d2H" || nameTrc == "d18O")

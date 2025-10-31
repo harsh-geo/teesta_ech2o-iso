@@ -158,7 +158,7 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# Maps below this line to be contained in folder pointed by Maps_Folder" << endl;
     ofOut << "#" << endl;
 
-    ofOut << "# -- Site geometry" << endl << endl ;
+    ofOut << "# Site geometry : Digital Elevation Model and slope:" << endl;
     ofOut << "DEM = DEM.map" << endl;
     ofOut << "Slope = slope.map " << endl ;
     ofOut << "#" << endl << "# Local drainage direction" << endl << "#" << endl;
