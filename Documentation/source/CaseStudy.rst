@@ -340,6 +340,15 @@ the soil is impervious (leakance=0). This parameter varies between 0
 We will see later we will spin-up the model to equilibrate the initial
 conditions for the characteristics and climate of the basin.
 
+.. Tip::
+  All the commandes used for defining the maps above (except for
+  ``mapattr base.map``) can be run at once in the shell script 
+  ``gen.maps`` provided in the ``Spatial`` subfolder
+  ::
+
+    ./gen.maps
+
+
 Defining vegetation parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -485,7 +494,7 @@ our climate zones map with the following command:
 ::
 
     pcrcalc ClimZones.map = lookupnominal(ElevZonesClass.txt,
-              ..\Spatial\DEM.map)
+              ../Spatial/DEM.map)
 
 In the folder there are a set of example climate files providing climate
 information for the 10 time zones at a daily time step during 365 days
@@ -545,7 +554,16 @@ a uniform distribution ranging with a range 0.5-1.5 to simulate
 precipitation fluctuations ranging from half to one and half times the
 incident local precipitation::
 
-    pcrcalc isohyet.map = uniform(boolean(..\Spatial\unit.map))+5e-1
+    pcrcalc isohyet.map = uniform(boolean(../Spatial/unit.map))+5e-1
+
+.. Tip::
+  Most of the commandes used for defining the climate files above
+  can be run at once in the shell script ``gen.clim`` provided 
+  in the ``Climate`` subfolder
+  ::
+
+    ./gen.clim
+
 
 Reporting results
 -----------------

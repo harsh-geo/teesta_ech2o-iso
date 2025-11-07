@@ -1,8 +1,12 @@
 #!/bin/sh
 
-#pcrcalc 'ClimZones.map = lookupnominal(ElevZonesClass.txt, ../Spatial/DEM.map)'
+cp -p ../Spatial/DEM.map .
 
-#pcrcalc 'isohyet.map = ../Spatial/unit.map'
+pcrcalc 'ClimZones.map = lookupnominal(ElevZonesClass.txt, DEM.map)'
+
+pcrcalc 'isohyet.map = uniform(boolean(DEM.map/DEM.map))+ 5e-1'
+
+rm -f DEM.map
 
 ./asc2c Tavg.txt Tavg.bin
 ./asc2c Tmin.txt Tmin.bin
