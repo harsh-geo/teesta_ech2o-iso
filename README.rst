@@ -108,7 +108,7 @@ or further references documenting previous & subsequent developments and/or appl
 - Yang, X, et al. (2021). Catchment Functioning Under Prolonged Drought Stress: Tracer‐Aided Ecohydrological Modeling in an Intensively Managed Agricultural Catchment. Water Resources Research, 57(3), e2020WR029094 [`link <https://doi.org/10.1029/2020WR029094>`_].
 |
 - Gillefalk, M., et al. (2022). Estimates of water partitioning in complex urban landscapes with isotope‐aided ecohydrological modelling. Hydrological Processes, 36(3), e14532, [`link <https://doi.org/10.1002/hyp.14532>`_].
-- Smith, A, et al. (2022). Critical Zone Response Times and Water Age Relationships Under Variable Catchment Wetness States: Insights Using a Tracer‐Aided Ecohydrological Model. Water Resources Research, 58(4), e2021WR030584 [`link <https://doi.org/10.1029/2021WR030584>`_]..
+- Smith, A, et al. (2022). Critical Zone Response Times and Water Age Relationships Under Variable Catchment Wetness States: Insights Using a Tracer‐Aided Ecohydrological Model. Water Resources Research, 58(4), e2021WR030584 [`link <https://doi.org/10.1029/2021WR030584>`_].
 - Smith, A., et al. (2022). Modelling temporal variability of in situ soil water and vegetation isotopes reveals ecohydrological couplings in a riparian willow plot. Biogeosciences, 19(9), 2465-2485, [`link <https://doi.org/10.5194/bg-19-2465-2022>`_].
 |
 - Li, K., et al. (2023). Parameterizing Vegetation Traits with a Process‐Based Ecohydrological Model and Xylem Water Isotopic Observations. Journal of Advances in Modeling Earth Systems, e2022MS003263 [`link <https://doi.org/10.1029/2022MS003263>`_].
@@ -118,9 +118,11 @@ or further references documenting previous & subsequent developments and/or appl
 |
 - Luo, S., Tetzlaff, D., Smith, A., & Soulsby, C. (2024). Assessing impacts of alternative land use strategies on water partitioning, storage and ages in drought-sensitive lowland catchments using tracer-aided ecohydrological modelling. Hydrological Processes, 38(4), e15126. [`link <https://doi.org/10.1002/hyp.15126>`_]
 |
-- Attou, T., Kuppel, S., Kharrou, M. H., Ezzahar, J., Bouchaou, L., Ait Brahim, Y., ... & Chehbouni, A. (2025). A process-based modelling of groundwater recharge under contrasting irrigation methods in semi-arid crops. Agricultural Water Management, 316, 109584.  [`link https://doi.org/10.1016/j.agwat.2025.109584>`_]
--  Wu, S., Tetzlaff, D., Yang, X., Sauter, T., & Soulsby, C. (2025). Hydrological connectivity dominates NO3-N cycling in complex landscapes – Insights from integration of isotopes and water quality modeling. Water Resources Research, 61, e2025WR040525. [`link https://doi.org/10.1029/2025WR040525>`_]
--  Snarski, J. W., Kuppel, S., Caridad, C., & Knighton, J. (2025). Growing season precipitation percolates to groundwater past older water in storage across a temperate agricultural catchment. Water Resources Research, 61, e2024WR038869. [`link https://doi.org/10.1029/2024WR038869>`_]
+- Attou, T., Kuppel, S., Kharrou, M. H., Ezzahar, J., Bouchaou, L., Ait Brahim, Y., ... & Chehbouni, A. (2025). A process-based modelling of groundwater recharge under contrasting irrigation methods in semi-arid crops. Agricultural Water Management, 316, 109584.  [`link <https://doi.org/10.1016/j.agwat.2025.109584>`_]
+- Wu, S., Tetzlaff, D., Yang, X., Sauter, T., & Soulsby, C. (2025). Hydrological connectivity dominates NO3-N cycling in complex landscapes – Insights from integration of isotopes and water quality modeling. Water Resources Research, 61, e2025WR040525. [`link <https://doi.org/10.1029/2025WR040525>`_]
+- Sobota, M., Li, K., Knighton, J. (2025). Red maple tree root water uptake depths are influenced by neighboring tree species composition, Tree Physiology, 45, 5, tpaf049. [`link <https://doi.org/10.1093/treephys/tpaf049>`_]
+- Snarski, J. W., Kuppel, S., Caridad, C., & Knighton, J. (2025). Growing season precipitation percolates to groundwater past older water in storage across a temperate agricultural catchment. Water Resources Research, 61, e2024WR038869. [`link <https://doi.org/10.1029/2024WR038869>`_]
+- Chávez-Espinoza, D., S. Kuppel, C. Peugeot, K. Yoshimura, and C. Vallet-Coulomb (2025). Sensitivity of Stable Isotope Dynamics to Parametric and Conceptual Choices in Critical Zone Hydrological Modelling—A Case Study in Tropical Africa. Hydrological Processes 39, no. 11: e70337. [`link <https://doi.org/10.1002/hyp.70337>`_] 
 
 **Contacts**
 
