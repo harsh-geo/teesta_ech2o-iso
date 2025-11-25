@@ -7,10 +7,8 @@
 
 The general structure of the |ech2o| model is given in Fig. 1.
 
-.. image:: ./EcH2O_Model.png
+.. figure:: EcH2O_Model.png
    :align: right
-   :width: 1131px
-   :height: 835px
    :scale: 50
 
    **Figure 1.** Conceptual diagram of the structure of the |ech2o| model. The grid cells of the simulation domain (a) are laterally connected via overland runoff, streamflow and lateral flow in the saturated profile (DEM-derived drainage network), with for each grid cell a process-oriented description of (b) the energy balance, (c) hydrological transfers and (d) vegetation growth and dynamics. Adapted from Kuppel et al. (2018a) and Douinot et al. (2019).
@@ -21,9 +19,7 @@ It is mostly based on an complete implicit scheme for mixing water transiting be
 Fractionation of isotopes during evaporation, evapoconcentration of chloride during evaporation and transpiration, are also included.
 
 
-.. figure:: ./EcH2O-iso_Model.png
-   :width: 5433px
-   :height: 3779px
+.. figure:: EcH2O-iso_Model.png
    :align: right
    :scale: 10
 
