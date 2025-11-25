@@ -18,11 +18,10 @@ The specific features of |ech2o|-iso is the implementation of transport for stab
 It is mostly based on an complete implicit scheme for mixing water transiting between compartments within time steps (Fig. 2).
 Fractionation of isotopes during evaporation, evapoconcentration of chloride during evaporation and transpiration, are also included.
 
-
 .. figure:: EcH2O-iso_Model.svg
    :align: right
-   :width: 200
-   :heiht: 100
+   :width: 200px
+   :height: 100px
 
    **Figure 2.** Water compartments (black rectangles) and fluxes (coloured arrows) as represented in |ech2o| and used for isotope and age tracking in |ech2o|-iso, with the numbers between brackets reflecting the sequence of calculation within a time step. Note that water routing (steps [8] to [13]) differs between cells where a stream is present (◦) or not (∗). 
 
