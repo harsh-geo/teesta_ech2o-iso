@@ -4,9 +4,9 @@
 <svg
    version="1.1"
    id="svg144"
-   width="1131"
-   height="835"
-   viewBox="0 0 1131 835"
+   width="791.70001"
+   height="584.5"
+   viewBox="0 0 791.70001 584.5"
    sodipodi:docname="EcH2O_Model.svg"
    inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -27,8 +27,8 @@
      inkscape:deskcolor="#505050"
      showgrid="false"
      inkscape:zoom="1.1305389"
-     inkscape:cx="404.23199"
-     inkscape:cy="441.82468"
+     inkscape:cx="82.70392"
+     inkscape:cy="316.22087"
      inkscape:window-width="2494"
      inkscape:window-height="1371"
      inkscape:window-x="66"
@@ -38,10 +38,11 @@
   <g
      inkscape:groupmode="layer"
      inkscape:label="Image"
-     id="g150">
+     id="g150"
+     transform="translate(-169.64999,-125.25)">
     <image
-       width="1131"
-       height="835"
+       width="791.70001"
+       height="584.5"
        preserveAspectRatio="none"
        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABGsAAANDCAIAAACVEwUfAAAAA3NCSVQICAjb4U/gAAAAGXRFWHRT
 b2Z0d2FyZQBnbm9tZS1zY3JlZW5zaG907wO/PgAAIABJREFUeJzs3WVgFEcbAOB3d8/vchd3IwZR
@@ -8462,6 +8463,8 @@ UAiCIAiCIAiCIPWCCgpBEARBEARBEKReUEEhCIIgCIIgCILUCyooBEEQBEEQBEGQekEFhSAIgiAI
 giAIUi+ooBAEQRAEQRAEQeoFFRSCIAiCIAiCIEi9oIJCEARBEARBEASpF1RQCIIgCIIgCIIg9YIK
 CkEQBEEQBEEQpF7+P4K+19ykzKYzAAAAAElFTkSuQmCC
 "
-       id="image152" />
+       id="image152"
+       x="169.64999"
+       y="125.25" />
   </g>
 </svg>
