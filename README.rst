@@ -7,21 +7,25 @@
 
 The general structure of the |ech2o| model is given in Fig. 1.
 
-.. figure:: ./EcH2O_Model.png
+.. image:: ./EcH2O_Model.png
    :align: right
-   :scale: 70
+   :width: 1131px
+   :height: 835px
+   :scale: 50
 
    **Figure 1.** Conceptual diagram of the structure of the |ech2o| model. The grid cells of the simulation domain (a) are laterally connected via overland runoff, streamflow and lateral flow in the saturated profile (DEM-derived drainage network), with for each grid cell a process-oriented description of (b) the energy balance, (c) hydrological transfers and (d) vegetation growth and dynamics. Adapted from Kuppel et al. (2018a) and Douinot et al. (2019).
 
 
-The specific features of |ech2o|-iso is the implementation of stable water isotopes (:sup:`2`\ H and :sup:`18`\ O), chloride and age tracking.
-It is mostly based on an immediate, complete implicit scheme for mixing water transiting between compartments within time steps (Fig. 2).
+The specific features of |ech2o|-iso is the implementation of transport for stable water isotopes (:sup:`2`\ H and :sup:`18`\ O), chloride, age and virtual tracers (sonwmelt fraction, groundwatr fraction...).
+It is mostly based on an complete implicit scheme for mixing water transiting between compartments within time steps (Fig. 2).
 Fractionation of isotopes during evaporation, evapoconcentration of chloride during evaporation and transpiration, are also included.
 
 
 .. figure:: ./EcH2O-iso_Model.png
+   :width: 5433px
+   :height: 3779px
    :align: right
-   :scale: 50
+   :scale: 10
 
    **Figure 2.** Water compartments (black rectangles) and fluxes (coloured arrows) as represented in |ech2o| and used for isotope and age tracking in |ech2o|-iso, with the numbers between brackets reflecting the sequence of calculation within a time step. Note that water routing (steps [8] to [13]) differs between cells where a stream is present (◦) or not (∗). 
 
