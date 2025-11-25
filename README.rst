@@ -7,7 +7,7 @@
 
 The general structure of the |ech2o| model is given in Fig. 1.
 
-.. figure:: EcH2O_Model.png
+.. figure:: EcH2O_Model.svg
    :align: right
    :scale: 50
 
@@ -19,9 +19,10 @@ It is mostly based on an complete implicit scheme for mixing water transiting be
 Fractionation of isotopes during evaporation, evapoconcentration of chloride during evaporation and transpiration, are also included.
 
 
-.. figure:: EcH2O-iso_Model.png
+.. figure:: EcH2O-iso_Model.svg
    :align: right
-   :scale: 10
+   :width: 200
+   :heiht: 100
 
    **Figure 2.** Water compartments (black rectangles) and fluxes (coloured arrows) as represented in |ech2o| and used for isotope and age tracking in |ech2o|-iso, with the numbers between brackets reflecting the sequence of calculation within a time step. Note that water routing (steps [8] to [13]) differs between cells where a stream is present (◦) or not (∗). 
 
