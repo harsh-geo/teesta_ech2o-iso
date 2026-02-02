@@ -368,7 +368,7 @@ S(ubs)urface parameters
      - Map file name
      - :math:`m^{3}~m^{-3}`
      - Layer 3's minimum allowed volumetric water content
-* - **if Pedotransfer_Parameters_profile = 0**
+   * - **if Pedotransfer_Parameters_profile = 0**
      - 
      - 
      - 
@@ -468,8 +468,8 @@ Snow parameters
      - Air temperature threshold for snow/rain transition
    * - Snow\_Melt\_Coeff
      - Map file name
-     - :math:`m^{\circ}C^{-1}`
-     - Snowmelt coefficient factor
+     - :math:`m^{\circ}C^{-1}s^{-1}`
+     - Snowmelt rate coefficient factor
 
 
 Channel parameters
