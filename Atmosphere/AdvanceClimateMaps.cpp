@@ -85,14 +85,14 @@ size_t errCount = 0;
 	   throw string("error advancing input d2H time step");
 	 if(ctrl.toggle_dair == 1)
 	   if(UpdateClimateMap(ifd2Hair, *_d2Hair)!=_vSsortedGridTotalCellNumber)
-	     throw string("error advancing air mositure d2H time step");
+	     throw string("error advancing air moisture d2H time step");
        }
        if(ctrl.sw_trck && ctrl.sw_18O){
 	 if(UpdateClimateMap(ifd18Oprecip, *_d18Oprecip)!=_vSsortedGridTotalCellNumber)
 	   throw string("error advancing input d18O time step");
 	 if(ctrl.toggle_dair == 1)
 	   if(UpdateClimateMap(ifd18Oair, *_d18Oair)!=_vSsortedGridTotalCellNumber)
-	     throw string("error advancing air mositure d2H time step");
+	     throw string("error advancing air moisture d18O time step");
        }
   if(ctrl.sw_trck && ctrl.sw_Cl)
  	  if(UpdateClimateMap(ifcClprecip, *_cClprecip)!=_vSsortedGridTotalCellNumber)
