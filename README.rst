@@ -82,7 +82,7 @@ Please, acknowledge the use of |ech2o|-iso by either citing the original release
 or further references documenting previous & subsequent developments and/or applications of the model:
 
 - Maneta, MP & Silverman, N (2013). A spatially-distributed model to simulate water, energy and vegetation dynamics using information from regional climate models. Earth Interactions, 17, 1-44, [`link <https://doi.org/10.1175/2012EI000472.1>`_].
-- Lozano-Parra, J, Maneta, MP & Schnabel, S (2014). Climate and topographic controls on simulated pasture production in a semiarid Mediterranean watershed with scattered tree cover. Hydrology and Earth System Sciences, 18, 1439 [`link <https://doi.org/10.5194/hess-18-1439-2014>`_].
+- Lozano-Parra, J, et al. (2014). Climate and topographic controls on simulated pasture production in a semiarid Mediterranean watershed with scattered tree cover. Hydrology and Earth System Sciences, 18, 1439 [`link <https://doi.org/10.5194/hess-18-1439-2014>`_].
 |  
 - Kuppel, S et al. (2018). What can we learn from multi-data calibration of a process-based ecohydrological model?. Environmental Modelling & Software, 101, 301–316 [`link <https://doi.org/10.1016/j.envsoft.2018.01.001>`_].
 - Maneta, MP et al. (2018). Conceptualizing catchment storage dynamics and nonlinearities. Hydrological Processes, 32, 3299–3303 [`link <https://doi.org/10.1002/hyp.13262>`_].
@@ -110,15 +110,18 @@ or further references documenting previous & subsequent developments and/or appl
 - Li, K., et al. (2023). Parameterizing Vegetation Traits with a Process‐Based Ecohydrological Model and Xylem Water Isotopic Observations. Journal of Advances in Modeling Earth Systems, e2022MS003263 [`link <https://doi.org/10.1029/2022MS003263>`_].
 - Yang, X., et al. (2023). Upscaling tracer-aided ecohydrological modeling to larger catchments: Implications for process representation and heterogeneity in landscape organization. Water Resources Research, 59, e2022WR033033. [`link <https://doi.org/10.1029/2022WR033033>`_].
 - Wu, S., et al. (2023). Integrating tracers and soft data into multi-criteria calibration: Implications from distributed modeling in a riparian wetland. Water Resources Research, 59, e2023WR035509. [`link <https://doi.org/10.1029/2023WR035509>`_].
+- Li, K. & Knighton, J. (2023). Characterizing the heterogeneity of eastern hemlock xylem water isotopic compositions: Implications for the design of plant water uptake studies. Ecohydrology, 16(7), e2571. [`link <https://doi.org/10.1002/eco.2571>`_].
 - Ackerer, J., et al. (2023).  Exploring the critical zone heterogeneity and the hydrological diversity using an integrated ecohydrological model in three contrasted long-term observatories. Water Resources Research, 59, e2023WR035672. [`link <https://doi.org/10.1029/2023WR035672>`_].
 |
-- Luo, S., Tetzlaff, D., Smith, A., & Soulsby, C. (2024). Assessing impacts of alternative land use strategies on water partitioning, storage and ages in drought-sensitive lowland catchments using tracer-aided ecohydrological modelling. Hydrological Processes, 38(4), e15126. [`link <https://doi.org/10.1002/hyp.15126>`_]
+- Luo, S., et al. (2024). Assessing impacts of alternative land use strategies on water partitioning, storage and ages in drought-sensitive lowland catchments using tracer-aided ecohydrological modelling. Hydrological Processes, 38(4), e15126. [`link <https://doi.org/10.1002/hyp.15126>`_]
 |
-- Attou, T., Kuppel, S., Kharrou, M. H., Ezzahar, J., Bouchaou, L., Ait Brahim, Y., ... & Chehbouni, A. (2025). A process-based modelling of groundwater recharge under contrasting irrigation methods in semi-arid crops. Agricultural Water Management, 316, 109584.  [`link <https://doi.org/10.1016/j.agwat.2025.109584>`_]
-- Wu, S., Tetzlaff, D., Yang, X., Sauter, T., & Soulsby, C. (2025). Hydrological connectivity dominates NO3-N cycling in complex landscapes – Insights from integration of isotopes and water quality modeling. Water Resources Research, 61, e2025WR040525. [`link <https://doi.org/10.1029/2025WR040525>`_]
-- Sobota, M., Li, K., Knighton, J. (2025). Red maple tree root water uptake depths are influenced by neighboring tree species composition, Tree Physiology, 45, 5, tpaf049. [`link <https://doi.org/10.1093/treephys/tpaf049>`_]
-- Snarski, J. W., Kuppel, S., Caridad, C., & Knighton, J. (2025). Growing season precipitation percolates to groundwater past older water in storage across a temperate agricultural catchment. Water Resources Research, 61, e2024WR038869. [`link <https://doi.org/10.1029/2024WR038869>`_]
-- Chávez-Espinoza, D., S. Kuppel, C. Peugeot, K. Yoshimura, and C. Vallet-Coulomb (2025). Sensitivity of Stable Isotope Dynamics to Parametric and Conceptual Choices in Critical Zone Hydrological Modelling—A Case Study in Tropical Africa. Hydrological Processes 39, no. 11: e70337. [`link <https://doi.org/10.1002/hyp.70337>`_] 
+- Attou, T., et al. (2025). A process-based modelling of groundwater recharge under contrasting irrigation methods in semi-arid crops. Agricultural Water Management, 316, 109584.  [`link <https://doi.org/10.1016/j.agwat.2025.109584>`_]
+- Wu, S., et al. (2025). Hydrological connectivity dominates NO3-N cycling in complex landscapes – Insights from integration of isotopes and water quality modeling. Water Resources Research, 61, e2025WR040525. [`link <https://doi.org/10.1029/2025WR040525>`_]
+- Sobota, M., et al. (2025). Red maple tree root water uptake depths are influenced by neighboring tree species composition, Tree Physiology, 45, 5, tpaf049. [`link <https://doi.org/10.1093/treephys/tpaf049>`_]
+- Snarski, J. W., et al. (2025). Growing season precipitation percolates to groundwater past older water in storage across a temperate agricultural catchment. Water Resources Research, 61, e2024WR038869. [`link <https://doi.org/10.1029/2024WR038869>`_]
+- Chávez-Espinoza, D., et al. (2025). Sensitivity of Stable Isotope Dynamics to Parametric and Conceptual Choices in Critical Zone Hydrological Modelling—A Case Study in Tropical Africa. Hydrological Processes 39, no. 11: e70337. [`link <https://doi.org/10.1002/hyp.70337>`_] 
+|
+- Li, K., e al (2026). Modeling diverse hydraulic strategies in a mixed species forest reveals extreme drought stress responses, Agricultural and Forest Meteorology, 383, 111130, [`link <https://doi.org/10.1016/j.agrformet.2026.111130.>`_].
 
 **Contacts**
 
