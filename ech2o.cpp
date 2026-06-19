@@ -101,8 +101,9 @@ int main(int argc, char* argv[]) {
       if (advance_climate >= oControl->BC_dt) {
        oAtmosphere->AdvanceClimateMaps(*oControl);
 
-       if(oControl->toggle_veg_dyn==2)
-         oBasin->AdvanceLAIMaps();
+       // If forced LAI and/or forced time-varying root profile
+       if(oControl->toggle_veg_dyn==2 || oControl->toggle_fRWU > 1)
+         oBasin->AdvanceVegForcing(*oControl);
 
        advance_climate = 0;
      }

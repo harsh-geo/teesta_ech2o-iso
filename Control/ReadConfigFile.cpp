@@ -71,7 +71,9 @@ int Control::ReadConfigFile(string confilename /*= "config.ini"*/)
     sw_lat_exit = Config.read<bool>("Lateral_Exit");
     sw_irrig = Config.read<bool>("Irrigation_Input");
 
-    toggle_fRWU = Config.read<bool>("Uptake_Profile_opt");
+    toggle_fRWU = Config.read<int>("Uptake_Profile_opt");
+    if(toggle_fRWU > 1)
+      Config.readInto(fn_Kroot_timeseries, "TimeSeries_Root");
 
     toggle_Ksat = Config.read<int>("Hydraulic_Conductivity_profile");
     toggle_Poros = Config.read<int>("Porosity_profile");

@@ -239,7 +239,7 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	  
 	  // "Baseline" fractional contribution of each layer to RWU
 	  
-	  if(ctrl.toggle_fRWU == 0){
+	  if(ctrl.toggle_fRWU == 0 || ctrl.toggle_fRWU == 2){
 	    //Based on structural root profile (exponential)
 	    
 	    // root fraction in each layer for this vegetation type
@@ -257,9 +257,13 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    	} else { //rootdepth within d    
 					if(rootdepth > (d[0]+d[1])) {
 		  			// L1, L2 and L3 with root water uptake
-		  			kr = fForest->getKRoot(s);
-		  			fn.assign({froot[0]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth)),
-		      			froot[1]*(1-expl(-kr*d[3]))/(1-expl(-kr*rootdepth))});
+		  			// use exponential profile
+					if(ctrl.toggle_fRWU == 0) // constant 
+		    			kr = fForest->getKRoot(s);
+					if(ctrl.toggle_fRWU == 2) // time-varying (input forcing)
+						kr = fForest->getRootProfile(s, r, c);
+		  			fn.assign({froot[0]*(1-exp(-kr*d[3]))/(1-exp(-kr*rootdepth)),
+		      			froot[1]*(1-exp(-kr*d[3]))/(1-exp(-kr*rootdepth))});
 		  			fn.push_back(1-fn[0]-fn[1]);
 					} else if(rootdepth > d[0]){
 		  			// if L1 and L2 with root water uptake
@@ -274,16 +278,20 @@ int Basin::SolveCanopyFluxes(Atmosphere &atm, Control &ctrl, Tracking &trck) {
 	    	froot = fn ;
 	  	}
 	    
-	  } else if (ctrl.toggle_fRWU == 1) {
+	  } else if (ctrl.toggle_fRWU == 1 || ctrl.toggle_fRWU == 3) {
 	    // Based on a dimensionless “ease function” (e)
 	    // for each soil layer (j) using water potential and
 	    // depth below the soil surface (Miguez-Macho & Fan, WRR, 2012a-b)
 	    // BUT with a (parameterized) maximum uptake depth (using kroot as a depth)
-	    rootdepth = fForest->getKRoot(s); // maximum uptake depth
+	    // Get maximum uptake depth
+		if(ctrl.toggle_fRWU == 1) // constant 
+			rootdepth = fForest->getKRoot(s);
+		if(ctrl.toggle_fRWU == 3) // time-varying (input forcing)
+			rootdepth = fForest->getRootProfile(s, r, c);
 	    // Water potentials (part of numerator) are here positive
-	    psi.assign({psi_ae[0]/powl((theta[0]-theta_r[0])/(_porosityL1->matrix[r][c]-theta_r[0]),bclambda[0]),
-				psi_ae[1]/powl((theta[1]-theta_r[1])/(_porosityL2->matrix[r][c]-theta_r[1]),bclambda[1]),
-				psi_ae[2]/powl((theta[2]-theta_r[2])/(_porosityL3->matrix[r][c]-theta_r[2]),bclambda[2])});
+	    psi.assign({psi_ae[0]/pow((theta[0]-theta_r[0])/(_porosityL1->matrix[r][c]-theta_r[0]),bclambda[0]),
+				psi_ae[1]/pow((theta[1]-theta_r[1])/(_porosityL2->matrix[r][c]-theta_r[1]),bclambda[1]),
+				psi_ae[2]/pow((theta[2]-theta_r[2])/(_porosityL3->matrix[r][c]-theta_r[2]),bclambda[2])});
 	    cnd.assign({std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[0]),
 	    	std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[1]),
 	    	std::max<REAL8>(0.0,fForest->getWiltingPointPsi(s) - psi[2])});

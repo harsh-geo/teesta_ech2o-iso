@@ -22,16 +22,17 @@
  *    Marco Maneta
  *******************************************************************************/
 /*
- * InitiateLAIMap.cpp
+ * InitiateVegForcing.cpp
  *
  *  Created on: Dec 7, 2018
+ *  Revised on: Apr 29, 2026
  *      Author: Sylvain Kuppel
  */
 
 #include "Forest.h"
 #include "ConstAndFuncs.h"
 
-UINT4 Forest::InitiateLAIMap(ifstream &ifHandle, grid &LAIMap){
+UINT4 Forest::InitiateVegForcing(ifstream &ifHandle, grid &VegForc){
 
   char comment[256];
   UINT4 nZns; //number of zones as read from the climatic data file
@@ -78,7 +79,7 @@ UINT4 Forest::InitiateLAIMap(ifstream &ifHandle, grid &LAIMap){
 	r = _vSortedGrid.cells[k].row;
 	c = _vSortedGrid.cells[k].col;
 
-	LAIMap.matrix[r][c] = data[0];
+	VegForc.matrix[r][c] = data[0];
 	data_written++;
 
       }

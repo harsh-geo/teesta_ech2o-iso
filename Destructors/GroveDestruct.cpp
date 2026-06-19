@@ -38,6 +38,8 @@ Grove::~Grove(){
 		delete _StemDensity;
 	if(_LAI)
 		delete _LAI;
+	if(_RootProfile)
+		delete _RootProfile;
 	if(_grassLAI_g)
 		delete _grassLAI_g;
 	if(_grassLAI_d)

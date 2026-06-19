@@ -22,19 +22,22 @@
  *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
- * AdvanceLAIMaps.cpp
+ * AdvanceVegForcing.cpp
  *
  *  Created on: Dec 7, 2018
+ *  Revised on: May 4, 2026
  *      Author: Sylvain Kuppel
  */
 
 #include "Forest.h"
 
-int Forest::AdvanceLAIMaps(){
+int Forest::AdvanceVegForcing(Control &ctrl){
 
-  for(UINT4 i = 0; i < _Nsp - 1; i++)
-    UpdateLAIMap(_species[i].ifLAI, *_species[i]._LAI) ;
-   
+  for(UINT4 i = 0; i < _Nsp - 1; i++){
+    UpdateVegForcing(_species[i].ifLAI, *_species[i]._LAI) ;
+    if(ctrl.toggle_fRWU > 1)
+      UpdateVegForcing(_species[i].ifKroot, *_species[i]._RootProfile) ;
+  }
   return EXIT_SUCCESS;
   
 }

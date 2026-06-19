@@ -31,7 +31,7 @@
 #include "Basin.h"
 
 
-int Basin::CalcRootDistrib(){
+int Basin::CalcRootDistrib(Control &ctrl){
 
   UINT4 r, c;
   UINT4 s, nsp;
@@ -44,7 +44,7 @@ int Basin::CalcRootDistrib(){
 
 #pragma omp parallel default(none)		\
   private(s,r,c,k,d,d1,d2,d95,frac1,frac2,p,p_veg)	\
-  shared(nsp)
+  shared(nsp,ctrl)
   {
 #pragma omp for nowait
 
@@ -69,7 +69,11 @@ int Basin::CalcRootDistrib(){
 	  else {
 
 	    // use exponential profile
-	    k = fForest->getKRoot(s);
+		if(ctrl.toggle_fRWU == 0) // constant 
+		    k = fForest->getKRoot(s);
+		if(ctrl.toggle_fRWU == 2) // time-varying (input forcing)
+			k = fForest->getRootProfile(s, r, c);
+
 	    frac1 = (1 - expl(-k*d1))/(1-expl(-k*d));
 	    frac2 = (expl(-k*d1) - expl(-k*(d1+d2)))/(1-expl(-k*d));
 
@@ -103,11 +107,6 @@ int Basin::CalcRootDistrib(){
 	_ProotzoneL3->matrix[r][c] = p_veg > RNDOFFERR ? _ProotzoneL3->matrix[r][c] / p_veg : 0;
 	_Zroot95->matrix[r][c] = p_veg > RNDOFFERR ? _Zroot95->matrix[r][c] / p_veg : 0;
 
-	/*
-	k = _Kroot->matrix[r][c];
-	_rootfrac1->matrix[r][c] = (1 - expl(-k*d1))/(1-expl(-k*d));
-	_rootfrac2->matrix[r][c] = (expl(-k*d1) - expl(-k*(d1+d2)))/(1-expl(-k*d));
-	*/
       } // for
   } //end omp parallel block
   return EXIT_SUCCESS;

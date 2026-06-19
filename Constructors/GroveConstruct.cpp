@@ -35,6 +35,7 @@ Grove::Grove(){
 	_fraction = NULL;
 	_StemDensity = NULL;
 	_LAI = NULL;
+	_RootProfile = NULL;
 	_grassLAI_g = NULL;
 	_grassLAI_d = NULL;
 	_AGE = NULL;

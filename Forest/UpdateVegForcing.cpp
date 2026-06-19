@@ -22,18 +22,47 @@
  *    Marco Maneta, Sylvain Kuppel
  *******************************************************************************/
 /*
- * AdvanceLAIMaps.cpp
+ * UpdateVegForcing.cpp
  *
  *  Created on: Dec 7, 2018
+ *  Revised on: May 5, 2026
  *      Author: Sylvain Kuppel
  */
 
-#include "Basin.h"
+#include "Forest.h"
+#include "ConstAndFuncs.h"
 
-int Basin::AdvanceLAIMaps() {
+int Forest::UpdateVegForcing(ifstream &ifHandle, grid &VegForc){
 
-  fForest->AdvanceLAIMaps();
+  float *data;
+  //REAL8 data;
+  int data_written = 0;
 
-  return EXIT_SUCCESS;
+  data = new float[1]; //creates the array to hold the data
+
+  ifHandle.read((char *)data, sizeof(1)); //reads data for all zones
+  //ifHandle.read(data, 1); //reads data for all zones
+
+  // DEBUG
+  //cout << *data << endl;
+  
+  int r, c;
+
+  //	for (unsigned int a = 0; a < _nzones; a++ ) //loops only over the number of zones in the climate zone map, not in the climate dataset
+  for (unsigned int k = 0; k < _vSortedGrid.cells.size() ; k++)
+    {
+      r = _vSortedGrid.cells[k].row;
+      c = _vSortedGrid.cells[k].col;
+      
+      VegForc.matrix[r][c] = data[0];
+      data_written++;
+
+    }
+  //		}
+
+
+  delete[] data;
+
+  return data_written;
 
 }

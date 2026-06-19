@@ -73,7 +73,25 @@ Forest::Forest(Basin &bas, Control &ctrl)
 
         //Initiate LAI map using the txt-read values
         //cout << "species " << i << ", input LAI file: " << fn.str() << endl ;
-        InitiateLAIMap(_species[i].ifLAI, *_species[i]._LAI);
+        InitiateVegForcing(_species[i].ifLAI, *_species[i]._LAI);
+      }
+
+      // If root profile is prescribed over time
+      if(i < _Nsp - 1 and ctrl.toggle_fRWU > 1){
+        // Read file
+        fn.str(""); fn << ctrl.fn_Kroot_timeseries << "_" << i << ".bin";
+        try{
+          _species[i].ifKroot.open((ctrl.path_ClimMapsFolder + fn.str()).c_str(), ios::binary);
+          if(errno!=0) throw fn.str();
+        } catch (string e) {
+          cout << "Dang!!: cannot find/read the " << e << "  file: error " << strerror(errno) << endl;
+          throw;
+        }
+
+        //Initiate LAI map using the txt-read values
+        cout << "species " << i << ", input LAI file: " << fn.str() << endl ;
+        InitiateVegForcing(_species[i].ifKroot, *_species[i]._RootProfile);
+
       }
     }
 

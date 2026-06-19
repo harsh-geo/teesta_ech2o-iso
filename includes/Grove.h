@@ -107,7 +107,8 @@ struct Grove {
   /*state variables*/
   grid *_fraction;
   grid *_StemDensity; //number of trees per square meter (trees m-2)
-  grid *_LAI;
+  grid *_LAI; // map of LAI (so far, spatially-uniform per species)
+  grid *_RootProfile; // map of RootProfile (decay coeff m-1 or max depth m, spartially-uniform so far)
   grid *_grassLAI_g;//Leaf area index of green grass
   grid *_grassLAI_d;//Leaf area index of dry grass
   grid *_AGE; //stand age in years
@@ -143,6 +144,7 @@ struct Grove {
   grid *_theta_wp3; // volumetric water content at wilting point, layer 3 (m3 m-3)
   //
   ifstream ifLAI; // LAI files handle
+  ifstream ifKroot; // Kroot files handle
 
   // Tracking
   //TracerVeg *_tracersV;

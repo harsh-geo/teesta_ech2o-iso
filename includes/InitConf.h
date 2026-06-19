@@ -77,6 +77,11 @@ struct Control{
   /*multiple option switches*/
   //int toggle_soil_water_profile; //toggle between different soil moisture profile calculation
   int toggle_fRWU; // handle for fractional contribution of each layer to RWU: 0=root-profile-based, 1=potential/depth-based
+  // 2=same of 0 but time-varying (forcing file below), 3=same as 1 but time-varying (forcing file below)
+  // root profile time series binaries (if toggle_fRWU > 1)
+  // file names (per species) = name below + "_"+ species number (starting at 0) + ".bin"
+  string fn_Kroot_timeseries;
+
   int toggle_Ksat; // handle for hydrualic conductivity profile: 0=uniform, 1=exponential, 2:layer by layer
   int toggle_Poros; // handle for porosity profile: 0=constant, 1:exponential, 2:layer by layer
   // veg_dyn : handle for vegetation dynamics (allocation scheme, biomass increment &

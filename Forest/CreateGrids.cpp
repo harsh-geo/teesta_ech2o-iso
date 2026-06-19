@@ -35,6 +35,7 @@ int Grove::CreateGrids(grid *base){
 	try{
 		_fraction = new grid (*base);
 		_StemDensity = new grid (*base);
+		_RootProfile = new grid(*base);
 		_LAI = new grid (*base);
 		_grassLAI_g = new grid (*base);
 		_grassLAI_d = new grid (*base);

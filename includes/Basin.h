@@ -277,7 +277,7 @@ class Basin {
   int CalcWiltingPoint();
   int CalcInitialStreamStorage(Control &ctrl);
   int CalcInitialVegetationState();
-  int CalcRootDistrib();
+  int CalcRootDistrib(Control &ctrl);
   int CalcTPDMoisture(Control &ctrl);
 
   double NetRad(Atmosphere &atm, const double &Ts, REAL8 Kbeers, REAL8 lai,
@@ -377,7 +377,7 @@ public:
 
   int CalcFracMobileWater();
 
-  int AdvanceLAIMaps();
+  int AdvanceVegForcing(Control &ctrl);
 
   //Getters
 

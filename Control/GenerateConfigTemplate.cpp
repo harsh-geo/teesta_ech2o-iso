@@ -100,9 +100,14 @@ void GenerateConfigTemplate(const char *fn){
     ofOut << "# and Brooks & Corey lambda), maps read for each layer if activated: " << endl ;
     ofOut << "Pedotransfer_Parameters_profile = 0 " << endl ;
     ofOut << "# Plant-level water uptake mode: " << endl ;
-    ofOut << "# 0 = based root profile (kroot translated into layer fraction)" << endl ;
+    ofOut << "# 0 = based on structural root profile (kroot translated into layer fraction)" << endl ;
     ofOut << "# 1 = using easing function based on water potential and depth" << endl ;
-    ofOut << "Uptake_Profile_opt = 0" << endl << endl ;
+    ofOut << "# 2 = time-varying based root profile (kroot translated into layer fraction)" << endl ;
+    ofOut << "# 3 = using easing function based on water potential and depth" << endl ;
+    ofOut << "Uptake_Profile_opt = 0" << endl ;
+    ofOut << "# Used only if Uptake_Profile_opt > 1. Files names for each species is" << endl;
+    ofOut << "# name below + '_'+ species number (starting at 0) + '.bin'" << endl;
+    ofOut<< "TimeSeries_Root = Root" << endl << endl;
 
     ofOut << "# Vegetation dynamics (via allocation): 3 modes" << endl;
     ofOut << "# 0 -> desactivated, no dynamic allocation and constant LAI to initial value" <<endl;

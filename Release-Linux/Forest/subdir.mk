@@ -4,7 +4,7 @@
 
 # Add inputs and outputs from these tool invocations to the build variables
 CPP_SRCS += \
-../Forest/AdvanceLAIMaps.cpp \
+../Forest/AdvanceVegForcing.cpp \
 ../Forest/CalculateCanopyConduct.cpp \
 ../Forest/CreateGrids.cpp \
 ../Forest/GrowForest.cpp \
@@ -14,7 +14,7 @@ CPP_SRCS += \
 ../Forest/GrowRoots.cpp \
 ../Forest/GrowStem.cpp \
 ../Forest/GrowTrees.cpp \
-../Forest/InitiateLAIMap.cpp \
+../Forest/InitiateVegForcing.cpp \
 ../Forest/LatHeatCanopy.cpp \
 ../Forest/MapGetters.cpp \
 ../Forest/NetRadCanopy.cpp \
@@ -24,10 +24,10 @@ CPP_SRCS += \
 ../Forest/SetSpeciesStateVars.cpp \
 ../Forest/SetSpeciesStateVarsMaps.cpp \
 ../Forest/SolveCanopyEnergyBalance.cpp  \
-../Forest/UpdateLAIMap.cpp
+../Forest/UpdateVegForcing.cpp
 
 OBJS += \
-./Forest/AdvanceLAIMaps.o \
+./Forest/AdvanceVegForcing.o \
 ./Forest/CalculateCanopyConduct.o \
 ./Forest/CreateGrids.o \
 ./Forest/GrowForest.o \
@@ -37,7 +37,7 @@ OBJS += \
 ./Forest/GrowRoots.o \
 ./Forest/GrowStem.o \
 ./Forest/GrowTrees.o \
-./Forest/InitiateLAIMap.o \
+./Forest/InitiateVegForcing.o \
 ./Forest/LatHeatCanopy.o \
 ./Forest/MapGetters.o \
 ./Forest/NetRadCanopy.o \
@@ -47,10 +47,10 @@ OBJS += \
 ./Forest/SetSpeciesStateVars.o \
 ./Forest/SetSpeciesStateVarsMaps.o \
 ./Forest/SolveCanopyEnergyBalance.o \
-./Forest/UpdateLAIMap.o
+./Forest/UpdateVegForcing.o
 
 CPP_DEPS += \
-./Forest/AdvanceLAIMaps.d \
+./Forest/AdvanceVegForcing.d \
 ./Forest/CalculateCanopyConduct.d \
 ./Forest/CreateGrids.d \
 ./Forest/GrowForest.d \
@@ -60,7 +60,7 @@ CPP_DEPS += \
 ./Forest/GrowRoots.d \
 ./Forest/GrowStem.d \
 ./Forest/GrowTrees.d \
-./Forest/InitiateLAIMap.d \
+./Forest/InitiateVegForcing.d \
 ./Forest/LatHeatCanopy.d \
 ./Forest/MapGetters.d \
 ./Forest/NetRadCanopy.d \
@@ -70,7 +70,7 @@ CPP_DEPS += \
 ./Forest/SetSpeciesStateVars.d \
 ./Forest/SetSpeciesStateVarsMaps.d \
 ./Forest/SolveCanopyEnergyBalance.d \
-./Forest/UpdateLAIMap.d
+./Forest/UpdateVegForcing.d
 
 
 # Each subdirectory must supply rules for building sources it contributes
