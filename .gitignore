@@ -1,0 +1,34 @@
+# Compiled EcH2O-iso binaries and build artifacts
+Release-Linux/*
+!Release-Linux/makefile
+!Release-Linux/objects.mk
+!Release-Linux/objects.mk~
+!Release-Linux/sources.mk
+!Release-Linux/subdir.mk
+!Release-Linux/*/subdir.mk
+*.o
+*.d
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# LaTeX build artifacts in upstream Documentation
+Documentation/latex/*.aux
+Documentation/latex/*.log
+Documentation/latex/*.pdf
+Documentation/latex/*.synctex.gz
+Documentation/latex/*.toc
+
+# Heavy / re-downloadable raw datasets (exceeds GitHub 100 MB limit, e.g., 582 MB Zenodo .nc)
+# Retain the 34 KB Sikkim field spreadsheet (use a PRIVATE GitHub repo if unpublished)
+teesta_prep/teesta_model/raw_data/*
+!teesta_prep/teesta_model/raw_data/Sikkim_database.xlsx
+
+# Raw model Outputs/ (472 files, 88 MB) -> distribute baseline via GitHub Releases tarball
+teesta_prep/teesta_model/Outputs/
+
+# Partial download and runtime C++ binary cache files
+*.part
+*.serialized.svf

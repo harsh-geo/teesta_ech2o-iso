@@ -1,0 +1,10 @@
+Si. No.,sample_id,survey,season,water_class,lat,lon,elevation_m,d18O,d2H,d_excess,row,col,in_basin,dem_elev_m,clim_zone_id
+129,1Mar,This Study,Spring,Rainfall,27.6856,88.738,2661.8,1.7,30.8,17.6,100,149,True,2624.58056640625,5
+363,La-Yu Rf-18,Mondal 2023,Monsoon,Rainfall,27.717,88.7483,2978.0,-6.5,-39.6,12.3,93,151,True,2873.0166015625,5
+387,Rf-08,Mondal 2023,Spring,Rainfall,27.4543,88.1779,3645.0,-0.2,22.1,23.3,152,39,True,3470.109619140625,6
+402,Yu-Zp Rf-13,Mondal 2023,Post_monsoon,Rainfall,27.6764,88.7453,2693.0,-18.8,-132.7,17.6,102,150,True,2839.41015625,5
+407,La'Gd'-Rf-11,Mondal 2023,Winter,Rainfall,27.7298,88.5501,2677.0,-5.9,-26.7,20.5,91,112,True,2616.476806640625,5
+413,Yu-Ch Rf-16,Mondal 2023,Post_monsoon,Rainfall,27.6062,88.6503,1582.0,-25.1,-187.5,12.9,118,132,True,1904.87158203125,4
+437,La-Ch Rf-26,Mondal 2023,Post_monsoon,Rainfall,27.73,88.5506,2683.0,-11.8,-81.6,13.0,90,112,True,2604.689697265625,5
+493,RWL 1-10-16,Ali 2023,Post_monsoon,Rainfall,27.73,88.55,2700.0,-11.7,-90.8,2.8,90,112,True,2604.689697265625,5
+494,RWK 2-10-16,Ali 2023,Post_monsoon,Rainfall,27.87,88.545,3749.0,-16.6,-127.8,5.0,59,110,True,3833.328369140625,7

@@ -1,0 +1,9 @@
+6	4
+1	0.15	0.7	0.1
+2	0.65	0.15	0.12
+3	0.05	0.05	0.75
+4	0.05	0.15	0.65
+5	0	0	0.1
+6	0	0	0.02
+NumPatches	NumSpecies
+PatchID	Species1	Species2	Species3

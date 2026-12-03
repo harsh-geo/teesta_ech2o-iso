@@ -1,0 +1,6 @@
+3	41
+1	0.47	0.008	1.8e-06	250	15	30	-2	2.235	0.006	3.3	6e-07	280	0.001	160	3.5	160	0.004	0.001	4	0.4	220000	100	50	8.5e-09	1.8e-08	0.2	1.8e-08	0.2	0	5.3e-09	0.0006	0.1	0.96	0.55	800	4.5	0	0	0	6.5
+2	0.48	0.01	2e-06	200	20	35	2	0.25	0.2	1.5	0	250	0.001	150	3.2	150	0.009	0.002	4.5	0.45	260000	110	55	1.2e-08	2.2e-08	0.2	3.5e-08	0.2	4	6e-09	0.0007	0.14	0.96	0.55	750	3.5	2	0	0	6
+3	0.5	0.012	2e-06	20	16	32	-2	0	0	0	0	200	0.001	140	2.8	140	0.014	0.003	1	0.5	100000	50	20	2e-08	4e-08	0.2	4e-08	0.2	-1	1.2e-08	0.0003	0.2	0.96	0.5	650	7	1	2.5e-08	2	3.5
+numSpecs	NumParams
+SpeciesID	NPP/GPPRatio	gsmax(ms-1)	CanopyQuantumEffic(gCJ-1)	MaxForestAge(yrs)	OptimalTemp(C)	MaxTemp(C)	MinTemp(C)	FoliageAllocCoef_a	FoliageAllocCoef_b	StemAllocCoef_a	StemAllocCoef_b	gs_light_coeff(Wm-2)	gs_vpd_coeff(m-1)	gs_psi_low(m)	gs_psi_high(m)	WiltingPnt(m)	SpecificLeafArea(m2g-1)	SpecificRootArea(m2g-1)	Crown2StemDRat	TreeShapeParam	WoodDens(gCm-3)	Fhdmax	Fhdmin	LeafTurnoverRate(s-1)	MaxLeafTurnoverWaterStress(s-1)	LeafTurnoverWaterStressParam	MaxLeafTurnoverTempStress(s-1)	LeafTurnoverTempStressParam	ColdStressParam(degC)	RootTurnoverRate(s-1)	MaxCanStorageParam(m)	albedo	emissivity	KBeers	CanopyWatEffic(gCm-1)	Kroot(m-1)	vegtype	DeadGrassLeafTurnoverRate(s-1)	DeadGrassLeafTurnoverTempAdjustment(degC)	MaximumLAI(m2 m-2)

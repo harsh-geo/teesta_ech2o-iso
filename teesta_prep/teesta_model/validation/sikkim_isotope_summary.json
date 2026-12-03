@@ -1,0 +1,60 @@
+{
+  "counts_by_class": {
+    "Stream": 278,
+    "River": 149,
+    "Snow": 23,
+    "Groundwater": 15,
+    "Lake": 14,
+    "Rainfall": 9,
+    "Glacier": 4,
+    "Hot Spring": 3
+  },
+  "counts_by_season": {
+    "Post_monsoon": 272,
+    "Spring": 166,
+    "Monsoon": 34,
+    "Winter": 23
+  },
+  "lmwl_slope": 8.222330480164993,
+  "lmwl_intercept": 20.70775287576129,
+  "meteoric_lapse_d18O_per_m": -0.002165669704627594,
+  "meteoric_lapse_d2H_per_m": -0.017711946850759223,
+  "gw_fit_d18O": [
+    -0.0011438033691520777,
+    -6.520136797525913
+  ],
+  "gw_fit_d2H": [
+    -0.008456936919516276,
+    -39.405898060352875
+  ],
+  "surface_fit_d18O": [
+    -0.0015140872202844722,
+    -6.556923318491663
+  ],
+  "surface_fit_d2H": [
+    -0.01224728540612707,
+    -38.72031098723517
+  ],
+  "cryo_fit_d18O": [
+    -0.007187695123890413,
+    18.427624134309184
+  ],
+  "cryo_fit_d2H": [
+    -0.06352731340105144,
+    192.20266415780443
+  ],
+  "stream_season_at_2000m_d18O": {
+    "Winter": -10.935873666350918,
+    "Spring": -7.815668418361657,
+    "Monsoon": -10.428521199596169,
+    "Post_monsoon": -10.438957513483462
+  },
+  "stream_season_at_2000m_d2H": {
+    "Winter": -71.32850851499447,
+    "Spring": -50.17336514211253,
+    "Monsoon": -68.51036689400908,
+    "Post_monsoon": -69.56034234503201
+  },
+  "in_basin_count": 491,
+  "total_count": 495
+}

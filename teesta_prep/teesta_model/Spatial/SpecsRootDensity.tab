@@ -1,0 +1,9 @@
+6	4
+1	600	650	350
+2	650	450	300
+3	300	300	400
+4	300	350	300
+5	100	100	120
+6	50	50	50
+NumPatches	NumSpecies
+PatchID	Species1	Species2	Species3

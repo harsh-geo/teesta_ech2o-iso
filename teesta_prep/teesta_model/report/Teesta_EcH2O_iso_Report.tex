@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.65in, top=0.75in, bottom=0.75in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{textcomp}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue,citecolor=NavyBlue]{hyperref}
+
+\definecolor{NavyBlue}{HTML}{1B365D}
+\definecolor{Slate}{HTML}{334155}
+\definecolor{CalloutBg}{HTML}{F1F5F9}
+\definecolor{CalloutBorder}{HTML}{2563EB}
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{NavyBlue}}{}{0em}{\thesection\quad}[\titlerule]
+\titleformat{name=\section,numberless}{\large\bfseries\color{NavyBlue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{Slate}}{\thesubsection\quad}{0em}{}
+
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2.5em
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{NavyBlue} $\text{EcH}_2\text{O-iso}$ V3.0 Ecohydrological and Isotope Modeling\\[4pt] Workflow in the Upper--Mid Teesta Basin (Sikkim)}\\[8pt]
+  {\small\color{Slate} Model Inputs, Physical \& Isotopic Governing Equations, Generated Outputs, and Baseline Evaluation}
+\end{center}
+
+\vspace{2pt}
+\noindent\fcolorbox{CalloutBorder}{CalloutBg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+    \textbf{Simulation Summary:} $\text{EcH}_2\text{O-iso}$ V3.0 (\texttt{ech2o\_iso}) applied over the Teesta River Basin upstream of Sevoke (\textbf{8,244.25~km$^2$}, elevation \textbf{142--8,315~m a.s.l.}). Regular \textbf{500~m $\times$ 500~m} grid (\textbf{284 $\times$ 180} pixels, \textbf{32,977} active cells, \texttt{EPSG:32645}). Executed for \textbf{1,825 daily steps} (\texttt{dt = 86,400~s}, 1~Jan~2019 -- 30~Dec~2023): 2-year spin-up (days 0--729) followed by 3-year evaluation (2021--2023).
+  }%
+}
+\vspace{6pt}
+
+\tableofcontents
+\vspace{6pt}
+
+% ==============================================================================
+\section{End-to-End Modeling Workflow}
+% ==============================================================================
+
+The Teesta Basin modeling pipeline couples automated geospatial, climatic, and isotopic preprocessing scripts (\texttt{teesta\_prep/}) with the physically based, spatially distributed ecohydrological and stable water isotope simulator \textbf{$\text{EcH}_2\text{O-iso}$ V3.0} (\texttt{ech2o.cpp}), followed by spatial post-processing and validation against \texttt{491} in-basin field isotope samples from \texttt{Sikkim\_database.xlsx}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{teesta_workflow_flowchart.pdf}
+  \caption{Three-stage modeling workflow: Stage~1 automated preprocessing (\texttt{01..05}), Stage~2 coupled daily $\text{EcH}_2\text{O-iso}$ V3.0 solver sequence (\texttt{SolveTimeStep.cpp}), and Stage~3 outputs and Sikkim isotope validation.}
+  \label{fig:flowchart}
+\end{figure}
+
+Within every daily timestep $t \in [1, 1825]$, \texttt{SolveTimeStep.cpp} executes five coupled physics and tracer modules in strict sequential order:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Canopy Water \& Energy Balance (\texttt{SolveCanopyFluxes}):} Rutter interception, throughfall $D$, Jarvis stomatal conductance $g_s$, canopy energy closure, layer-wise root water uptake (L1--L3), and conservative canopy isotope mixing (\texttt{MixingV\_canopy}).
+  \item \textbf{Surface Energy Balance, Snow \& Vertical Soil Physics (\texttt{SolveSurfaceFluxes}):} Green--Ampt infiltration, cascading soil overflow, gravitational redistribution and deep bedrock leakage (\texttt{MixingV\_down}), Newton--Raphson surface energy closure, bare-soil evaporation with Craig--Gordon kinetic fractionation (\texttt{Frac\_Esoil}/\texttt{MixingV\_evapS}), and snowmelt (\texttt{SnowOutput}/\texttt{MixingV\_snow}).
+  \item \textbf{Vegetation Growth (\texttt{CalculateGrowForest}):} Light- and water-use-efficiency GPP/NPP and biomass allocation/turnover.
+  \item \textbf{Lateral Subsurface \& Channel Routing (\texttt{LateralRouting}):} Top-to-bottom local drain direction (\texttt{ldd.map}) traversal solving overland reinfiltration, L3$\to$L2$\to$L1 kinematic subsurface head routing, capillary return flow, groundwater-to-channel seepage, kinematic-wave streamflow routing, and lateral tracer mixing (\texttt{MixingV\_latup}).
+  \item \textbf{Diagnostics \& Reporting (\texttt{CalculateBudgets}, \texttt{IncrementAge}, \texttt{Report2Ts}, \texttt{Report2Maps}):} Saturated storage volume, water table depth, daily tracer age increments inside \texttt{AgeDomain.map}, basin mass-balance verification, daily gauge \texttt{.tab} records, and monthly PCRaster \texttt{.map} snapshots.
+\end{enumerate}
+
+% ==============================================================================
+\section{Inputs, Data Sources, and Preprocessing Pipeline}
+% ==============================================================================
+
+Static spatial rasters and plant tables reside in \texttt{teesta\_model/Spatial/} (PCRaster \texttt{.map} and \texttt{.tab}), while zone-averaged daily forcings reside in \texttt{teesta\_model/Climate/} as little-endian EcH$_2$O binary files (\texttt{80,648~bytes} each: 256-byte ASCII comment header, \texttt{int32 nTs=1826}, \texttt{float32[1826]} timestamps, \texttt{int32 nZones=10}, \texttt{uint32[10]} zone IDs, and \texttt{float32[1826$\times$10]} row-major data).
+
+\subsection{Topography, Hydrography, and Gauging Network (\texttt{01\_download\_dem\_and\_delineate.py})}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Copernicus GLO-30 DEM:} Nine 30~m Cloud-Optimized GeoTIFF tiles (\texttt{N26--N28}, \texttt{E087--E089}) mosaicked and reprojected to \texttt{500~m} \texttt{EPSG:32645}.
+  \item \textbf{Pit Filling \& Cycle-Free D8 Flow Direction (\texttt{ldd.map}):} Priority-Flood depression filling with lexicographic \texttt{(filled\_elev, pop\_rank)} tie-breaking guarantees monotonic drainage across all \texttt{32,977} active cells to Sevoke without cycles (\texttt{accuflux.map}).
+  \item \textbf{Channel Network:} Initiated where contributing area $A \ge 25.0\text{ km}^2$, with hydraulic width:
+  \begin{equation}
+    w_{\text{ch}} = \operatorname{clip}\!\left(2.5\,A_{\text{km}^2}^{0.4},\; 2.0,\; 250.0\right)\;\text{[m]}
+  \end{equation}
+  producing \texttt{chanwidth.map} (\texttt{0.00--92.13~m}), uniform Manning's $n = 0.045$ (\texttt{chanmanningn.map}), and groundwater--channel transfer parameter \texttt{chanparam = 0.02} (\texttt{chanparam.map}).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Nested gauging points defined in \texttt{Tsmask.map}. Note: \texttt{(307, 127)} is the uncropped delineation coordinate prior to cropping to \texttt{284 $\times$ 180}; \texttt{OutletDisch.tab} reports Sevoke at cropped grid cell \texttt{(row 280, col 99)}.}
+  \label{tab:gauges}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}c l l c c r@{}}
+    \toprule
+    \textbf{ID} & \textbf{\texttt{.tab} Column} & \textbf{Station} & \textbf{Coordinates (WGS84)} & \textbf{Grid Cell \texttt{(row, col)}} & \textbf{Area (km$^2$)} \\
+    \midrule
+    \texttt{1} & \texttt{point\# 1} & \textbf{Sevoke} (Outlet) & $26.9029^\circ\text{ N},\; 88.4733^\circ\text{ E}$ & \texttt{(307, 127)} / \texttt{(280, 99)} & 8,244.25 \\
+    \texttt{2} & \texttt{point\# 2} & \textbf{Singtam} & $27.2340^\circ\text{ N},\; 88.4980^\circ\text{ E}$ & \texttt{(207, 100)} & 4,882.75 \\
+    \texttt{3} & \texttt{point\# 3} & \textbf{Chungthang} & $27.6040^\circ\text{ N},\; 88.6450^\circ\text{ E}$ & \texttt{(124, 132)} & 2,810.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Ten elevation climate zones (\texttt{ClimZones.map}, \texttt{elev\_bands.csv}) stratifying forcing and precipitation isotopes.}
+  \label{tab:zones}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}c c r r r | c c r r r@{}}
+    \toprule
+    \textbf{Zone} & \textbf{Range (m)} & \textbf{Mean (m)} & \textbf{Cells} & \textbf{Area (km$^2$)} & \textbf{Zone} & \textbf{Range (m)} & \textbf{Mean (m)} & \textbf{Cells} & \textbf{Area (km$^2$)} \\
+    \midrule
+    1 & 0 -- 600 & 447.0 & 1,140 & 285.00 & 6 & 3,000 -- 3,600 & 3,299.6 & 2,410 & 602.50 \\
+    2 & 600 -- 1,200 & 924.4 & 3,778 & 944.50 & 7 & 3,600 -- 4,200 & 3,913.8 & 2,933 & 733.25 \\
+    3 & 1,200 -- 1,800 & 1,494.8 & 4,517 & 1,129.25 & 8 & 4,200 -- 4,800 & 4,523.6 & 3,764 & 941.00 \\
+    4 & 1,800 -- 2,400 & 2,088.1 & 3,641 & 910.25 & 9 & 4,800 -- 5,600 & 5,162.0 & 6,147 & 1,536.75 \\
+    5 & 2,400 -- 3,000 & 2,692.0 & 3,038 & 759.50 & 10 & 5,600 -- 9,000 & 6,003.6 & 1,609 & 402.25 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Soil Hydraulic, Thermal, and Snow Parameters (\texttt{02\_download\_soilgrids.py})}
+
+Soil profiles come from \textbf{ISRIC SoilGrids v2.0} (\texttt{sand}, \texttt{silt}, \texttt{clay}, bulk density \texttt{bdod}, organic carbon \texttt{soc} across six depth horizons \texttt{0--200~cm}) and \textbf{SoilGrids 2017 \texttt{BDTICM}} depth-to-bedrock ($0.01\times\text{cm}$, clipped to \texttt{[1.0, 6.0]~m}). Hydrological depths are discretized into fixed upper layers $d_1 = 0.15\text{ m}$, $d_2 = 0.45\text{ m}$, and variable deep layer $d_3 = \text{soildepth} - 0.60\text{ m}$. From texture and organic matter ($\text{OM} = 1.724\,\text{SOC}$), Saxton \& Rawls (2006) regressions yield wilting point $\theta_{1500}$, field capacity $\theta_{33}$, porosity $\phi_{\text{SR}}$, and bubbling pressure $\psi_{e,\text{kPa}}$, mapped to EcH$_2$O-iso parameters:
+\begin{align}
+  \phi &= \frac{1}{2}\left[\left(1 - \frac{\text{BD}}{2.65}\right) + \phi_{\text{SR}}\right], &
+  \lambda_{\text{BC}} &= \operatorname{clip}\!\left(\frac{\ln(1500) - \ln(33)}{\max(\ln\theta_{33} - \ln\theta_{1500},\; 0.05)},\; 2.2,\; 14.0\right), \\
+  |\psi_{\text{ae}}| &= 0.102\,\psi_{e,\text{kPa}}, &
+  K_{\text{sat}} &= \operatorname{clip}\!\left(\frac{1930\,(\phi - \theta_{33})^{3 - 1/\lambda_{\text{BC}}}}{3.6\times 10^{6}},\; 10^{-7},\; 5\times 10^{-4}\right)\;\text{[m s}^{-1}\text{]}, \\
+  \theta_r &= \operatorname{clip}\!\left(0.5\,\theta_{1500},\; 0.01,\; 0.45\,\phi\right).
+\end{align}
+
+\begin{table}[H]
+  \centering
+  \caption{Observed statistics of generated spatial soil, thermal, and snow parameter rasters (\texttt{32,977} active cells).}
+  \label{tab:soils}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}l l c c c c@{}}
+    \toprule
+    \textbf{Map File} & \textbf{Parameter} & \textbf{Units} & \textbf{Min} & \textbf{Median} & \textbf{Max} \\
+    \midrule
+    \texttt{soildepth.map} & Total soil depth ($d_1+d_2+d_3$) & m & 1.00 & 6.00 & 6.00 \\
+    \texttt{soildepth.L1 / L2.map} & Layer 1 / Layer 2 thickness & m & 0.15 / 0.45 & 0.15 / 0.45 & 0.15 / 0.45 \\
+    \texttt{Ksat.map} (Layer 1) & Saturated hydraulic conductivity L1 & m\,s$^{-1}$ & $3.63\times 10^{-6}$ & $1.22\times 10^{-5}$ & $2.70\times 10^{-5}$ \\
+    \texttt{Ksat.L2.map} (Layer 2) & Saturated hydraulic conductivity L2 & m\,s$^{-1}$ & $1.67\times 10^{-6}$ & $9.15\times 10^{-6}$ & $1.92\times 10^{-5}$ \\
+    \texttt{Ksat.L3.map} (Layer 3) & Saturated hydraulic conductivity L3 & m\,s$^{-1}$ & $1.18\times 10^{-6}$ & $7.05\times 10^{-6}$ & $1.76\times 10^{-5}$ \\
+    \texttt{poros.map} (Layer 1) & Effective porosity $\phi$ (L1) & m$^3$\,m$^{-3}$ & 0.499 & 0.589 & 0.638 \\
+    \texttt{poros.L2.map} (Layer 2) & Effective porosity $\phi$ (L2) & m$^3$\,m$^{-3}$ & 0.461 & 0.513 & 0.586 \\
+    \texttt{poros.L3.map} (Layer 3) & Effective porosity $\phi$ (L3) & m$^3$\,m$^{-3}$ & 0.437 & 0.484 & 0.536 \\
+    \texttt{theta\_r.map} (Layer 1) & Residual water content ($\theta_r$) & m$^3$\,m$^{-3}$ & 0.044 & 0.089 & 0.119 \\
+    \texttt{psi\_ae.map} (Layer 1) & Air-entry suction ($|\psi_{\text{ae}}|$) & m & 0.051 & 0.051 & 0.365 \\
+    \texttt{BClambda.map} (Layer 1) & Campbell / Brooks--Corey $b$ & --- & 4.69 & 6.01 & 8.13 \\
+    \texttt{leakance.map}, \texttt{KvKh.map} & Bedrock leakance, $K_v/K_h$ ratio & --- & 0.05, 0.40 & 0.05, 0.40 & 0.05, 0.40 \\
+    \texttt{SnowRainTemp.map} & Rain/snow temp threshold ($T_{\text{sr}}$) & $^\circ$C & 1.50 & 1.50 & 1.50 \\
+    \texttt{snowmeltCoeff.map} & Degree-day melt factor ($M$) & m\,$^\circ$C$^{-1}$\,s$^{-1}$ & $4.10\times 10^{-8}$ & $4.10\times 10^{-8}$ & $4.10\times 10^{-8}$ \\
+    \texttt{Init\_SWE.map}, \texttt{Init\_soiltemp.map} & Initial SWE / soil temp & m / $^\circ$C & 0.0 / $-$5.0 & 0.0 / 1.90 & 0.15 / 21.08 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Land Cover and Vegetation Species (\texttt{03\_download\_landcover\_and\_veg.py})}
+
+\textbf{ESA WorldCover 2021 v200} (10~m tiles \texttt{N24E087}, \texttt{N27E087}) is streamed over 100~m blocks and combined with the 2,200~m conifer/broadleaf transition to generate 6 patch classes (\texttt{patches.map}) parameterized across 3 species (\texttt{SpeciesParams.tab}, 41 parameters per species) and bare ground (\texttt{SpecsProp.tab}).
+
+\begin{table}[H]
+  \centering
+  \caption{Patch distribution (\texttt{patches.map}) and species proportions (\texttt{SpecsProp.tab}). Key species traits: \texttt{NPP/GPPRatio} = (0.47, 0.48, 0.50), $g_{s,\max}$ = (0.008, 0.010, 0.012)~m\,s$^{-1}$, $\alpha_q$ = ($1.8\times 10^{-6}, 2.0\times 10^{-6}, 2.0\times 10^{-6}$)~gC\,J$^{-1}$, \texttt{WUE} = (800, 750, 650)~gC\,m$^{-1}$, $k_{\text{root}}$ = (4.5, 3.5, 7.0)~m$^{-1}$.}
+  \label{tab:patches}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}c l r c c c c@{}}
+    \toprule
+    \textbf{Patch} & \textbf{Land Cover Class} & \textbf{Cells} & \textbf{Sp.~1 Conifer (\texttt{vt=0})} & \textbf{Sp.~2 Broadleaf (\texttt{vt=2})} & \textbf{Sp.~3 Grass (\texttt{vt=1})} & \textbf{Bare} \\
+    \midrule
+    1 & Broadleaf forest ($< 2,200\text{ m}$) & 11,919 & 0.15 & 0.70 & 0.10 & 0.05 \\
+    2 & Subalpine conifer ($\ge 2,200\text{ m}$) & 7,865 & 0.65 & 0.15 & 0.12 & 0.08 \\
+    3 & Shrub / alpine meadow & 6,119 & 0.05 & 0.05 & 0.75 & 0.15 \\
+    4 & Cropland & 4 & 0.05 & 0.15 & 0.65 & 0.15 \\
+    5 & Bare / built-up / water & 3,206 & 0.00 & 0.00 & 0.10 & 0.90 \\
+    6 & Snow \& glacier ice & 3,864 & 0.00 & 0.00 & 0.02 & 0.98 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Meteorology and Precipitation/Compartment Isotopes (\texttt{04} \& \texttt{05})}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{ERA5-Land Daily Climate (\texttt{2019-01} to \texttt{2024-01-01 00:00 UTC}):} Lapse-adjusted temperatures ($\gamma_T = -0.0065\text{ }^\circ\text{C m}^{-1}$; \texttt{Tavg}: $-24.42$ to $29.10\text{ }^\circ\text{C}$, \texttt{Tmax}: $-22.02$ to $33.34\text{ }^\circ\text{C}$, \texttt{Tmin}: $-27.03$ to $25.33\text{ }^\circ\text{C}$), Magnus RH clipped to \texttt{[0.05, 1.0]} (observed \texttt{0.1638--0.9942}), wind speed $\max(\sqrt{u_{10}^2+v_{10}^2},\; 0.1)$ (\texttt{0.2967--2.424~m\,s$^{-1}$}), and daily de-accumulated fluxes divided by \texttt{86,400~s} (\texttt{Precip}: \texttt{0--2.848e-6~m\,s$^{-1}$}, \texttt{Sdown}: \texttt{18.36--372.6~W\,m$^{-2}$}, \texttt{Ldown}: \texttt{117.1--424.6~W\,m$^{-2}$}).
+  \item \textbf{Precipitation Isotopes \& Initializations:} From \texttt{Sikkim\_database.xlsx} (\texttt{495} samples total, \texttt{491} inside Sevoke mask: 277 Stream, 146 River, 23 Snow, 15 Groundwater, 14 Lake, 9 Rainfall, 4 Glacier, 3 Hot Spring), the Sikkim LMWL ($\delta^2\text{H} = 8.222\,\delta^{18}\text{O} + 20.708\text{ \textperthousand}$, $n=32$) and meteoric lapse ($-2.166\text{ \textperthousand\,km}^{-1}\;\delta^{18}\text{O}$) are paired with \textbf{Zenodo \texttt{18309766}} (\texttt{Monthly\_194709\_202403.nc}) precipitation-weighted seasonal anomalies and anchored to the Groundwater elevation line ($\delta^{18}\text{O}_{\text{gw}} = -0.001144\,z - 6.520\text{ \textperthousand}$). Resulting daily forcings span \texttt{d18O\_precip.bin} (\texttt{-26.21} to \texttt{+4.153~\textperthousand}) and \texttt{d2H\_precip.bin} (\texttt{-194.8} to \texttt{+54.86~\textperthousand}). Initial state maps are derived from elevation fits for \texttt{snowpack} ($-7.188\text{ \textperthousand\,km}^{-1}$, clamped \texttt{[-26, -4]}), \texttt{surface} ($-1.514\text{ \textperthousand\,km}^{-1}$, \texttt{[-22, -3]}), and \texttt{soilL3} ($-1.144\text{ \textperthousand\,km}^{-1}$, \texttt{[-22, -3]}), with \texttt{soilL1 = 0.7\,surface + 0.3\,soilL3}, \texttt{soilL2 = 0.3\,surface + 0.7\,soilL3}, and initial ages \texttt{0, 0, 30, 180, 730~d}.
+\end{itemize}
+
+% ==============================================================================
+\section{Governing Equations of \texorpdfstring{$\text{EcH}_2\text{O-iso}$}{EcH2O-iso} V3.0}
+% ==============================================================================
+
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item \textbf{\texttt{config.ini} Switches:} \texttt{Tracking=1}, \texttt{Reinfiltration=1}, \texttt{Channel=1}, \texttt{Channel\_Infiltration=0}, \texttt{Lateral\_Exit=1}, \texttt{Vegetation\_dynamics=1}, \texttt{Aerodyn\_resist\_opt=0}, \texttt{Soil\_resistance\_opt=3}.
+  \item \textbf{\texttt{configTrck.ini} Switches:} \texttt{Mixing\_mode=1}, \texttt{water\_frac=1}, \texttt{water\_two-pore\_domain=0},\\ \texttt{Fractionation\_surface\_relhum=1}, \texttt{Fractionation\_turbulent\_factor=1}.
+\end{itemize}
+
+\subsection{Thermodynamics (\texttt{ConstAndFuncs.h/.cpp})}
+
+\begin{equation}
+  \lambda_v(T_a) = 2.501\times 10^6 - 2361\,T_a, \qquad
+  \rho_a(T_a) = \frac{101325}{R_a(T_a+273.2)}, \qquad
+  e_s(T) = 611\exp\!\left(\frac{17.3\,T}{T+237.3}\right),
+\end{equation}
+\begin{equation}
+  \gamma(z, T_a) = \frac{c_{p,a}\,101325\,(1 - 0.0065\,z/293)^{5.26}}{0.622\,\lambda_v(T_a)},
+\end{equation}
+with $R_a = 287.05\text{ J kg}^{-1}\text{K}^{-1}$, $c_{p,a} = 1005\text{ J kg}^{-1}\text{K}^{-1}$, $\rho_w = 1000\text{ kg m}^{-3}$, $\lambda_f = 334000\text{ J kg}^{-1}$, and $\sigma = 5.67040040\times 10^{-8}\text{ W m}^{-2}\text{K}^{-4}$.
+
+\subsection{Canopy Interception, Conductance, Roots \& Primary Production}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Rutter Interception (\texttt{CanopyInterception.cpp}):} With capacity $S_{\max} = \text{MaxCanStorageParam}\cdot\text{LAI}$, throughfall is $D = \max(0,\, C + P_p\Delta t - S_{\max})/\Delta t$ and storage update is $\Delta C = (P_p - D)\Delta t$.
+  \item \textbf{Jarvis Stomatal Conductance (\texttt{CalculateCanopyConduct.cpp}):}
+  \begin{equation}
+    g_s = \max\!\left(10^{-14},\; g_{s,\max}\,\text{LAI}\,f_{\text{light}}\,f_{\text{temp}}\,f_{\text{vpd}}\,f_{\psi}\right),
+  \end{equation}
+  where $f_{\text{light}} = \frac{R_s}{c_L + R_s}$, $f_{\text{temp}} = \left[\left(\frac{T_a - T_{\min}}{T_{\text{opt}} - T_{\min}}\right)\left(\frac{T_{\max} - T_a}{T_{\max} - T_{\text{opt}}}\right)\right]^{\frac{T_{\max}-T_{\text{opt}}}{T_{\text{opt}}-T_{\min}}}$, $f_{\text{vpd}} = e^{-c_{\text{vpd}}\text{VPD}}$, and $f_{\psi} = \operatorname{clip}\!\left(\frac{\psi_{\text{low}}-\psi_l}{\psi_{\text{low}}-\psi_{\text{high}}},0,1\right)$.
+  \item \textbf{Exponential Root Profile (\texttt{CalcRootDistrib.cpp}):}
+  \begin{equation}
+    f_1 = \frac{1 - e^{-k_{\text{root}}d_1}}{1 - e^{-k_{\text{root}}d}}, \qquad
+    f_2 = \frac{e^{-k_{\text{root}}d_1} - e^{-k_{\text{root}}(d_1+d_2)}}{1 - e^{-k_{\text{root}}d}}, \qquad
+    f_3 = 1 - f_1 - f_2.
+  \end{equation}
+  \item \textbf{Aerodynamic Resistance \& Canopy Energy Balance:} With \texttt{Aerodyn\_resist\_opt = 0} (\texttt{CalcAerodynResist.cpp}), logarithmic wind resistance $r_{\text{log}} = [\ln((z_a - z_d)/z_0)]^2 / (\kappa^2 \max(u, 0.01))$ ($\kappa=0.4$) sums with within-canopy exponential resistance ($r_a = r_{\text{log},u} + r_{\text{exp}} + r_{\text{log},o}$). Leaf temperature $T_c$ solves $R_{n,c} + \text{LE}_c + H_c = 0$ (\texttt{NetRadCanopy.cpp}, \texttt{LatHeatCanopy.cpp}, \texttt{SolveCanopyEnergyBalance.cpp}):
+  \begin{align}
+    R_{n,c} &= R_s(1 - \alpha_c)\left(1 - e^{-K_{\text{Beers}}\text{LAI}}\right) + \varepsilon_c R_{l,\downarrow} - \varepsilon_c\sigma(T_c+273.2)^4, \\
+    \text{LE}_c &= \frac{\rho_a c_{p,a}}{r_a\gamma}\left(e_a - e_s(T_c)\text{RH}_{\text{leaf}}\right), \qquad
+    H_c = \frac{\rho_a c_{p,a}}{r_a}(T_a - T_c).
+  \end{align}
+  \item \textbf{Carbon Assimilation (\texttt{GrowForest.cpp}):} With $\text{PAR} = 0.47\,R_s\,\Delta t$, $\text{GPP} = \frac{\sqrt{\alpha_q\,\text{PAR}\,\text{WUE}\,E_T}}{\Delta t}f_a f_t$ and $\text{NPP} = \text{GPP}\cdot r_{\text{NPP/GPP}}$.
+\end{itemize}
+
+\subsection{Surface Energy Balance, Soil Evaporation Resistance \& Snowmelt}
+
+For each species/cover fraction $p_s$, \texttt{SolveSurfaceEnergyBalance.cpp} solves surface temperature $T_s$ by Newton--Raphson iteration ($|\Delta T_s| \le 10^{-5}\text{ }^\circ\text{C}$):
+\begin{equation}
+  R_{n,s} + \text{LE}_s + H_s + G_s + S_{\text{snow}} + L_M + R_{\text{rain}} = 0,
+\end{equation}
+where (switching $\alpha_s = 0.8$ when SWE $> 0$):
+\begin{align}
+  R_{n,s} &= R_s(1-\alpha_s)e^{-K_{\text{Beers}}\text{LAI}} + \varepsilon_s(1-\varepsilon_c)R_{l,\downarrow} \nonumber \\
+          &\quad + \varepsilon_s\varepsilon_c\sigma(T_c+273.2)^4 - \varepsilon_s\sigma(T_s+273.2)^4, \quad (\alpha_s = 0.8\text{ if SWE}>0) \\
+  \text{LE}_s &= \frac{\rho_a c_{p,a}}{\gamma}\left(\frac{1}{r_a+r_s}+r_c\right)\beta\left(e_a - e_s(T_s)\right), \qquad
+  H_s = \frac{\rho_a c_{p,a}}{r_a}(T_a - T_s), \\
+  G_s &= C\,d_{\text{th}}\frac{T_{s,\text{old}}-T_s}{\Delta t} + C\,d_{\text{th}}\frac{2\pi(T_d - T_s)}{P_e}, \quad
+  S_{\text{snow}} = -c_{\text{ice}}\rho_w h_{\text{SWE}}\frac{T_s - T_{s,\text{old}}}{\Delta t}, \quad
+  R_{\text{rain}} = \rho_w c_{p,w} R\,T_a.
+\end{align}
+When snow depth exceeds 5~mm ($h_{\text{SWE}} > 0.005\text{ m}$), soil heat and surface evaporation are insulated ($G_s = 0$, $\text{LE}_s = 0$, $\beta = 1$). On snow-free soil, $\beta = 1$ for $\theta_1 \ge \theta_{\text{fc}}$ and $\beta = 0.25[1 - \cos(\pi\theta_1/\theta_{\text{fc}})]^2$ for $\theta_1 < \theta_{\text{fc}}$, and Sakaguchi \& Zeng (2009) soil resistance (\texttt{Soil\_resistance\_opt = 3}, \texttt{CalcSoilResist.cpp}, $D_0 = 2.2\times 10^{-5}\text{ m}^2\text{s}^{-1}$) is:
+\begin{equation}
+  L_{\text{dry}} = d_1\,\frac{\exp\!\left[(1 - \theta_1/\phi_1)^5\right] - 1}{e - 1}, \qquad
+  D_v = D_0\,\phi_1^2\left(1 - \frac{\theta_{r,1}}{\phi_1}\right)^{2 + 3\lambda_{\text{BC},1}}, \qquad
+  r_s = \frac{L_{\text{dry}}}{D_v}.
+\end{equation}
+For $T_s \ge 0$, snowmelt latent heat flux and melt depth (\texttt{MeltHeat.cpp}, \texttt{SnowOutputPhase.cpp}) are $L_M = -\min(\rho_w\lambda_f\text{SWE}/\Delta t,\; \rho_w\lambda_f M T_s)$ and $\Delta h_{\text{melt}} = \min(\text{SWE},\; -L_M \Delta t / (\lambda_f \rho_w))$.
+
+\subsection{Vertical Infiltration, Drainage \& Lateral Routing}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Green--Ampt Infiltration (\texttt{Infilt\_GreenAmpt.cpp}):} Potential rate $f = K_{\text{sat},1}(|\psi_{\text{ae},1}|\Delta\theta/F + 1)$ and ponding time $t_p = K_{\text{sat},1}|\psi_{\text{ae},1}|\Delta\theta / [i(i - K_{\text{sat},1})]$; saturation excess cascades L1$\to$L2$\to$L3$\to$\texttt{exc3}.
+  \item \textbf{Implicit Gravity Drainage \& Bedrock Leakage (\texttt{SoilWaterRedistribution.cpp}):} For $V_i/d_i > \theta_{\text{fc},i}$, using $a_i = \Delta t\,K_{\text{sat},i}/(\phi_i - \theta_{r,i})$ (and $a_3 = \Delta t\,K_{\text{sat},3}\,f_{\text{leak}}/(\phi_3 - \theta_{r,3})$ in L3):
+  \begin{equation}
+    V_{i,\text{new}} = \max\!\left(\frac{V_i + a_i\,\theta_{r,i}}{1 + a_i/d_i},\; \theta_{\text{fc},i}\,d_i\right), \qquad E_{\text{soil}} = \min\!\left(\frac{1}{r_s},\; \frac{-\text{LE}_s}{\rho_w\lambda}\right).
+  \end{equation}
+  \item \textbf{Groundwater Seepage, Subsurface Kinematic Flow \& Channel Routing (\texttt{LateralRouting.cpp}, \texttt{KinematicWave.cpp}):} Traversing cells downstream along \texttt{ldd.map}, groundwater seepage to channels (for layers $l \in \{1,2,3\}$), subsurface kinematic head ($h_{j+1}^{i+1}$), and open-channel discharge ($Q_{k+1}$) obey:
+  \begin{equation}
+    q_{c,l} = K_{\text{sat},l}\,\text{gw}_l\left(1 - e^{-\text{chanparam}_l\,\text{gw}_l}\right), \qquad
+    h_{j+1}^{i+1} = \frac{\frac{\Delta t}{\Delta x}q_{j+1}^i + h_j^{i+1} + R - \text{ret} - \text{def}}{1 + K_{\text{sat},l}\sin(\arctan(\text{slope}))\frac{\Delta t}{\Delta x}},
+  \end{equation}
+  \begin{equation}
+    \frac{\Delta t}{\Delta x}\,Q_{k+1} + \left(\frac{w_{\text{ch}}^{0.67}\,n}{\sqrt{\text{slope}}}\right)^{0.6} Q_{k+1}^{0.6} = \frac{\Delta t}{\Delta x}\,Q_{i,j+1} + \Delta t\,q_{\text{all}}.
+  \end{equation}
+\end{itemize}
+
+\subsection{Isotope Mixing, Craig--Gordon Fractionation \& Age Tracking}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Conservative Tracer Mixing (\texttt{Tracking.h}, \texttt{Mixing\_mode = 1}):}
+  \begin{equation}
+    C_{\text{new}} = \frac{C_{\text{old}}(h_{\text{sum}} - \tfrac{1}{2}q_{\text{in}}) + C_{\text{in}}q_{\text{in}}}{h_{\text{sum}} + \tfrac{1}{2}q_{\text{in}}}, \qquad
+    h_{\text{sum}} = \frac{1}{2}\left[h_{\text{old}} + q_{\text{in}} + \max(0,\; h_{\text{old}} - q_{\text{out}})\right].
+  \end{equation}
+  \item \textbf{Craig--Gordon Soil Evaporation Fractionation (\texttt{Fractionation\_Esoil.cpp}, triggered when $V_{\text{new}}/V_{\text{old}} < 0.999$):}
+  Using surface-normalized air RH $h_a' = h_a\,\frac{e_s(T_a)}{e_s(T_s)}$, pore RH $h_s = \beta + (1-\beta)h_a'$, Horita \& Wesolowski (1994) equilibrium fractionation $\alpha^+$ with $\varepsilon^+ = (1 - 1/\alpha^+)\times 10^3$ and vapor $\delta_a = (\delta_{\text{precip}} - \varepsilon^+)/\alpha^+$, Mathieu \& Bariac (1996) turbulence exponent $n = 1 - 0.5\frac{\theta_1 - \theta_{r,1}}{\phi_1 - \theta_{r,1}}$, and Merlivat (1978) kinetic enrichment $\varepsilon_k = (h_s - h_a')(1 - D_i/D)\times 10^3 n$ ($D_i/D = 0.9757$ for $^2$H, $0.9727$ for $^{18}$O):
+  \begin{equation}
+    \varepsilon = h_s\varepsilon^+ + \varepsilon_k, \qquad
+    \delta_s = \frac{h_a'\,\delta_a + \varepsilon}{h_a' - \varepsilon/1000}, \qquad
+    m = \frac{h_a' - \varepsilon/1000}{h_s - h_a' + \varepsilon_k/1000},
+  \end{equation}
+  \begin{equation}
+    \delta_{\text{new}} = \delta_s - (\delta_s - \delta_{\text{old}})\left(\frac{V_{\text{new}}}{V_{\text{old}}}\right)^m, \qquad
+    \delta_{\text{evap}} = \max\!\left(-1000,\; \frac{h_s\,\alpha^+\,\delta_{\text{new}} - h_a'\,\delta_a - \varepsilon}{h_s - h_a' + \varepsilon_k/1000}\right).
+  \end{equation}
+  \item \textbf{Age \& Source Fractions (\texttt{IncrementAge.cpp}):} Active storages increment daily by $\Delta t / 86400\text{ d}$; \texttt{fMelt}, \texttt{fGWlat}, and \texttt{fGWseep} act as passive conservative mass-fraction tracers over $[0,1]$.
+\end{itemize}
+
+% ==============================================================================
+\section{Outputs Generated and Baseline Performance}
+% ==============================================================================
+
+Executing \texttt{./ech2o\_iso config.ini} (8 OpenMP threads, elapsed time \texttt{02:45:18}) produced \textbf{472 files} in \texttt{Outputs/}: \textbf{8} daily basin summaries (\texttt{BasinSummary.txt}, \texttt{BasinVegSummary.txt}, \texttt{Basind18OSummary.txt}, \texttt{Basind2HSummary.txt}, \texttt{BasinAgeSummary.txt}, \texttt{BasinfMeltSummary.txt}, \texttt{BasinfGWlatSummary.txt}, \texttt{BasinfGWseepSummary.txt}), \textbf{46} daily gauge \texttt{.tab} time series at Chungthang, Singtam, and Sevoke, and \textbf{418} PCRaster \texttt{.map} snapshots (day \texttt{.001} plus every 30 days post-spin-up from \texttt{.730} to \texttt{.1.810} across 11 variables). Post-processing via \texttt{plot\_isotope\_maps.py} generated \textbf{14} GeoTIFFs and \textbf{4} validation PNG maps in \texttt{teesta\_model/maps/}.
+
+\subsection{5-Year Basin Budget, Gauge Gradients, and Validation Metrics}
+
+\begin{table}[H]
+  \centering
+  \caption{Cumulative 5-year Teesta water and carbon balance at Day 1,825 (\texttt{8,244.25~km$^2$}, mass balance error $-1.165\times 10^{-9}\%$).}
+  \label{tab:budget}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l r r r >{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \toprule
+    \textbf{Budget Component} & \textbf{Volume (m$^3$)} & \textbf{Depth (mm)} & \textbf{\% Precip} & \textbf{Diagnostic Note} \\
+    \midrule
+    Precipitation (\texttt{Precip}) & $1.73770\times 10^{11}$ & 21,077.7 & 100.0 \% & ERA5-Land + 10 elevation zones \\
+    Throughfall (\texttt{TFall}) & $1.62053\times 10^{11}$ & 19,656.5 & 93.3 \% & Interception storage: 0.04~mm final \\
+    Infiltration (\texttt{Infilt}) & $1.10564\times 10^{11}$ & 13,411.0 & 63.6 \% & Surface exfiltration: 26.2~mm \\
+    Snowpack / Snowmelt & $9.103\times 10^{9}$ / $2.320\times 10^{10}$ & 1,104.2 / 2,814.1 & 5.2 / 13.4 \% & High-alpine \texttt{SnowFrac = 43.99\%} \\
+    Total ET (\texttt{EvapI+S+T}) & $1.94115\times 10^{10}$ & 2,354.6 & 11.2 \% & 1,421.2 / 346.3 / 587.1~mm \\
+    Surface Runoff (\texttt{SrftoCh}) & $4.30341\times 10^{10}$ & 5,219.9 & 24.8 \% & Controls total \texttt{SrfOut = 5,220.4~mm} \\
+    GW Seepage (\texttt{GW1/2/3toCh}) & $4.349\times 10^{6}$ & 0.528 & 0.0025 \% & 0.0007 / 0.0027 / 0.5241~mm \\
+    Bottom Leakage (\texttt{Leakage}) & $9.75180\times 10^{10}$ & 11,828.6 & 56.1 \% & Uncalibrated \texttt{leakance = 0.05} sink \\
+    Soil Storage (\texttt{Soil}, +GW) & $1.78230\times 10^{10}$ & 2,161.9 & 10.3 \% & Incl. 129.2~mm saturated \texttt{GrndW} \\
+    \midrule
+    \multicolumn{5}{@{}p{0.96\textwidth}@{}}{{\textbf{Carbon Budget:} Cumulative GPP = \textbf{1,962.17~gC\,m$^{-2}$}, NPP = \textbf{942.75~gC\,m$^{-2}$}; final Root / Stem / Leaf = 281.49 / 5,421.61 / 195.57~gC\,m$^{-2}$.}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nested gauge hydrological and tracer summaries (Days 1--1,825).}
+  \label{tab:gauges_out}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l c c c c c c@{}}
+    \toprule
+    \textbf{Gauge Station} & \shortstack{\textbf{Mean / Med / Max $Q$}\\\textbf{(m$^3$s$^{-1}$)}} & \shortstack{\textbf{Day 1825}\\\textbf{$\delta^{18}\text{O}_{\text{ch}}$}} & \shortstack{\textbf{Day 1825}\\\textbf{$\delta^{2}\text{H}_{\text{ch}}$}} & \shortstack{\textbf{Day 1825}\\\textbf{Age}} & \textbf{\texttt{fMelt}} & \shortstack{\textbf{\texttt{fGWlat} /}\\\textbf{\texttt{fGWseep}}} \\
+    \midrule
+    Chungthang (\texttt{pt 3}) & 6.06 / 0.0046 / 375.02 & $-12.51\text{ \textperthousand}$ & $-83.29\text{ \textperthousand}$ & 272.4~d & 22.8 \% & 8.8 / 99.9 \% \\
+    Singtam (\texttt{pt 2}) & 85.40 / 0.290 / 2,714.27 & $-10.23\text{ \textperthousand}$ & $-65.69\text{ \textperthousand}$ & 351.5~d & 14.1 \% & 8.1 / 99.9 \% \\
+    Sevoke (\texttt{pt 1}) & 272.95 / 0.881 / 8,794.24 & $-9.00\text{ \textperthousand}$ & $-56.31\text{ \textperthousand}$ & 414.1~d & 10.5 \% & 6.9 / 99.9 \% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Post-spin-up spatial isotope validation (2021--2023) against \texttt{Sikkim\_database.xlsx} (\textperthousand~VSMOW).}
+  \label{tab:val}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l l c c c c c c@{}}
+    \toprule
+    \textbf{Compartment (Basis)} & \textbf{Tracer} & \textbf{$n$} & \textbf{Obs Mean} & \textbf{Sim Mean} & \shortstack{\textbf{Bias}\\\textbf{(Sim$-$Obs)}} & \textbf{RMSE} & \textbf{Pearson $r$} \\
+    \midrule
+    Stream + River (seasonal) & $\delta^{18}\text{O}$ / $\delta^2\text{H}$ & 423 & $-9.64$ / $-63.47$ & $-10.29$ / $-67.25$ & $-0.65$ / $-3.77$ & 2.25 / 17.58 & \textbf{0.70} / \textbf{0.69} \\
+    GW + Hot Spring (annual) & $\delta^{18}\text{O}$ / $\delta^2\text{H}$ & 18 & $-9.27$ / $-60.18$ & $-7.31$ / $-42.25$ & $+1.96$ / $+17.93$ & 3.02 / 25.37 & \textbf{0.65} / \textbf{0.65} \\
+    Snow + Glacier (annual) & $\delta^{18}\text{O}$ / $\delta^2\text{H}$ & 27 & $-11.64$ / $-73.55$ & $-7.15$ / $-38.10$ & $+4.49$ / $+35.45$ & 8.30 / 67.03 & \textbf{0.53} / \textbf{0.56} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../maps/del18O_compartments_annual.png}
+  \caption{Post-spin-up (2021--2023) annual mean simulated $\delta^{18}\text{O}$ across channel, groundwater, and snowpack compartments overlaid with field samples.}
+  \label{fig:d18o_comp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{../maps/del2H_channel_seasonal.png}
+  \caption{Seasonal channel $\delta^2\text{H}$ (2021--2023) across Winter, Spring, Monsoon, and Post-monsoon compared against Stream/River observations.}
+  \label{fig:d2h_seas}
+\end{figure}
+
+\subsection{Key Diagnostic Insights and Calibration Priorities}
+
+The uncalibrated baseline simulation demonstrates exact numerical water conservation (\texttt{MBErr = -1.165e-9\%}) and captures downstream isotopic enrichment (\texttt{Chungthang $-$12.51~\textperthousand} to \texttt{Sevoke $-$9.00~\textperthousand}) and strong seasonal stream correlation ($r = 0.70$, bias $-0.65\text{ \textperthousand}$ across 423 samples). Three physical biases directly identify the primary calibration targets:
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Priority 1 -- Bedrock Leakage \& Baseflow Partitioning:} Uniform \texttt{leakance = 0.05} across deep SoilGrids profiles (\texttt{median 6.0~m}) exports \textbf{56.1\%} of precipitation (\texttt{11,828.6~mm}) through bottom drainage while limiting groundwater seepage to \texttt{0.528~mm}, causing flashy stream regimes (\texttt{median Q = 0.881~m$^3$s$^{-1}$} at Sevoke) and enriched groundwater turnover bias ($+1.96\text{ \textperthousand}$ $\delta^{18}\text{O}$). Reducing \texttt{leakance} ($\sim$0.001--0.01) and calibrating \texttt{chanparam} and \texttt{Ksat.L3} will restore subsurface baseflow sustainment.
+  \item \textbf{Priority 2 -- High-Alpine Snowpack \& Isotope Lapse:} Year-round high-elevation SWE (\texttt{SnowFrac = 43.99\%}, \texttt{1,104.2~mm}) under cold ERA5-Land temperatures and uniform \texttt{snowmeltCoeff = 4.1e-8~m\,$^\circ$C$^{-1}$\,s$^{-1}$} coincides with a $+4.49\text{ \textperthousand}$ $\delta^{18}\text{O}$ warm bias in Snow/Glacier zones because Zones 8--10 inherit the shallow groundwater regression rather than extreme high-alpine meteoric depletion. Refining elevation-dependent snowmelt parameters and winter snowfall isotopic depletion in Zones 7--10 directly addresses cryospheric storage and signature accuracy.
+  \item \textbf{Priority 3 -- Joint Hydro-Isotope Multi-Objective Calibration:} Joint optimization against observed gauge hydrographs (Sevoke, Singtam, Chungthang) and all \texttt{491} Sikkim basin isotope samples will constrain both discharge timing and subsurface transit times (\texttt{Age}).
+\end{enumerate}
+
+\end{document}

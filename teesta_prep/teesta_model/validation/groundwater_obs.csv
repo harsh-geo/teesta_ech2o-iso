@@ -1,0 +1,19 @@
+Si. No.,sample_id,survey,season,water_class,lat,lon,elevation_m,d18O,d2H,d_excess,row,col,in_basin,dem_elev_m,clim_zone_id
+109,121Mar,This Study,Spring,Groundwater,27.106,88.4682,321.2,-8.8,-59.6,10.8,229,97,True,420.9765930175781,1
+110,62Mar,This Study,Spring,Groundwater,27.5325,88.4779,1143.4,-8.9,-56.3,15.0,134,98,True,1170.2366943359375,2
+111,64Mar,This Study,Spring,Groundwater,27.533,88.4695,1169.8,-7.5,-41.5,18.5,134,96,True,1232.687255859375,3
+112,38Mar,This Study,Spring,Groundwater,27.6057,88.6494,1650.5,-6.0,-39.8,8.5,118,132,True,1904.87158203125,4
+113,72Mar,This Study,Spring,Groundwater,27.4647,88.5251,910.5,-6.7,-39.6,14.0,149,107,True,970.8934326171875,2
+114,115Mar,This Study,Spring,Groundwater,27.2626,88.5571,591.1,-5.6,-32.6,12.2,194,114,True,678.08740234375,2
+128,64Mar,This Study,Spring,Hot Spring,27.533,88.4695,1169.8,-8.8,-53.5,16.9,134,96,True,1232.687255859375,3
+130,23Mar,This Study,Spring,Hot Spring,27.793,88.7084,3619.9,-16.1,-115.4,13.6,76,143,True,3791.212158203125,7
+307,112Oct,This Study,Post_monsoon,Groundwater,27.2572,88.7875,3237.3,-11.2,-73.6,16.0,195,160,True,2983.7626953125,5
+308,48Oct,This Study,Post_monsoon,Groundwater,27.8505,88.5491,3571.9,-10.9,-73.2,14.0,64,111,True,3653.084716796875,7
+309,26Oct,This Study,Post_monsoon,Groundwater,27.6274,88.6786,1940.0,-9.3,-59.8,14.6,113,137,True,1929.12109375,4
+310,18Oct,This Study,Post_monsoon,Groundwater,27.6901,88.7457,2638.4,-8.8,-56.4,14.0,99,150,True,2686.08984375,5
+311,115Oct,This Study,Post_monsoon,Groundwater,27.2319,88.7631,1780.9,-8.5,-55.9,12.1,200,155,True,1753.30126953125,3
+312,80Oct,This Study,Post_monsoon,Groundwater,27.4644,88.5247,919.8,-7.6,-44.5,16.3,149,107,True,970.8934326171875,2
+313,16Oct,This Study,Post_monsoon,Hot Spring,27.7928,88.7087,3603.0,-16.6,-119.9,12.9,76,143,True,3791.212158203125,7
+483,TN 2/16,Ali 2023,Post_monsoon,Groundwater,27.03,88.429,246.0,-7.5,-48.0,12.0,246,89,True,294.5528564453125,1
+484,TN 8/16,Ali 2023,Post_monsoon,Groundwater,27.382,88.64,1700.0,-8.9,-58.5,12.7,167,130,True,1784.7794189453125,3
+485,TN 18/16,Ali 2023,Post_monsoon,Groundwater,27.684,88.591,2220.0,-9.1,-55.1,17.7,101,120,True,2234.152587890625,4

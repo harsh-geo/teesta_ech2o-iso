@@ -1,0 +1,19 @@
+name: climate
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.10
+  - numpy
+  - pandas
+  - xarray
+  - netcdf4
+  - rasterio
+  - pyproj
+  - scipy
+  - matplotlib
+  - requests
+  - gdal
+  - pip
+  - pip:
+      - cdsapi
