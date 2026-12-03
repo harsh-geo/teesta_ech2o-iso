@@ -1,4 +1,4 @@
-"""Generate a high-resolution, publication-quality workflow flowchart for the Teesta EcH2O-iso setup."""
+"""Generate a clear, detailed, novice-friendly workflow flowchart for the Teesta EcH2O-iso setup."""
 
 from __future__ import annotations
 
@@ -9,81 +9,97 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 
-def add_box(ax, x, y, w, h, title, body, fc="#ffffff", ec="#2c3e50", title_fc="#1f4e79", lw=1.4, fs_title=8.6, fs_body=7.1):
+def add_box(
+    ax, x, y, w, h, title, body,
+    fc="#ffffff", ec="#2c3e50", title_fc="#1f4e79",
+    lw=1.4, fs_title=8.9, fs_body=7.4,
+):
     box = FancyBboxPatch(
         (x, y), w, h,
         boxstyle="round,pad=0.004,rounding_size=0.010",
         facecolor=fc, edgecolor=ec, linewidth=lw, zorder=2,
     )
     ax.add_patch(box)
-    hdr_h = min(0.032, h * 0.28)
+    hdr_h = min(0.032, h * 0.25)
     hdr = FancyBboxPatch(
         (x, y + h - hdr_h), w, hdr_h,
         boxstyle="round,pad=0.004,rounding_size=0.008",
         facecolor=title_fc, edgecolor=ec, linewidth=lw * 0.8, zorder=3,
     )
     ax.add_patch(hdr)
-    ax.text(x + w / 2.0, y + h - hdr_h / 2.0, title, ha="center", va="center",
-            color="white", fontsize=fs_title, fontweight="bold", zorder=4)
-    ax.text(x + 0.008, y + (h - hdr_h) / 2.0, body, ha="left", va="center",
-            color="#1b2631", fontsize=fs_body, linespacing=1.26, zorder=4)
+    ax.text(
+        x + w / 2.0, y + h - hdr_h / 2.0, title,
+        ha="center", va="center", color="white",
+        fontsize=fs_title, fontweight="bold", zorder=4,
+    )
+    ax.text(
+        x + 0.007, y + (h - hdr_h) / 2.0, body,
+        ha="left", va="center", color="#1b2631",
+        fontsize=fs_body, linespacing=1.28, zorder=4,
+    )
 
 
-def add_arrow(ax, x0, y0, x1, y1, color="#2c3e50", lw=1.6, rad=0.0, label=None, lx=None, ly=None):
+def add_arrow(ax, x0, y0, x1, y1, color="#2c3e50", lw=1.7, label=None, lx=None, ly=None):
     arr = FancyArrowPatch(
         (x0, y0), (x1, y1),
-        connectionstyle=f"arc3,rad={rad}",
-        arrowstyle="-|>,head_length=6.0,head_width=3.4",
+        connectionstyle="arc3,rad=0.0",
+        arrowstyle="-|>,head_length=6.2,head_width=3.5",
         color=color, linewidth=lw, zorder=5,
     )
     ax.add_patch(arr)
     if label:
         tx = (x0 + x1) / 2.0 if lx is None else lx
         ty = (y0 + y1) / 2.0 if ly is None else ly
-        ax.text(tx, ty, label, ha="center", va="center", fontsize=7.0,
-                color=color, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor=color, linewidth=0.5, alpha=0.95), zorder=6)
+        ax.text(
+            tx, ty, label, ha="center", va="center", fontsize=7.2,
+            color=color, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=color, linewidth=0.6, alpha=0.96),
+            zorder=6,
+        )
 
 
-def add_orthogonal_path(ax, pts, color="#2c3e50", lw=1.6, label=None, lx=None, ly=None):
-    """Draw a multi-segment polyline ending with an arrowhead."""
+def add_orthogonal_path(ax, pts, color="#2c3e50", lw=1.7, label=None, lx=None, ly=None):
+    """Draw a multi-segment polyline ending with a crisp arrowhead."""
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
     if len(pts) > 2:
         ax.plot(xs[:-1], ys[:-1], color=color, linewidth=lw, zorder=5)
     add_arrow(ax, xs[-2], ys[-2], xs[-1], ys[-1], color=color, lw=lw)
     if label and lx is not None and ly is not None:
-        ax.text(lx, ly, label, ha="center", va="center", fontsize=7.0,
-                color=color, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor=color, linewidth=0.5, alpha=0.95), zorder=6)
+        ax.text(
+            lx, ly, label, ha="center", va="center", fontsize=7.2,
+            color=color, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=color, linewidth=0.6, alpha=0.96),
+            zorder=6,
+        )
 
 
 def main() -> None:
     out_dir = Path(__file__).resolve().parent / "teesta_model" / "report"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    fig, ax = plt.subplots(figsize=(20.5, 12.2), dpi=300)
+    fig, ax = plt.subplots(figsize=(22.0, 14.0), dpi=300)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    # Main Title
+    # Main Title & Plain-English Subtitle
     ax.text(
-        0.5, 0.976,
-        "End-to-End Modeling Workflow: EcH₂O-iso (V3.0) in the Sikkim / Upper–Mid Teesta Basin (500 m, 2019–2023)",
-        ha="center", va="center", fontsize=15.0, fontweight="bold", color="#0b2545",
+        0.5, 0.978,
+        "How EcH₂O-iso V3.0 Simulates Water, Energy, Plants & Isotopes in the Teesta Basin",
+        ha="center", va="center", fontsize=16.0, fontweight="bold", color="#0b2545",
     )
     ax.text(
-        0.5, 0.951,
-        "Domain: 284 × 180 grid (32,977 active cells, 8,244.2 km², EPSG:32645) above Sevoke | 1,825 daily steps | Coupled water, energy, carbon & multi-tracer tracking",
-        ha="center", va="center", fontsize=9.8, color="#34495e",
+        0.5, 0.954,
+        "Basin split into 32,977 vertical grid columns (500 m × 500 m, 8,244.25 km², 142–8,315 m) | Runs 1,825 daily steps (2019–2023: 2-yr warm-up + 3-yr evaluation)",
+        ha="center", va="center", fontsize=10.2, color="#34495e",
     )
 
-    # Background stage containers with generous inter-stage gutters for clean routing arrows
+    # Three Stage Containers with clean routing gutters
     stages = [
-        (0.010, 0.025, 0.228, 0.905, "STAGE 1: RAW INPUTS & PREPROCESSING", "#eef5fb", "#1b4f72"),
-        (0.262, 0.025, 0.478, 0.905, "STAGE 2: EcH₂O-iso DAILY TIME-STEP ENGINE (t = 1 … 1,825)", "#f4f9f4", "#196f3d"),
-        (0.770, 0.025, 0.220, 0.905, "STAGE 3: OUTPUTS & IAEA VALIDATION", "#fef9e7", "#7d6608"),
+        (0.010, 0.022, 0.236, 0.910, "STAGE 1: PREPARE INPUTS (teesta_prep/01..05)", "#eef5fb", "#1b4f72"),
+        (0.270, 0.022, 0.464, 0.910, "STAGE 2: DAILY WATER, ENERGY & ISOTOPE ENGINE (ech2o_iso)", "#f4f9f4", "#196f3d"),
+        (0.762, 0.022, 0.228, 0.910, "STAGE 3: OUTPUTS, VALIDATION & TUNING", "#fef9e7", "#7d6608"),
     ]
     for sx, sy, sw, sh, stitle, sfc, sec in stages:
         panel = FancyBboxPatch(
@@ -92,227 +108,244 @@ def main() -> None:
             facecolor=sfc, edgecolor=sec, linewidth=1.6, zorder=0,
         )
         ax.add_patch(panel)
-        ax.text(sx + sw / 2.0, sy + sh - 0.016, stitle, ha="center", va="center",
-                fontsize=9.3, fontweight="bold", color=sec, zorder=1)
+        ax.text(
+            sx + sw / 2.0, sy + sh - 0.015, stitle,
+            ha="center", va="center", fontsize=9.6, fontweight="bold", color=sec, zorder=1,
+        )
 
-    # ---- STAGE 1 BOXES (x=0.018, w=0.212) ----
+    # ---- STAGE 1: DATA & PREPROCESSING (x=0.018, w=0.220) ----
     add_box(
-        ax, 0.018, 0.752, 0.212, 0.145,
-        "1A. Terrain & Drainage (01_download_dem)",
-        "• Copernicus GLO-30 DEM (9 tiles -> 500 m UTM)\n"
-        "• Priority-Flood + cycle-free D8 -> ldd.map\n"
-        "• Snap Sevoke outlet (8,244.2 km²), 1-cell border\n"
-        "• slope, chanwidth, Tsmask (1:Sevoke,\n"
-        "  2:Singtam, 3:Chungthang), 10 ClimZones bands",
+        ax, 0.018, 0.746, 0.220, 0.152,
+        "1A. Terrain & River Map (01_download_dem)",
+        "• Source: Copernicus 30 m DEM -> resampled to 500 m grid\n"
+        "• Removes pits so every pixel flows cleanly downhill (ldd.map)\n"
+        "• Delineates basin above Sevoke (8,244.25 km²; 32,977 cells)\n"
+        "• Marks rivers (area ≥ 25 km² -> 1,908 cells; width 2–92 m)\n"
+        "• Sets 3 gauge points (Sevoke, Singtam, Chungthang) & 10 elev bands",
         fc="#ffffff", ec="#2874a6", title_fc="#1f618d",
     )
     add_box(
-        ax, 0.018, 0.580, 0.212, 0.148,
-        "1B. Soils & Subsurface (02_download_soilgrids)",
-        "• SoilGrids v2.0 (sand, silt, clay, bdod, soc)\n"
-        "  at 6 depths + BDTICM bedrock depth\n"
-        "• Saxton & Rawls (2006) 3-layer PTFs:\n"
-        "  L1 (0.15 m), L2 (0.45 m), L3 (to bedrock)\n"
-        "• Ksat, poros, theta_r, psi_ae, BClambda (>2)\n"
-        "• Thermal, SnowRainTemp (1.5°C), Init_* maps",
+        ax, 0.018, 0.568, 0.220, 0.154,
+        "1B. Soil Layers & Bedrock (02_download_soilgrids)",
+        "• Source: SoilGrids v2.0 (sand/clay/organic C) + bedrock depth\n"
+        "• Splits soil into 3 vertical buckets per cell:\n"
+        "  L1 topsoil (0.15 m), L2 rootzone (0.45 m), L3 subsoil (up to 5.4 m)\n"
+        "• Uses Saxton-Rawls (2006) formulas for Ksat, porosity, & water storage\n"
+        "• Sets bedrock leakance (0.05), rain/snow split (1.5°C) & melt factor",
         fc="#ffffff", ec="#2874a6", title_fc="#1f618d",
     )
     add_box(
-        ax, 0.018, 0.420, 0.212, 0.136,
-        "1C. Land Cover & Veg (03_download_landcover)",
-        "• ESA WorldCover 10m (2021) -> 6 patches.map\n"
-        "• 3 species: Conifer (0), Broadleaf (2), Grass (1)\n"
-        "• SpeciesParams.tab (41 cols) + 7 Specs*.tab\n"
-        "• Surface albedo, emissivity, randrough maps",
+        ax, 0.018, 0.405, 0.220, 0.139,
+        "1C. Land Cover & Vegetation (03_download_landcover)",
+        "• Source: ESA WorldCover 10 m -> grouped into 6 cover patches\n"
+        "• Assigns 3 active plant types + bare soil fraction per pixel:\n"
+        "  Conifer forest, Broadleaf forest, & Alpine grass/shrub\n"
+        "• Writes 41 plant traits (SpeciesParams.tab): max stomatal opening,\n"
+        "  root depth profile exp(−Kroot·z), albedo, leaf storage capacity",
         fc="#ffffff", ec="#2874a6", title_fc="#1f618d",
     )
     add_box(
-        ax, 0.018, 0.245, 0.212, 0.150,
-        "1D. Climate Forcing (04_download_era5land)",
-        "• ERA5-Land hourly (2019–2023 + 2024-01-01)\n"
-        "• Temp lapse (-6.5°C/km) across 10 bands\n"
-        "• Magnus RH, wind hypot(u,v), daily tp/ssrd/strd\n"
-        "• 8 .bin files: Precip, Tavg, Tmax, Tmin, RH,\n"
-        "  windspeed, Sdown, Ldown + isohyet.map",
+        ax, 0.018, 0.232, 0.220, 0.149,
+        "1D. Daily Weather Forcing (04_download_era5land)",
+        "• Source: ERA5-Land hourly weather (2019-01-01 to 2023-12-31)\n"
+        "• Adjusts air temp with elevation (−6.5°C per km climb)\n"
+        "• Computes humidity (Magnus eq.), wind speed, rain & solar/LW heat\n"
+        "• Saves 8 fast binary files (.bin) averaged over the 10 elev zones:\n"
+        "  Precip, Tavg, Tmax, Tmin, RH, windspeed, Sdown, Ldown",
         fc="#ffffff", ec="#2874a6", title_fc="#1f618d",
     )
     add_box(
-        ax, 0.018, 0.045, 0.212, 0.176,
-        "1E. Isotopes & Configs (05_prepare_isotopes)",
-        "• Sikkim_database.xlsx (495 samples) +\n"
-        "  Zenodo Monthly_194709_202403.nc anomalies\n"
-        "• LMWL: d2H = 8.22·d18O + 20.71; lapse -2.17‰/km\n"
-        "• Precip-weighted anchor to Sikkim Groundwater\n"
-        "• d2H_precip.bin, d18O_precip.bin, initial maps\n"
-        "  (2H, 18O, Age, fMelt, fGWlat, fGWseep) + .ini",
+        ax, 0.018, 0.038, 0.220, 0.170,
+        "1E. Isotope Inputs & Configs (05_prepare_isotopes)",
+        "• Source: Sikkim_database.xlsx (495 samples) + Zenodo monthly anomalies\n"
+        "• Fits Sikkim meteoric water line (δ²H = 8.22·δ¹⁸O + 20.71‰) &\n"
+        "  altitude depletion (−2.17‰/km δ¹⁸O) anchored to GW baseline\n"
+        "• Creates daily rain/snow isotope files (d18O/d2H_precip.bin) +\n"
+        "  starting day-0 maps (isotopes, Age 0–730 d, fMelt) & .ini configs\n"
+        "• Field observations are NOT assimilated during the model run",
         fc="#ffffff", ec="#2874a6", title_fc="#1f618d",
     )
 
-    # ---- STAGE 2 BOXES (x=0.272..0.706 so right gutter x=0.715..0.736 holds loop-back cleanly!) ----
+    # ---- STAGE 2: DAILY SOLVER (x=0.278..0.706, leaving x=0.714..0.730 right gutter for loop!) ----
     add_box(
-        ax, 0.272, 0.808, 0.436, 0.088,
-        "CreateWorld() & Daily Loop (ech2o.cpp / SolveTimeStep.cpp)",
-        "• Read config.ini & configTrck.ini | Load 77 .map files | Sort drainage (SortGridLDD -> .svf)\n"
-        "• Validate maps (CheckMaps, CheckMapsTrck) | Open 10 .bin streams | Step dt = 86,400 s",
+        ax, 0.278, 0.818, 0.430, 0.080,
+        "Initialization (Day 0, CreateWorld) & Daily Loop Control (ech2o.cpp)",
+        "• Loads 77 .map grids + vegetation tables; sorts cells from peaks to outlet along ldd.map (SortGridLDD)\n"
+        "• Opens 10 binary climate/isotope streams (.bin); repeats Steps 2.1 → 2.6 once per day (dt = 86,400 s)",
         fc="#ffffff", ec="#1e8449", title_fc="#145a32",
     )
 
     add_box(
-        ax, 0.272, 0.625, 0.212, 0.152,
-        "Step 1: Canopy Fluxes & Interception",
-        "• Rutter: S = c_max·LAI; D = max(0, C+Pp·dt−S)\n"
-        "• Jarvis: gs = gsmax·LAI·f_L·f_T·f_VPD·f_ψ\n"
-        "• Canopy energy balance -> Tc, EvapI, Transp E_T\n"
-        "• Root uptake via exp(−Kroot·z) across L1–L3\n"
-        "• Tracer mixing: MixingV_through",
+        ax, 0.278, 0.635, 0.208, 0.160,
+        "2.1 Canopy & Plants (SolveCanopyFluxes)",
+        "• Leaves catch rain up to capacity (Smax = c·LAI);\n"
+        "  excess water drips down to ground (throughfall D)\n"
+        "• Leaf pores open via Jarvis control (sun, temp,\n"
+        "  humidity, soil moisture) -> sets transpiration (EvapT)\n"
+        "• Solves leaf energy balance (Rn + LE + H = 0)\n"
+        "• Roots drink proportionally from soil L1–L3",
         fc="#ffffff", ec="#239b56", title_fc="#196f3d",
     )
 
     add_box(
-        ax, 0.496, 0.625, 0.212, 0.152,
-        "Step 2: Surface, Snow & Vertical Soil",
-        "• Rain/Snow at 1.5°C; Rn + H + LE + G + Hs + Hm = 0\n"
-        "• Snowmelt: dh = min(SWE, −Hm·dt / (λ_f·ρ_w))\n"
-        "• Green-Ampt infilt: f = Ks1·(ψ_ae·Δθ / F + 1)\n"
-        "• SoilEvap: min(1/rs, LE/(ρ_w·λ)); Frac_Esoil\n"
-        "• Gravity drainage (θ > θ_fc) + bedrock Leakage",
+        ax, 0.498, 0.635, 0.210, 0.160,
+        "2.2 Snow, Surface & Vertical Soil",
+        "• Below 1.5°C water falls as Snow (albedo 0.80);\n"
+        "  above 0°C surface temp, snow melts (M·Ts)\n"
+        "• Solves ground energy closure for surface temp Ts\n"
+        "• Rain/melt infiltrates via Green-Ampt or ponds\n"
+        "• Wet soil drains by gravity (θ > θ_fc: L1→L2→L3)\n"
+        "  & exits bottom bedrock (Leakage = f_leak·Ksat3)",
         fc="#ffffff", ec="#239b56", title_fc="#196f3d",
     )
 
     add_box(
-        ax, 0.272, 0.430, 0.212, 0.165,
-        "Step 3: Lateral Routing (SortGridLDD)",
-        "• Overland/snowmelt reinfiltration (Green-Ampt)\n"
-        "• Subsurface 1D kinematic wave (L3 -> L2 -> L1):\n"
-        "  h_next = (dt/dx·q_in + h_old − def)/(1 + α·dt/dx)\n"
-        "• GW seepage: qc = Ks·gw·(1 − exp(−c·gw))\n"
-        "• Exfiltration / return flow when θ > porosity\n"
-        "• Implicit MixingV_down, MixingV_latup",
-        fc="#ffffff", ec="#239b56", title_fc="#196f3d",
-    )
-
-    add_box(
-        ax, 0.496, 0.430, 0.212, 0.165,
-        "Step 4: Channel Wave & Veg Growth",
-        "• 1D Kinematic Wave + Manning (Newton-Raphson):\n"
-        "  (dt/dx)·Q + α·Q^0.6 = (dt/dx)·Q_up + dt·q_lat\n"
-        "• Channel MixingV_latup -> d18Ochn, d2Hchn\n"
-        "• GrowForest: GPP = sqrt(α_q·PAR·WUE·E_T)·f_a·f_T/dt\n"
-        "• NPP = GPP·(NPP/GPP); Root/Stem/Leaf C alloc\n"
-        "• Update LAI & Beer's law canopy fractions",
-        fc="#ffffff", ec="#239b56", title_fc="#196f3d",
-    )
-
-    add_box(
-        ax, 0.272, 0.232, 0.436, 0.168,
-        "Step 5: Isotope Fractionation, Mixing & Water Age Kernel",
-        "• Implicit mixing (Mixing_mode = 1): C_new = [C_old·(H − 0.5·Q_in) + C_in·Q_in] / (H + 0.5·Q_in),\n"
-        "  where H = 0.5·(V_old + Q_in + max(0, V_old − Q_out))\n"
-        "• Craig-Gordon soil evaporation (Frac_Esoil): Horita & Wesolowski (1994) α+, equilibrium δ_air,\n"
-        "  Mathieu & Bariac (1996) n, Merlivat (1978) ε_k -> d_new = δ* − (δ* − d_old)·f^m\n"
-        "• Post-step: IncrementAge (+1 day across compartments), CalcTrcksoil_GW, CalculateBudgets",
+        ax, 0.278, 0.440, 0.208, 0.172,
+        "2.3 Tracer & Isotope Physics (Tracking)",
+        "• Mixes water concentrations weighted by volume\n"
+        "  across every inflow/outflow step (Mixing_mode = 1)\n"
+        "• Evaporative Fractionation (Frac_Esoil): light\n"
+        "  ¹⁶O/¹H escapes soil L1 faster, enriching leftover\n"
+        "  soil water via Craig–Gordon equations\n"
+        "• Adds +1 day to active Water Age (IncrementAge)\n"
+        "• Tracks snowmelt (fMelt) & GW shares (fGW)",
         fc="#ffffff", ec="#117864", title_fc="#0e6251",
     )
 
     add_box(
-        ax, 0.272, 0.045, 0.436, 0.155,
-        "Step 6: Reporting & AdvanceClimateMaps() (ech2o.cpp)",
-        "• Basin budgets -> BasinSummary.txt, BasinVegSummary.txt, Basind18O/d2H/Age/fMelt/fGW*\n"
-        "• Station series at Tsmask (3:Chungthang, 2:Singtam, 1:Sevoke) -> 46 .tab files\n"
-        "• Spatial PCRaster .map snapshots (30d post-spin-up after day 730) -> 418 .map files\n"
-        "• AdvanceTimeStep() & AdvanceClimateMaps() read next record from 10 .bin streams",
+        ax, 0.498, 0.440, 0.210, 0.172,
+        "2.4 Plant Growth & Carbon (GrowForest)",
+        "• Sunlight (PAR) + plant transpiration (E_T)\n"
+        "  drives photosynthesis (GPP = sqrt(α·PAR·WUE·E_T))\n"
+        "• Subtracting plant respiration gives net growth\n"
+        "  (NPP = GPP × NPP/GPP ratio)\n"
+        "• Allocates new carbon to roots, stems, & leaves;\n"
+        "  updates LAI for tomorrow's rainfall interception",
+        fc="#ffffff", ec="#239b56", title_fc="#196f3d",
+    )
+
+    add_box(
+        ax, 0.278, 0.236, 0.430, 0.178,
+        "2.5 Downhill Water & River Routing (LateralRouting — Peaks to Outlet)",
+        "• Walks cell-by-cell from high mountains down ldd.map towards Sevoke:\n"
+        "  1) Ponded surface runoff can soak back into downhill topsoil (reinfiltration = 1)\n"
+        "  2) Subsurface soil water moves laterally downhill through L3 → L2 → L1; if full, pops up (exfiltration)\n"
+        "  3) Wherever a stream exists (chanwidth > 0), groundwater seeps into the river (qc = Ks·gw·(1 − e^(-c·gw)))\n"
+        "• River discharge (Q) is routed via Kinematic Wave + Manning's n while mixing stream isotopes (1,908 cells;\n"
+        "  note: off-channel hillslope d18Ochn pixels retain their Day-0 surface map because no stream water mixes there)",
         fc="#ffffff", ec="#1e8449", title_fc="#145a32",
     )
 
-    # ---- STAGE 3 BOXES (x=0.778, w=0.204) ----
     add_box(
-        ax, 0.778, 0.700, 0.204, 0.196,
-        "3A. Completed Outputs (472 files)",
-        "• Runtime: 02:45:18 (8 OpenMP threads)\n"
-        "• Water Mass Balance Error: -1.16e-9%\n"
-        "• 8 Basin*Summary.txt (1,825 daily rows)\n"
-        "• 46 Gauge .tab files (Sevoke, Singtam,\n"
-        "  Chungthang; mean Sevoke Q = 272.9 m³/s)\n"
-        "• 418 PCRaster .map snapshots (30d step)",
+        ax, 0.278, 0.038, 0.430, 0.170,
+        "2.6 Daily Conservation Check, Saving & Next Day (Report2* / ech2o.cpp)",
+        "• Checks exact water conservation across the basin (Input Precip − Outflows − ΔStorage ≈ 0; Error = −1.16e-9%)\n"
+        "• Appends 1 row/day to 8 basin summaries (Basin*.txt) and 46 gauge time series (.tab at Chungthang, Singtam, Sevoke)\n"
+        "• Saves spatial snapshots (.map) on day 1 and every 30 days after 2-yr spin-up (days 730–1,810) → 418 grid files\n"
+        "• Advances clock (dt = 1 day) and reads next day's weather & precipitation isotopes from the 10 .bin files",
+        fc="#ffffff", ec="#1e8449", title_fc="#145a32",
+    )
+
+    # ---- STAGE 3: RESULTS, VALIDATION & TUNING (x=0.770, w=0.212) ----
+    add_box(
+        ax, 0.770, 0.706, 0.212, 0.192,
+        "3A. 5-Year Water & Carbon Balance",
+        "• Runtime: 02:45:18 (8 threads), 472 Outputs/\n"
+        "• Precip = 21,078 mm (100%):\n"
+        "  - Bedrock Leakage: 11,829 mm (56.1%)\n"
+        "  - Surface Streamflow: 5,220 mm (24.8%)\n"
+        "  - Evapotranspiration: 2,355 mm (11.2%)\n"
+        "  - Net Storage Gain: +1,672 mm (7.9%)\n"
+        "  - GW Seepage to River: 0.53 mm (0.003%)\n"
+        "• Sevoke mean Q = 272.9 m³/s (med 0.88 m³/s)",
         fc="#ffffff", ec="#b7950b", title_fc="#9a7d0a",
     )
     add_box(
-        ax, 0.778, 0.470, 0.204, 0.200,
-        "3B. IAEA Baseline Validation",
-        "• Georeferenced 491/495 Sikkim samples\n"
-        "  inside Sevoke watershed (validation/)\n"
-        "• Seasonal map vs obs (2021–2023):\n"
-        "  - Channel d18O (n=423): r=0.70, RMSE=2.25‰\n"
-        "  - Channel d2H (n=423):  r=0.69, RMSE=17.58‰\n"
-        "  - GW d18O (n=18):       r=0.62, RMSE=3.18‰\n"
-        "  - Snow d18O (n=27):     r=0.57, bias=+4.56‰",
+        ax, 0.770, 0.482, 0.212, 0.198,
+        "3B. Validation vs. 491 Field Samples",
+        "• Post-spin-up (2021–2023) vs Sikkim database:\n"
+        "• Dynamic On-channel Streams (n=172):\n"
+        "  δ¹⁸O r=0.68, KGE=+0.67, Bias=−1.05‰\n"
+        "  River altitude lapse: −1.40 vs obs −1.37‰/km\n"
+        "• Snapped ≤1.5 km (n=377): r=0.68, KGE=+0.67\n"
+        "• Groundwater (n=18): r=0.65, Bias=+1.96‰\n"
+        "• Snow/Glacier (n=27): r=0.53, Bias=+4.49‰\n"
+        "  (Model lacks high-altitude >4km snow depletion)",
         fc="#ffffff", ec="#b7950b", title_fc="#9a7d0a",
     )
     add_box(
-        ax, 0.778, 0.250, 0.204, 0.190,
-        "3C. Tracer & GIS Products (maps/)",
-        "• Day 1825 fMelt gradient in streams:\n"
-        "  Chungthang 22.8% -> Singtam 14.1% ->\n"
-        "  Sevoke 10.5% (Age: 272 -> 351 -> 414 d)\n"
-        "• 4 PNG maps (annual + seasonal d18O/d2H)\n"
-        "• 14 EPSG:32645 GeoTIFFs in maps/geotiff/",
+        ax, 0.770, 0.252, 0.212, 0.204,
+        "3C. Post-Processing Maps & Metrics",
+        "• Downstream day-1825 river gradient:\n"
+        "  Chungthang (−12.5‰, 23% melt, Age 272 d)\n"
+        "  → Sevoke (−9.0‰, 11% melt, Age 414 d)\n"
+        "• 16 visual figures (maps/): stream-masked δ¹⁸O/\n"
+        "  δ²H, d-excess, SWE, snowmelt, discharge, 1:1,\n"
+        "  lapse/residuals, water budget & fMelt/Age\n"
+        "• 36 GeoTIFFs + 11 CSV/JSON tables (validation/)",
         fc="#ffffff", ec="#b7950b", title_fc="#9a7d0a",
     )
     add_box(
-        ax, 0.778, 0.045, 0.204, 0.175,
-        "3D. Identified Calibration Steps",
-        "• Lower bedrock leakance (0.05 -> ~0.001);\n"
-        "  currently losing 56% precip (11,829 mm)\n"
-        "• Increase chanparam to boost GW seepage\n"
-        "  (currently 0.53 mm) & dry-season Q\n"
-        "• Calibrate SnowRainTemp & melt vs MODIS\n"
-        "• Loop 1–2 spin-up cycles for Age/SWE eq.",
+        ax, 0.770, 0.038, 0.212, 0.188,
+        "3D. Identified Calibration Priorities",
+        "1. Reduce bedrock leakance (0.05 → ~0.001–0.01)\n"
+        "   to stop losing 56% of rain out the bottom\n"
+        "2. Tune chanparam & Ksat.L3 to increase GW\n"
+        "   seepage and sustain dry-season river flow\n"
+        "3. Adjust rain/snow threshold & snowmelt coeff\n"
+        "   above 4,500 m (stop perpetual SWE growth)\n"
+        "4. Add cold-region snowfall δ¹⁸O depletion\n"
+        "   above 4,000 m + re-run for spatial Age/fMelt",
         fc="#fff8f6", ec="#b03a2e", title_fc="#922b21",
     )
 
-    # ---- CLEAN ORTHOGONAL & DIRECT ARROWS ----
-    # Stage 1 internal vertical
-    add_arrow(ax, 0.124, 0.752, 0.124, 0.728, color="#1f618d")
-    add_arrow(ax, 0.124, 0.580, 0.124, 0.556, color="#1f618d")
-    add_arrow(ax, 0.124, 0.420, 0.124, 0.395, color="#1f618d")
-    add_arrow(ax, 0.124, 0.245, 0.124, 0.221, color="#1f618d")
+    # ---- ARROWS (Clean orthogonal routing with dedicated inter-stage gutters) ----
+    # Stage 1 internal top-to-bottom sequence
+    add_arrow(ax, 0.128, 0.746, 0.128, 0.722, color="#1f618d")
+    add_arrow(ax, 0.128, 0.568, 0.128, 0.544, color="#1f618d")
+    add_arrow(ax, 0.128, 0.405, 0.128, 0.381, color="#1f618d")
+    add_arrow(ax, 0.128, 0.232, 0.128, 0.208, color="#1f618d")
 
-    # Stage 1 -> Stage 2 through dedicated gutter x=0.248
-    add_arrow(ax, 0.230, 0.850, 0.272, 0.850, color="#1b4f72", label="Maps & .ini", lx=0.251, ly=0.875)
-    add_orthogonal_path(ax, [(0.230, 0.320), (0.248, 0.320), (0.248, 0.700), (0.272, 0.700)], color="#1b4f72")
-    add_orthogonal_path(ax, [(0.230, 0.130), (0.254, 0.130), (0.254, 0.315), (0.272, 0.315)], color="#1b4f72")
+    # Stage 1 -> Stage 2 through dedicated left gutter x=0.252..0.258
+    add_arrow(ax, 0.238, 0.858, 0.278, 0.858, color="#1b4f72", label="Maps & .ini", lx=0.258, ly=0.882)
+    add_orthogonal_path(ax, [(0.238, 0.306), (0.253, 0.306), (0.253, 0.715), (0.278, 0.715)], color="#1b4f72")
+    add_orthogonal_path(ax, [(0.238, 0.120), (0.259, 0.120), (0.259, 0.525), (0.278, 0.525)], color="#1b4f72")
 
-    # Stage 2 internal flow
-    add_arrow(ax, 0.378, 0.808, 0.378, 0.777, color="#145a32")
-    add_arrow(ax, 0.484, 0.700, 0.496, 0.700, color="#145a32")
-    add_orthogonal_path(ax, [(0.602, 0.625), (0.602, 0.610), (0.378, 0.610), (0.378, 0.595)], color="#145a32")
-    add_arrow(ax, 0.484, 0.512, 0.496, 0.512, color="#145a32")
-    add_arrow(ax, 0.602, 0.430, 0.602, 0.400, color="#145a32")
-    add_arrow(ax, 0.490, 0.232, 0.490, 0.200, color="#145a32")
+    # Stage 2 physical daily flow
+    add_arrow(ax, 0.382, 0.818, 0.382, 0.795, color="#145a32")
+    add_arrow(ax, 0.486, 0.715, 0.498, 0.715, color="#145a32")
+    add_arrow(ax, 0.382, 0.635, 0.382, 0.612, color="#145a32")
+    add_arrow(ax, 0.603, 0.635, 0.603, 0.612, color="#145a32")
+    add_arrow(ax, 0.486, 0.526, 0.498, 0.526, color="#145a32")
+    add_arrow(ax, 0.382, 0.440, 0.382, 0.414, color="#145a32")
+    add_arrow(ax, 0.603, 0.440, 0.603, 0.414, color="#145a32")
+    add_arrow(ax, 0.493, 0.236, 0.493, 0.208, color="#145a32")
 
-    # Clean loop-back arrow inside Stage 2 right gutter (x=0.724)
+    # Stage 2 right gutter loop-back (x=0.722)
     add_orthogonal_path(
-        ax, [(0.708, 0.120), (0.724, 0.120), (0.724, 0.852), (0.708, 0.852)],
-        color="#196f3d", lw=1.6, label="Next day t+1", lx=0.724, ly=0.500,
+        ax, [(0.708, 0.122), (0.722, 0.122), (0.722, 0.858), (0.708, 0.858)],
+        color="#196f3d", lw=1.7, label="Next day t+1", lx=0.722, ly=0.510,
     )
 
-    # Clean Stage 2 -> Stage 3 arrow in inter-stage gutter (x=0.755)
+    # Stage 2 -> Stage 3 gutter (x=0.748)
     add_orthogonal_path(
-        ax, [(0.708, 0.085), (0.755, 0.085), (0.755, 0.798), (0.778, 0.798)],
-        color="#7d6608", lw=1.7, label="Outputs", lx=0.755, ly=0.450,
+        ax, [(0.708, 0.088), (0.748, 0.088), (0.748, 0.800), (0.770, 0.800)],
+        color="#9a7d0a", lw=1.7, label="Outputs/", lx=0.748, ly=0.450,
     )
+    add_orthogonal_path(ax, [(0.748, 0.580), (0.770, 0.580)], color="#9a7d0a")
 
-    # Stage 3 internal vertical
-    add_arrow(ax, 0.880, 0.700, 0.880, 0.670, color="#9a7d0a")
-    add_arrow(ax, 0.880, 0.470, 0.880, 0.440, color="#9a7d0a")
-    add_arrow(ax, 0.880, 0.250, 0.880, 0.220, color="#922b21")
+    # Stage 3 vertical progression
+    add_arrow(ax, 0.876, 0.706, 0.876, 0.680, color="#9a7d0a")
+    add_arrow(ax, 0.876, 0.482, 0.876, 0.456, color="#9a7d0a")
+    add_arrow(ax, 0.876, 0.252, 0.876, 0.226, color="#922b21")
 
-    out_png = out_dir / "teesta_workflow_flowchart.png"
-    out_pdf = out_dir / "teesta_workflow_flowchart.pdf"
-    fig.savefig(out_png, dpi=300, bbox_inches="tight")
-    fig.savefig(out_pdf, bbox_inches="tight")
+    fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005)
+    png_path = out_dir / "teesta_workflow_flowchart.png"
+    pdf_path = out_dir / "teesta_workflow_flowchart.pdf"
+    fig.savefig(png_path, dpi=300)
+    fig.savefig(pdf_path)
     plt.close(fig)
-    print(f"[done] Saved flowchart to {out_png} and {out_pdf}")
+    print(f"[done] Saved novice-friendly detailed flowchart to {png_path} and {pdf_path}")
 
 
 if __name__ == "__main__":
